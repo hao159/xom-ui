@@ -58,9 +58,18 @@ export function parseDeclarations(source) {
   }
   const functions=new Map();
   for(const m of source.matchAll(/^export (function|const|let) (\w+)(.*)$/gm)){
-    // Every top-level exported function/variable in the legacy declaration is
-    // on one line. Type aliases (with generic parameters) are handled above.
-    functions.set(m[2],{name:m[2],kind:m[1]==='function'?'functions':'properties',signature:m[0].trim().replace(/;$/,''),optional:false,comment:''});
+    // Generated native declarations can contain multi-line option objects.
+    let end=m.index, parens=0, braces=0, brackets=0, quote='';
+    for(;end<source.length;end++){
+      const c=source[end];
+      if(quote){if(c==='\\')end++;else if(c===quote)quote='';continue}
+      if(c==='"'||c==="'"||c==='`'){quote=c;continue}
+      if(c==='(')parens++;if(c===')')parens--;
+      if(c==='{')braces++;if(c==='}')braces--;
+      if(c==='[')brackets++;if(c===']')brackets--;
+      if(c===';'&&!parens&&!braces&&!brackets)break;
+    }
+    functions.set(m[2],{name:m[2],kind:m[1]==='function'?'functions':'properties',signature:source.slice(m.index,end).trim(),optional:false,comment:''});
   }
   return {declarations,functions};
 }

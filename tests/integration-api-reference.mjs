@@ -34,6 +34,7 @@ test('API Reference: unique static routes, complete local links and actual brows
   }
  }
  console.log('Static crawl:', files.length,'HTML pages;',checked.size,'unique local resources; search entries',index.length);
+ if(process.env.API_STATIC_ONLY==='1')return;
  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
  const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/xom-ui/'))return res.writeHead(404).end();let file=resolve(root,decodeURIComponent(u.pathname.slice('/xom-ui/'.length)));if(file!==root&&!file.startsWith(root+sep))return res.writeHead(403).end();if((await stat(file)).isDirectory())file=resolve(file,'index.html');res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'}).end(await readFile(file));}catch{res.writeHead(404).end()}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
