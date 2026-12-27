@@ -30,7 +30,8 @@
     "test:integration": "node --test --test-concurrency=1 tests/integration-demo.mjs tests/integration-remote-demo.mjs tests/integration-resize.mjs tests/integration-grouped-demo.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "test:pages": "node --test tests/integration-pages.mjs",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "test:api-reference": "node --test tests/integration-api-reference.mjs"
   },
   "dependencies": {
     "@progress/kendo-theme-default": "14.12.0",

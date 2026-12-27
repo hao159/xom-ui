@@ -155,5 +155,5 @@ Licensed under [Apache-2.0](LICENSE), including commercial use and redistributio
 
 <div align="center">
   <strong>Built for practical web applications.</strong><br>
-  <a href="https://hao159.github.io/xom-ui/">Explore the docs</a> · <a href="https://github.com/hao159/xom-ui/issues">Report an issue</a>
+  <a href="https://hao159.github.io/xom-ui/">Explore the docs</a> · <a href="https://hao159.github.io/xom-ui/api/">API Reference (legacy v0.5.0)</a> · <a href="https://github.com/hao159/xom-ui/issues">Report an issue</a>
 </div>
