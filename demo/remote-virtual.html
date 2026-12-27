@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xóm UI · Grid virtual 100.000 dòng</title>
+<link rel="stylesheet" href="/demo/demo.css">
+<link rel="stylesheet" href="/dist/hao-ui.css">
+<style>
+#virtual-orders{--hao-grid-accent:#126c65;--hao-grid-selected:#dff2ec;--hao-grid-hover:#edf8f5}
+.virtual-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.virtual-actions form{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.virtual-actions label{font-size:12px;color:#52697c;font-weight:650}
+.virtual-actions input{border:1px solid #cad8df;background:#fff;border-radius:7px;padding:8px 10px;min-height:38px;width:110px;font:inherit}
+.virtual-actions .btn{font-size:12px}
+.virtual-hint{font-size:12px;color:#64798b;margin:8px 0 0}
+@media(max-width:460px){.virtual-actions{gap:5px}.virtual-actions .btn{padding:6px 8px}.virtual-actions input{width:95px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">H</span><div><strong>Xóm UI</strong><small>VIRTUAL GRID</small></div></div><div class="top-right"><span class="pill"><i></i> Local HTTP mock</span><a href="/demo/index.html">Demo chính</a><a href="/demo/grouped-virtual.html">Virtual nhóm</a></div></header>
+<main>
+ <section class="intro"><div><p class="eyebrow">SERVER PAGING · BOUNDED CACHE</p><h1>100.000 dòng, tải từng vùng</h1><p class="sub">Cuộn xa, nhảy đến một dòng, sắp xếp hoặc lọc từ server. Grid chỉ tải các trang cần xem, không tải toàn bộ 100.000 dòng vào trình duyệt.</p></div><span class="version">READ-ONLY</span></section>
+ <section class="metrics" aria-label="Chỉ số virtual Grid"><article><small>Dòng khớp bộ lọc</small><strong id="v-total">—</strong><span>Tổng từ server</span></article><article><small>Dòng đang lưu cache</small><strong id="v-cache">0</strong><span id="v-pages">0 trang</span></article><article><small>Vị trí đang xem</small><strong id="v-position">—</strong><span id="v-requests">0 yêu cầu đang tải</span></article></section>
+ <section class="panel grid-panel"><div class="panel-title"><div><h2>Đơn hàng giả lập</h2><p>Bấm tiêu đề để sắp xếp; nhập bộ lọc trực tiếp dưới tiêu đề hoặc tìm kiếm.</p></div><a class="btn secondary" href="/demo/index.html">Grid thường</a></div>
+ <div class="virtual-actions"><form id="jump-form"><label for="jump-row">Đến dòng số</label><input id="jump-row" type="number" min="1" max="100000" value="50001" required><button type="submit" class="btn primary">Đi tới</button></form><button type="button" class="btn" id="jump-first">Đầu</button><button type="button" class="btn" id="jump-mid">Giữa</button><button type="button" class="btn" id="jump-last">Cuối</button><button type="button" class="btn" id="sort-desc">Mã giảm dần</button><button type="button" class="btn" id="filter-city">Chỉ TP.HCM</button><button type="button" class="btn" id="reset-view">Đặt lại</button></div>
+ <div id="virtual-orders" aria-label="Bảng đơn hàng server 100.000 dòng"></div>
+ <p class="assist" id="virtual-status" role="status">Đang tải dữ liệu từ server…</p>
+ <p class="virtual-hint">Dữ liệu mẫu cố định; server kiểm tra offset/take, Grid giữ tối đa 6 trang cache và 2 yêu cầu virtual đồng thời. Trang Grid này chỉ đọc, không hỗ trợ chỉnh sửa và nhóm.</p></section>
+ <footer>Xóm UI · Mock HTTP cục bộ, không dùng dữ liệu thật · <a href="/demo/index.html">Về demo Grid thông thường</a> · <a href="/demo/grouped-virtual.html">Virtual nhóm + aggregate</a></footer>
+</main>
+<div id="boot-error" role="alert" hidden></div>
+<script src="/dist/jquery.min.js"></script><script src="/dist/hao-ui.min.js"></script>
+<script>
+(function(){
+ const $=window.jQuery,fmt=new Intl.NumberFormat('vi-VN');let grid;
+ function fail(e){const n=document.querySelector('#boot-error');n.hidden=false;n.textContent='Không mở được demo: '+(e.message||e)}
+ if(!$||!$.fn.haoGrid){fail(new Error('Chạy npm run build rồi npm run demo trước.'));return}
+ function update(g){
+   const s=g.virtualState();$('#v-total').text(s.total==null?'—':fmt.format(s.total));$('#v-cache').text(fmt.format(s.cachedRows||0));$('#v-pages').text((s.cachedPages||0)+' trang · giới hạn 6');$('#v-position').text(s.total>0?fmt.format(s.firstIndex+1):'—');$('#v-requests').text((s.inFlight||0)+' yêu cầu virtual đang tải');
+   $('#jump-row').attr('max',Math.max(1,s.total||1));
+   $('#virtual-status').text(s.error?'Lỗi: '+s.error:s.total==null?'Đang tải dữ liệu…':s.total===0?'Không có dòng khớp bộ lọc':'Trang virtual '+fmt.format(s.page)+' · '+(s.inFlight?'đang tải trang cần xem':'sẵn sàng'));
+ }
+ try{
+  window.HaoUI?.setCulture?.('vi-VN');
+  const model={id:'id',fields:{id:{type:'number',editable:false},customer:{type:'string'},branch:{type:'string'},status:{type:'string'},amount:{type:'number'},quantity:{type:'number'}}};
+  $('#virtual-orders').haoGrid({
+   dataSource:{serverPaging:true,serverSorting:true,serverFiltering:true,pageSize:100,transport:{read:{url:'/api/virtual-read',type:'POST',contentType:'application/json'},parameterMap:o=>JSON.stringify(o)},schema:{data:'data',total:'total',model}},
+   columns:[{field:'id',title:'Mã đơn',width:110,locked:true},{field:'customer',title:'Khách hàng',width:215},{field:'branch',title:'Chi nhánh',width:160,filterable:{multi:true,values:['TP. Hồ Chí Minh','Hà Nội','Đà Nẵng','Cần Thơ']}},{field:'status',title:'Trạng thái',width:145,filterable:{multi:true,values:['Mới','Đang xử lý','Hoàn thành','Đã hủy']}},{field:'amount',title:'Thành tiền',width:145,format:'{0:n0}'},{field:'quantity',title:'Số lượng',width:100}],
+   height:window.innerWidth<700?450:510,
+   scrollable:{virtual:{remote:true,rowHeight:36,overscan:8,cachePages:6,maxConcurrent:2,snapshotField:'revision'}},
+   sortable:{mode:'multiple'},filterable:{mode:'menu, row'},search:{fields:['customer','branch','status']},columnMenu:true,reorderable:true,resizable:true,
+   pageable:{refresh:true,pageSizes:[20,50,100,200],buttonCount:5,input:true},selectable:'multiple,row',persistSelection:true,navigatable:true,
+   toolbar:['search',{name:'csv',text:'CSV trang hiện tại'}],csv:{fileName:'virtual-orders.csv'},
+   messages:{loading:'Đang tải…',empty:'Không có dữ liệu',retry:'Thử lại',dismiss:'Đóng',search:'Tìm đơn hàng…',first:'Trang đầu',previous:'Trang trước',next:'Trang sau',last:'Trang cuối',page:'Trang',of:'/',items:'dòng',pageSize:'Số dòng/trang',Filter:'Lọc',apply:'Áp dụng',clear:'Xóa lọc',columns:'Cột hiển thị',sortAsc:'Tăng dần',sortDesc:'Giảm dần',unsort:'Bỏ sắp xếp',csv:'Xuất CSV'},
+   dataBound(e){update(e.sender)}
+  });
+  grid=$('#virtual-orders').data('haoGrid');
+  const jump=i=>{if(grid.scrollToIndex(i))update(grid);else $('#virtual-status').text('Vị trí chưa có hoặc vượt quá tổng dòng đang lọc.')};
+  $('#jump-form').on('submit',e=>{e.preventDefault();jump(Number($('#jump-row').val())-1)});
+  $('#jump-first').on('click',()=>jump(0));$('#jump-mid').on('click',()=>jump(Math.floor((grid.virtualState().total||0)/2)));$('#jump-last').on('click',()=>jump((grid.virtualState().total||0)-1));
+  $('#sort-desc').on('click',()=>grid.dataSource.query({page:1,pageSize:grid.dataSource.pageSize(),sort:[{field:'id',dir:'desc'}],filter:grid.dataSource.filter()}));
+  $('#filter-city').on('click',()=>grid.dataSource.filter({field:'branch',operator:'eq',value:'TP. Hồ Chí Minh'}));
+  $('#reset-view').on('click',()=>grid.dataSource.query({page:1,pageSize:100,sort:[],filter:{logic:'and',filters:[]}}));
+  window.haoVirtualDemo={get grid(){return grid}};update(grid);
+ }catch(e){fail(e)}
+})();
+</script>
+</body></html>
+

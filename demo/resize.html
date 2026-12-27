@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xóm UI · Co giãn như Excel</title>
+<link rel="stylesheet" href="../dist/hao-ui.css"><link rel="stylesheet" href="./demo.css">
+<style>
+  body{margin:0;background:#f4f7fa;color:#203244;font-family:system-ui,sans-serif}
+  main{max-width:1120px;padding:20px;margin:auto}
+  #resize-orders{width:100%;--hao-grid-accent:#126c65;--hao-grid-selected:#dff2ec;--hao-grid-hover:#edf8f5}
+  .resize-controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .resize-controls button{border:1px solid #ccd8e5;border-radius:8px;background:white;color:#24374a;padding:9px 12px;font:inherit;cursor:pointer}
+  #resize-info{min-height:24px;margin:10px 0;color:#637387;font-size:13px}
+  @media(max-width:600px){main{padding:10px}.resize-controls button{padding:8px;font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark">H</span><div><strong>Xóm UI</strong><small>GRID RESIZING</small></div></div><div class="top-right"><span class="pill"><i></i> Dữ liệu mẫu</span><a href="./index.html">Demo chính</a></div></header>
+<main>
+<h1>Co giãn Grid kiểu Excel</h1>
+<p>Kéo cạnh cột hoặc cạnh dưới hàng, bấm đúp để tự khớp nội dung. Chọn nhiều hàng rồi kéo một hàng để chỉnh đồng loạt. Cột mã cố định khi cuộn ngang.</p>
+<div class="resize-controls">
+<button id="fit-cols">Tự khớp cột</button><button id="fit-rows">Tự khớp hàng</button><button id="select-two">Chọn 2 hàng đầu</button>
+<button id="reset-heights">Bỏ chiều cao riêng</button><button id="restore">Lưu rồi khôi phục</button>
+</div>
+<div id="resize-orders"></div>
+<p id="resize-info" role="status" aria-live="polite">Kích thước sẽ được cập nhật tại đây.</p>
+</main>
+<script src="../dist/jquery.min.js"></script><script src="../dist/hao-ui.min.js"></script>
+<script>
+(() => {
+ const $=window.jQuery;window.HaoUI?.setCulture?.('vi-VN');
+ const values=['Nguyễn Minh Anh','Công ty vận tải Hoàng Gia Miền Tây','Trần Đức Huy','Hảo Nguyễn','Lê Hoàng Anh'];
+ const data=Array.from({length:48},(_,i)=>({id:1001+i,name:values[i%values.length],total:150000+(i+1)*13000,note:i%3===0?'Giao tại văn phòng, liên hệ trước khi giao hàng. Đóng gói cẩn thận.':'Đã xác nhận',branch:i%2?'Hà Nội':'TP.HCM'}));
+ const status=document.querySelector('#resize-info');
+ const opts={messages:{empty:'Không có dữ liệu',loading:'Đang tải…',first:'Trang đầu',previous:'Trang trước',next:'Trang sau',last:'Trang cuối',page:'Trang',of:'/',items:'dòng',Filter:'Lọc',clear:'Xóa lọc'},columns:[{field:'id',title:'Mã đơn',width:100,locked:true},{field:'name',title:'Khách hàng',width:220,minResizableWidth:100,maxResizableWidth:460},{field:'branch',title:'Chi nhánh',width:150},{field:'note',title:'Ghi chú',width:230},{field:'total',title:'Tổng',width:140,format:'{0:n0} đ'}],height:520,sortable:{mode:'multiple'},filterable:{mode:'row'},pageable:true,selectable:'multiple,row',navigatable:true,resizable:{columns:true,rows:true,minRowHeight:28,maxRowHeight:180},dataSource:{data,pageSize:12,schema:{model:{id:'id',fields:{id:{type:'number'},total:{type:'number'}}}}},columnResize(e){status.textContent=(e.column.title||e.column.field)+': '+Math.round(e.oldWidth)+' → '+Math.round(e.newWidth)+' px'},rowResize(e){status.textContent=e.rows.length+' hàng: '+Math.round(e.oldHeight)+' → '+Math.round(e.newHeight)+' px'}};
+ const node=$('#resize-orders');node.haoGrid(opts);const grid=()=>node.data('haoGrid');
+ $('#fit-cols').on('click',()=>grid().autoFitColumns());
+ $('#fit-rows').on('click',()=>grid().autoFitRows());
+ $('#select-two').on('click',()=>{grid().clearSelection();grid().select(grid().items().slice(0,2));});
+ $('#reset-heights').on('click',()=>{grid().resetRowHeight();status.textContent='Chiều cao tự nhiên đã được khôi phục.'});
+ $('#restore').on('click',()=>{const o=grid().getOptions();grid().destroy();node.haoGrid(o);status.textContent='Kích thước đã lưu được khôi phục qua getOptions().'});
+})();
+</script>
+</body>
+</html>

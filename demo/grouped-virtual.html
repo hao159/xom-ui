@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xóm UI · Báo cáo nhóm 100.000 đơn hàng</title>
+<link rel="stylesheet" href="/demo/demo.css">
+<link rel="stylesheet" href="/dist/hao-ui.css">
+<style>
+#grouped-orders{--hao-grid-accent:#126c65;--hao-grid-selected:#dff2ec;--hao-grid-hover:#edf8f5}
+.group-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.group-metrics article{min-width:0}
+.group-metrics strong{font-size:clamp(17px,2.15vw,27px);overflow-wrap:anywhere}
+.group-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.group-actions form{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.group-actions label{font-size:12px;color:#52697c;font-weight:650}
+.group-actions input{border:1px solid #cad8df;background:#fff;border-radius:7px;padding:8px 10px;min-height:38px;width:110px;font:inherit}
+.group-actions button:disabled{opacity:.5;cursor:not-allowed}
+.group-note{font-size:12px;color:#607488;margin:8px 0}
+.flow-legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.flow-legend span{font-size:11px;font-weight:650;border:1px solid #dce4eb;color:#50677a;border-radius:999px;padding:3px 9px;background:#f9fbfd}
+#group-status{overflow-wrap:anywhere}
+@media(max-width:680px){.group-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.group-actions{gap:5px}.group-actions input{width:92px}.group-actions .btn{padding:7px 8px;font-size:12px}.group-metrics strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">H</span><div><strong>Xóm UI</strong><small>SERVER REPORTING</small></div></div><div class="top-right"><span class="pill"><i></i> Local HTTP mock</span><a href="/demo/index.html">Demo chính</a><a href="/demo/remote-virtual.html">Virtual phẳng</a></div></header>
+<main>
+ <section class="intro"><div><p class="eyebrow">GROUPING · AGGREGATES · VIRTUAL SCROLL</p><h1>Thống kê đơn hàng theo chi nhánh</h1><p class="sub">100.000 đơn giả lập, nhóm theo chi nhánh và trạng thái. Mở nhóm, kéo cuộn hoặc nhảy xa để thấy server chỉ gửi vùng cần xem. Số tiền và tổng nhóm được tính trên <strong>toàn bộ dữ liệu khớp bộ lọc</strong>, không phải trang hiện tại.</p></div><span class="version">READ-ONLY</span></section>
+ <section class="metrics group-metrics" aria-label="Trạng thái báo cáo">
+  <article><small>Đơn hàng khớp lọc</small><strong id="g-records">—</strong><span>Bản ghi thực (dữ liệu mẫu)</span></article>
+  <article><small>Hàng logic hiển thị</small><strong id="g-total">—</strong><span id="g-expanded">0 nhóm đang mở</span></article>
+  <article><small>Giá trị đơn mẫu</small><strong id="g-sum">—</strong><span>VND mẫu · không phải doanh thu thật</span></article>
+  <article><small>Hàng đang cache</small><strong id="g-cache">0</strong><span id="g-pages">0 trang · tối đa 6</span></article>
+ </section>
+ <section class="panel grid-panel"><div class="panel-title"><div><h2>Báo cáo chi tiết</h2><p>Bấm ▸ để mở nhóm. Dùng bộ lọc và tiêu đề cột như Grid thường.</p></div><a class="btn secondary" href="/demo/remote-virtual.html">Virtual phẳng</a></div>
+ <div class="flow-legend" aria-label="Loại hàng"><span>▸ Nhóm thu gọn</span><span>▾ Nhóm đã mở</span><span>Đơn hàng</span><span>Cộng nhóm / tổng toàn báo cáo</span></div>
+ <div class="group-actions">
+  <button type="button" class="btn primary" id="expand-all">Mở 2 cấp mẫu · 100.000 đơn</button>
+  <button type="button" class="btn" id="collapse-all">Thu gọn các nhóm</button>
+  <button type="button" class="btn" id="filter-city">Chỉ TP.HCM</button>
+  <button type="button" class="btn" id="sort-desc">Mã giảm dần</button>
+  <button type="button" class="btn" id="reset-view">Bỏ lọc / đặt lại</button>
+  <form id="jump-form"><label for="jump-row">Đến hàng logic</label><input id="jump-row" type="number" min="1" max="1" value="1" required><button type="submit" class="btn">Đi tới</button></form>
+  <button type="button" class="btn" id="jump-mid">Giữa</button><button type="button" class="btn" id="jump-last">Cuối</button>
+ </div>
+ <div id="grouped-orders" aria-label="Báo cáo nhóm đơn hàng 100.000 mẫu"></div>
+ <p id="group-status" class="assist" role="status">Đang mở báo cáo…</p>
+ <p class="group-note">Hàng logic bao gồm tiêu đề nhóm, bản ghi đang hiển thị và dòng tổng nhóm; khi thu gọn sẽ không tải con. Nút “Mở 2 cấp mẫu” bỏ lọc hiện tại và khôi phục nhóm Chi nhánh → Trạng thái của dataset mẫu. Endpoint logical-rows riêng của Xóm UI; không phải native Kendo groupPaging.</p>
+ </section>
+ <footer>Xóm UI · Báo cáo giả lập cục bộ · <a href="/demo/index.html">Grid thường</a> · <a href="/demo/remote-virtual.html">Virtual phẳng</a></footer>
+</main>
+<div id="boot-error" role="alert" hidden></div>
+<script src="/dist/jquery.min.js"></script><script src="/dist/hao-ui.min.js"></script>
+<script>
+(function(){
+ const $=window.jQuery,fmt=new Intl.NumberFormat('vi-VN');let grid,working=false;
+ const branches=['Cần Thơ','Đà Nẵng','Hà Nội','TP. Hồ Chí Minh'],statuses=['Mới','Đang xử lý','Hoàn thành','Đã hủy'];
+ const aggregate=[{field:'amount',aggregate:'sum'},{field:'quantity',aggregate:'sum'},{field:'id',aggregate:'count'}];
+ const groups=()=>['branch','status'].map(field=>({field,dir:'asc',aggregates:aggregate.map(x=>({...x}))}));
+ const n=v=>Number.isFinite(v)?fmt.format(v):'—';
+ function fail(e){const node=document.querySelector('#boot-error');node.hidden=false;node.textContent='Không mở được demo: '+(e.message||e)}
+ if(!$||!$.fn.haoGrid){fail(new Error('Chạy npm run build rồi npm run demo trước.'));return}
+ function update(g){
+   const s=g.virtualState(),a=g.virtualAggregates();
+   $('#g-records').text(n(s.recordTotal));$('#g-total').text(n(s.total));$('#g-sum').text(n(a?.amount?.sum));
+   $('#g-expanded').text((s.expandedGroups||0)+' nhóm đang mở');$('#g-cache').text(n(s.cachedRows||0));
+   $('#g-pages').text((s.cachedPages||0)+' trang, '+n(s.cachedRecords||0)+' bản ghi · tối đa 6 trang');
+   $('#jump-row').attr('max',Math.max(1,s.total||1));
+   if(s.total!=null&&Number($('#jump-row').val())>Math.max(1,s.total))$('#jump-row').val(Math.max(1,s.total));
+   $('#group-status').text(s.error?'Lỗi: '+s.error:s.total==null?'Đang tải snapshot từ server…':s.total===0?'Không có đơn hàng khớp bộ lọc.':'Hàng '+n(s.firstIndex+1)+' / '+n(s.total)+' · '+s.inFlight+' yêu cầu virtual đang tải');
+ }
+ const model={id:'id',fields:{id:{type:'number',editable:false},customer:{type:'string'},branch:{type:'string'},status:{type:'string'},amount:{type:'number'},quantity:{type:'number'}}};
+ try{
+   window.HaoUI?.setCulture?.('vi-VN');
+   $('#grouped-orders').haoGrid({
+     dataSource:{serverPaging:true,serverSorting:true,serverFiltering:true,serverGrouping:true,serverAggregates:true,pageSize:100,
+       group:groups(),aggregate,transport:{read:{url:'/api/grouped-report',type:'POST',contentType:'application/json'},parameterMap:o=>JSON.stringify(o)},
+       schema:{data:'data',groups:'groups',total:'total',aggregates:'aggregates',model}},
+     groupable:true,
+     columns:[
+       {field:'branch',title:'Chi nhánh',width:245,filterable:{multi:true,values:branches},groupFooterTemplate:()=> 'Cộng nhóm',footerTemplate:()=> 'TỔNG BÁO CÁO'},
+       {field:'status',title:'Trạng thái',width:160,filterable:{multi:true,values:statuses}},
+       {field:'id',title:'Mã đơn',width:100,groupable:false,groupHeaderColumnTemplate:d=>n(d.aggregates.id?.count)+' đơn'},
+       {field:'customer',title:'Khách hàng',width:195,groupable:false},
+       {field:'amount',title:'Thành tiền (đ)',width:175,groupable:false,format:'{0:n0}',aggregates:['sum'],groupHeaderColumnTemplate:d=>n(d.aggregates.amount?.sum),groupFooterTemplate:d=>n(d.sum),footerTemplate:d=>n(d.sum)},
+       {field:'quantity',title:'SL',width:96,groupable:false,aggregates:['sum'],groupFooterTemplate:d=>n(d.sum),footerTemplate:d=>n(d.sum)}],
+     height:window.innerWidth<700?505:535,
+     scrollable:{virtual:{remote:true,grouped:true,groupedRead:'/api/grouped-logical',rowHeight:36,overscan:8,cachePages:6,maxConcurrent:2}},
+     sortable:{mode:'multiple'},filterable:{mode:'menu, row'},search:{fields:['customer','branch','status']},columnMenu:true,reorderable:true,resizable:true,
+     pageable:{refresh:true,pageSizes:[20,50,100,200],buttonCount:5,input:true},selectable:'multiple,row',persistSelection:true,navigatable:true,
+     toolbar:['search',{name:'csv',text:'CSV bản ghi trong trang'}],csv:{fileName:'grouped-demo-page.csv'},
+     messages:{loading:'Đang tải…',empty:'Không có dữ liệu',retry:'Thử lại',dismiss:'Đóng',search:'Tìm đơn hàng…',
+       first:'Trang đầu',previous:'Trang trước',next:'Trang sau',last:'Trang cuối',page:'Trang',of:'/',items:'dòng',
+       logicalRows:'hàng logic',records:'đơn hàng',pageSize:'Hàng/trang',Filter:'Lọc',apply:'Áp dụng',clear:'Xóa lọc',
+       columns:'Cột hiển thị',sortAsc:'Tăng dần',sortDesc:'Giảm dần',unsort:'Bỏ sắp xếp',csv:'Xuất CSV',
+       group:'Nhóm theo',groupHint:'Kéo tiêu đề cột vào đây để nhóm',ungroup:'Bỏ nhóm',expand:'Mở',collapse:'Thu gọn'},
+     dataBound(e){update(e.sender)}
+   });
+   grid=$('#grouped-orders').data('haoGrid');window.haoGroupedDemo={get grid(){return grid}};
+   const jump=i=>{if(grid.scrollToIndex(i))update(grid);else $('#group-status').text('Vị trí chưa có hoặc vượt quá tổng hàng logic.')};
+   $('#jump-form').on('submit',e=>{e.preventDefault();jump(Number($('#jump-row').val())-1)});
+   $('#jump-mid').on('click',()=>jump(Math.floor((grid.virtualState().total||0)/2)));
+   $('#jump-last').on('click',()=>jump((grid.virtualState().total||0)-1));
+   $('#filter-city').on('click',()=>grid.dataSource.filter({field:'branch',operator:'eq',value:'TP. Hồ Chí Minh'}));
+   $('#sort-desc').on('click',()=>grid.dataSource.sort({field:'id',dir:'desc'}));
+   async function ready(){
+     for(let i=0;i<300;i++){const s=grid.virtualState();if(s.error)throw Error(s.error);if(s.total!=null&&s.inFlight===0)return;await new Promise(r=>setTimeout(r,30))}
+     throw Error('Chờ server quá lâu.');
+   }
+   function restore(paths){
+     const opts=grid.getOptions(),queryKey=opts.gridState?.virtualExpansion?.queryKey;
+     if(!queryKey)throw Error('Chưa có trạng thái báo cáo.');
+     grid.setOptions({...opts,autoBind:true,gridState:{...opts.gridState,virtualIndex:0,virtualExpansion:{queryKey,paths}}});
+   }
+   async function action(fn){
+     if(working)return;working=true;$('.group-actions button').prop('disabled',true);
+     try{await fn()}catch(e){$('#group-status').text('Lỗi: '+e.message)}
+     finally{working=false;$('.group-actions button').prop('disabled',false)}
+   }
+   function initialQuery(){return Promise.resolve(grid.dataSource.query({page:1,pageSize:100,sort:[],filter:{logic:'and',filters:[]},group:groups(),aggregate}))}
+   $('#collapse-all').on('click',()=>action(async()=>{await ready();restore([]);await ready()}));
+   $('#reset-view').on('click',()=>action(async()=>{await initialQuery();await ready();restore([]);await ready()}));
+   $('#expand-all').on('click',()=>action(async()=>{
+     await initialQuery();await ready();
+     const paths=branches.flatMap(branch=>[[{field:'branch',value:branch}],...statuses.map(status=>[{field:'branch',value:branch},{field:'status',value:status}])]);
+     restore(paths);await ready();
+   }));
+   update(grid);
+ }catch(e){fail(e)}
+})();
+</script>
+</body></html>

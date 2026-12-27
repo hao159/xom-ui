@@ -1,0 +1,336 @@
+/* Hao Grid: independently styled, scoped design tokens and a native table.
+   Applications may override --hao-grid-* on their grid or a theme ancestor. */
+.hao-grid{
+  --hao-grid-bg:#fff;--hao-grid-text:#182534;--hao-grid-muted:#627185;
+  --hao-grid-border:#dce3eb;--hao-grid-head:#f3f6fa;--hao-grid-subtle:#f8fafd;
+  --hao-grid-hover:#edf4fc;--hao-grid-selected:#e0edff;--hao-grid-accent:#245cc9;
+  --hao-grid-danger:#b22e3e;--hao-grid-danger-bg:#fff0f2;
+  --hao-grid-radius:8px;--hao-grid-font:inherit;--hao-row-height:36px;
+  display:flex;flex-direction:column;min-width:0;min-height:0;max-width:100%;box-sizing:border-box;isolation:isolate;
+  border:1px solid var(--hao-grid-border);border-radius:var(--hao-grid-radius);background:var(--hao-grid-bg);color:var(--hao-grid-text);
+  font:var(--hao-grid-font);font-size:14px;line-height:1.4;
+}
+.hao-grid *,.hao-grid-popover *{box-sizing:border-box}
+.hao-grid [hidden],.hao-grid-popover [hidden]{display:none!important}
+.hao-grid button,.hao-grid input,.hao-grid select,.hao-grid textarea,.hao-grid-popover button,.hao-grid-popover input,.hao-grid-popover select{font:inherit;color:inherit}
+.hao-grid-toolbar,.hao-grid-groupbar,.hao-grid-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;padding:9px 12px;flex:0 0 auto}
+.hao-grid-toolbar{border-bottom:1px solid var(--hao-grid-border);background:var(--hao-grid-subtle)}
+.hao-grid-toolbar-custom{display:inline-flex;align-items:center;gap:6px}
+.hao-grid-groupbar{border-bottom:1px dashed var(--hao-grid-border);min-height:44px;background:var(--hao-grid-bg)}
+.hao-grid-group-hint{color:var(--hao-grid-muted);font-size:13px}
+.hao-grid-group-chip{display:inline-flex;align-items:center;border-radius:6px;background:var(--hao-grid-selected);border:1px solid var(--hao-grid-border)}
+.hao-grid-group-chip .hao-grid-btn{background:transparent;padding:4px 8px;border:none;min-height:30px}
+.hao-grid-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  border:1px solid var(--hao-grid-border,#dce3eb);border-radius:6px;background:var(--hao-grid-bg,#fff);
+  color:var(--hao-grid-text,#182534);cursor:pointer;font-size:13px;font-weight:500;
+  padding:5px 10px;min-height:32px;line-height:1.3;text-decoration:none;touch-action:manipulation;
+}
+.hao-grid-btn:hover:not(:disabled){background:var(--hao-grid-hover,#edf4fc);border-color:var(--hao-grid-accent,#245cc9)}
+.hao-grid-btn:disabled{cursor:default;opacity:.48}
+.hao-grid :focus-visible,.hao-grid-popover :focus-visible{outline:2px solid var(--hao-grid-accent,#245cc9);outline-offset:1px}
+.hao-grid-primary{background:var(--hao-grid-accent,#245cc9);color:#fff!important;border-color:var(--hao-grid-accent,#245cc9)}
+.hao-grid-primary:hover:not(:disabled){background:color-mix(in srgb,var(--hao-grid-accent,#245cc9),black 12%);color:#fff}
+.hao-grid-danger{color:var(--hao-grid-danger,#b22e3e)!important}
+.hao-grid-danger:hover:not(:disabled){background:var(--hao-grid-danger-bg,#fff0f2);border-color:var(--hao-grid-danger,#b22e3e)}
+.hao-grid-input{
+  width:100%;max-width:100%;min-width:0;min-height:32px;padding:5px 8px;background:var(--hao-grid-bg,#fff);
+  border:1px solid var(--hao-grid-border,#dce3eb);border-radius:5px;color:var(--hao-grid-text,#182534);
+}
+.hao-grid-input::placeholder{color:var(--hao-grid-muted,#627185)}
+.hao-grid-check{width:16px;height:16px;accent-color:var(--hao-grid-accent,#245cc9);vertical-align:middle;cursor:pointer}
+.hao-grid-search{margin-inline-start:auto;width:min(260px,100%);min-width:130px}
+.hao-grid-status{padding:6px 12px;background:var(--hao-grid-subtle);color:var(--hao-grid-muted);font-size:13px;border-bottom:1px solid var(--hao-grid-border)}
+.hao-grid-status .hao-grid-btn{margin-inline-start:8px;min-height:26px}
+.hao-grid-status.hao-grid-error{color:var(--hao-grid-danger);background:var(--hao-grid-danger-bg)}
+.hao-grid-content{position:relative;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-gutter:stable}
+.hao-grid-content.hao-grid-scroll-off{overflow:visible}
+.hao-grid-table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;color:inherit;font:inherit}
+.hao-grid-table thead{position:sticky;top:0;z-index:5;background:var(--hao-grid-head)}
+.hao-grid-table th,.hao-grid-table td{box-sizing:border-box;border:0;border-bottom:1px solid var(--hao-grid-border);border-inline-end:1px solid var(--hao-grid-border);padding:8px 10px;vertical-align:middle;text-align:start;min-width:0;overflow-wrap:anywhere}
+.hao-grid-table tr>*:last-child{border-inline-end:none}
+.hao-grid-table th{font-weight:650;color:var(--hao-grid-text);background:var(--hao-grid-head);position:relative}
+.hao-grid-table .hao-grid-header-cell{padding:0}
+.hao-grid-header-inner{display:flex;align-items:center;gap:2px;min-height:38px;padding:0 6px;min-width:0}
+.hao-grid-heading{display:block;flex:1;min-width:0;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 4px;font-weight:650;border:0;background:transparent;border-radius:0}
+.hao-grid-heading.hao-grid-btn{justify-content:start;min-height:36px}
+.hao-grid-sort-indicator{font-weight:700;color:var(--hao-grid-accent);padding-inline-start:4px}
+.hao-grid-sort-order{color:var(--hao-grid-muted);padding-inline-start:2px}
+.hao-grid-menu-button{min-width:28px;min-height:28px;padding:2px 6px;background:transparent;border-color:transparent;font-size:18px;font-weight:700}
+.hao-grid-filter-active{color:var(--hao-grid-accent);background:var(--hao-grid-selected);border-color:var(--hao-grid-accent)}
+.hao-grid-resize{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;z-index:2}
+.hao-grid-resize:hover,.hao-grid-resize:focus-visible{background:var(--hao-grid-accent);opacity:.6}
+.hao-grid-group-heading{text-align:center!important;font-size:13px;font-weight:650}
+.hao-grid-filter-row td{background:var(--hao-grid-subtle);padding:5px 6px}
+.hao-grid-filter-row-input{display:flex;align-items:center;gap:3px}
+.hao-grid-filter-row-input .hao-grid-btn{padding:3px 5px;min-width:24px;min-height:30px}
+.hao-grid-filter-cell input{font-size:12px}
+.hao-grid-data-row td{background:var(--hao-grid-bg)}
+.hao-grid-alt-row td{background:var(--hao-grid-subtle)}
+.hao-grid-data-row:hover td{background:var(--hao-grid-hover)}
+.hao-grid-data-row.hao-grid-selected-row td,.hao-grid-data-row td.hao-grid-selected-cell{background:var(--hao-grid-selected)}
+.hao-grid-data-row td.hao-grid-current{outline:2px solid var(--hao-grid-accent);outline-offset:-2px}
+.hao-grid-dirty-row td:first-child{box-shadow:inset 3px 0 0 #db9f25}
+.hao-grid-table .hao-grid-locked{position:sticky;z-index:3;box-shadow:1px 0 0 var(--hao-grid-border)}
+.hao-grid-table thead .hao-grid-locked{z-index:6}
+.hao-grid-detail-col,.hao-grid-detail-cell{width:44px;text-align:center!important;padding:3px!important;font-size:0}
+.hao-grid-detail-cell button{min-width:30px;padding:3px 6px;font-size:14px}
+.hao-grid-detail-content{background:var(--hao-grid-subtle);padding:12px 16px!important}
+.hao-grid-group-row td{background:var(--hao-grid-head);font-weight:650;padding:6px 10px}
+.hao-grid-group-title{display:flex;align-items:center;gap:7px}
+.hao-grid-group-title .hao-grid-btn{min-width:26px;min-height:26px;padding:2px 5px}
+.hao-grid-group-footer td,.hao-grid-footer-row td{background:var(--hao-grid-head);font-weight:650;color:var(--hao-grid-muted)}
+.hao-grid-footer-row td{border-top:1px solid var(--hao-grid-border);border-bottom:none}
+.hao-grid-empty td{text-align:center;padding:30px 12px;color:var(--hao-grid-muted)}
+.hao-grid-virtual .hao-grid-data-row{height:var(--hao-row-height)}
+.hao-grid-virtual .hao-grid-data-row td{height:var(--hao-row-height);max-height:var(--hao-row-height);padding-block:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hao-grid-spacer td{padding:0!important;border:0!important}
+.hao-grid-dragging{opacity:.5}
+.hao-grid-drop-target{box-shadow:inset 0 0 0 2px var(--hao-grid-accent)}
+.hao-grid-commands,.hao-grid-edit-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.hao-grid-commands .hao-grid-btn{padding:4px 7px;min-height:28px;font-size:12px}
+.hao-grid-editing-row td,.hao-grid-editing-cell{background:#fff9e9!important}
+.hao-grid-validation{color:var(--hao-grid-danger);font-size:12px;line-height:1.2;margin-top:3px}
+.hao-grid [aria-invalid=true]{border-color:var(--hao-grid-danger)}
+.hao-grid-pager{border-top:1px solid var(--hao-grid-border);background:var(--hao-grid-subtle);border-radius:0 0 var(--hao-grid-radius) var(--hao-grid-radius);gap:6px}
+.hao-grid-page-buttons{display:flex;gap:3px;align-items:center}
+.hao-grid-page-buttons .hao-grid-btn{min-width:30px;padding:4px 8px}
+.hao-grid-page-active,.hao-grid-page-active:disabled{background:var(--hao-grid-accent);border-color:var(--hao-grid-accent);color:white!important;opacity:1}
+.hao-grid-page-info{color:var(--hao-grid-muted);font-size:12px;margin-inline-start:auto;white-space:nowrap}
+.hao-grid-page-size,.hao-grid-page-input{display:flex;align-items:center;gap:6px;color:var(--hao-grid-muted);font-size:12px;white-space:nowrap}
+.hao-grid-page-size select,.hao-grid-page-input input{width:auto;min-width:54px;max-width:92px}
+.hao-grid-popover{
+  --hao-grid-bg:#fff;--hao-grid-text:#182534;--hao-grid-muted:#627185;--hao-grid-border:#dce3eb;--hao-grid-hover:#edf4fc;--hao-grid-accent:#245cc9;
+  position:fixed;z-index:10050;width:min(278px,calc(100vw - 12px));max-height:calc(100dvh - 12px);overflow:auto;padding:10px;
+  border:1px solid var(--hao-grid-border);border-radius:8px;background:var(--hao-grid-bg);color:var(--hao-grid-text);box-shadow:0 10px 32px #10263b30;font:14px/1.4 system-ui,sans-serif;
+}
+.hao-grid-popover-title{font-weight:700;padding:3px 0 8px;border-bottom:1px solid var(--hao-grid-border);margin-bottom:6px;overflow-wrap:anywhere}
+.hao-grid-popover>button,.hao-grid-menu-section button{display:flex;width:100%;justify-content:start;margin-block:3px}
+.hao-grid-menu-section{margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--hao-grid-border)}
+.hao-grid-menu-columns{border:1px solid var(--hao-grid-border);max-height:160px;overflow:auto;border-radius:5px;padding:7px 8px;margin:6px 0;min-width:0}
+.hao-grid-option{display:flex;align-items:center;gap:6px;min-height:24px;overflow-wrap:anywhere}
+.hao-grid-filter-form{display:grid;gap:6px}
+.hao-grid-filter-condition{display:grid;gap:5px}
+.hao-grid-filter-actions{display:flex;justify-content:flex-end;gap:5px;margin-top:4px}
+.hao-grid-editor-dialog{border:1px solid var(--hao-grid-border);border-radius:12px;padding:0;width:min(520px,calc(100vw - 24px));max-height:90vh;overflow:auto;background:var(--hao-grid-bg);color:var(--hao-grid-text);box-shadow:0 20px 60px #10263b55}
+.hao-grid-editor-dialog::backdrop{background:#10263b66}
+.hao-grid-editor-fallback{position:fixed;z-index:10051;inset:10vh auto auto 50%;transform:translateX(-50%)}
+.hao-grid-editor-panel{padding:18px}
+.hao-grid-editor-title{margin:0 0 16px;font-size:19px;font-weight:650}
+.hao-grid-editor-fields{display:grid;gap:11px}
+.hao-grid-editor-field{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:10px;align-items:center}
+.hao-grid-editor-label{font-weight:550;color:var(--hao-grid-muted);overflow-wrap:anywhere}
+.hao-grid-editor-control{min-width:0}
+.hao-grid-popup-footer{display:flex;justify-content:flex-end;margin-top:18px;border-top:1px solid var(--hao-grid-border);padding-top:12px}
+.hao-grid-compact{font-size:12px}
+.hao-grid-compact .hao-grid-table td{padding:5px 8px}
+.hao-grid-compact .hao-grid-header-inner{min-height:32px}
+@media(max-width:600px){
+  .hao-grid-toolbar,.hao-grid-groupbar,.hao-grid-pager{padding:7px;gap:5px}
+  .hao-grid-search{margin:0;flex:1 1 100%;width:100%}
+  .hao-grid-page-info{margin-inline-start:0}
+  .hao-grid-editor-field{grid-template-columns:1fr;gap:4px}
+  .hao-grid-editor-panel{padding:12px}
+  .hao-grid-btn,.hao-grid-input{min-height:36px}
+  .hao-grid-page-buttons .hao-grid-btn{min-width:31px;padding:4px 5px}
+}
+@media(pointer:coarse){.hao-grid-menu-button,.hao-grid-detail-cell button{min-height:36px;min-width:36px}.hao-grid-resize{width:14px}}
+
+/* Compact, searchable distinct-value menu. */
+.hao-grid-row-operator{width:46px;flex:0 0 46px;padding:4px 2px;font-size:11px}
+.hao-grid-multi-values{min-height:44px;max-height:270px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--hao-grid-border,#dce3eb);border-radius:5px;padding:4px}
+.hao-grid-multi-option{display:flex;align-items:center;gap:8px;padding:5px 6px;min-height:30px;border-radius:4px;overflow-wrap:anywhere;cursor:pointer;color:var(--hao-grid-text,#182534)}
+.hao-grid-multi-option:hover{background:var(--hao-grid-hover,#edf4fc)}
+.hao-grid-multi-option input{flex:0 0 auto}
+.hao-grid-multi-all{border-bottom:1px solid var(--hao-grid-border,#dce3eb);font-weight:600}
+.hao-grid-multi-note{font-size:12px;color:var(--hao-grid-muted,#627185);margin:0 0 4px;padding:3px 4px}
+
+/* Remote virtual rows retain a stable slot size; unloaded rows are not selectable. */
+.hao-grid-remote-virtual .hao-grid-placeholder,
+.hao-grid-remote-virtual .hao-grid-placeholder-cell{
+  height:var(--hao-row-height);max-height:var(--hao-row-height);
+}
+.hao-grid-remote-virtual .hao-grid-placeholder-cell{
+  padding-block:4px;white-space:nowrap;color:var(--hao-grid-muted);overflow:hidden;
+  background:linear-gradient(90deg,var(--hao-grid-subtle),var(--hao-grid-bg));
+  font-size:12px;pointer-events:none;
+}
+.hao-grid-remote-virtual .hao-grid-data-row .hao-grid-cell{
+  height:var(--hao-row-height);max-height:var(--hao-row-height);
+  box-sizing:border-box;padding-block:0;
+}
+.hao-grid-remote-cell-content{
+  box-sizing:border-box;block-size:calc(var(--hao-row-height) - 1px);max-block-size:calc(var(--hao-row-height) - 1px);
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:calc(var(--hao-row-height) - 1px);
+}
+
+/* A server-grouped virtual slot is the same height for records, group
+   headings and subtotals. The aggregate footer stays in view. */
+.hao-grid-grouped-virtual .hao-grid-group-row,
+.hao-grid-grouped-virtual .hao-grid-group-footer,
+.hao-grid-grouped-virtual .hao-grid-footer-row,
+.hao-grid-grouped-virtual .hao-grid-group-row td,
+.hao-grid-grouped-virtual .hao-grid-group-footer td,
+.hao-grid-grouped-virtual .hao-grid-footer-row td {
+  height:var(--hao-row-height);max-height:var(--hao-row-height);padding-block:0;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.hao-grid-grouped-virtual .hao-grid-group-title .hao-grid-btn {
+  min-height:0;height:calc(var(--hao-row-height) - 5px);max-height:calc(var(--hao-row-height) - 5px);min-width:26px;flex:0 0 auto;padding-block:0;
+}
+.hao-grid-grouped-virtual .hao-grid-group-title .hao-grid-group-label {
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hao-grid-grouped-virtual tfoot {position:sticky;bottom:0;z-index:4;background:var(--hao-grid-head)}
+/* Spreadsheet-style resize handles. The table retains exact pixel column widths
+   after a deliberate resize; row sizes are opt-in and never applied to virtual slots. */
+.hao-grid-resize{right:auto;inset-inline-end:0;}
+.hao-grid-row-resize-cell{position:relative;}
+.hao-grid-row-resize{
+  position:absolute;inset-inline:0;bottom:0;height:7px;cursor:row-resize;touch-action:none;z-index:2;
+}
+.hao-grid-row-resize:hover,.hao-grid-row-resize:focus-visible{
+  background:var(--hao-grid-accent,#245cc9);opacity:.65;
+}
+.hao-grid-row-content{display:contents;}
+.hao-grid-row-sized:not(.hao-grid-editing-row){height:var(--hao-grid-row-size);}
+.hao-grid-table .hao-grid-row-sized:not(.hao-grid-editing-row)>.hao-grid-row-resize-cell{
+  padding-block:0!important;
+  height:var(--hao-grid-row-size);
+}
+.hao-grid-row-sized:not(.hao-grid-editing-row)>.hao-grid-row-resize-cell>.hao-grid-row-content{
+  display:block;box-sizing:border-box;block-size:calc(var(--hao-grid-row-size) - 1px);
+  min-block-size:0;max-block-size:calc(var(--hao-grid-row-size) - 1px);
+  padding-block:8px;overflow:hidden;
+}
+/* Density remains compatible with the compact Grid; a manually sized row stays clipped to its target. */
+.hao-grid-compact .hao-grid-row-sized:not(.hao-grid-editing-row)>.hao-grid-row-resize-cell>.hao-grid-row-content{padding-block:5px;}
+.hao-grid-row-sized:not(.hao-grid-editing-row)>.hao-grid-detail-cell>.hao-grid-row-content{padding-block:3px;}
+.hao-grid-editing-row .hao-grid-row-resize{display:none;}
+.hao-grid-resizing{user-select:none;}
+.hao-grid-resizing-column,.hao-grid-resizing-column *{cursor:col-resize!important;}
+.hao-grid-resizing-row,.hao-grid-resizing-row *{cursor:row-resize!important;}
+@media(pointer:coarse){.hao-grid-row-resize{height:12px;}}
+.hao-grid-size-indicator{
+  position:fixed;z-index:20;pointer-events:none;white-space:nowrap;
+  border-radius:5px;background:var(--hao-grid-text,#182534);color:var(--hao-grid-bg,#fff);
+  padding:3px 7px;font-size:12px;font-weight:600;box-shadow:0 3px 10px #0002;
+}
+/* Core filter widgets live inside our own header/menu; popup lists remain
+   portaled so sticky/overflow grid containers never clip their options. */
+.hao-grid-filter-widget{min-width:0;max-width:100%;width:100%}
+.hao-grid-filter-row-input .hao-grid-filter-widget{flex:1 1 auto;min-width:0;width:0}
+.hao-grid-filter-row-input .hao-grid-filter-widget .k-input-inner{min-width:0}
+.hao-grid-filter-menu-list{z-index:10060!important}
+
+/* Original SVG controls. Keep the real semantic controls as event/focus
+   targets; artwork inherits the surrounding theme and never captures input. */
+.hao-icon{display:inline-block;flex:none;vertical-align:-.14em}
+.hao-icon:dir(rtl)[data-hao-directional=true]{transform:scaleX(-1)}
+:is(.hao-grid,.hao-grid-popover) .hao-grid-btn>.hao-icon{width:16px;height:16px;pointer-events:none}
+.hao-grid .hao-grid-heading{display:flex;align-items:center;gap:4px}
+.hao-grid-heading-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hao-grid .hao-grid-heading>.hao-grid-sort-indicator{width:14px;height:14px;flex:none;padding:0;color:var(--hao-grid-accent)}
+.hao-grid-sort-order{flex:none}
+.hao-grid-group-hint{display:inline-flex;align-items:center;gap:6px}
+.hao-grid-search-field{position:relative;display:block}
+.hao-grid-search-field>.hao-grid-search-icon{
+  position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);
+  color:var(--hao-grid-muted,#627185);pointer-events:none
+}
+.hao-grid-search-field>.hao-grid-input{padding-inline-start:33px}
+.hao-grid .hao-grid-status-icon{margin-inline-end:6px;vertical-align:-.17em}
+.hao-grid-spinner{animation:hao-grid-icon-spin .9s linear infinite}
+@keyframes hao-grid-icon-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.hao-grid-spinner{animation:none}}
+.hao-grid-menu-columns legend>.hao-icon{margin-inline-end:5px}
+.hao-grid .hao-grid-commands .hao-grid-btn>.hao-icon{width:14px;height:14px}
+.hao-grid .hao-grid-btn.hao-grid-icon-only{padding-inline:6px}
+@media(pointer:coarse){
+  .hao-grid .hao-grid-toolbar .hao-grid-icon-only,.hao-grid .hao-grid-pager .hao-grid-icon-only{min-width:40px;min-height:40px}
+}
+/* Native checkboxes retain their semantics, keyboard and indeterminate value.
+   The two fixed local SVG masks only replace the browser's artwork. */
+@supports (mask-image:linear-gradient(#fff,#fff)){
+  :is(.hao-grid,.hao-grid-popover) input.hao-grid-check{
+    appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;
+    inline-size:17px;block-size:17px;flex:0 0 auto;margin:2px;box-sizing:border-box;
+    border:1px solid var(--hao-ui-control-border,var(--hao-grid-muted,#627185));border-radius:4px;background:var(--hao-grid-bg,#fff)
+  }
+  :is(.hao-grid,.hao-grid-popover) input.hao-grid-check:is(:checked,:indeterminate){
+    border-color:var(--hao-ui-accent,var(--hao-grid-accent,#245cc9));background:var(--hao-ui-accent,var(--hao-grid-accent,#245cc9))
+  }
+  :is(.hao-grid,.hao-grid-popover) input.hao-grid-check:is(:checked,:indeterminate)::before{
+    content:'';display:block;inline-size:13px;block-size:13px;
+    background:var(--hao-ui-on-accent,#fff);mask-position:center;mask-size:contain;mask-repeat:no-repeat
+  }
+  :is(.hao-grid,.hao-grid-popover) input.hao-grid-check:checked::before{
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m4.8 12.4 4.5 4.5 10-10' fill='none' stroke='black' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+  }
+  :is(.hao-grid,.hao-grid-popover) input.hao-grid-check:indeterminate::before{
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14' stroke='black' stroke-width='2.7' stroke-linecap='round'/%3E%3C/svg%3E")
+  }
+  :is(.hao-grid,.hao-grid-popover) input.hao-grid-check:disabled{opacity:.5;cursor:default}
+  html[data-hao-native-checkboxes=true] :is(.hao-grid,.hao-grid-popover) input.hao-grid-check{
+    appearance:auto;-webkit-appearance:auto;display:inline-block
+  }
+  html[data-hao-native-checkboxes=true] :is(.hao-grid,.hao-grid-popover) input.hao-grid-check::before{display:none!important}
+  @media(forced-colors:active){
+    :is(.hao-grid,.hao-grid-popover) input.hao-grid-check{
+      appearance:auto;-webkit-appearance:auto;display:inline-block
+    }
+    :is(.hao-grid,.hao-grid-popover) input.hao-grid-check::before{display:none!important}
+  }
+}
+/* Reusable state cards. SVG geometry is original and embedded in the renderer.
+   Colors inherit opted-in Hao tokens or the Grid's scoped palette. */
+.hao-empty-state{
+  --hao-empty-text:var(--hao-ui-text,var(--hao-grid-text,#172737));
+  --hao-empty-muted:var(--hao-ui-muted,var(--hao-grid-muted,#56677a));
+  --hao-empty-accent:var(--hao-ui-accent-text,var(--hao-grid-accent,#245cc9));
+  --hao-empty-tint:var(--hao-ui-selected,var(--hao-grid-selected,#e7efff));
+  --hao-empty-paper:var(--hao-ui-surface,var(--hao-grid-bg,#fff));
+  --hao-empty-stroke:var(--hao-ui-control-border,#76879a);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;
+  width:100%;max-width:420px;margin:0 auto;padding:24px 12px;text-align:center;
+  color:var(--hao-empty-text);font:inherit;line-height:1.45;white-space:normal;overflow-wrap:anywhere;
+}
+.hao-empty-state[data-hao-empty-kind=error]{
+  --hao-empty-accent:var(--hao-ui-danger-text,var(--hao-grid-danger,#b22e3e));
+  --hao-empty-tint:var(--hao-ui-danger-surface,var(--hao-grid-danger-bg,#fff0f2));
+}
+.hao-empty-state[data-hao-empty-kind=no-permission],.hao-empty-state[data-hao-empty-kind=unavailable]{
+  --hao-empty-accent:var(--hao-ui-warning-text,#8b4c09);
+  --hao-empty-tint:var(--hao-ui-warning-surface,#fff2dc);
+}
+.hao-empty-illustration{width:112px;height:84px;flex:0 0 auto;max-width:100%}
+.hao-empty-illustration svg{display:block;width:100%;height:100%;overflow:visible}
+.hao-empty-illustration .halo{fill:var(--hao-empty-tint)}
+.hao-empty-illustration .paper{fill:var(--hao-empty-paper);stroke:var(--hao-empty-stroke);stroke-width:1.6;stroke-linejoin:round}
+.hao-empty-illustration .tile{fill:var(--hao-empty-tint);stroke:var(--hao-empty-accent);stroke-width:1.9;stroke-linejoin:round}
+.hao-empty-illustration .line,.hao-empty-illustration .heavy{fill:none;stroke:var(--hao-empty-accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hao-empty-illustration .heavy{stroke-width:3}
+.hao-empty-illustration .detail{fill:none;stroke:var(--hao-empty-stroke);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.hao-empty-illustration .dot{fill:var(--hao-empty-accent)}
+.hao-empty-title{font-size:1.05em;font-weight:680;line-height:1.3;color:var(--hao-empty-text);max-width:100%}
+.hao-empty-description{font-size:.91em;line-height:1.5;color:var(--hao-empty-muted);margin:0;max-width:32ch}
+.hao-empty-action{
+  min-height:36px;max-width:100%;padding:7px 14px;border:1px solid var(--hao-ui-accent,var(--hao-empty-accent));
+  border-radius:var(--hao-ui-control-radius,7px);color:var(--hao-ui-on-accent,#fff)!important;
+  background:var(--hao-ui-accent,var(--hao-empty-accent));font:inherit;font-size:.92em;font-weight:630;cursor:pointer;
+  white-space:normal;overflow-wrap:anywhere;
+}
+.hao-empty-action:focus-visible{outline:2px solid var(--hao-empty-accent);outline-offset:3px}
+.hao-empty-action:hover{background:var(--hao-ui-accent-hover,var(--hao-empty-accent))}
+.hao-empty-state-compact{padding:10px 7px;gap:5px;font-size:12px;max-width:250px}
+.hao-empty-state-compact .hao-empty-illustration{width:72px;height:54px}
+.hao-empty-state-compact .hao-empty-description{font-size:.95em;max-width:25ch}
+.hao-picker-empty{width:100%;min-width:0}
+.hao-grid-table .hao-grid-empty td{padding:4px 10px;min-width:0}
+.hao-grid-table .hao-grid-empty .hao-empty-state{padding:12px 8px;gap:5px}
+.hao-grid-table .hao-grid-empty .hao-empty-illustration{width:96px;height:72px}
+.hao-empty-state[data-hao-empty-kind=loading] .spin{transform-origin:44px 59px;animation:hao-empty-spin 2.1s linear infinite}
+@keyframes hao-empty-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.hao-empty-state[data-hao-empty-kind=loading] .spin{animation:none!important}}
+@media(max-width:420px){.hao-grid-table .hao-grid-empty .hao-empty-state{padding:10px 4px}.hao-empty-action{min-height:44px}}
+@media(forced-colors:active){.hao-empty-action{border:1px solid ButtonText;color:ButtonText!important;background:ButtonFace}.hao-empty-illustration .line,.hao-empty-illustration .heavy,.hao-empty-illustration .paper,.hao-empty-illustration .tile,.hao-empty-illustration .detail{stroke:CanvasText}}
