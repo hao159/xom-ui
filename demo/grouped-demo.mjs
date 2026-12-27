@@ -4,7 +4,7 @@
  * logical row objects. No production DB, query language, or real payments.
  */
 export const GROUPED_RECORDS=100000;
-export const DEMO_REVISION='hao-grouped-demo-v1';
+export const DEMO_REVISION='xom-grouped-demo-v1';
 export const GROUPED_BRANCHES=['Cần Thơ','Đà Nẵng','Hà Nội','TP. Hồ Chí Minh'];
 export const GROUPED_STATUSES=['Mới','Đang xử lý','Hoàn thành','Đã hủy'];
 const names=['An','Bình','Châu','Dũng','Giang','Hà','Khánh','Linh'];

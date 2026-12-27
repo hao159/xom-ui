@@ -12,7 +12,7 @@ import {getTheme,resetTheme,setTheme} from '../src/theme.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const light='rgb(255, 255, 255)',dark='rgb(24, 36, 52)',darkText='rgb(237, 243, 250)';
-const fixture='<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/dist/hao-ui.css"><body style="background:#f0ece7;color:#353025"><main id="host"><input id="date"><input id="dt"><select id="dd"></select><select id="ms"></select><div id="grid"></div></main><script src="/dist/jquery.min.js"></script><script src="/dist/hao-ui.min.js"></script>';
+const fixture='<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/dist/xom-ui.css"><body style="background:#f0ece7;color:#353025"><main id="host"><input id="date"><input id="dt"><select id="dd"></select><select id="ms"></select><div id="grid"></div></main><script src="/dist/jquery.min.js"></script><script src="/dist/xom-ui.min.js"></script>';
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const palettes=()=>[normalizeTheme('light').palettes.light,normalizeTheme('dark').palettes.dark,
   normalizeTheme({mode:'system',tokens:{accent:'#fff'}}).palettes.light,
@@ -54,10 +54,10 @@ test('classic theme demo and API: live Light/Dark/System, all portal states, the
   const css=(selector,key)=>page.locator(selector).first().evaluate((n,k)=>getComputedStyle(n)[k],key);
   const waitColor=async(selector,value)=>page.waitForFunction(({selector,value})=>getComputedStyle(document.querySelector(selector)).backgroundColor===value,{selector,value});
   await page.goto(url+'/demo/theme.html');
-  await page.waitForFunction(()=>window.haoThemeDemo && haoThemeDemo.grid.dataSource.total()===48);
+  await page.waitForFunction(()=>window.xomThemeDemo && xomThemeDemo.grid.dataSource.total()===48);
   await t.test('Demo theme toggle keeps original Grid/DataSource and Core selection',async()=>{
    assert.equal(await css('#theme-orders','backgroundColor'),light);
-   await page.evaluate(()=>window.beforeTheme={grid:haoThemeDemo.grid,date:$('#theme-date').data('kendoDatePicker'),dateValue:$('#theme-date').val(),multi:$('#theme-status-select').data('kendoMultiSelect').value()});
+   await page.evaluate(()=>window.beforeTheme={grid:xomThemeDemo.grid,date:$('#theme-date').data('kendoDatePicker'),dateValue:$('#theme-date').val(),multi:$('#theme-status-select').data('kendoMultiSelect').value()});
    await page.locator('[data-mode=dark]').click();await waitColor('#theme-orders',dark);
    assert.equal(await css('#theme-orders','color'),darkText);
    await page.waitForTimeout(250); 
@@ -65,8 +65,8 @@ test('classic theme demo and API: live Light/Dark/System, all portal states, the
     const node=document.querySelector('#'+['theme-date','theme-datetime','theme-branch','theme-status-select'][i]);const wrap=$(node).data(w).wrapper[0],s=getComputedStyle(wrap);return [s.backgroundColor,s.color,s.colorScheme]
    }));
    assert.deepEqual(widgets,[[dark,darkText,'dark'],[dark,darkText,'dark'],['rgb(34, 50, 71)',darkText,'dark'],[dark,darkText,'dark']]);
-   assert(await page.evaluate(()=>beforeTheme.grid===haoThemeDemo.grid&&beforeTheme.date===$('#theme-date').data('kendoDatePicker')&&beforeTheme.dateValue===$('#theme-date').val()&&JSON.stringify(beforeTheme.multi)===JSON.stringify($('#theme-status-select').data('kendoMultiSelect').value())));
-   const b=await page.locator('.hao-grid-primary').first().evaluate(n=>[getComputedStyle(n).backgroundColor,getComputedStyle(n).color]);
+   assert(await page.evaluate(()=>beforeTheme.grid===xomThemeDemo.grid&&beforeTheme.date===$('#theme-date').data('kendoDatePicker')&&beforeTheme.dateValue===$('#theme-date').val()&&JSON.stringify(beforeTheme.multi)===JSON.stringify($('#theme-status-select').data('kendoMultiSelect').value())));
+   const b=await page.locator('.xom-grid-primary').first().evaluate(n=>[getComputedStyle(n).backgroundColor,getComputedStyle(n).color]);
    assert.deepEqual(b,['rgb(101, 215, 195)','rgb(0, 0, 0)']);
   });
   await t.test('All four Core popup varieties, grid menu/editor and validation states follow theme',async()=>{
@@ -83,15 +83,15 @@ test('classic theme demo and API: live Light/Dark/System, all portal states, the
     }
     await page.evaluate(([id,name,view])=>$('#'+id).data(name).close(view??undefined),[id,name,view]);
    }
-   await page.locator('.hao-grid-menu-button').first().click();assert.equal(await css('.hao-grid-popover','backgroundColor'),dark);assert.equal(await css('.hao-grid-popover','color'),darkText);
+   await page.locator('.xom-grid-menu-button').first().click();assert.equal(await css('.xom-grid-popover','backgroundColor'),dark);assert.equal(await css('.xom-grid-popover','color'),darkText);
    await page.keyboard.press('Escape');
-   await page.evaluate(()=>haoThemeDemo.grid.editRow(haoThemeDemo.grid.items().first()));
-   assert.equal(await css('.hao-grid-editor-dialog','backgroundColor'),dark);assert.equal(await css('.hao-grid-editing-row td','backgroundColor'),'rgb(57, 60, 61)');
-   await page.locator('.hao-grid-editor-dialog input[name=name]').fill('');
-   await page.locator('.hao-grid-editor-dialog button[data-action=editSave]').click();
-   assert.equal(await page.locator('.hao-grid-editor-dialog input[name=name]').getAttribute('aria-invalid'),'true');
-   assert.equal(await css('.hao-grid-editor-dialog input[name=name]','borderTopColor'),'rgb(255, 158, 175)');
-   await page.locator('.hao-grid-editor-dialog button[data-action=editCancel]').click();
+   await page.evaluate(()=>xomThemeDemo.grid.editRow(xomThemeDemo.grid.items().first()));
+   assert.equal(await css('.xom-grid-editor-dialog','backgroundColor'),dark);assert.equal(await css('.xom-grid-editing-row td','backgroundColor'),'rgb(57, 60, 61)');
+   await page.locator('.xom-grid-editor-dialog input[name=name]').fill('');
+   await page.locator('.xom-grid-editor-dialog button[data-action=editSave]').click();
+   assert.equal(await page.locator('.xom-grid-editor-dialog input[name=name]').getAttribute('aria-invalid'),'true');
+   assert.equal(await css('.xom-grid-editor-dialog input[name=name]','borderTopColor'),'rgb(255, 158, 175)');
+   await page.locator('.xom-grid-editor-dialog button[data-action=editCancel]').click();
    await page.locator('.state-demo summary').click();
    assert.equal(await css('.state-demo .k-invalid','borderTopColor'),'rgb(255, 158, 175)');
    assert.equal(await page.locator('#theme-disabled').isDisabled(),true);
@@ -118,63 +118,63 @@ test('classic theme demo and API: live Light/Dark/System, all portal states, the
    }
   });
   await t.test('Customized contrast, font, radius and density preserve virtual slots',async()=>{
-   await page.evaluate(()=>HaoUI.setTheme({mode:'dark',tokens:{accent:'#f8df80',fontFamily:'Georgia, serif',fontSize:16,radius:18,density:'spacious'}}));
+   await page.evaluate(()=>XomUI.setTheme({mode:'dark',tokens:{accent:'#f8df80',fontFamily:'Georgia, serif',fontSize:16,radius:18,density:'spacious'}}));
    await page.waitForTimeout(250);
    assert.equal(await css('#theme-orders','borderTopLeftRadius'),'18px');
    assert.equal(await css('#theme-orders','fontSize'),'16px');
    assert.match(await css('#theme-orders','fontFamily'),/Georgia/);assert.match(await css('.k-datepicker','fontFamily'),/Georgia/);
-   assert.equal(await css('.hao-grid-primary','backgroundColor'),'rgb(248, 223, 128)');
-   assert.equal(await css('.hao-grid-primary','color'),'rgb(0, 0, 0)');
-   assert.equal(await css('.k-datepicker','minHeight'),'42px');
+   assert.equal(await css('.xom-grid-primary','backgroundColor'),'rgb(248, 223, 128)');
+   assert.equal(await css('.xom-grid-primary','color'),'rgb(0, 0, 0)');
+   assert.equal(await css('.k-datepicker','minHeight'),'38px');
    const heights=await page.evaluate(()=>{
      const host=document.createElement('div');document.body.append(host);
-     $(host).haoGrid({dataSource:Array.from({length:500},(_,i)=>({id:i,name:'Row '+i})),columns:['id','name'],height:350,scrollable:{virtual:{enabled:true,rowHeight:36}}});
-     const g=$(host).data('haoGrid');
+     $(host).xomGrid({dataSource:Array.from({length:500},(_,i)=>({id:i,name:'Row '+i})),columns:['id','name'],height:350,scrollable:{virtual:{enabled:true,rowHeight:36}}});
+     const g=$(host).data('xomGrid');
      const measure=()=>g.items().first()[0].getBoundingClientRect().height;
-     const spacious=measure();HaoUI.setTheme({mode:'dark',tokens:{density:'compact'}});const compact=measure();
+     const spacious=measure();XomUI.setTheme({mode:'dark',tokens:{density:'compact'}});const compact=measure();
      const dataCount=g.dataSource.total();g.destroy();host.remove();
      return [spacious,compact,dataCount];
    });
    assert.deepEqual(heights,[36,36,500]);
    // An actual selection and editing lifecycle still works after restyling.
-   await page.evaluate(()=>haoThemeDemo.grid.select(haoThemeDemo.grid.items().first()));
-   assert.equal(await page.locator('.hao-grid-selected-row').count(),1);
+   await page.evaluate(()=>xomThemeDemo.grid.select(xomThemeDemo.grid.items().first()));
+   assert.equal(await page.locator('.xom-grid-selected-row').count(),1);
   });
   await t.test('System mode changes in place, including an already-open popup',async()=>{
-   await page.evaluate(()=>{HaoUI.setTheme({mode:'system',light:{accent:'#245bb7'},dark:{accent:'#f8df80'}});$('#theme-date').data('kendoDatePicker').open();});
+   await page.evaluate(()=>{XomUI.setTheme({mode:'system',light:{accent:'#245bb7'},dark:{accent:'#f8df80'}});$('#theme-date').data('kendoDatePicker').open();});
    await waitColor('#theme-orders',light);
-   assert.equal(await page.evaluate(()=>HaoUI.getTheme().resolvedMode),'light');
+   assert.equal(await page.evaluate(()=>XomUI.getTheme().resolvedMode),'light');
    await page.emulateMedia({colorScheme:'dark'});await waitColor('#theme-orders',dark);
-   assert.equal(await page.evaluate(()=>HaoUI.getTheme().resolvedMode),'dark');
+   assert.equal(await page.evaluate(()=>XomUI.getTheme().resolvedMode),'dark');
    assert.equal(await page.locator('.k-popup:visible').first().evaluate(n=>getComputedStyle(n).backgroundColor),dark);
    await page.evaluate(()=>$('#theme-date').data('kendoDatePicker').close());
   });
   await t.test('Global opt-in is explicit, reset restores app declarations, invalid configs are atomic',async()=>{
-   await page.goto(url+'/fixture');await page.waitForFunction(()=>window.HaoUI);
+   await page.goto(url+'/fixture');await page.waitForFunction(()=>window.XomUI);
    const state=await page.evaluate(()=>{
     const root=document.documentElement;
-    const before=[HaoUI.getTheme(),root.hasAttribute('data-hao-ui-theme'),root.getAttribute('style'),getComputedStyle(document.body).backgroundColor];
-    root.setAttribute('data-hao-ui-theme','dark');root.style.setProperty('--hao-ui-config-dark-accent','#123456','important');
-    HaoUI.install(jQuery,{theme:{mode:'light',tokens:{accent:'#4444ff'}}});
+    const before=[XomUI.getTheme(),root.hasAttribute('data-xom-ui-theme'),root.getAttribute('style'),getComputedStyle(document.body).backgroundColor];
+    root.setAttribute('data-xom-ui-theme','dark');root.style.setProperty('--xom-ui-config-dark-accent','#123456','important');
+    XomUI.install(jQuery,{theme:{mode:'light',tokens:{accent:'#4444ff'}}});
     const applied=root.getAttribute('style');let failed=false;
-    try{HaoUI.setTheme({mode:'dark',tokens:{text:'#182434'}})}catch{failed=true}
-    const unchanged=applied===root.getAttribute('style')&&HaoUI.getTheme()?.mode==='light';
-    const hostBg=getComputedStyle(document.body).backgroundColor;HaoUI.resetTheme();
-    return {before,failed,unchanged,hostBg,attr:root.getAttribute('data-hao-ui-theme'),color:root.style.getPropertyValue('--hao-ui-config-dark-accent'),priority:root.style.getPropertyPriority('--hao-ui-config-dark-accent'),other:root.style.getPropertyValue('--hao-ui-config-light-accent')};
+    try{XomUI.setTheme({mode:'dark',tokens:{text:'#182434'}})}catch{failed=true}
+    const unchanged=applied===root.getAttribute('style')&&XomUI.getTheme()?.mode==='light';
+    const hostBg=getComputedStyle(document.body).backgroundColor;XomUI.resetTheme();
+    return {before,failed,unchanged,hostBg,attr:root.getAttribute('data-xom-ui-theme'),color:root.style.getPropertyValue('--xom-ui-config-dark-accent'),priority:root.style.getPropertyPriority('--xom-ui-config-dark-accent'),other:root.style.getPropertyValue('--xom-ui-config-light-accent')};
    });
    assert.deepEqual(state.before,[null,false,null,'rgb(240, 236, 231)']);
    assert.equal(state.failed,true);assert.equal(state.unchanged,true);assert.equal(state.hostBg,'rgb(240, 236, 231)');
    assert.equal(state.attr,'dark');assert.equal(state.color,'#123456');assert.equal(state.priority,'important');assert.equal(state.other,'');
-   await page.evaluate(()=>{document.documentElement.removeAttribute('data-hao-ui-theme');HaoUI.setTheme('light');HaoUI.resetTheme()});
-   assert.equal(await page.evaluate(()=>HaoUI.getTheme()),null);
+   await page.evaluate(()=>{document.documentElement.removeAttribute('data-xom-ui-theme');XomUI.setTheme('light');XomUI.resetTheme()});
+   assert.equal(await page.evaluate(()=>XomUI.getTheme()),null);
   });
   await t.test('390px mobile demo: dark, live custom colors, accessible control size and no page overflow',async()=>{
    const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const issues=[];
-   mobile.on('pageerror',e=>issues.push(e.message));await mobile.goto(url+'/demo/theme.html');await mobile.waitForFunction(()=>window.haoThemeDemo);
+   mobile.on('pageerror',e=>issues.push(e.message));await mobile.goto(url+'/demo/theme.html');await mobile.waitForFunction(()=>window.xomThemeDemo);
    await mobile.locator('[data-mode=dark]').click();await mobile.waitForTimeout(300);
    await mobile.locator('[data-accent="#7c3aed"]').click();
    await mobile.waitForTimeout(300);
-   const result=await mobile.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,dateHeight:$('#theme-date').data('kendoDatePicker').wrapper[0].getBoundingClientRect().height,theme:HaoUI.getTheme().tokens.accent,grid:getComputedStyle(document.querySelector('#theme-orders')).backgroundColor}));
+   const result=await mobile.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,dateHeight:$('#theme-date').data('kendoDatePicker').wrapper[0].getBoundingClientRect().height,theme:XomUI.getTheme().tokens.accent,grid:getComputedStyle(document.querySelector('#theme-orders')).backgroundColor}));
    assert.equal(result.width,result.viewport);assert.ok(result.dateHeight>=44);assert.equal(result.theme,'#7c3aed');assert.equal(result.grid,dark);
    assert.deepEqual(issues,[]);await mobile.close();
   });

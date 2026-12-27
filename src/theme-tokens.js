@@ -1,4 +1,4 @@
-/** Original Hao UI design tokens. This module deliberately has no DOM access. */
+/** Original Xóm UI design tokens. This module deliberately has no DOM access. */
 import { themePresetDefinitions, hasThemePreset, getPresetDefinition } from './theme-presets.js';
 const shared = Object.freeze({
   fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
@@ -20,9 +20,9 @@ export const themeDefaults = Object.freeze({
 });
 const modes = new Set(['light','dark','system']);
 const densities = Object.freeze({
-  compact: {controlHeight:30, cellY:4, cellX:8, panelY:6, panelX:8, gap:6, space:3.5},
-  comfortable: {controlHeight:36, cellY:7, cellX:10, panelY:8, panelX:11, gap:8, space:4},
-  spacious: {controlHeight:42, cellY:10, cellX:12, panelY:11, panelX:14, gap:10, space:4.5}
+  compact: {controlHeight:30, actionHeight:26, cellY:3, cellX:9, panelY:4, panelX:10, gap:5, space:3.5},
+  comfortable: {controlHeight:34, actionHeight:28, cellY:4, cellX:11, panelY:5, panelX:12, gap:6, space:4},
+  spacious: {controlHeight:38, actionHeight:30, cellY:6, cellX:13, panelY:6, panelX:14, gap:8, space:4.5}
 });
 const colorKeys = new Set(['accent','surface','surfaceAlt','text','muted','border','danger','warning','success','info']);
 const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
@@ -80,7 +80,7 @@ export function normalizeTheme(input) {
     if (!['mode','preset','tokens','light','dark'].includes(key)) throw new TypeError('Unknown theme option: '+key);
   }
   const mode = options.mode??'light';
-  const preset = options.preset??'hao';
+  const preset = options.preset??'xom';
   if(!hasThemePreset(preset)) throw new RangeError('Unknown theme preset: '+String(preset));
   if(!modes.has(mode)) throw new RangeError('Theme mode must be light, dark, or system.');
   const common = normalizeTokens(options.tokens);
@@ -129,7 +129,7 @@ const presetInfo=Object.freeze(themePresetDefinitions.map(definition=>{
 }));
 export function getThemePresets(){return presetInfo}
 
-function makePalette(mode,custom={},preset='hao') {
+function makePalette(mode,custom={},preset='xom') {
   const profile=getPresetDefinition(preset)?.layout??{};
   const tokens={...presetDefaults(preset,mode),...custom};
   const {surface,surfaceAlt,text,muted,accent,danger,warning,success,info}=tokens;
@@ -151,7 +151,7 @@ function makePalette(mode,custom={},preset='hao') {
   const paletteColors={...tokens,hover,selected,selectedHover};
   const pick=(key,fallback)=>paletteColors[profile[key]??fallback];
   // Distinct appearance profiles use the same validated semantic palette.
-  // The defaults intentionally match the v0.3 Hao Classic values.
+  // The defaults intentionally match the v0.3 Xóm Classic values.
   const elevations={
     minimal:mode==='dark'?'0 6px 24px rgb(0 0 0 / .35)':'0 5px 16px rgb(19 27 37 / .12)',
     soft:mode==='dark'?'0 18px 50px rgb(0 0 0 / .45)':'0 14px 42px rgb(45 39 94 / .14)',
@@ -187,24 +187,24 @@ function makePalette(mode,custom={},preset='hao') {
 }
 const kebab = key => key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase());
 const cssValue=(key,value)=>typeof value==='number'?value+'px':value;
-export const themeAttribute='data-hao-ui-theme';
-export const presetAttribute='data-hao-ui-preset';
-export const themeSelector='html:is([data-hao-ui-theme="light"],[data-hao-ui-theme="dark"],[data-hao-ui-theme="system"])';
+export const themeAttribute='data-xom-ui-theme';
+export const presetAttribute='data-xom-ui-preset';
+export const themeSelector='html:is([data-xom-ui-theme="light"],[data-xom-ui-theme="dark"],[data-xom-ui-theme="system"])';
 export function themeProperties(mode,palette) {
-  return Object.entries(palette).map(([key,value])=>['--hao-ui-config-'+mode+'-'+kebab(key),cssValue(key,value)]);
+  return Object.entries(palette).map(([key,value])=>['--xom-ui-config-'+mode+'-'+kebab(key),cssValue(key,value)]);
 }
 /** Build-time only: declarative default themes share the API's derived palette. */
 export function buildThemeVariablesCSS() {
-  const block=(mode,selector,preset='hao')=>selector+' {\n'+Object.entries(makePalette(mode,{},preset)).map(([key,value])=>{
+  const block=(mode,selector,preset='xom')=>selector+' {\n'+Object.entries(makePalette(mode,{},preset)).map(([key,value])=>{
     const token=kebab(key);
-    return '  --hao-ui-'+token+': var(--hao-ui-config-'+mode+'-'+token+', '+cssValue(key,value)+');';
+    return '  --xom-ui-'+token+': var(--xom-ui-config-'+mode+'-'+token+', '+cssValue(key,value)+');';
   }).join('\n')+'\n}\n';
-  const light='html:is([data-hao-ui-theme="light"],[data-hao-ui-theme="system"])';
-  const dark='html[data-hao-ui-theme="dark"]';
-  const system='html[data-hao-ui-theme="system"]';
-  let css='/* Hao UI opt-in semantic palettes. Generated from theme-tokens.js. */\n';
+  const light='html:is([data-xom-ui-theme="light"],[data-xom-ui-theme="system"])';
+  const dark='html[data-xom-ui-theme="dark"]';
+  const system='html[data-xom-ui-theme="system"]';
+  let css='/* Xóm UI opt-in semantic palettes. Generated from theme-tokens.js. */\n';
   for(const def of themePresetDefinitions){
-    const selectorSuffix=def.id==='hao'?'':'[data-hao-ui-preset="'+def.id+'"]';
+    const selectorSuffix=def.id==='xom'?'':'[data-xom-ui-preset="'+def.id+'"]';
     css+=block('light',light+selectorSuffix,def.id)+block('dark',dark+selectorSuffix,def.id)+
       '@media (prefers-color-scheme: dark) {\n'+block('dark',system+selectorSuffix,def.id)+'}\n';
   }

@@ -1,8 +1,8 @@
 /**
  * Independent grouped logical-row protocol for bounded server virtualization.
- * This is an explicit Hao UI adapter, not Kendo's native groupPaging protocol.
+ * This is an explicit Xóm UI adapter, not Kendo's native groupPaging protocol.
  * No vendor Grid implementation is used. Shared scheduling/geometry comes from
- * the ordinary Hao UI remote row window.
+ * the ordinary Xóm UI remote row window.
  */
 import {GroupedPrimaryPendingGuard} from './grid-remote-pending.js';
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);

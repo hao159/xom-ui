@@ -2,7 +2,7 @@
 
 Bản preview tiếp theo của 0.2.0. Giữ nguyên jQuery/npm, DataSource Core Apache-2.0, CRUD Grid thường và xuất Excel/PDF/CSV thực. Không sử dụng source Grid thương mại hoặc cơ chế kích hoạt license.
 
-## Những thứ Hảo sử dụng nhiều
+## Tính năng nghiệp vụ được ưu tiên
 
 | Tính năng | Bản 0.3.0 | Giới hạn |
 |---|---|---|

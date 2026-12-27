@@ -1,5 +1,5 @@
 /**
- * Hảo UI's original SVG icon set. Every vector is authored on a 24 × 24
+ * Xóm UI's original SVG icon set. Every vector is authored on a 24 × 24
  * optical grid; no icon font, external asset, URL or user-supplied markup.
  */
 const NS = 'http://www.w3.org/2000/svg';
@@ -78,15 +78,15 @@ function classTokens(value) {
  * accessible labels are plain attributes rather than parsed markup.
  */
 export function createIcon(name, options = {}) {
-  if(!hasIcon(name))throw new RangeError('Unknown Hảo UI icon: '+String(name));
+  if(!hasIcon(name))throw new RangeError('Unknown Xóm UI icon: '+String(name));
   const doc=options.document??globalThis.document;
-  if(!doc||typeof doc.createElementNS!=='function')throw new Error('Hảo UI icons require a browser document.');
+  if(!doc||typeof doc.createElementNS!=='function')throw new Error('Xóm UI icons require a browser document.');
   const size=options.size??24;
   if(typeof size!=='number'||!Number.isFinite(size)||size<8||size>512)throw new RangeError('Icon size must be between 8 and 512 pixels.');
   const svg=doc.createElementNS(NS,'svg');
-  const css=['hao-icon',...classTokens(options.className)].join(' ');
-  assignAttributes(svg,{viewBox:'0 0 24 24',width:size,height:size,focusable:'false',class:css,'data-hao-icon':name,...STROKE});
-  if(options.directional===true&&DIRECTIONAL.has(name))svg.setAttribute('data-hao-directional','true');
+  const css=['xom-icon',...classTokens(options.className)].join(' ');
+  assignAttributes(svg,{viewBox:'0 0 24 24',width:size,height:size,focusable:'false',class:css,'data-xom-icon':name,...STROKE});
+  if(options.directional===true&&DIRECTIONAL.has(name))svg.setAttribute('data-xom-directional','true');
   if(typeof options.label==='string'&&options.label.trim()){
     svg.setAttribute('role','img');svg.setAttribute('aria-label',options.label);
   }else svg.setAttribute('aria-hidden','true');
@@ -105,10 +105,10 @@ export function decorateIconButton(button,spec) {
     button.setAttribute('aria-label',label);
     if(!button.hasAttribute('title'))button.title=label;
     button.replaceChildren(icon);
-    button.classList.add('hao-grid-icon-only');
+    button.classList.add('xom-grid-icon-only');
   }else{
     if(opts.trailing)button.append(icon);else button.prepend(icon);
-    button.classList.add('hao-grid-has-icon');
+    button.classList.add('xom-grid-has-icon');
   }
   return button;
 }
@@ -121,8 +121,8 @@ export function decorateIconButton(button,spec) {
  */
 export function registerCoreIcons(doc, enabled = true) {
   if(!doc?.documentElement)return false;
-  if(enabled)doc.documentElement.setAttribute('data-hao-core-icons','true');
-  else doc.documentElement.removeAttribute('data-hao-core-icons');
+  if(enabled)doc.documentElement.setAttribute('data-xom-core-icons','true');
+  else doc.documentElement.removeAttribute('data-xom-core-icons');
   return true;
 }
 
@@ -144,11 +144,11 @@ export function buildCoreIconsCSS() {
   for(const [name,scopes] of Object.entries(selectors)){
     const content=definitions[name].map(([tag,attrs])=>'<'+tag+' '+Object.entries({...STROKE,...attrs}).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('');
     const mask=encodeURIComponent('<svg xmlns="'+NS+'" viewBox="0 0 24 24" color="black">'+content+'</svg>');
-    const target='html[data-hao-core-icons="true"] :where('+scopes+') .k-svg-icon.k-svg-i-'+name;
-    rules.push(target+'{--hao-core-icon-mask:url("data:image/svg+xml,'+mask+'");position:relative;}');
+    const target='html[data-xom-core-icons="true"] :where('+scopes+') .k-svg-icon.k-svg-i-'+name;
+    rules.push(target+'{--xom-core-icon-mask:url("data:image/svg+xml,'+mask+'");position:relative;}');
     rules.push(target+'>svg{opacity:0;}');
     forced.push(target+'>svg{opacity:1;}',target+'::after{display:none;}');
-    rules.push(target+'::after{content:"";display:block;position:absolute;inset:0;pointer-events:none;background:currentColor;mask:var(--hao-core-icon-mask) center / contain no-repeat;}');
+    rules.push(target+'::after{content:"";display:block;position:absolute;inset:0;pointer-events:none;background:currentColor;mask:var(--xom-core-icon-mask) center / contain no-repeat;}');
   }
   return '/* Scoped original Core icon artwork. Native Core element and event structure is unchanged. */\n@supports (mask-image:linear-gradient(#fff,#fff)){\n'+rules.join('\n')+'\n@media(forced-colors:active){\n'+forced.join('\n')+'\n}\n}\n';
 }

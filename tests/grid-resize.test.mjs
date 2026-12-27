@@ -34,15 +34,15 @@ const page=await browser.newPage({viewport:{width:1280,height:900}});page.setDef
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const close=(a,b,msg)=>assert.ok(Math.abs(a-b)<1.1,msg??('expected '+a+' approximately '+b));
 const reset=async(overrides={})=>{
- await page.goto(base);await page.waitForFunction(()=>!!window.jQuery?.fn?.haoGrid);
+ await page.goto(base);await page.waitForFunction(()=>!!window.jQuery?.fn?.xomGrid);
  await page.evaluate(opts=>{
   window.rows=Array.from({length:25},(_,i)=>({id:i+1,name:i===0?'Hảo Nguyễn · A long customer name for AutoFit':('Customer '+(i+1)),notes:'Some wrapped notes for customer '+(i+1),amount:i+10,team:i%2?'South':'North'}));
   window.model={id:'id',fields:{id:{type:'number',editable:false},name:{type:'string'},notes:{type:'string'},amount:{type:'number'},team:{type:'string'}}};
   window.cols=[{field:'id',title:'ID',width:80,locked:true},{field:'name',title:'Customer name',width:210,locked:true,minResizableWidth:'75px',maxResizableWidth:600},{field:'notes',width:180},{field:'amount',width:100,resizable:false}];
   window.log=[];
   window.create=(options={})=>{
-   $('#fixture').haoGrid({dataSource:{data:rows,pageSize:5,schema:{model}},columns:cols,resizable:{columns:true,rows:true,minRowHeight:28,maxRowHeight:180},height:540,pageable:true,sortable:true,columnMenu:true,selectable:'multiple,row',navigatable:true,columnResize(e){log.push(['col',e.column.field,e.oldWidth,e.newWidth])},rowResize(e){log.push(['row',this.dataItem(e.row).id,e.rows.length,e.oldHeight,e.newHeight]);},...options});
-   return window.grid=$('#fixture').data('haoGrid');
+   $('#fixture').xomGrid({dataSource:{data:rows,pageSize:5,schema:{model}},columns:cols,resizable:{columns:true,rows:true,minRowHeight:28,maxRowHeight:180},height:540,pageable:true,sortable:true,columnMenu:true,selectable:'multiple,row',navigatable:true,columnResize(e){log.push(['col',e.column.field,e.oldWidth,e.newWidth])},rowResize(e){log.push(['row',this.dataItem(e.row).id,e.rows.length,e.oldHeight,e.newHeight]);},...options});
+   return window.grid=$('#fixture').data('xomGrid');
   };
   window.measure=()=>Object.fromEntries(grid._visible().map(c=>[c.field,grid.theadNode.querySelector('th[data-col-key="'+c._key+'"]').getBoundingClientRect().width]));
   window.heights=()=>Array.from(grid.items()).map(row=>[grid.dataItem(row).id,row.getBoundingClientRect().height]);
@@ -88,11 +88,11 @@ try{
   await drag(h, -65, 0, false);
   assert.ok(await page.evaluate(()=>measure().name)<width-30);
   assert.equal(await page.evaluate(()=>log.length),0);
-  assert.equal(await page.locator('.hao-grid-size-indicator').count(),1);
+  assert.equal(await page.locator('.xom-grid-size-indicator').count(),1);
   await page.keyboard.press('Escape');await page.mouse.up();
   close(await page.evaluate(()=>measure().name),width);
-  assert.equal(await page.locator('.hao-grid-size-indicator').count(),0);
-  assert.equal(await page.evaluate(()=>grid.node.classList.contains('hao-grid-resizing')||!!grid._sizing.drag),false);
+  assert.equal(await page.locator('.xom-grid-size-indicator').count(),0);
+  assert.equal(await page.evaluate(()=>grid.node.classList.contains('xom-grid-resizing')||!!grid._sizing.drag),false);
   assert.equal(await page.evaluate(()=>{grid.bind('columnResize',e=>e.preventDefault());return grid.resizeColumn('name',75)}),false);
   close(await page.evaluate(()=>measure().name),width);
   await drag(h,-50,0,false);
@@ -158,10 +158,10 @@ try{
   await page.evaluate(()=>{grid.resizeColumn('name',333);grid.resizeRow(1,112);grid.dataSource.sort({field:'id',dir:'desc'});grid.dataSource.page(5)});
   let restored=await page.evaluate(()=>({h:heights().find(([id])=>id===2)?.[1],w:measure().name,state:grid.getOptions().gridState}));
   close(restored.h,112);close(restored.w,333);assert.deepEqual(restored.state.rowHeights,[{id:2,height:112}]);
-  await page.evaluate(()=>{const o=grid.getOptions();grid.destroy();$('#fixture').haoGrid(o);window.grid=$('#fixture').data('haoGrid');});
+  await page.evaluate(()=>{const o=grid.getOptions();grid.destroy();$('#fixture').xomGrid(o);window.grid=$('#fixture').data('xomGrid');});
   restored=await page.evaluate(()=>({h:heights().find(([id])=>id===2)?.[1],w:measure().name}));close(restored.h,112);close(restored.w,333);
   await page.evaluate(()=>{grid.setOptions({editable:'inline'});grid.resizeRow(grid.items().toArray().find(r=>grid.dataItem(r).id===2),28);grid.editRow(grid.items().toArray().find(r=>grid.dataItem(r).id===2))});
-  const edit=page.locator('tr.hao-grid-editing-row input[name="name"]');assert.equal(await edit.count(),1);assert.ok((await edit.boundingBox()).height>=20);
+  const edit=page.locator('tr.xom-grid-editing-row input[name="name"]');assert.equal(await edit.count(),1);assert.ok((await edit.boundingBox()).height>=20);
   assert.equal(await page.evaluate(()=>grid.resizeRow(0,100)),false);
   await page.evaluate(()=>grid.cancelRow());close((await page.evaluate(()=>heights())).find(([id])=>id===2)[1],28);
   await page.evaluate(()=>grid.setDataSource({data:rows,schema:{model},pageSize:5}));
@@ -169,26 +169,26 @@ try{
   close(await page.evaluate(()=>measure().name),333);
  });
  await test('Grouping, nested headers and locked/detail cells remain functional with resizable rows',async()=>{
-  await page.goto(base);await page.waitForFunction(()=>!!window.jQuery?.fn?.haoGrid);
+  await page.goto(base);await page.waitForFunction(()=>!!window.jQuery?.fn?.xomGrid);
   await page.evaluate(()=>{
-   $('#fixture').haoGrid({dataSource:{data:[{id:1,team:'North',amount:8},{id:2,team:'South',amount:9}],schema:{model:{id:'id'}},group:[{field:'team',aggregates:[{field:'amount',aggregate:'sum'}]}]},columns:[{title:'Order',columns:[{field:'id',locked:true},{field:'team'}]},{field:'amount',groupFooterTemplate:'#: sum #'}],resizable:{rows:true,columns:true},groupable:true,detailTemplate:'<b>Details</b>'});
-   window.grid=$('#fixture').data('haoGrid');
+   $('#fixture').xomGrid({dataSource:{data:[{id:1,team:'North',amount:8},{id:2,team:'South',amount:9}],schema:{model:{id:'id'}},group:[{field:'team',aggregates:[{field:'amount',aggregate:'sum'}]}]},columns:[{title:'Order',columns:[{field:'id',locked:true},{field:'team'}]},{field:'amount',groupFooterTemplate:'#: sum #'}],resizable:{rows:true,columns:true},groupable:true,detailTemplate:'<b>Details</b>'});
+   window.grid=$('#fixture').data('xomGrid');
   });
-  assert.equal(await page.locator('.hao-grid-group-row').count(),2);
-  assert.equal(await page.locator('.hao-grid-group-row [data-row-resize]').count(),0);
-  assert.equal(await page.locator('.hao-grid-group-footer [data-row-resize]').count(),0);
+  assert.equal(await page.locator('.xom-grid-group-row').count(),2);
+  assert.equal(await page.locator('.xom-grid-group-row [data-row-resize]').count(),0);
+  assert.equal(await page.locator('.xom-grid-group-footer [data-row-resize]').count(),0);
   await page.evaluate(()=>{grid.resizeRow(0,88);grid.resizeColumn('amount',280);grid.expandRow(grid.items()[0])});
   close(await page.evaluate(()=>grid.items()[0].getBoundingClientRect().height),88);
-  assert.equal(await page.locator('.hao-grid-detail-row').count(),1);
-  const toggler=page.locator('.hao-grid-group-row button[data-action=toggleGroup]').first();await toggler.click();await toggler.click();
+  assert.equal(await page.locator('.xom-grid-detail-row').count(),1);
+  const toggler=page.locator('.xom-grid-group-row button[data-action=toggleGroup]').first();await toggler.click();await toggler.click();
   close(await page.evaluate(()=>grid.items()[0].getBoundingClientRect().height),88);
-  assert.equal(await page.locator('.hao-grid-detail-row').count(),1);
+  assert.equal(await page.locator('.xom-grid-detail-row').count(),1);
  });
  await test('Remote virtual 100k logical positions remain unchanged after columns resize, variable-row handles/API disabled',async()=>{
-  await page.goto(base);await page.waitForFunction(()=>!!window.jQuery?.fn?.haoGrid);
+  await page.goto(base);await page.waitForFunction(()=>!!window.jQuery?.fn?.xomGrid);
   await page.evaluate(()=>{
-   $('#fixture').haoGrid({columns:[{field:'id',locked:true,width:90},{field:'name',width:150},{field:'notes',width:120}],height:450,resizable:{columns:true,rows:true},dataSource:{serverPaging:true,serverSorting:true,serverFiltering:true,pageSize:100,transport:{read:{url:'/range'}},schema:{data:'data',total:'total',model:{id:'id'}}},scrollable:{virtual:{remote:true,rowHeight:36,pageSize:100,snapshotField:'revision'}}});
-   window.grid=$('#fixture').data('haoGrid');
+   $('#fixture').xomGrid({columns:[{field:'id',locked:true,width:90},{field:'name',width:150},{field:'notes',width:120}],height:450,resizable:{columns:true,rows:true},dataSource:{serverPaging:true,serverSorting:true,serverFiltering:true,pageSize:100,transport:{read:{url:'/range'}},schema:{data:'data',total:'total',model:{id:'id'}}},scrollable:{virtual:{remote:true,rowHeight:36,pageSize:100,snapshotField:'revision'}}});
+   window.grid=$('#fixture').data('xomGrid');
   });
   await page.waitForFunction(()=>grid.virtualState().total===100000&&grid.items().length>0);
   await page.evaluate(()=>grid.scrollToIndex(50000));
@@ -209,10 +209,10 @@ try{
   const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   phone.on('pageerror',e=>errors.push(e.message));
   try{
-   await phone.goto(base);await phone.waitForFunction(()=>!!window.jQuery?.fn?.haoGrid);
+   await phone.goto(base);await phone.waitForFunction(()=>!!window.jQuery?.fn?.xomGrid);
    await phone.evaluate(()=>{
-    $('#fixture').haoGrid({dataSource:{data:[{id:1,name:'Hảo'},{id:2,name:'Nguyễn'}],schema:{model:{id:'id'}}},columns:[{field:'id',width:85},{field:'name',width:120}],height:420,resizable:{columns:true,rows:true}});
-    window.grid=$('#fixture').data('haoGrid');
+    $('#fixture').xomGrid({dataSource:{data:[{id:1,name:'Hảo'},{id:2,name:'Nguyễn'}],schema:{model:{id:'id'}}},columns:[{field:'id',width:85},{field:'name',width:120}],height:420,resizable:{columns:true,rows:true}});
+    window.grid=$('#fixture').data('xomGrid');
    });
    const client=await phone.context().newCDPSession(phone);
    const touch=async(locator,dx,dy)=>{

@@ -1,5 +1,5 @@
 /**
- * Independent Hao UI appearance profiles. Inspiration is documented in
+ * Independent Xóm UI appearance profiles. Inspiration is documented in
  * docs/theme-presets.md. No upstream framework classes, assets or CSS copied.
  */
 const freezeProfile = p => Object.freeze({
@@ -8,7 +8,7 @@ const freezeProfile = p => Object.freeze({
 });
 const definitions=[
   freezeProfile({
-    id:'hao',name:'Hảo Classic',description:'Teal chuyên nghiệp, đường kẻ rõ và mật độ vừa.'
+    id:'xom',name:'Xóm Classic',description:'Teal chuyên nghiệp, đường kẻ rõ và mật độ vừa.'
   }),
   freezeProfile({
     id:'shadcn',name:'Shadcn-inspired',description:'Trung tính tối giản, nét mảnh, bảng không sọc.',
@@ -17,9 +17,9 @@ const definitions=[
     layout:{header:'surface',panel:'surface',stripe:'surface',input:'surface',picker:'surface',chip:'hover',inlineRule:0,buttonRatio:.78,controlRatio:.78,headerWeight:600,buttonWeight:560,elevation:'minimal',focusWidth:2}
   }),
   freezeProfile({
-    id:'heroui',name:'HeroUI-inspired',description:'Mềm, bo tròn, khoảng cách thoáng, input nền nhẹ.',
-    light:{accent:'#504dce',surface:'#ffffff',surfaceAlt:'#f2f2fa',text:'#26243a',muted:'#5b5a72',border:'#dddcec',danger:'#b32958',radius:18,fontSize:14,density:'spacious'},
-    dark:{accent:'#a7a1ff',surface:'#202030',surfaceAlt:'#303045',text:'#f5f3ff',muted:'#c0bdd6',border:'#46465e',danger:'#ff99bc',radius:18,fontSize:14,density:'spacious'},
+    id:'heroui',name:'HeroUI-inspired',description:'Mềm, bo tròn, input nền nhẹ và mật độ cân đối.',
+    light:{accent:'#504dce',surface:'#ffffff',surfaceAlt:'#f2f2fa',text:'#26243a',muted:'#5b5a72',border:'#dddcec',danger:'#b32958',radius:18,fontSize:14,density:'comfortable'},
+    dark:{accent:'#a7a1ff',surface:'#202030',surfaceAlt:'#303045',text:'#f5f3ff',muted:'#c0bdd6',border:'#46465e',danger:'#ff99bc',radius:18,fontSize:14,density:'comfortable'},
     layout:{header:'surfaceAlt',panel:'surface',stripe:'hover',input:'surfaceAlt',picker:'surfaceAlt',chip:'selected',inlineRule:0,buttonRatio:.95,controlRatio:.82,headerWeight:650,buttonWeight:600,elevation:'soft',focusWidth:3}
   }),
   freezeProfile({

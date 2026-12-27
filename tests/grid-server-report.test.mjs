@@ -76,7 +76,7 @@ const browser=await chromium.launch({executablePath:await chromiumBinary.executa
 const page=await browser.newPage({viewport:{width:1280,height:900},acceptDownloads:true});page.setDefaultTimeout(7000);page.on('pageerror',e=>errors.push(e.message));
 const rowIds=()=>page.evaluate(()=>Array.from(grid.items(),r=>grid.dataItem(r).id));
 const settle=()=>page.waitForFunction(()=>window.grid&&!grid._reportReadPending&&!grid.node.matches('[aria-busy=true]'));
-const loaded=async n=>{await settle();await page.waitForFunction(n=>grid.items().length===n,n);assert.equal(await page.locator('.hao-grid-error').count(),0)};
+const loaded=async n=>{await settle();await page.waitForFunction(n=>grid.items().length===n,n);assert.equal(await page.locator('.xom-grid-error').count(),0)};
 async function reset(options={}){
  requests=[];mode='valid';slow=false;errors.length=0;
  await page.goto(base);
@@ -101,8 +101,8 @@ async function reset(options={}){
      config.group=config.group.map(g=>({...g,aggregates:[...allAgg,{field:'team',aggregate:'count'}]}));
      window.ds=new kendo.data.DataSource(config);
    }
-   $('#fixture').haoGrid({dataSource:options.external?ds:config,columns:cols,sortable:true,filterable:{mode:'row'},pageable:{refresh:true,input:true,pageSizes:[5,10,20]},groupable:true,selectable:'multiple,row',persistSelection:true,autoBind:!options.noBind,csv:{allPages:true,fileName:'grouped-orders.csv'}});
-   window.grid=$('#fixture').data('haoGrid');
+   $('#fixture').xomGrid({dataSource:options.external?ds:config,columns:cols,sortable:true,filterable:{mode:'row'},pageable:{refresh:true,input:true,pageSizes:[5,10,20]},groupable:true,selectable:'multiple,row',persistSelection:true,autoBind:!options.noBind,csv:{allPages:true,fileName:'grouped-orders.csv'}});
+   window.grid=$('#fixture').data('xomGrid');
  },options);
  if(!options.noBind&&!options.nativeGroupPaging)await loaded(5);
 }
@@ -111,50 +111,50 @@ try{
   await reset();
   assert.deepEqual(await rowIds(),[1,7,13,19,25]);
   assert.equal(await page.evaluate(()=>grid.dataSource.total()),48);
-  assert.match(await page.locator('.hao-grid-footer-row').textContent(),/Total 11760 \/ 245 \/ 48/);
-  assert.match(await page.locator('.hao-grid-group-row').first().textContent(),/team: East \(16\)/);
-  assert.match(await page.locator('.hao-grid-group-row').nth(1).textContent(),/state: Closed \(8\)/);
-  assert.match(await page.locator('.hao-grid-group-row').first().textContent(),/G 3760/);
-  assert.match(await page.locator('.hao-grid-group-footer').first().textContent(),/Subtotal 1760 \/ Closed \/ Closed/);
-  assert.equal(await page.locator('.hao-grid-group-row').first().locator('td').count(),5);
+  assert.match(await page.locator('.xom-grid-footer-row').textContent(),/Total 11760 \/ 245 \/ 48/);
+  assert.match(await page.locator('.xom-grid-group-row').first().textContent(),/team: East \(16\)/);
+  assert.match(await page.locator('.xom-grid-group-row').nth(1).textContent(),/state: Closed \(8\)/);
+  assert.match(await page.locator('.xom-grid-group-row').first().textContent(),/G 3760/);
+  assert.match(await page.locator('.xom-grid-group-footer').first().textContent(),/Subtotal 1760 \/ Closed \/ Closed/);
+  assert.equal(await page.locator('.xom-grid-group-row').first().locator('td').count(),5);
   assert.deepEqual(requests[0].group.map(g=>g.field),['team','state']);
   for(const g of requests[0].group){assert(g.aggregates.some(a=>a.field==='amount'&&a.aggregate==='average'));assert(g.aggregates.some(a=>a.field==='team'&&a.aggregate==='count'))}
   assert.equal(requests[0].take,5);
-  await page.locator('[data-action=toggleGroup]').first().click();assert.equal(await page.locator('.hao-grid-data-row').count(),0);
-  await page.locator('[data-action=toggleGroup]').first().click();assert.equal(await page.locator('.hao-grid-data-row').count(),5);
+  await page.locator('[data-action=toggleGroup]').first().click();assert.equal(await page.locator('.xom-grid-data-row').count(),0);
+  await page.locator('[data-action=toggleGroup]').first().click();assert.equal(await page.locator('.xom-grid-data-row').count(),5);
   await page.locator('button[aria-label="Page 2"]').click();await loaded(5);
   assert.deepEqual(await rowIds(),[31,37,43,4,10]);
-  assert.match(await page.locator('.hao-grid-group-row').first().textContent(),/team: East \(16\)/);
-  assert.match(await page.locator('.hao-grid-footer-row').textContent(),/Total 11760/);
+  assert.match(await page.locator('.xom-grid-group-row').first().textContent(),/team: East \(16\)/);
+  assert.match(await page.locator('.xom-grid-footer-row').textContent(),/Total 11760/);
   assert.equal(requests.at(-1).skip,5);
  });
  await test('Header/group templates, sorting filtering and regrouping reset the page, aggregate descriptors retained',async()=>{
   await reset({wholeHeader:true});
-  assert.match(await page.locator('.hao-grid-group-row').first().textContent(),/Whole East \/ 3760 \/ 1/);
-  assert.equal(await page.locator('.hao-grid-group-row').first().locator('td').count(),1);
+  assert.match(await page.locator('.xom-grid-group-row').first().textContent(),/Whole East \/ 3760 \/ 1/);
+  assert.equal(await page.locator('.xom-grid-group-row').first().locator('td').count(),1);
   await page.locator('button[data-page="3"]').click();await loaded(5);
   await page.locator('th [data-action=sort]').filter({hasText:'amount'}).click();await loaded(5);
   assert.equal(requests.at(-1).skip,0);assert.equal(requests.at(-1).sort[0].field,'amount');
   await page.locator('th [data-action=sort]').filter({hasText:'amount'}).click();await loaded(5);assert.deepEqual(await rowIds(),[43,37,31,25,19]);
   await page.locator('input[aria-label="Filter: team"]').fill('North');await page.locator('input[aria-label="Filter: team"]').press('Enter');
-  await loaded(5);assert.equal(await page.evaluate(()=>grid.dataSource.total()),16);assert.match(await page.locator('.hao-grid-footer-row').textContent(),/Total 3920 \/ 245 \/ 16/);
+  await loaded(5);assert.equal(await page.evaluate(()=>grid.dataSource.total()),16);assert.match(await page.locator('.xom-grid-footer-row').textContent(),/Total 3920 \/ 245 \/ 16/);
   assert.equal(requests.at(-1).skip,0);
-  await page.locator('.hao-grid-group-chip button[data-action=ungroup]').last().click();await loaded(5);assert.equal(requests.at(-1).group.length,1);assert.equal(requests.at(-1).group[0].field,'team');
-  await page.locator('.hao-grid-group-chip button[data-action=ungroup]').first().click();await loaded(5);assert.equal(requests.at(-1).group.length,0);assert.equal(await page.locator('.hao-grid-group-row').count(),0);
+  await page.locator('.xom-grid-group-chip button[data-action=ungroup]').last().click();await loaded(5);assert.equal(requests.at(-1).group.length,1);assert.equal(requests.at(-1).group[0].field,'team');
+  await page.locator('.xom-grid-group-chip button[data-action=ungroup]').first().click();await loaded(5);assert.equal(requests.at(-1).group.length,0);assert.equal(await page.locator('.xom-grid-group-row').count(),0);
   await page.locator('button[aria-label="Clear team"]').click();await loaded(5);assert.equal(await page.evaluate(()=>grid.dataSource.total()),48);
  });
  await test('Group count fallback does not label page fragments as full group counts',async()=>{
   await reset({noAgg:true});
   mode='noGroupCount';await page.evaluate(()=>{grid.dataSource.read()});await loaded(5);
-  assert.match(await page.locator('.hao-grid-group-row').first().textContent(),/\(5 loaded\)/);
+  assert.match(await page.locator('.xom-grid-group-row').first().textContent(),/\(5 loaded\)/);
  });
  await test('Malformed server reports fail closed without a numeric footer or stale records; retry restores',async()=>{
   await reset();
   for(const bad of ['missingGlobal','badGlobal','missingGroup','wrongGroup','badMember','badSubgroup','partial','duplicate','badTotal']){
     mode=bad;await page.evaluate(()=>{grid.dataSource.read()});await settle();
-    assert.equal(await page.locator('.hao-grid-data-row').count(),0,bad);
-    assert.equal(await page.locator('.hao-grid-footer-row').count(),0,bad);
-    assert.match(await page.locator('.hao-grid-error').textContent(),/Invalid server report/,bad);
+    assert.equal(await page.locator('.xom-grid-data-row').count(),0,bad);
+    assert.equal(await page.locator('.xom-grid-footer-row').count(),0,bad);
+    assert.match(await page.locator('.xom-grid-error').textContent(),/Invalid server report/,bad);
     assert.equal(await page.evaluate(async()=>{try{await grid.saveAsCSV();return false}catch{return true}}),true,bad);
     mode='valid';await page.locator('button[data-action=retry]').click();await loaded(5);
   }
@@ -162,30 +162,30 @@ try{
  });
  await test('Function schema.parse, groups, total and aggregates; parsing errors and user errors fail safely; state roundtrip',async()=>{
   await reset({wrapped:true});
-  assert.match(await page.locator('.hao-grid-footer-row').textContent(),/11760/);
+  assert.match(await page.locator('.xom-grid-footer-row').textContent(),/11760/);
   const state=await page.evaluate(()=>({schemaFunction:typeof grid.getOptions().dataSource.schema.parse,fields:grid.getOptions().dataSource.group.map(g=>g.field)}));
   assert.deepEqual(state,{schemaFunction:'function',fields:['team','state']});
   await page.evaluate(()=>grid.setOptions(grid.getOptions()));await loaded(5);
-  mode='badParse';await page.evaluate(()=>{grid.dataSource.read()});await settle();assert.match(await page.locator('.hao-grid-error').textContent(),/schema.parse failed/);
+  mode='badParse';await page.evaluate(()=>{grid.dataSource.read()});await settle();assert.match(await page.locator('.xom-grid-error').textContent(),/schema.parse failed/);
   mode='valid';await page.locator('button[data-action=retry]').click();await loaded(5);
-  mode='appError';await page.evaluate(()=>{grid.dataSource.read()});await settle();assert.equal(await page.locator('.hao-grid-data-row').count(),0);assert.equal(await page.locator('.hao-grid-footer-row').count(),0);
+  mode='appError';await page.evaluate(()=>{grid.dataSource.read()});await settle();assert.equal(await page.locator('.xom-grid-data-row').count(),0);assert.equal(await page.locator('.xom-grid-footer-row').count(),0);
  });
  await test('Shared DataSource works unchanged, malformed simple schema response clears Grid and can retry',async()=>{
   await reset({external:true});
   assert.equal(await page.evaluate(()=>grid.dataSource===ds),true);
   mode='missingGlobal';await page.evaluate(()=>{ds.read()});await settle();
-  assert.equal(await page.locator('.hao-grid-footer-row').count(),0);assert.match(await page.locator('.hao-grid-error').textContent(),/Invalid server report/);
+  assert.equal(await page.locator('.xom-grid-footer-row').count(),0);assert.match(await page.locator('.xom-grid-error').textContent(),/Invalid server report/);
   mode='valid';await page.locator('button[data-action=retry]').click();await loaded(5);
   assert.equal(await page.evaluate(()=>grid.dataSource===ds),true);
  });
  await test('Slow page followed by filter never paints obsolete grouped summary under the new query',async()=>{
   await reset();slow=true;await page.evaluate(()=>grid.dataSource.page(2));
   await page.waitForFunction(()=>grid._reportReadPending);
-  assert.equal(await page.locator('.hao-grid-data-row').count(),0);
+  assert.equal(await page.locator('.xom-grid-data-row').count(),0);
   await page.evaluate(()=>grid.dataSource.filter({field:'team',operator:'eq',value:'North'}));
   await loaded(5);assert.equal(await page.evaluate(()=>grid.dataSource.total()),16);
   assert.deepEqual(await page.evaluate(()=>Array.from(grid.items(),r=>grid.dataItem(r).team)),Array(5).fill('North'));
-  assert.match(await page.locator('.hao-grid-footer-row').textContent(),/3920/);
+  assert.match(await page.locator('.xom-grid-footer-row').textContent(),/3920/);
  });
  await test('Grouped public CSV allPages export uses a separate query, exact totals and live page preserved',async()=>{
   await reset();await page.locator('button[aria-label="Page 2"]').click();await loaded(5);
@@ -203,29 +203,29 @@ try{
  await test('Empty query and short final page validate exact cardinality and aggregates',async()=>{
   await reset();await page.evaluate(()=>grid.dataSource.page(10));await loaded(3);
   assert.equal(await page.evaluate(()=>grid.dataSource.total()),48);
-  assert.match(await page.locator('.hao-grid-footer-row').textContent(),/11760/);
+  assert.match(await page.locator('.xom-grid-footer-row').textContent(),/11760/);
   await page.evaluate(()=>grid.dataSource.filter({field:'team',operator:'eq',value:'None'}));await settle();
   assert.equal(await page.evaluate(()=>grid.dataSource.total()),0);
-  assert.equal(await page.locator('.hao-grid-data-row').count(),0);
-  assert.match(await page.locator('.hao-grid-footer-row').textContent(),/Total 0/);
-  assert.equal(await page.locator('.hao-grid-error').count(),0);
+  assert.equal(await page.locator('.xom-grid-data-row').count(),0);
+  assert.match(await page.locator('.xom-grid-footer-row').textContent(),/Total 0/);
+  assert.equal(await page.locator('.xom-grid-error').count(),0);
   await page.evaluate(()=>grid.dataSource.filter({}));await loaded(5);
  });
  await test('Dirty report changes never keep showing old server aggregates as authoritative',async()=>{
   await reset();
   await page.evaluate(()=>grid.dataSource.get(1).set('amount',999));
   await page.waitForFunction(()=>grid._reportTotalsStale===true);
-  assert.equal(await page.locator('.hao-grid-group-footer').count(),0);
-  assert.match(await page.locator('.hao-grid-footer-row').textContent(),/Server totals pending refresh/);
+  assert.equal(await page.locator('.xom-grid-group-footer').count(),0);
+  assert.match(await page.locator('.xom-grid-footer-row').textContent(),/Server totals pending refresh/);
   assert.equal(await page.evaluate(async()=>{try{await grid.saveAsCSV();return false}catch{return true}}),true);
   await page.evaluate(()=>grid.dataSource.cancelChanges());
   await loaded(5);
-  assert.match(await page.locator('.hao-grid-footer-row').textContent(),/Total 11760/);
+  assert.match(await page.locator('.xom-grid-footer-row').textContent(),/Total 11760/);
  });
  await test('Unsupported native groupPaging is explicit and does not send a misleading read',async()=>{
   await reset({nativeGroupPaging:true});
-  assert.equal(await page.locator('.hao-grid-data-row').count(),0);
-  assert.match(await page.locator('.hao-grid-error').textContent(),/groupPaging is not supported/);
+  assert.equal(await page.locator('.xom-grid-data-row').count(),0);
+  assert.match(await page.locator('.xom-grid-error').textContent(),/groupPaging is not supported/);
   assert.equal(requests.length,0);
  });
  assert.deepEqual(errors,[]);

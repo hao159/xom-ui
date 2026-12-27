@@ -14,7 +14,7 @@ Phiên bản preview kế tiếp của Xóm UI. Không thay đổi phiên bản 
 Ví dụ dùng API riêng (backend lập trình theo hợp đồng dưới đây):
 
 ```js
-const grid = $("#orders").haoGrid({
+const grid = $("#orders").xomGrid({
   height: 540,
   dataSource: {
     transport: {
@@ -44,7 +44,7 @@ const grid = $("#orders").haoGrid({
   filterable: {mode:"row"},
   selectable: "multiple,row", persistSelection:true,
   navigatable: true
-}).data("haoGrid");
+}).data("xomGrid");
 
 // Khi đã có total và không có lỗi, chấp nhận yêu cầu nhảy tới index 50.000.
 // Index tính từ 0, theo query/filter/sort hiện tại. Request có thể đang tải.
@@ -54,7 +54,7 @@ if (grid.virtualState().enabled && grid.virtualState().total > 50000) {
 console.log(grid.virtualState());
 ```
 
-Đối với jQuery code, `haoGrid` và compat alias `kendoGrid` có cùng options khi không có plugin Kendo Grid khác. Đọc tài liệu tích hợp Core để khởi tạo qua npm/TypeScript.
+Đối với jQuery code, `xomGrid` và compat alias `kendoGrid` có cùng options khi không có plugin Kendo Grid khác. Đọc tài liệu tích hợp Core để khởi tạo qua npm/TypeScript.
 
 ### Hợp đồng backend
 

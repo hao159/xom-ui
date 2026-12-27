@@ -35,7 +35,7 @@ $("#grid").kendoGrid({
 
 - Kéo cạnh phải (cạnh cuối theo hướng chữ) của tiêu đề thay đổi cột; kéo vùng nhỏ ở cạnh dưới hàng dữ liệu thay đổi hàng. Kéo chuột, cảm ứng, bút đều dùng Pointer Events. `resizable: { rows: true }` chỉ bật kéo hàng.
 - Bấm đúp vào handle để auto-fit; chạm đúp liên tiếp trên thiết bị cảm ứng cũng có thể auto-fit. Auto-fit cột dựa theo tiêu đề (kể cả nút sort/menu) và các ô đã render, không tải phần còn lại của server, không gọi lại template. Các nội dung phức tạp như widget có kích thước do CSS bên ngoài hoặc canvas được đo theo kích thước hiện hữu, không tái dựng toàn bộ layout.
-- Tab tới handle; dùng trái/phải với cột và lên/xuống với hàng để đổi 8 px. Shift + mũi tên: 40 px; Alt + mũi tên: 1 px. Home/End chạm giới hạn tối thiểu/tối đa; Enter/Space auto-fit. Escape trong khi đang kéo hủy preview. Màu handle dùng token `--hao-grid-accent` để đi theo theme hiện tại.
+- Tab tới handle; dùng trái/phải với cột và lên/xuống với hàng để đổi 8 px. Shift + mũi tên: 40 px; Alt + mũi tên: 1 px. Home/End chạm giới hạn tối thiểu/tối đa; Enter/Space auto-fit. Escape trong khi đang kéo hủy preview. Màu handle dùng token `--xom-grid-accent` để đi theo theme hiện tại.
 - Chọn nhiều hàng thông thường rồi kéo một hàng đang chọn sẽ chỉnh tất cả **hàng đang render và được chọn** về cùng chiều cao. Không ảnh hưởng hàng chưa tải hoặc hàng chỉ có ô được chọn.
 - Drag không thay đổi dữ liệu, không gọi backend. Sự kiện `columnResize`/`rowResize` phát khi kết thúc chỉnh; dùng `e.preventDefault()` để từ chối kích thước mới. `rowResize` có `row`, `rows` (jQuery), `oldHeight`, `newHeight` và `oldHeights` (mảng chiều cao trước đó).
 - Sau lần resize cột chủ động đầu tiên, Grid giữ kích thước pixel từng cột theo kích thước thực đã đo. Chỉ cột được kéo thay đổi; các cột còn lại không tự dồn/chia lại. Với scrolling bật, khi tổng chiều rộng vượt wrapper, bảng cuộn ngang trong wrapper. Với màn rộng hơn, vùng trống cuối bảng được giữ, không tự giãn các cột đã chỉnh. `scrollable:false` giữ quy tắc overflow của Grid không cuộn; với bảng kiểu Excel, nên giữ scrolling bật.
@@ -44,7 +44,7 @@ $("#grid").kendoGrid({
 ## API
 
 ```js
-const grid = $("#grid").data("haoGrid"); // alias kendoGrid khi không chiếm dụng tên của thư viện khác
+const grid = $("#grid").data("xomGrid"); // alias kendoGrid khi không chiếm dụng tên của thư viện khác
 
 grid.resizeColumn("customer", 240);
 grid.autoFitColumn("customer");

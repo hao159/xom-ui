@@ -3,7 +3,7 @@
 This mode is for large, read-only, server-paged tables. It is separate from local/loaded-row virtualization. Rather than fetch an entire dataset, the Grid reads only the server pages needed by the viewport and overscan. The ordinary Core DataSource is retained as the application's query object, while isolated read-only Core DataSources provide the virtual page cache. No potentially stale primary DataSource view is rendered.
 
 ~~~js
-$('#orders').haoGrid({
+$('#orders').xomGrid({
   height: 480,
   dataSource: {
     serverPaging: true, serverSorting: true, serverFiltering: true,
@@ -70,7 +70,7 @@ For a Core DataSource request with skip=300, take=100 and any current sort/filte
 | snapshotField | off | Optional consistency token |
 
 ~~~js
-const grid = $('#orders').data('haoGrid');
+const grid = $('#orders').data('xomGrid');
 grid.scrollToIndex(20000);       // zero-based index, not record ID
 console.log(grid.virtualState()); // accepted total, page, cache, in-flight, generation
 ~~~

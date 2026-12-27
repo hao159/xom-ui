@@ -1,6 +1,6 @@
-# Ma trận tương thích và nghiệm thu — Hao UI
+# Ma trận tương thích và nghiệm thu — Xóm UI
 
-Tài liệu nghiên cứu các hành vi được mô tả công khai của Kendo UI for jQuery. Mục tiêu là giảm công chuyển ứng dụng, không phải tái phân phối Kendo Grid thương mại. Đây là checklist kỹ thuật, viết độc lập từ yêu cầu hành vi; không phải bản sao tài liệu hoặc mã nguồn Telerik. Bản Hao UI sử dụng tên API riêng cho Grid; widget Core dùng lại bản Apache-2.0 chính thức. Không khẳng định tương thích toàn bộ hay chứng nhận của Progress/Telerik.
+Tài liệu nghiên cứu các hành vi được mô tả công khai của Kendo UI for jQuery. Mục tiêu là giảm công chuyển ứng dụng, không phải tái phân phối Kendo Grid thương mại. Đây là checklist kỹ thuật, viết độc lập từ yêu cầu hành vi; không phải bản sao tài liệu hoặc mã nguồn Telerik. Bản Xóm UI sử dụng tên API riêng cho Grid; widget Core dùng lại bản Apache-2.0 chính thức. Không khẳng định tương thích toàn bộ hay chứng nhận của Progress/Telerik.
 
 **Trạng thái:** `C` yêu cầu lõi thực tế; `A` nâng cao; `S` chuyên biệt. `Có` = có nguồn cụ thể được kiểm tra, chưa đồng nghĩa mọi tổ hợp đạt; `Đạt` = test cụ thể đã chạy thực tế; `Chưa kiểm` = cần chạy test; `Thiếu` = chưa có hoặc chỉ mô phỏng; `Ngoài phạm vi` = có chủ ý chưa cung cấp. Các trạng thái sẽ đối chiếu mã nguồn ở cuối; bảng yêu cầu dưới đây không tự xác nhận tính năng đã hoạt động.
 
@@ -108,7 +108,7 @@ Core cung cấp trực tiếp các plugin sau. Nên tái sử dụng thay vì t�
 |DropDownList|[API](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist)|dataTextField/dataValueField/valuePrimitive, optionLabel, template, search/filter, autoBind, deferred value, remote DS, cascadeFrom, select/change/dataBound, open/close, item lookup, virtualization nếu package cung cấp.|
 |MultiSelect|[API](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect)|array of values, valuePrimitive, autoClose, maxSelectedItems, tag mode/template, placeholder, filtering, remote value mapping/virtualization nếu package cung cấp, select/deselect/change, readonly/enable, keyboard/tag remove.|
 
-**Điều kiện:** Widget Core có API tùy phiên bản. Việc là thành phần miễn phí không xác nhận wrapper đã tải đúng module, theme/culture được nạp hay trường advanced đã được nghiệm thu. Kiểm thử cả npm import (ESM/CJS nếu công bố), JS/CSS trong HTML jQuery trực tiếp, cùng một trang với Hao Grid và trên mobile. Đừng buộc người dùng nâng cấp Kendo thương mại chỉ để dùng bốn input này.
+**Điều kiện:** Widget Core có API tùy phiên bản. Việc là thành phần miễn phí không xác nhận wrapper đã tải đúng module, theme/culture được nạp hay trường advanced đã được nghiệm thu. Kiểm thử cả npm import (ESM/CJS nếu công bố), JS/CSS trong HTML jQuery trực tiếp, cùng một trang với Xóm Grid và trên mobile. Đừng buộc người dùng nâng cấp Kendo thương mại chỉ để dùng bốn input này.
 
 ## 6. DataSource local/remote và những bẫy dễ sai
 

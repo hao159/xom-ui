@@ -1,6 +1,6 @@
 # Xuất dữ liệu Grid: Excel và PDF
 
-Hao UI cung cấp bộ xuất tệp độc lập, viết nguyên bản. Không cần Kendo UI Professional, ExcelJS, máy chủ chuyển đổi hay dịch vụ ngoài. Dữ liệu xuất theo thứ tự cột và dòng được Grid cung cấp, không chụp ảnh bảng. Định dạng `.xlsx` là SpreadsheetML/OOXML thực, `.pdf` là PDF thực có lớp chữ chọn được.
+Xóm UI cung cấp bộ xuất tệp độc lập, viết nguyên bản. Không cần Kendo UI Professional, ExcelJS, máy chủ chuyển đổi hay dịch vụ ngoài. Dữ liệu xuất theo thứ tự cột và dòng được Grid cung cấp, không chụp ảnh bảng. Định dạng `.xlsx` là SpreadsheetML/OOXML thực, `.pdf` là PDF thực có lớp chữ chọn được.
 
 ## Cách dùng với jQuery
 

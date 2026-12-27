@@ -16,7 +16,7 @@ export async function install(jq, options = {}) {
   // This matters for script-tag applications that add a module later.
   const selected = prepareJQuery(jq || win.jQuery || bundledJQuery);
   if (installing && installedJQuery !== selected) {
-    throw new Error('Hao UI already initialized for a different jQuery instance.');
+    throw new Error('Xóm UI already initialized for a different jQuery instance.');
   }
   if (!installing) {
     installedJQuery = selected;
@@ -25,7 +25,7 @@ export async function install(jq, options = {}) {
       const ownsCore = coreState(selected) === 'absent';
       if (ownsCore) await import('./core-widgets.js');
       if (!win.kendo.cultures?.['vi-VN']) await import('./cultures-vi.js');
-      return finishInstall(selected, {coreIcons: ownsCore && options.coreIcons !== false});
+      return finishInstall(selected, {coreIcons: ownsCore && options.coreIcons !== false, strictDateInput: ownsCore && options.strictDateInput !== false});
     })();
   }
   const runtime = await installing;

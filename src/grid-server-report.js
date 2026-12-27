@@ -190,17 +190,17 @@ export function reportReaderGuard(config){
   };
   const errors=function(response){
     const read=guard.parsed&&guard.parsed.response===response?guard.parsed:null;guard.parsed=null;
-    if(response===marker)return {haoReportError:read?.error??'Invalid server report: schema.parse failed.'};
+    if(response===marker)return {xomReportError:read?.error??'Invalid server report: schema.parse failed.'};
     try{
       const applicationErrors=schemaField(response,schema.errors,'errors',this);
       if(applicationErrors)return applicationErrors;
       if(!read)return applicationErrors;
-      if(read.error)return {haoReportError:read.error};
+      if(read.error)return {xomReportError:read.error};
       validateReportPayload(response,guard.source,read.query,this);
       return applicationErrors;
     }catch(e){
       if(!read)throw e;
-      return {haoReportError:e?.message??'Invalid server report.'};
+      return {xomReportError:e?.message??'Invalid server report.'};
     }
   };
   guardSchemas.set(parse,schema);

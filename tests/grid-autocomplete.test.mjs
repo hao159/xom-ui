@@ -1,5 +1,8 @@
 import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
+const selectFilter=(loc,value)=>loc.evaluate((node,v)=>{const widget=window.jQuery(node).data('kendoDropDownList');if(widget){widget.value(v);widget.trigger('change')}else{node.value=v;node.dispatchEvent(new Event('change',{bubbles:true}))}},value);
+const filterSection=async page=>{const b=page.locator('[data-menu-section=filter]');if(await b.count())await b.click()};
+
 import {chromium} from 'playwright-core';
 import cp from '@sparticuz/chromium';
 import http from 'node:http';
@@ -31,7 +34,7 @@ before(async()=>{
  server=http.createServer(async(req,res)=>{
   const u=new URL(req.url,'http://localhost');
   if(u.pathname==='/'){
-    res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/dist/hao-ui.css"><script src="/dist/jquery.min.js"></script><script src="/dist/hao-ui.min.js"></script><main><input id="ac"><input id="combo"><select id="ddl"></select><select id="multi" multiple></select><div id="grid"></div><button id="outside">outside</button></main>');return;
+    res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/dist/xom-ui.css"><script src="/dist/jquery.min.js"></script><script src="/dist/xom-ui.min.js"></script><main><input id="ac"><input id="combo"><select id="ddl"></select><select id="multi" multiple></select><div id="grid"></div><button id="outside">outside</button></main>');return;
   }
   if(u.pathname.startsWith('/dist/')){
     const file=resolve('dist',u.pathname.slice(6));try{res.setHeader('Content-Type',extname(file)==='.css'?'text/css':'text/javascript');res.end(await readFile(file))}catch{res.writeHead(404).end()}return
@@ -58,26 +61,26 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(r=>server?.close(r))});
 async function reset(){
- errors=[];lookup=[];records=[];await page.goto(base);await page.waitForFunction(()=>window.HaoUI);
+ errors=[];lookup=[];records=[];await page.goto(base);await page.waitForFunction(()=>window.XomUI);
  await page.evaluate(rows=>{
   window.rows=rows;
   window.model={id:'id',fields:{id:{type:'number'},name:{type:'string'},team:{type:'string'},amount:{type:'number'}}};
   const read=url=>({read:{url,type:'POST',contentType:'application/json'},parameterMap:data=>JSON.stringify(data)});
   window.remote={transport:read('/records'),schema:{data:'data',total:'total',model},serverPaging:true,serverFiltering:true,pageSize:2};
   window.lookupSource={transport:read('/suggest'),schema:{data:'data',total:'total'},serverFiltering:true};
-  window.make=opts=>{$('#grid').haoGrid({height:400,dataSource:{data:rows,pageSize:10,schema:{model}},filterable:{mode:'menu, row'},columns:[{field:'name',width:240},{field:'team',width:180},{field:'amount',width:140}],...opts});return window.grid=$('#grid').data('haoGrid')};
+  window.make=opts=>{$('#grid').xomGrid({height:400,dataSource:{data:rows,pageSize:10,schema:{model}},filterable:{mode:'menu, row'},columns:[{field:'name',width:240},{field:'team',width:180},{field:'amount',width:140}],...opts});return window.grid=$('#grid').data('xomGrid')};
  },data);
 }
-const rowField=name=>page.locator('.hao-grid-filter-row input[aria-label="Filter: '+name+'"]');
+const rowField=name=>page.locator('.xom-grid-filter-row input[aria-label="Filter: '+name+'"]');
 const popupItem=text=>page.locator('.k-list-item:visible').filter({hasText:new RegExp('^'+text+'$')});
-const rowWidget=field=>page.evaluate(field=>!!jQuery('.hao-grid-filter-row input[aria-label="Filter: '+field+'"]').data('kendoAutoComplete'),field);
+const rowWidget=field=>page.evaluate(field=>!!jQuery('.xom-grid-filter-row input[aria-label="Filter: '+field+'"]').data('kendoAutoComplete'),field);
 test('classic official AutoComplete and ComboBox, searchable dropdown and MultiSelect',async()=>{
  await reset();
  await page.evaluate(()=>{
-  window.ac=HaoUI.createAutoComplete('#ac',{dataSource:['Alpha','Beta','Alphabet'],filter:'contains',delay:0,animation:false});
-  window.combo=HaoUI.createComboBox('#combo',{dataSource:[{id:1,name:'Alpha'},{id:2,name:'Beta'}],filter:'contains',dataTextField:'name',dataValueField:'id',delay:0,animation:false});
-  window.dd=HaoUI.createDropDownList('#ddl',{dataSource:['Alpha','Beta'],filter:'contains',delay:0,animation:false});
-  window.ms=HaoUI.createMultiSelect('#multi',{dataSource:['Alpha','Beta'],filter:'contains',delay:0,animation:false});
+  window.ac=XomUI.createAutoComplete('#ac',{dataSource:['Alpha','Beta','Alphabet'],filter:'contains',delay:0,animation:false});
+  window.combo=XomUI.createComboBox('#combo',{dataSource:[{id:1,name:'Alpha'},{id:2,name:'Beta'}],filter:'contains',dataTextField:'name',dataValueField:'id',delay:0,animation:false});
+  window.dd=XomUI.createDropDownList('#ddl',{dataSource:['Alpha','Beta'],filter:'contains',delay:0,animation:false});
+  window.ms=XomUI.createMultiSelect('#multi',{dataSource:['Alpha','Beta'],filter:'contains',delay:0,animation:false});
  });
  await page.locator('#ac').fill('Al');await popupItem('Alpha').first().click();assert.equal(await page.evaluate(()=>ac.value()),'Alpha');
  await page.evaluate(()=>combo.input.focus());await page.locator('.k-combobox input.k-input-inner:visible').fill('Be');await popupItem('Beta').first().click();assert.equal(await page.evaluate(()=>combo.value()),'2');
@@ -89,7 +92,7 @@ test('local row distinct suggestions, independent operators and typed values',as
  await reset();
  await page.evaluate(()=>make({columns:[{field:'name',width:240,filterable:{cell:{operator:'eq',suggestionOperator:'contains',minLength:1,delay:0}}},{field:'team',width:180},{field:'amount',width:140}]}));
  assert.equal(await rowWidget('name'),true);
- assert.equal(await page.evaluate(()=>!!jQuery('.hao-grid-filter-row input[aria-label="Filter: amount"]').data('kendoAutoComplete')),false);
+ assert.equal(await page.evaluate(()=>!!jQuery('.xom-grid-filter-row input[aria-label="Filter: amount"]').data('kendoAutoComplete')),false);
  await rowField('name').fill('lpha');await popupItem('Alpha').first().waitFor();assert.equal(await popupItem('Alpha').count(),1);
  await popupItem('Alpha').click();await page.waitForFunction(()=>grid.dataSource.total()===2);
  assert.deepEqual(await page.evaluate(()=>grid.dataSource.filter().filters.map(x=>[x.field,x.operator,x.value])),[['name','eq','Alpha']]);
@@ -106,16 +109,16 @@ test('menu autocomplete does not close menu; custom dropdown hook preserves type
   {field:'name',filterable:{cell:{delay:0},extra:false}},
   {field:'amount',filterable:{extra:false,ui:element=>element.kendoDropDownList({dataSource:[{id:10,caption:'Ten'},{id:20,caption:'Twenty'}],dataTextField:'caption',dataValueField:'id',filter:'contains',animation:false})}}
  ]}));
- await page.locator('button[aria-label="Filter: name"]').click();
- await page.locator('.hao-grid-popover input[aria-label="Filter value"]').fill('Be');
- await popupItem('Beta').click();assert.equal(await page.locator('.hao-grid-popover').count(),1);
- await page.locator('.hao-grid-popover select[aria-label="Filter operator"]').selectOption('eq');
- await page.locator('.hao-grid-popover button[type=submit]').click();await page.waitForFunction(()=>grid.dataSource.total()===1);
+ await page.locator('button[aria-label="Filter: name"]').click();await filterSection(page);
+ await page.locator('.xom-grid-popover input[aria-label="Filter value"]').fill('Be');
+ await popupItem('Beta').click();assert.equal(await page.locator('.xom-grid-popover').count(),1);
+ await selectFilter(page.locator('.xom-grid-popover select[aria-label="Filter operator"]'),'eq');
+ await page.locator('.xom-grid-popover button[type=submit]').click();await page.waitForFunction(()=>grid.dataSource.total()===1);
  await page.locator('button[aria-label="Clear name"]').click();await page.waitForFunction(()=>grid.dataSource.total()===6);
- await page.locator('button[aria-label="Filter: amount"]').click();
- await page.evaluate(()=>{const w=$('.hao-grid-popover input[data-role=dropdownlist]').data('kendoDropDownList');w.open();w.search('Twenty')});
- await popupItem('Twenty').click();assert.equal(await page.locator('.hao-grid-popover').count(),1);
- await page.locator('.hao-grid-popover button[type=submit]').click();await page.waitForFunction(()=>grid.dataSource.total()===1);
+ await page.locator('button[aria-label="Filter: amount"]').click();await filterSection(page);
+ await page.evaluate(()=>{const w=$('.xom-grid-popover input[data-role=dropdownlist]').data('kendoDropDownList');w.open();w.search('Twenty')});
+ await popupItem('Twenty').click();assert.equal(await page.locator('.xom-grid-popover').count(),1);
+ await page.locator('.xom-grid-popover button[type=submit]').click();await page.waitForFunction(()=>grid.dataSource.total()===1);
  assert.equal(await page.evaluate(()=>grid.dataSource.filter().filters[0].value),20);
  assert.deepEqual(errors,[]);
 });
@@ -161,7 +164,7 @@ test('shared dedicated local DataSource stays untouched; custom filter template 
  assert.equal(await rowWidget('name'),false);
  await rowField('team').fill('Sou');await popupItem('South').click();await page.waitForFunction(()=>grid.dataSource.total()===2);
  assert.equal(await page.evaluate(()=>shared.filter().filters[0].value),'North','shared source was not changed');
- await page.evaluate(()=>{const w=$('.hao-grid-filter-row input[data-role=combobox]').data('kendoComboBox');w.value('20');w.trigger('change')});
+ await page.evaluate(()=>{const w=$('.xom-grid-filter-row input[data-role=combobox]').data('kendoComboBox');w.value('20');w.trigger('change')});
  await page.waitForFunction(()=>grid.dataSource.total()===1);
  assert.equal(await page.evaluate(()=>grid.dataSource.view()[0].amount),20);
  assert.deepEqual(errors,[]);

@@ -1,15 +1,17 @@
 /**
- * Hao UI Grid — original, independently implemented jQuery data grid.
+ * Xóm UI Grid — original, independently implemented jQuery data grid.
  * Public API compatibility targets are documented Kendo UI operations.
  * Data operations use the Apache-2.0 Kendo UI Core DataSource API.
  */
 import {reportScope,reportQuery,reportSignature,reportReaderGuard,unguardReportSchema,validateReportPayload,validateReportView,reportGroupCount,columnGroupAggregates} from './grid-server-report.js';
 import {createGroupedWindowClass} from './grid-remote-group-window.js';
 import { GridSizer } from './grid-resize.js';
+import { RowFilterDebounce } from './grid-live-filter.js';
 import { createIcon, decorateIconButton } from './icons.js';
 import { createEmptyState, hasActiveFilter, errorEmptyKind } from './empty-state.js';
+import { createDefaultEditor,mountDefaultEditor,readDefaultEditor,getEditorWidget,editorFocus,editorPopupOpen,editorValidationMessage,markEditorInvalid } from './grid-editors.js';
 
-import { mountFilterControl, readFilterControl, setFilterControlEnabled, queueFilterControlCommit, destroyFilterControls, ownsFilterPopup } from './grid-filter-suggestions.js';
+import { mountFilterControl, readFilterControl, setFilterControlEnabled, queueFilterControlCommit, destroyFilterControls, ownsFilterPopup, mountFilterSelect } from './grid-filter-suggestions.js';
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const list=v=>v==null?[]:Array.from(Array.isArray(v)||(typeof v!=='string'&&typeof v.length==='number')?v:[v]);
 const safeField=field=>typeof field==='string'&&field.length>0&&field.split('.').every(x=>/^[\w$-]+$/.test(x)&&!['__proto__','constructor','prototype'].includes(x));
@@ -18,7 +20,7 @@ const setField=(row,field,value)=>{if(!safeField(field))throw new Error('Invalid
 const cloneDate=v=>v instanceof Date?new Date(v):v;
 const same=(a,b)=>a instanceof Date&&b instanceof Date?a.getTime()===b.getTime():Object.is(a,b);
 let idSequence=0;
-const uid=()=>`hao-grid-${++idSequence}`;
+const uid=()=>`xom-grid-${++idSequence}`;
 const actionIcons=Object.freeze({
   retry:'refresh',dismissError:'x',cancelAll:'undo',editSave:'check',editCancel:'x',
   clearFilter:{name:'x',only:true},ungroup:{name:'x',only:true},refresh:{name:'refresh',only:true},
@@ -37,8 +39,8 @@ function commandIcon(command){
   return undefined;
 }
 function searchAdornment(doc,wrap,input){
-  wrap.classList.add('hao-grid-search-field');
-  wrap.append(createIcon('search',{document:doc,size:17,className:'hao-grid-search-icon'}),input);
+  wrap.classList.add('xom-grid-search-field');
+  wrap.append(createIcon('search',{document:doc,size:17,className:'xom-grid-search-icon'}),input);
   return wrap;
 }
 const defaultMessages={
@@ -56,6 +58,8 @@ const operators={
   date:[['eq','Is equal to'],['neq','Is not equal to'],['gt','After'],['gte','On or after'],['lt','Before'],['lte','On or before'],['isnull','Is null'],['isnotnull','Is not null']],
   boolean:[['eq','Is equal to'],['neq','Is not equal to'],['isnull','Is null'],['isnotnull','Is not null']]
 };
+const viOperators={contains:'Chứa',doesnotcontain:'Không chứa',startswith:'Bắt đầu bằng',endswith:'Kết thúc bằng',eq:'Bằng',neq:'Không bằng',gt:'Lớn hơn',gte:'Lớn hơn hoặc bằng',lt:'Nhỏ hơn',lte:'Nhỏ hơn hoặc bằng',isempty:'Rỗng',isnotempty:'Không rỗng',isnull:'Không có giá trị',isnotnull:'Có giá trị'};
+const viDateOperators={gt:'Sau ngày',gte:'Từ ngày',lt:'Trước ngày',lte:'Đến ngày'};
 const noValueOperators=new Set(['isnull','isnotnull','isempty','isnotempty']);
 const asFilter=f=>Array.isArray(f)?{logic:'and',filters:f}:f;
 export function withoutField(filter, field){
@@ -149,7 +153,7 @@ function isDataSource(x){return !!x&&typeof x.view==='function'&&typeof x.bind==
 function flattenView(view,grouped){const out=[];for(const x of list(view)){if(grouped&&x&&x.field&&x.items)out.push(...flattenView(x.items,!!x.hasSubgroups));else out.push(x)}return out}
 function fitAttr(n,k,v){if(v===undefined||v===null)n.removeAttribute(k);else n.setAttribute(k,String(v))}
 function safeClass(c){return String(c??'').split(/\s+/).filter(x=>/^[\w-]+$/.test(x))}
-function statusError(e){return e?.errors?.haoReportError??e?.responseJSON?.message??e?.xhr?.responseJSON?.message??e?.xhr?.responseJSON?.error??e?.errorThrown??e?.statusText??e?.message??'Data operation failed.'}
+function statusError(e){return e?.errors?.xomReportError??e?.responseJSON?.message??e?.xhr?.responseJSON?.message??e?.xhr?.responseJSON?.error??e?.errorThrown??e?.statusText??e?.message??'Data operation failed.'}
 
 // Explicit server-row virtualization. A regular Core DataSource retains the
 // application's query/identity; isolated read-only Core DataSources fetch the
@@ -354,7 +358,7 @@ export class Grid {
   constructor(element, options={}, runtime={}){
     this.$=runtime.$??globalThis.jQuery;
     this.kendo=runtime.kendo??globalThis.kendo;
-    if(!this.$||!this.kendo?.data?.DataSource)throw new Error('Load jQuery and Kendo UI Core DataSource before creating Hao Grid.');
+    if(!this.$||!this.kendo?.data?.DataSource)throw new Error('Load jQuery and Kendo UI Core DataSource before creating Xóm Grid.');
     this.node=nodeOf(element,this.$);
     if(!this.node?.ownerDocument)throw new TypeError('A valid grid element is required.');
     this.doc=this.node.ownerDocument;this.win=this.doc.defaultView??globalThis;
@@ -368,15 +372,15 @@ export class Grid {
     this._columnsSpecified=Array.isArray(this.options.columns)&&this.options.columns.length>0;
     this.columns=flattenColumns(this.options.columns??[]);
     this._sizing=new GridSizer(this,this.options.gridState);
-    this._hold=0;this._pendingRefresh=false;this._destroyed=false;this._busyCount=0;this._edit=null;this._error=null;this._searchTimer=null;
+    this._hold=0;this._pendingRefresh=false;this._destroyed=false;this._busyCount=0;this._edit=null;this._error=null;this._searchTimer=null;this._rowFilterDebounce=new RowFilterDebounce(this);
     this._setStyle();this._mount();this._attachSource(this._sourceInput,this.options.gridState);
     if(this.options.autoBind!==false)this._readInitial();else this.refresh();
   }
   _setStyle(){
-    this.node.classList.add('hao-grid');this.node.setAttribute('role','region');this.node.setAttribute('aria-label',this.options.ariaLabel??'Data grid');
+    this.node.classList.add('xom-grid');this.node.setAttribute('role','region');this.node.setAttribute('aria-label',this.options.ariaLabel??'Data grid');
     if(this.options.height!=null)this.node.style.height=typeof this.options.height==='number'?`${this.options.height}px`:String(this.options.height);
     if(this.options.width!=null)this.node.style.width=typeof this.options.width==='number'?`${this.options.width}px`:String(this.options.width);
-    this.node.classList.toggle('hao-grid-compact',this.options.size==='small');
+    this.node.classList.toggle('xom-grid-compact',this.options.size==='small');
   }
   _listen(n,name,handler,options){n.addEventListener(name,handler,options);this.listeners.push(()=>n.removeEventListener(name,handler,options))}
   bind(name,fn){if(typeof fn==='function'){const f=this.events.get(name)??[];f.push(fn);this.events.set(name,f)}return this}
@@ -393,24 +397,26 @@ export class Grid {
   _mount(){
     const d=this.doc;
     this.node.replaceChildren();
-    this.toolbarNode=el(d,'div','hao-grid-toolbar',undefined,{role:'toolbar','aria-label':'Grid actions'});
-    this.groupNode=el(d,'div','hao-grid-groupbar',undefined,{'aria-label':'Grouping'});
-    this.statusNode=el(d,'div','hao-grid-status',undefined,{role:'status','aria-live':'polite'});
+    this.toolbarNode=el(d,'div','xom-grid-toolbar',undefined,{role:'toolbar','aria-label':'Grid actions'});
+    this.groupNode=el(d,'div','xom-grid-groupbar',undefined,{'aria-label':'Grouping'});
+    this.statusNode=el(d,'div','xom-grid-status',undefined,{role:'status','aria-live':'polite'});
     this.statusNode.hidden=true;
-    this.contentNode=el(d,'div','hao-grid-content',undefined,{tabindex:this.options.navigatable?'0':'-1'});
-    this.tableNode=el(d,'table','hao-grid-table',undefined,{role:'grid','aria-label':this.options.ariaLabel??'Data grid'});
+    this.contentNode=el(d,'div','xom-grid-content',undefined,{tabindex:this.options.navigatable?'0':'-1'});
+    this.tableNode=el(d,'table','xom-grid-table',undefined,{role:'grid','aria-label':this.options.ariaLabel??'Data grid'});
     this.colgroup=el(d,'colgroup');this.theadNode=el(d,'thead');this.tbodyNode=el(d,'tbody');this.tfootNode=el(d,'tfoot');
     this.tableNode.append(this.colgroup,this.theadNode,this.tbodyNode,this.tfootNode);this.contentNode.append(this.tableNode);
-    this.pagerNode=el(d,'nav','hao-grid-pager',undefined,{'aria-label':'Pagination'});
+    this.pagerNode=el(d,'nav','xom-grid-pager',undefined,{'aria-label':'Pagination'});
     this.node.append(this.toolbarNode,this.groupNode,this.statusNode,this.contentNode,this.pagerNode);
     this.table=this.$(this.tableNode);this.thead=this.$(this.theadNode);this.tbody=this.$(this.tbodyNode);this.content=this.$(this.contentNode);this.pager=this.$(this.pagerNode);this.toolbar=this.$(this.toolbarNode);
     this.toolbarNode.hidden=!this.options.toolbar;this.groupNode.hidden=!this.options.groupable;this.pagerNode.hidden=!this.options.pageable;
-    this.contentNode.classList.toggle('hao-grid-scroll-off',this.options.scrollable===false);
+    this.contentNode.classList.toggle('xom-grid-scroll-off',this.options.scrollable===false);
     this._listen(this.node,'click',e=>this._onClick(e));
     this._listen(this.node,'dblclick',e=>this._onDoubleClick(e));
     this._listen(this.node,'keydown',e=>this._onKey(e));
     this._listen(this.node,'change',e=>this._onChange(e));
     this._listen(this.node,'input',e=>this._onInput(e));
+    this._listen(this.node,'compositionstart',e=>this._onCompositionStart(e));
+    this._listen(this.node,'compositionend',e=>this._onCompositionEnd(e));
     this._listen(this.node,'dragstart',e=>this._dragStart(e));
     this._listen(this.node,'dragover',e=>this._dragOver(e));
     this._listen(this.node,'drop',e=>this._drop(e));
@@ -418,12 +424,17 @@ export class Grid {
     this._listen(this.node,'pointerdown',e=>this._resizeStart(e));
     this._listen(this.contentNode,'scroll',()=>this._onScroll(),{passive:true});
     this._listen(this.doc,'pointerdown',e=>{if(this._remoteVirtual&&!this.node.contains(e.target)){this._remoteVirtual.pendingFocus=null;this._remoteVirtual.pendingGroupFocus=null}if(this.popup&&!this.popup.contains(e.target)&&!this.popupAnchor?.contains(e.target)&&!ownsFilterPopup(this,e.target,'menu'))this._closePopup()});
-    this._listen(this.doc,'focusin',e=>{if(this._remoteVirtual&&!this.node.contains(e.target)){this._remoteVirtual.pendingFocus=null;this._remoteVirtual.pendingGroupFocus=null}});
-    this._listen(this.doc,'keydown',e=>{if(this.popup&&e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();this._closePopup(true)}});
-    this._listen(this.win,'resize',()=>{this._closePopup();this.resize()});
+    this._listen(this.doc,'focusin',e=>{if(this._remoteVirtual&&!this.node.contains(e.target)){this._remoteVirtual.pendingFocus=null;this._remoteVirtual.pendingGroupFocus=null}if(this.popup&&!this.popup.contains(e.target)&&!this.popupAnchor?.contains(e.target)&&!ownsFilterPopup(this,e.target,'menu'))this._closePopup()});
+    this._listen(this.doc,'keydown',e=>{if(this.popup&&e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();if(this._popupChild)this._backColumnMenu();else this._closePopup(true)}});
+    const closeOnAnchorScroll=e=>{if(!this.popup)return;const t=e.target;if(t===this.win||t===this.doc||t===this.doc.scrollingElement||t?.contains?.(this.popupAnchor))this._closePopup()};
+    this._listen(this.doc,'scroll',closeOnAnchorScroll,{capture:true,passive:true});
+    this._listen(this.win,'scroll',closeOnAnchorScroll,{passive:true});
+    this._listen(this.win,'resize',()=>{if(this.popup)this._layoutColumnMenu();this.resize()});
+    if(this.win.visualViewport){this._listen(this.win.visualViewport,'resize',()=>this._layoutColumnMenu(),{passive:true});this._listen(this.win.visualViewport,'scroll',()=>this._layoutColumnMenu(),{passive:true})}
     if(this.win.ResizeObserver){this.resizeObserver=new this.win.ResizeObserver(()=>{this.resize()});this.resizeObserver.observe(this.contentNode)}
   }
   _attachSource(input,state=null){
+    this._rowFilterDebounce.cancelAll();this._cancelSearchTimer();this._searchComposition=null;
     this._remoteVirtual?.dispose();this._remoteVirtual=null;
     if(this.dataSource&&this._dsHandlers)for(const [name,handler] of Object.entries(this._dsHandlers))this.dataSource.unbind(name,handler);
     this._ownedSource=!isDataSource(input);
@@ -466,7 +477,7 @@ export class Grid {
   }
   _nativeGroupPagingUnsupported(){
     if(this._remoteVirtual||!this.dataSource?.options?.groupPaging)return false;
-    this._reportInvalid='Native DataSource groupPaging is not supported by ordinary Hao Grid. Use server record paging or the separate grouped virtual mode.';
+    this._reportInvalid='Native DataSource groupPaging is not supported by ordinary Xóm Grid. Use server record paging or the separate grouped virtual mode.';
     this._error=this._reportInvalid;this._failedOperation=null;this._clearReportView();this._status();return true;
   }
   _reportOnStart(e){
@@ -513,7 +524,7 @@ export class Grid {
     this._reportReadPending=false;this._reportRequest=null;this._reportInvalid=String(statusError(e));this._clearReportView();
   }
   _clearReportView(){
-    for(const n of this.tbodyNode.querySelectorAll('.hao-grid-detail-content'))try{this.kendo.destroy?.(n)}catch{}
+    for(const n of this.tbodyNode.querySelectorAll('.xom-grid-detail-content'))try{this.kendo.destroy?.(n)}catch{}
     this.tbodyNode.replaceChildren();this.tfootNode.replaceChildren();this.pagerNode.replaceChildren();
     this.models.clear();this._allRows=[];this._virtualRange=null;
     this.tableNode.setAttribute('aria-rowcount','-1');
@@ -538,8 +549,8 @@ export class Grid {
     if(this._destroyed)return;
     this.node.setAttribute('aria-busy',(this._busyCount||this._reportReadPending||this._emptyReadPending)?'true':'false');
     this.statusNode.replaceChildren();this.statusNode.hidden=!this._error&&(!(this._busyCount||this._reportReadPending||this._emptyReadPending)||this._remoteVirtual?.total!=null);
-    this.statusNode.classList.toggle('hao-grid-error',!!this._error);
-    this.statusNode.append(createIcon(this._error?'alert-circle':'loader',{document:this.doc,size:15,className:this._error?'hao-grid-status-icon':'hao-grid-status-icon hao-grid-spinner'}),this.doc.createTextNode(this._error||this.msg.loading));
+    this.statusNode.classList.toggle('xom-grid-error',!!this._error);
+    this.statusNode.append(createIcon(this._error?'alert-circle':'loader',{document:this.doc,size:15,className:this._error?'xom-grid-status-icon':'xom-grid-status-icon xom-grid-spinner'}),this.doc.createTextNode(this._error||this.msg.loading));
     if(this._error){
       if(this._failedOperation==='read'||this._failedOperation==='sync'||this._failedOperation==='virtual'&&!this._remoteVirtual?.invalid)this.statusNode.append(this._button(this.msg.retry,'retry'));
       if(this._failedOperation==='sync'&&this.dataSource.hasChanges?.())this.statusNode.append(this._button(this.msg.cancelChanges,'cancelAll'));
@@ -547,7 +558,7 @@ export class Grid {
     }
   }
   _button(label,action,attrs={},iconSpec){
-    const button=el(this.doc,'button','hao-grid-btn',label,{type:'button','data-action':action,...attrs});
+    const button=el(this.doc,'button','xom-grid-btn',label,{type:'button','data-action':action,...attrs});
     return decorateIconButton(button,iconSpec===undefined?buttonIconFor(action,attrs):iconSpec);
   }
   _visible(){const columns=this.columns.filter(c=>!c.hidden);return [...columns.filter(c=>c.locked||c.sticky),...columns.filter(c=>!c.locked&&!c.sticky)]}
@@ -602,7 +613,7 @@ export class Grid {
   }
   refresh(){
     if(this._destroyed)return;
-    if(this._hold){this._pendingRefresh=true;return}
+    if(this._hold||this._rowFilterDebounce.busyComposition()||this._searchComposition?.isConnected){this._pendingRefresh=true;return}
     if(this._emit('dataBinding',{}))return;
     if(this._edit){this._pendingRefresh=true;return}
     this._pendingRefresh=false;
@@ -612,37 +623,38 @@ export class Grid {
     }
     const focused=this.doc.activeElement;const focusKey=focused?.closest?.('[data-row-key]')?.dataset.rowKey;
     const focusCol=focused?.closest?.('[data-col-key]')?.dataset.colKey;
-    const filterFocus=focused?.dataset?.filterRow;
-    const caret=filterFocus&&typeof focused.selectionStart==='number'?focused.selectionStart:null;
+    const filterFocus=this.theadNode.contains(focused)&&focused?.dataset?.filterRow;
+    const caret=filterFocus&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd,focused.selectionDirection]:null;
+    this._rowFilterDebounce.pauseRender();
     this._baseFilter();this._inferColumns();this._closePopup();
     this._renderToolbar();this._renderGroupBar();this._renderHead();this._renderBody();this._renderFoot();this._renderPager();this._status();this._applySticky();
     if(focusKey&&focusCol&&this.options.navigatable)this._focusCell(focusKey,focusCol,false);
-    if(filterFocus){const inp=Array.from(this.theadNode.querySelectorAll('[data-filter-row]')).find(n=>n.dataset.filterRow===filterFocus);if(inp){inp.focus({preventScroll:true});if(caret!==null&&inp.setSelectionRange)try{inp.setSelectionRange(caret,caret)}catch{}}}
+    if(filterFocus){const inp=Array.from(this.theadNode.querySelectorAll('[data-filter-row]')).find(n=>n.dataset.filterRow===filterFocus);if(inp){inp.focus({preventScroll:true});if(caret!==null&&inp.setSelectionRange)try{inp.setSelectionRange(...caret)}catch{}}}
     this._emit('dataBound',{});
   }
   _renderToolbar(){
     const toolbar=this.options.toolbar;if(!toolbar){this.toolbarNode.hidden=true;return}
     this.toolbarNode.hidden=false;
     const d=this.doc;const searchValue=this._searchValue??'';
-    const focus=this.doc.activeElement?.dataset?.role==='grid-search', oldCaret=focus?this.doc.activeElement.selectionStart:null;
+    const active=this.doc.activeElement,focus=this.toolbarNode.contains(active)&&active?.dataset?.role==='grid-search', oldCaret=focus?[active.selectionStart,active.selectionEnd,active.selectionDirection]:null;
     this.toolbarNode.replaceChildren();
     if(typeof toolbar==='function'){putTemplate(d,this.toolbarNode,toolbar,this,this.options.allowUnsafeHtml);return}
     if(typeof toolbar==='string'&&toolbar.includes('<')){putTemplate(d,this.toolbarNode,toolbar,this,this.options.allowUnsafeHtml);return}
     for(const item of list(toolbar)){
       const t=typeof item==='string'?{name:item}:item;if(!t)continue;
-      if(t.template){const n=el(d,'span','hao-grid-toolbar-custom');putTemplate(d,n,t.template,this,this.options.allowUnsafeHtml);this.toolbarNode.append(n);continue}
+      if(t.template){const n=el(d,'span','xom-grid-toolbar-custom');putTemplate(d,n,t.template,this,this.options.allowUnsafeHtml);this.toolbarNode.append(n);continue}
       const name=t.name??'custom';
       if(this._remoteVirtual&&['create','save','cancel'].includes(name))continue;
       if(name==='search'){
-        const wrap=el(d,'label','hao-grid-search');const input=el(d,'input','hao-grid-input',undefined,{type:'search',placeholder:t.text??this.msg.search,'aria-label':t.text??this.msg.search,'data-role':'grid-search'});input.value=searchValue;searchAdornment(d,wrap,input);this.toolbarNode.append(wrap);
-        if(focus){input.focus({preventScroll:true});if(oldCaret!=null)try{input.setSelectionRange(oldCaret,oldCaret)}catch{}}
+        const wrap=el(d,'label','xom-grid-search');const input=el(d,'input','xom-grid-input',undefined,{type:'search',placeholder:t.text??this.msg.search,'aria-label':t.text??this.msg.search,'data-role':'grid-search'});input.value=searchValue;searchAdornment(d,wrap,input);this.toolbarNode.append(wrap);
+        if(focus){input.focus({preventScroll:true});if(oldCaret!=null)try{input.setSelectionRange(...oldCaret)}catch{}}
         continue;
       }
       const labels={create:this.msg.create,save:this.msg.save,cancel:this.msg.cancelChanges,excel:this.msg.excel,pdf:this.msg.pdf,csv:this.msg.csv};
       const customIcon=commandIcon(t),baseIcon=buttonIconFor('toolbar:'+name,{});
       const b=this._button(t.text??labels[name]??name,'toolbar:'+name,{},customIcon===undefined&&t.iconOnly===true&&typeof baseIcon==='string'?{name:baseIcon,only:true}:customIcon);
-      if(name==='create'||name==='save')b.classList.add('hao-grid-primary');
-      b._haoCommand=t;
+      if(name==='create'||name==='save')b.classList.add('xom-grid-primary');
+      b._xomCommand=t;
       if(t.iconClass)b.classList.add(...safeClass(t.iconClass));
       this.toolbarNode.append(b);
     }
@@ -651,44 +663,45 @@ export class Grid {
     this.groupNode.hidden=!this.options.groupable||!!this._remoteVirtual&&!this._remoteVirtual.grouped;if(!this.options.groupable)return;
     this.groupNode.replaceChildren();
     const groups=this._groups();
-    if(!groups.length){const hint=el(this.doc,'span','hao-grid-group-hint',this.msg.groupHint);hint.prepend(createIcon('group',{document:this.doc,size:16}));this.groupNode.append(hint)}
+    if(!groups.length){const hint=el(this.doc,'span','xom-grid-group-hint',this.msg.groupHint);hint.prepend(createIcon('group',{document:this.doc,size:16}));this.groupNode.append(hint)}
     else for(const [i,g] of groups.entries()){
       const c=this.columns.find(x=>x.field===g.field);
-      const chip=el(this.doc,'span','hao-grid-group-chip');chip.append(this._button(c?.title??g.field,'groupSort',{'data-group-index':i,'aria-label':(c?.title??g.field)+': '+(g.dir==='desc'?this.msg.sortDesc:this.msg.sortAsc)},{name:g.dir==='desc'?'arrow-down':'arrow-up',trailing:true}),this._button('','ungroup',{'data-group-index':i,'aria-label':this.msg.ungroup+': '+g.field}));this.groupNode.append(chip);
+      const chip=el(this.doc,'span','xom-grid-group-chip');chip.append(this._button(c?.title??g.field,'groupSort',{'data-group-index':i,'aria-label':(c?.title??g.field)+': '+(g.dir==='desc'?this.msg.sortDesc:this.msg.sortAsc)},{name:g.dir==='desc'?'arrow-down':'arrow-up',trailing:true}),this._button('','ungroup',{'data-group-index':i,'aria-label':this.msg.ungroup+': '+g.field}));this.groupNode.append(chip);
     }
   }
   _renderHead(){
     this._sizing.cancel();
+    this._rowFilterDebounce.pauseRender();
     const d=this.doc, cols=this._visible(), sorts=this._sorts(), filter=this._baseFilter();
     destroyFilterControls(this,'row');this.theadNode.replaceChildren();this.colgroup.replaceChildren();
     const details=!!(this.options.detailTemplate||this.options.detailInit);
     if(details){const col=el(d,'col');col.style.width='44px';this.colgroup.append(col)}
     for(const c of cols){const col=el(d,'col',undefined,undefined,{'data-col-key':c._key});const w=widthPx(c.width);if(w)col.style.width=w+'px';else if(typeof c.width==='string'&&/^\d+(?:\.\d+)?%$/.test(c.width))col.style.width=c.width;this.colgroup.append(col)}
-    const header=el(d,'tr','hao-grid-header-row',undefined,{role:'row'});
-    if(details)header.append(el(d,'th','hao-grid-detail-col',this.msg.details,{scope:'col','aria-label':this.msg.details}));
+    const header=el(d,'tr','xom-grid-header-row',undefined,{role:'row'});
+    if(details)header.append(el(d,'th','xom-grid-detail-col',this.msg.details,{scope:'col','aria-label':this.msg.details}));
     for(const [i,c] of cols.entries()){
-      const th=el(d,'th','hao-grid-header-cell',undefined,{scope:'col',role:'columnheader','data-col-key':c._key,'aria-colindex':i+1+(details?1:0)});
+      const th=el(d,'th','xom-grid-header-cell',undefined,{scope:'col',role:'columnheader','data-col-key':c._key,'aria-colindex':i+1+(details?1:0)});
       const dir=sorts.find(s=>s.field===c.field)?.dir;const sortIndex=sorts.findIndex(s=>s.field===c.field);
       if(c.field&&this.options.sortable&&c.sortable!==false)fitAttr(th,'aria-sort',dir==='asc'?'ascending':dir==='desc'?'descending':'none');
       if(this.options.reorderable&&c.reorderable!==false||this.options.groupable&&c.field&&c.groupable!==false)th.draggable=true;
       assignAttrs(th,c.headerAttributes,c);
-      const top=el(d,'div','hao-grid-header-inner');
+      const top=el(d,'div','xom-grid-header-inner');
       if(c.selectable){
-        const check=el(d,'input','hao-grid-check',undefined,{type:'checkbox','data-action':'selectAll','aria-label':this._remoteVirtual?'Select loaded visible rows':this.msg.selectAll});top.append(check)
+        const check=el(d,'input','xom-grid-check',undefined,{type:'checkbox','data-action':'selectAll','aria-label':this._remoteVirtual?'Select loaded visible rows':this.msg.selectAll});top.append(check)
       }else{
-        const label=this.options.sortable&&c.field&&c.sortable!==false?this._button('', 'sort',{'data-col-key':c._key}):el(d,'span','hao-grid-header-label');
-        label.classList.add('hao-grid-heading');
-        const labelText=el(d,'span','hao-grid-heading-label');
+        const label=this.options.sortable&&c.field&&c.sortable!==false?this._button('', 'sort',{'data-col-key':c._key}):el(d,'span','xom-grid-header-label');
+        label.classList.add('xom-grid-heading');
+        const labelText=el(d,'span','xom-grid-heading-label');
         if(c.headerTemplate)putTemplate(d,labelText,c.headerTemplate,c,this.options.allowUnsafeHtml);else labelText.textContent=c.title??c.field??'';
         label.append(labelText);
-        if(dir){label.append(createIcon(dir==='asc'?'arrow-up':'arrow-down',{document:d,size:14,className:'hao-grid-sort-indicator'}));if(sorts.length>1)label.append(el(d,'sup','hao-grid-sort-order',sortIndex+1))}
+        if(dir){label.append(createIcon(dir==='asc'?'arrow-up':'arrow-down',{document:d,size:14,className:'xom-grid-sort-indicator'}));if(sorts.length>1)label.append(el(d,'sup','xom-grid-sort-order',sortIndex+1))}
         top.append(label);
         const mode=configObject(this.options.filterable).mode??'menu';
         const canFilter=this.options.filterable&&c.field&&c.filterable!==false&&mode.includes('menu');
         if(canFilter||this.options.columnMenu){
           const activeFilter=containsField(filter,c.field);
           const b=this._button('','columnMenu',{'data-col-key':c._key,'aria-label':(canFilter?this.msg.Filter:this.msg.columns)+': '+(c.title??c.field??''),'aria-haspopup':'dialog','aria-expanded':'false'},{name:activeFilter||!this.options.columnMenu?'filter':'more-vertical',only:true});
-          b.classList.add('hao-grid-menu-button');if(activeFilter)b.classList.add('hao-grid-filter-active');top.append(b);
+          b.classList.add('xom-grid-menu-button');if(activeFilter)b.classList.add('xom-grid-filter-active');top.append(b);
         }
       }
       th.append(top);
@@ -701,49 +714,61 @@ export class Grid {
       const leaves=Array.from(header.children),offset=details?1:0;
       const samePrefix=(a,b,l)=>a?._groupNodes?.slice(0,l+1).map(x=>x._groupKey).join('\0')===b?._groupNodes?.slice(0,l+1).map(x=>x._groupKey).join('\0')&&!!(a.locked||a.sticky)===!!(b.locked||b.sticky);
       for(let level=0;level<=depth;level++){
-        const row=el(d,'tr','hao-grid-header-row hao-grid-multi-header',undefined,{role:'row'});
+        const row=el(d,'tr','xom-grid-header-row xom-grid-multi-header',undefined,{role:'row'});
         if(level===0&&details){leaves[0].rowSpan=depth+1;row.append(leaves[0])}
         for(let i=0;i<cols.length;){
           const c=cols[i],path=c._groupPath??[];
           if(path.length<level){i++;continue}
           if(path.length===level){const th=leaves[i+offset];th.rowSpan=depth-level+1;row.append(th);i++;continue}
           let end=i+1;while(end<cols.length&&(cols[end]._groupPath?.length??0)>level&&samePrefix(c,cols[end],level))end++;
-          row.append(el(d,'th','hao-grid-group-heading',path[level],{scope:'colgroup',colspan:end-i}));i=end;
+          row.append(el(d,'th','xom-grid-group-heading',path[level],{scope:'colgroup',colspan:end-i}));i=end;
         }
         this.theadNode.append(row);
       }
     }
     if(this.options.filterable&&String(configObject(this.options.filterable).mode??'menu').includes('row')){
-      const row=el(d,'tr','hao-grid-filter-row'),pending=[];
+      const row=el(d,'tr','xom-grid-filter-row'),pending=[];
       if(details)row.append(el(d,'td'));
       for(const c of cols){
-        const td=el(d,'td','hao-grid-filter-cell',undefined,{'data-col-key':c._key});
+        const td=el(d,'td','xom-grid-filter-cell',undefined,{'data-col-key':c._key});
         if(c.field&&c.filterable!==false&&configObject(c.filterable).cell?.enabled!==false){
           const type=this._fieldType(c.field), input=this._filterInput(type);
           const existing=fieldFilters(filter,c.field)[0];
-          input.dataset.filterRow=c._key;input.setAttribute('aria-label',this.msg.Filter+': '+(c.title??c.field));input.value=this._inputFilterValue(existing?.value,type);
-          const wrap=el(d,'div','hao-grid-filter-row-input');
-          const cellCfg=configObject(c.filterable).cell??{}, opCfg=configObject(configObject(this.options.filterable).operators)[type]??configObject(configObject(c.filterable).operators)[type];
+          input.dataset.filterRow=c._key;input.setAttribute('aria-label',this.msg.Filter+': '+(c.title??c.field));input.value=this._inputFilterValue(existing?.value,type);if(type==='date')input._xomDateValue=existing?.value;
+          const wrap=el(d,'div','xom-grid-filter-row-input');
+          let op;const cellCfg=configObject(c.filterable).cell??{}, opCfg=configObject(configObject(this.options.filterable).operators)[type]??configObject(configObject(c.filterable).operators)[type];
           if(cellCfg.showOperators!==false&&(cellCfg.showOperators||opCfg)){
-            const op=el(d,'select','hao-grid-input hao-grid-row-operator',undefined,{'data-filter-operator':c._key,'aria-label':'Operator: '+(c.title??c.field)});
-            for(const [value,label] of (opCfg?Object.entries(opCfg):operators[type]??operators.string))op.append(el(d,'option',undefined,label,{value}));
+            op=el(d,'select','xom-grid-input xom-grid-row-operator',undefined,{'data-filter-operator':c._key,'aria-label':'Operator: '+(c.title??c.field)});
+            for(const [value,label] of this._filterOperators(type,c))op.append(el(d,'option',undefined,label,{value}));
             op.value=existing?.operator??cellCfg.operator??(type==='string'?'contains':'eq');if(!op.value)op.value=op.options[0]?.value;wrap.append(op);
             input.disabled=noValueOperators.has(op.value);
           }
-          wrap.append(input,this._button('','clearFilter',{'data-col-key':c._key,'aria-label':this.msg.clear+' '+(c.title??c.field)}));td.append(wrap);pending.push({input,c,type});
+          wrap.append(input,this._button('','clearFilter',{'data-col-key':c._key,'aria-label':this.msg.clear+' '+(c.title??c.field)}));td.append(wrap);pending.push({input,c,type,op});
         }
         row.append(td);
       }
       this.theadNode.append(row);
-      for(const {input,c,type} of pending)mountFilterControl(this,input,c,type,'row');
+      for(const {input,c,type,op} of pending){
+        mountFilterControl(this,input,c,type,'row');
+        if(op){const mounted=mountFilterSelect(this,op,c,'row',()=>this._onRowOperator(op));mounted?.widget.wrapper?.addClass('xom-grid-filter-operator')}
+      }
     }
+    this._rowFilterDebounce.resumeRender();
     this._sizing.applyColumnLayout(cols,details);
     this.tableNode.setAttribute('aria-colcount',String(cols.length+(details?1:0)));
   }
+  _filterLabel(key,viText){return this.options.messages?.[key]??configObject(configObject(this.options.filterable).messages)[key]??(/^vi(?:-|$)/i.test(this.kendo.culture?.().name??'')?viText:this.msg[key]??key)}
+  _filterOperators(type,c){
+    const cfg=configObject(configObject(this.options.filterable).operators)[type]??configObject(configObject(c.filterable).operators)[type];
+    if(cfg)return Object.entries(cfg);
+    const items=operators[type]??operators.string;
+    if(!/^vi(?:-|$)/i.test(this.kendo.culture?.().name??''))return items;
+    return items.map(([id,label])=>[id,type==='date'?viDateOperators[id]??viOperators[id]??label:viOperators[id]??label]);
+  }
   _filterInput(type){
     const d=this.doc;
-    if(type==='boolean'){const s=el(d,'select','hao-grid-input');for(const [v,t] of [['',this.msg.all],['true','True'],['false','False']])s.append(el(d,'option',undefined,t,{value:v}));return s}
-    return el(d,'input','hao-grid-input',undefined,{type:type==='number'?'number':type==='date'?'date':'text',autocomplete:'off'});
+    if(type==='boolean'){const s=el(d,'select','xom-grid-input');for(const [v,t] of [['',this._filterLabel('all','Tất cả')],['true',this._filterLabel('True','Có')],['false',this._filterLabel('False','Không')]])s.append(el(d,'option',undefined,t,{value:v}));return s}
+    return el(d,'input','xom-grid-input',undefined,{type:type==='number'?'number':type==='date'?'date':'text',autocomplete:'off'});
   }
   _inputFilterValue(value,type){
     if(value==null)return '';
@@ -790,7 +815,7 @@ export class Grid {
     // noRecords:false only hides a confirmed empty result, never a failure
     // or pending/unknown response.
     if(empty&&this.options.noRecords===false)return;
-    const row=el(this.doc,'tr','hao-grid-empty',undefined,{'data-hao-grid-empty-kind':kind});
+    const row=el(this.doc,'tr','xom-grid-empty',undefined,{'data-xom-grid-empty-kind':kind});
     const cell=el(this.doc,'td',undefined,undefined,{colspan:count});
     const state=configObject(noRecords.states?.[kind]);
     const base=empty?noRecords:{};
@@ -809,7 +834,7 @@ export class Grid {
   }
   _refreshEmptyWhenNoRows(){
     if(this._remoteVirtual||this._edit||this._allRows?.length||!this.tbodyNode)return;
-    for(const n of this.tbodyNode.querySelectorAll('.hao-grid-detail-content'))try{this.kendo.destroy?.(n)}catch{}
+    for(const n of this.tbodyNode.querySelectorAll('.xom-grid-detail-content'))try{this.kendo.destroy?.(n)}catch{}
     this.tbodyNode.replaceChildren();this.tableNode.setAttribute('aria-rowcount','-1');
     this._appendEmptyRow(this._ordinaryEmptyKind());
   }
@@ -820,7 +845,7 @@ export class Grid {
     if(this._reportReadPending||this._reportInvalid){this._clearReportView();return}
     const d=this.doc, cols=this._visible(), groups=this._groups(), view=list(this.dataSource.view());
     const scrollTop=this.contentNode.scrollTop;
-    for(const n of this.tbodyNode.querySelectorAll('.hao-grid-detail-content'))try{this.kendo.destroy?.(n)}catch{}
+    for(const n of this.tbodyNode.querySelectorAll('.xom-grid-detail-content'))try{this.kendo.destroy?.(n)}catch{}
     this.tbodyNode.replaceChildren();this.models.clear();
     const all=flattenView(view,groups.length>0);this._allRows=all;
     // A selection without persistence is scoped to the loaded page/view.
@@ -834,7 +859,7 @@ export class Grid {
       const kind=this._ordinaryEmptyKind();this._appendEmptyRow(kind,count);
       this.tableNode.setAttribute('aria-rowcount',kind==='empty'||kind==='no-results'?'0':'-1');this._updateSelection();return;
     }
-    const virt=this._virtual();this.tableNode.classList.remove('hao-grid-remote-virtual','hao-grid-grouped-virtual');this.tableNode.classList.toggle('hao-grid-virtual',!!virt);this._virtualRange=null;
+    const virt=this._virtual();this.tableNode.classList.remove('xom-grid-remote-virtual','xom-grid-grouped-virtual');this.tableNode.classList.toggle('xom-grid-virtual',!!virt);this._virtualRange=null;
     let rowIndex=0;
     const renderRows=(rows,level,path)=>{
       for(const model of rows){this._renderRow(model,rowIndex++,level,cols,details)}
@@ -842,14 +867,14 @@ export class Grid {
     const recurse=(items,level,path)=>{
       for(const g of items){
         const key=this._groupKey(path,g), collapsed=this.collapsedGroups.has(key);
-        const row=el(d,'tr','hao-grid-group-row',undefined,{'data-group-key':key});
+        const row=el(d,'tr','xom-grid-group-row',undefined,{'data-group-key':key});
         const td=el(d,'td',undefined,undefined,{colspan:count});
         const c=this.columns.find(x=>x.field===g.field);
         const loaded=flattenView(g.items,!!g.hasSubgroups).length,serverPaged=!!this.dataSource.options?.serverPaging,serverGrouped=!!this.dataSource.options?.serverGrouping,stale=!!this._reportTotalsStale;
         const partialLocal=serverPaged&&!serverGrouped;
         const countInfo=stale||partialLocal?{count:loaded,partial:true}:reportGroupCount(g,loaded,serverPaged);
         const b=this._button('','toggleGroup',{'data-group-key':key,'aria-expanded':String(!collapsed),'aria-label':(collapsed?this.msg.expand:this.msg.collapse)+' '+g.field});
-        const wrap=el(d,'div','hao-grid-group-title');wrap.style.paddingInlineStart=(level*18)+'px';wrap.append(b);
+        const wrap=el(d,'div','xom-grid-group-title');wrap.style.paddingInlineStart=(level*18)+'px';wrap.append(b);
         const summary=this._groupTemplateData(g,g.field,countInfo);
         if(c?.groupHeaderTemplate&&!stale)putTemplate(d,wrap,c.groupHeaderTemplate,summary,this.options.allowUnsafeHtml);
         else wrap.append(d.createTextNode((c?.title??g.field)+': '+this._format(g.value,c)+' ('+countInfo.count+(countInfo.partial?' '+this.msg.groupLoaded:'')+')'));
@@ -869,7 +894,7 @@ export class Grid {
           if(g.hasSubgroups)recurse(list(g.items),level+1,[...path,[g.field,g.value]]);
           else renderRows(list(g.items),level+1,path);
           if(!stale&&cols.some(x=>x.groupFooterTemplate)){
-            const foot=el(d,'tr','hao-grid-group-footer');
+            const foot=el(d,'tr','xom-grid-group-footer');
             if(details)foot.append(el(d,'td'));
             for(const c of cols){const td=el(d,'td',undefined,undefined,{'data-col-key':c._key});if(c.groupFooterTemplate)putTemplate(d,td,c.groupFooterTemplate,this._groupTemplateData(g,c.field,countInfo),this.options.allowUnsafeHtml);foot.append(td)}
             this.tbodyNode.append(foot);
@@ -882,8 +907,8 @@ export class Grid {
       const visible=Math.max(1,Math.ceil((this.contentNode.clientHeight||300)/virt.rowHeight));
       const start=Math.max(0,Math.min(all.length-1,Math.floor(scrollTop/virt.rowHeight)-virt.overscan));
       const end=Math.min(all.length,start+visible+2*virt.overscan);
-      this._virtualRange=[start,end];this.tableNode.style.setProperty('--hao-row-height',virt.rowHeight+'px');
-      const spacer=(n,where)=>{if(n>0){const tr=el(d,'tr','hao-grid-spacer',undefined,{'aria-hidden':'true','data-position':where});const td=el(d,'td',undefined,undefined,{colspan:count});td.style.height=(n*virt.rowHeight)+'px';tr.append(td);this.tbodyNode.append(tr)}};
+      this._virtualRange=[start,end];this.tableNode.style.setProperty('--xom-row-height',virt.rowHeight+'px');
+      const spacer=(n,where)=>{if(n>0){const tr=el(d,'tr','xom-grid-spacer',undefined,{'aria-hidden':'true','data-position':where});const td=el(d,'td',undefined,undefined,{colspan:count});td.style.height=(n*virt.rowHeight)+'px';tr.append(td);this.tbodyNode.append(tr)}};
       spacer(start,'top');rowIndex=start;renderRows(all.slice(start,end),0,[]);spacer(all.length-end,'bottom');this.contentNode.scrollTop=scrollTop;
     } else renderRows(all,0,[]);
     this.tableNode.setAttribute('aria-rowcount',String(this.dataSource.total?.()??all.length));
@@ -898,7 +923,7 @@ export class Grid {
     const oldGroupFocus=focused?.matches?.('[data-action=toggleGroup]')?focused.dataset.groupKey:null;
     const layout=rv.layout(scrollTop,this.contentNode.clientHeight||300);
     this.tbodyNode.replaceChildren();this.models.clear();this._allRows=[];this._current=null;
-    this.tableNode.classList.add('hao-grid-virtual','hao-grid-remote-virtual');this.tableNode.classList.toggle('hao-grid-grouped-virtual',!!rv.grouped);this.tableNode.style.setProperty('--hao-row-height',rv.limits.rowHeight+'px');
+    this.tableNode.classList.add('xom-grid-virtual','xom-grid-remote-virtual');this.tableNode.classList.toggle('xom-grid-grouped-virtual',!!rv.grouped);this.tableNode.style.setProperty('--xom-row-height',rv.limits.rowHeight+'px');
     this.tableNode.setAttribute('aria-rowcount',rv.total==null?'-1':String(rv.total));
     if(!layout){
       const kind=rv.invalid||rv.error?(rv.errorKind??'error'):rv.total===0?(hasActiveFilter(rv.query?.filter)?'no-results':'empty'):rv.active?'loading':'idle';
@@ -907,7 +932,7 @@ export class Grid {
     }
     const spacer=(n,where)=>{
       if(!n)return;
-      const tr=el(d,'tr','hao-grid-spacer',undefined,{'aria-hidden':'true','data-position':where});
+      const tr=el(d,'tr','xom-grid-spacer',undefined,{'aria-hidden':'true','data-position':where});
       const td=el(d,'td',undefined,undefined,{colspan:count});td.style.height=n*rv.limits.rowHeight+'px';tr.append(td);this.tbodyNode.append(tr);
     };
     spacer(layout.start,'top');
@@ -916,8 +941,8 @@ export class Grid {
       if(model!==undefined){this._allRows.push(model);this._renderRow(model,i,entry?.path.length??0,cols,false)}
       else if(entry)this._renderRemoteGroup(entry,i,cols,count);
       else{
-        const tr=el(d,'tr','hao-grid-placeholder',undefined,{'aria-hidden':'true','data-virtual-index':i});
-        const td=el(d,'td','hao-grid-placeholder-cell',i===layout.start||i%rv.size===0?this.msg.loading:'',{colspan:count});tr.append(td);this.tbodyNode.append(tr);
+        const tr=el(d,'tr','xom-grid-placeholder',undefined,{'aria-hidden':'true','data-virtual-index':i});
+        const td=el(d,'td','xom-grid-placeholder-cell',i===layout.start||i%rv.size===0?this.msg.loading:'',{colspan:count});tr.append(td);this.tbodyNode.append(tr);
       }
     }
     spacer(rv.total-layout.end,'bottom');this.contentNode.scrollTop=layout.scrollTop;
@@ -952,18 +977,18 @@ export class Grid {
     const typedValue=this._fieldType(field)==='date'&&typeof value==='string'&&Number.isFinite(Date.parse(value))?new Date(value):value;
     const group={field,value:typedValue,count:entry.count,hasSubgroups:path.length<rv.query.group.length,aggregates:entry.aggregates,path:path.map(p=>({...p}))};
     const context={...entry.aggregates,...entry.aggregates[field],field,value:typedValue,count:entry.count,hasSubgroups:group.hasSubgroups,aggregates:entry.aggregates,data:entry.aggregates,group};
-    const row=el(d,'tr',isHeader?'hao-grid-group-row':'hao-grid-group-footer',undefined,{role:'row','aria-rowindex':index+1,'data-virtual-index':index,'data-virtual-kind':entry.kind,...(isHeader?{'data-group-key':groupKey,'aria-expanded':String(expanded)}:{})});
-    const inner=(td,template,data)=>{const n=el(d,'div','hao-grid-remote-cell-content');if(template)putTemplate(d,n,template,data,this.options.allowUnsafeHtml);td.append(n);row.append(td);return n};
+    const row=el(d,'tr',isHeader?'xom-grid-group-row':'xom-grid-group-footer',undefined,{role:'row','aria-rowindex':index+1,'data-virtual-index':index,'data-virtual-kind':entry.kind,...(isHeader?{'data-group-key':groupKey,'aria-expanded':String(expanded)}:{})});
+    const inner=(td,template,data)=>{const n=el(d,'div','xom-grid-remote-cell-content');if(template)putTemplate(d,n,template,data,this.options.allowUnsafeHtml);td.append(n);row.append(td);return n};
     if(isHeader){
       const aligned=!col?.groupHeaderTemplate&&cols.some(c=>c.groupHeaderColumnTemplate);
       const td=el(d,'td',undefined,undefined,aligned?{'data-col-key':cols[0]?._key}:{colspan:count});
-      const wrap=inner(td,null,null);wrap.classList.add('hao-grid-group-title');wrap.style.paddingInlineStart=(Math.min(path.length-1,7)*14)+'px';
+      const wrap=inner(td,null,null);wrap.classList.add('xom-grid-group-title');wrap.style.paddingInlineStart=(Math.min(path.length-1,7)*14)+'px';
       const b=this._button('','toggleGroup',{'data-group-key':groupKey,'aria-expanded':String(expanded),'aria-label':(expanded?this.msg.collapse:this.msg.expand)+' '+field+': '+this._format(typedValue,col)});
       wrap.append(b);
-      const label=el(d,'span','hao-grid-group-label');wrap.append(label);
+      const label=el(d,'span','xom-grid-group-label');wrap.append(label);
       if(col?.groupHeaderTemplate)putTemplate(d,label,col.groupHeaderTemplate,context,this.options.allowUnsafeHtml);
       else label.textContent=(col?.title??field)+': '+this._format(typedValue,col)+' ('+entry.count+')';
-      if(aligned&&cols[0]?.groupHeaderColumnTemplate){const extra=el(d,'span','hao-grid-group-label');putTemplate(d,extra,cols[0].groupHeaderColumnTemplate,{...context,...entry.aggregates[cols[0].field]},this.options.allowUnsafeHtml);wrap.append(extra)}
+      if(aligned&&cols[0]?.groupHeaderColumnTemplate){const extra=el(d,'span','xom-grid-group-label');putTemplate(d,extra,cols[0].groupHeaderColumnTemplate,{...context,...entry.aggregates[cols[0].field]},this.options.allowUnsafeHtml);wrap.append(extra)}
       if(aligned)for(const c of cols.slice(1))inner(el(d,'td',undefined,undefined,{'data-col-key':c._key}),c.groupHeaderColumnTemplate,{...context,...entry.aggregates[c.field]});
     }else for(const c of cols){
       const td=el(d,'td',undefined,undefined,{'data-col-key':c._key});
@@ -975,10 +1000,10 @@ export class Grid {
     const rv=this._remoteVirtual,aggs=rv?.globalAggregates;
     if(!aggs||rv.error||rv.invalid)return;
     const cols=this._visible();if(!cols.some(c=>c.footerTemplate))return;
-    const row=el(this.doc,'tr','hao-grid-footer-row');
+    const row=el(this.doc,'tr','xom-grid-footer-row');
     for(const c of cols){
       const td=el(this.doc,'td',undefined,undefined,{'data-col-key':c._key});
-      const n=el(this.doc,'div','hao-grid-remote-cell-content');
+      const n=el(this.doc,'div','xom-grid-remote-cell-content');
       if(c.footerTemplate)putTemplate(this.doc,n,c.footerTemplate,{...aggs,...aggs[c.field],aggregates:aggs,data:aggs,recordTotal:rv.recordTotal},this.options.allowUnsafeHtml);
       td.append(n);row.append(td);
     }
@@ -1012,20 +1037,20 @@ export class Grid {
   }
   _renderRow(model,index,level,cols,details){
     const d=this.doc,key=this._rowId(model);this.models.set(key,model);
-    const row=el(d,'tr','hao-grid-data-row',undefined,{role:'row','data-row-key':key,'data-uid':model?.uid??key,'aria-rowindex':index+1});
+    const row=el(d,'tr','xom-grid-data-row',undefined,{role:'row','data-row-key':key,'data-uid':model?.uid??key,'aria-rowindex':index+1});
     if(this._remoteVirtual)row.dataset.virtualIndex=String(index);
-    if(index%2)row.classList.add('hao-grid-alt-row');
-    if(model?.dirty)row.classList.add('hao-grid-dirty-row');
-    if(details){const td=el(d,'td','hao-grid-detail-cell');const expanded=this.expanded.has(key);td.append(this._button('','toggleDetail',{'data-row-key':key,'aria-expanded':String(expanded),'aria-label':(expanded?this.msg.collapse:this.msg.expand)+' '+this.msg.details}));row.append(td)}
+    if(index%2)row.classList.add('xom-grid-alt-row');
+    if(model?.dirty)row.classList.add('xom-grid-dirty-row');
+    if(details){const td=el(d,'td','xom-grid-detail-cell');const expanded=this.expanded.has(key);td.append(this._button('','toggleDetail',{'data-row-key':key,'aria-expanded':String(expanded),'aria-label':(expanded?this.msg.collapse:this.msg.expand)+' '+this.msg.details}));row.append(td)}
     for(const [i,c] of cols.entries()){
-      const td=el(d,'td','hao-grid-cell',undefined,{role:'gridcell','data-col-key':c._key,'aria-colindex':i+1+(details?1:0),tabindex:this.options.navigatable?'-1':undefined});
+      const td=el(d,'td','xom-grid-cell',undefined,{role:'gridcell','data-col-key':c._key,'aria-colindex':i+1+(details?1:0),tabindex:this.options.navigatable?'-1':undefined});
       assignAttrs(td,c.attributes,model);
-      if(c.selectable){const chk=el(d,'input','hao-grid-check',undefined,{type:'checkbox','data-action':'checkRow','aria-label':'Select row '+(index+1)});td.append(chk)}
+      if(c.selectable){const chk=el(d,'input','xom-grid-check',undefined,{type:'checkbox','data-action':'checkRow','aria-label':'Select row '+(index+1)});td.append(chk)}
       else if(c.command){this._renderCommands(td,c.command,model)}
       else if(c.template)putTemplate(d,td,c.template,model,this.options.allowUnsafeHtml);
       else td.textContent=this._format(fieldValue(model,c.field),c);
       if(level>0&&i===0&&!c.selectable)td.style.paddingInlineStart=(10+Math.min(level,5)*14)+'px';
-      if(this._remoteVirtual){const inner=el(d,'div','hao-grid-remote-cell-content');inner.append(...Array.from(td.childNodes));td.append(inner)}
+      if(this._remoteVirtual){const inner=el(d,'div','xom-grid-remote-cell-content');inner.append(...Array.from(td.childNodes));td.append(inner)}
       if(c.field)td.dataset.field=c.field;row.append(td);
     }
     if(typeof this.options.rowClass==='function')row.classList.add(...safeClass(this.options.rowClass(model)));
@@ -1034,23 +1059,23 @@ export class Grid {
     if(details&&this.expanded.has(key))this._renderDetail(row,model,key);
   }
   _renderCommands(td,commands,model){
-    const wrap=el(this.doc,'div','hao-grid-commands');
+    const wrap=el(this.doc,'div','xom-grid-commands');
     for(const spec of list(commands)){
       const cmd=typeof spec==='string'?{name:spec}:spec;if(!cmd)continue;
       if(typeof cmd.visible==='function'&&!cmd.visible(model))continue;
       const name=cmd.name??'custom';if(this._remoteVirtual&&['edit','destroy'].includes(name))continue;const label=typeof cmd.text==='object'?cmd.text.edit??cmd.text.text??name:cmd.text??this.msg[name]??name;
-      if(cmd.template){const temp=el(this.doc,'span','hao-grid-command-custom');putTemplate(this.doc,temp,cmd.template,model,this.options.allowUnsafeHtml);wrap.append(temp);continue}
+      if(cmd.template){const temp=el(this.doc,'span','xom-grid-command-custom');putTemplate(this.doc,temp,cmd.template,model,this.options.allowUnsafeHtml);wrap.append(temp);continue}
       const customIcon=commandIcon(cmd),baseIcon=buttonIconFor('command:'+name,{});
-      const btn=this._button(label,'command:'+name,{},customIcon===undefined&&cmd.iconOnly===true&&typeof baseIcon==='string'?{name:baseIcon,only:true}:customIcon);btn._haoCommand=cmd;
-      if(name==='destroy')btn.classList.add('hao-grid-danger');
+      const btn=this._button(label,'command:'+name,{},customIcon===undefined&&cmd.iconOnly===true&&typeof baseIcon==='string'?{name:baseIcon,only:true}:customIcon);btn._xomCommand=cmd;
+      if(name==='destroy')btn.classList.add('xom-grid-danger');
       if(cmd.className)btn.classList.add(...safeClass(cmd.className));wrap.append(btn);
     }
     td.append(wrap)
   }
   _renderDetail(row,model,key){
     const cols=this._visible().length+1;
-    const detail=el(this.doc,'tr','hao-grid-detail-row',undefined,{'data-detail-for':key});
-    const td=el(this.doc,'td','hao-grid-detail-content',undefined,{colspan:Math.max(cols,1)});
+    const detail=el(this.doc,'tr','xom-grid-detail-row',undefined,{'data-detail-for':key});
+    const td=el(this.doc,'td','xom-grid-detail-content',undefined,{colspan:Math.max(cols,1)});
     if(this.options.detailTemplate)putTemplate(this.doc,td,this.options.detailTemplate,model,this.options.allowUnsafeHtml);
     detail.append(td);row.after(detail);
     this._emit('detailInit',{data:model,masterRow:this.$(row),detailRow:this.$(detail),detailCell:this.$(td)});
@@ -1060,18 +1085,18 @@ export class Grid {
     const aggs=this.dataSource.aggregates?.()??{};
     if(this._reportReadPending||this._reportInvalid)return;
     if(this._reportTotalsStale){
-      const notice=el(this.doc,'tr','hao-grid-footer-row',undefined,{'data-aggregate-scope':'stale'});
+      const notice=el(this.doc,'tr','xom-grid-footer-row',undefined,{'data-aggregate-scope':'stale'});
       notice.append(el(this.doc,'td',undefined,this.msg.reportTotalsStale,{colspan:Math.max(1,cols.length+(this.options.detailTemplate||this.options.detailInit?1:0))}));
       this.tfootNode.append(notice);return;
     }
-    const row=el(this.doc,'tr','hao-grid-footer-row');
+    const row=el(this.doc,'tr','xom-grid-footer-row');
     const partial=this.dataSource.options?.serverPaging&&!this.dataSource.options?.serverAggregates;
     if(partial){row.dataset.aggregateScope='loaded';row.title=this.msg.reportPageTotals}
     if(this.options.detailTemplate||this.options.detailInit)row.append(el(this.doc,'td'));
     for(const c of cols){const td=el(this.doc,'td',undefined,undefined,{'data-col-key':c._key});if(c.footerTemplate)putTemplate(this.doc,td,c.footerTemplate,{...aggs,...aggs[c.field],aggregates:aggs,data:aggs},this.options.allowUnsafeHtml);row.append(td)}
     this.tfootNode.append(row);
     if(partial&&descriptorArray(this.dataSource.aggregate?.()).length){
-      const notice=el(this.doc,'tr','hao-grid-footer-row',undefined,{'data-aggregate-scope':'loaded'});
+      const notice=el(this.doc,'tr','xom-grid-footer-row',undefined,{'data-aggregate-scope':'loaded'});
       notice.append(el(this.doc,'td',undefined,this.msg.reportPageTotals,{colspan:Math.max(1,cols.length+(this.options.detailTemplate||this.options.detailInit?1:0))}));
       this.tfootNode.append(notice);
     }
@@ -1083,35 +1108,35 @@ export class Grid {
     const max=Math.max(1,Math.ceil(total/size));
     if(p.alwaysVisible===false&&max<=1){this.pagerNode.hidden=true;return}
     const d=this.doc;this.pagerNode.replaceChildren();
-    const nav=el(d,'div','hao-grid-page-buttons');
+    const nav=el(d,'div','xom-grid-page-buttons');
     const button=(t,num,label,icon)=>{const b=this._button(t,'page',{'data-page':num,'aria-label':label},icon?{name:icon,only:true,directional:true}:false);if(num===page||num<1||num>max)b.disabled=true;return b};
     if(p.previousNext!==false)nav.append(button('',1,this.msg.first,'first-page'),button('',page-1,this.msg.previous,'chevron-left'));
     if(p.numeric!==false){
       const count=Math.max(1,Math.min(20,Number(p.buttonCount??5)||5));let start=Math.max(1,page-Math.floor(count/2));start=Math.max(1,Math.min(start,max-count+1));
-      for(let i=start;i<=Math.min(max,start+count-1);i++){const b=button(i,i,this.msg.page+' '+i);if(i===page){b.classList.add('hao-grid-page-active');b.setAttribute('aria-current','page')}nav.append(b)}
+      for(let i=start;i<=Math.min(max,start+count-1);i++){const b=button(i,i,this.msg.page+' '+i);if(i===page){b.classList.add('xom-grid-page-active');b.setAttribute('aria-current','page')}nav.append(b)}
     }
     if(p.previousNext!==false)nav.append(button('',page+1,this.msg.next,'chevron-right'),button('',max,this.msg.last,'last-page'));
     this.pagerNode.append(nav);
-    if(p.input){const label=el(d,'label','hao-grid-page-input',this.msg.page+' ');const input=el(d,'input','hao-grid-input',undefined,{type:'number',min:1,max,'data-role':'page-input','aria-label':this.msg.page});input.value=String(page);label.append(input,d.createTextNode(' '+this.msg.of+' '+max));this.pagerNode.append(label)}
+    if(p.input){const label=el(d,'label','xom-grid-page-input',this.msg.page+' ');const input=el(d,'input','xom-grid-input',undefined,{type:'number',min:1,max,'data-role':'page-input','aria-label':this.msg.page});input.value=String(page);label.append(input,d.createTextNode(' '+this.msg.of+' '+max));this.pagerNode.append(label)}
     if(p.pageSizes){
       const sizes=Array.isArray(p.pageSizes)?p.pageSizes:[10,20,50,100];
-      const select=el(d,'select','hao-grid-input',undefined,{'data-role':'page-size','aria-label':this.msg.pageSize});
+      const select=el(d,'select','xom-grid-input',undefined,{'data-role':'page-size','aria-label':this.msg.pageSize});
       const values=[...new Set([...sizes,size])];for(const n of values){let v=n==='all'?'all':Number(n);if(v!=='all'&&!(v>0)||remote&&(v==='all'||!Number.isSafeInteger(v)||v<20||v>500))continue;const opt=el(d,'option',undefined,v==='all'?this.msg.all:v,{value:v});if(v===size)opt.selected=true;select.append(opt)}
-      const wrap=el(d,'label','hao-grid-page-size',this.msg.pageSize+' ');wrap.append(select);this.pagerNode.append(wrap)
+      const wrap=el(d,'label','xom-grid-page-size',this.msg.pageSize+' ');wrap.append(select);this.pagerNode.append(wrap)
     }
     if(p.refresh)this.pagerNode.append(this._button('','refresh',{'aria-label':this.msg.refresh??'Refresh'}));
-    if(p.info!==false){const from=total?(page-1)*size+1:0,to=Math.min(total,page*size);const info=remote?.grouped?`${from}–${to} ${this.msg.of} ${total} ${this.msg.logicalRows??'visible rows'} · ${remote.recordTotal??'—'} ${this.msg.records??'records'}`:`${from}–${to} ${this.msg.of} ${total} ${this.msg.items}`;this.pagerNode.append(el(d,'span','hao-grid-page-info',info))}
+    if(p.info!==false){const from=total?(page-1)*size+1:0,to=Math.min(total,page*size);const info=remote?.grouped?`${from}–${to} ${this.msg.of} ${total} ${this.msg.logicalRows??'visible rows'} · ${remote.recordTotal??'—'} ${this.msg.records??'records'}`:`${from}–${to} ${this.msg.of} ${total} ${this.msg.items}`;this.pagerNode.append(el(d,'span','xom-grid-page-info',info))}
   }
   _applySticky(){
     if(!this.tableNode)return;let left=0;
-    const detail=this.theadNode.querySelector('.hao-grid-detail-col');if(detail&&this._visible().some(c=>c.locked||c.sticky)){left=detail.getBoundingClientRect().width||44;for(const n of this.tableNode.querySelectorAll('.hao-grid-detail-col,.hao-grid-detail-cell')){n.classList.add('hao-grid-locked');n.style.left='0px'}}
-    else for(const n of this.tableNode.querySelectorAll('.hao-grid-detail-col,.hao-grid-detail-cell')){n.classList.remove('hao-grid-locked');n.style.removeProperty('left')}
+    const detail=this.theadNode.querySelector('.xom-grid-detail-col');if(detail&&this._visible().some(c=>c.locked||c.sticky)){left=detail.getBoundingClientRect().width||44;for(const n of this.tableNode.querySelectorAll('.xom-grid-detail-col,.xom-grid-detail-cell')){n.classList.add('xom-grid-locked');n.style.left='0px'}}
+    else for(const n of this.tableNode.querySelectorAll('.xom-grid-detail-col,.xom-grid-detail-cell')){n.classList.remove('xom-grid-locked');n.style.removeProperty('left')}
     for(const c of this._visible()){
       const nodes=Array.from(this.tableNode.querySelectorAll('[data-col-key]')).filter(n=>n.dataset.colKey===c._key&&(n.tagName==='TH'||n.tagName==='TD'));
       const head=nodes.find(n=>n.tagName==='TH');
       const isLocked=!!(c.locked||c.sticky);
-      if(isLocked){for(const n of nodes){n.classList.add('hao-grid-locked');n.style.left=left+'px'}left+=head?.getBoundingClientRect().width||widthPx(c.width)||120}
-      else for(const n of nodes){n.classList.remove('hao-grid-locked');n.style.removeProperty('left')}
+      if(isLocked){for(const n of nodes){n.classList.add('xom-grid-locked');n.style.left=left+'px'}left+=head?.getBoundingClientRect().width||widthPx(c.width)||120}
+      else for(const n of nodes){n.classList.remove('xom-grid-locked');n.style.removeProperty('left')}
     }
   }
   _onScroll(){
@@ -1132,10 +1157,10 @@ export class Grid {
       const key=row.dataset.rowKey;const rowSelected=this.selected.has(key);let any=rowSelected;
       for(const td of row.querySelectorAll('td[data-col-key]')){
         const selected=mode.cell?this.selected.has(key+'|'+td.dataset.colKey):rowSelected;
-        td.classList.toggle('hao-grid-selected-cell',mode.cell&&selected);if(mode.cell)td.setAttribute('aria-selected',String(selected));else td.removeAttribute('aria-selected');
+        td.classList.toggle('xom-grid-selected-cell',mode.cell&&selected);if(mode.cell)td.setAttribute('aria-selected',String(selected));else td.removeAttribute('aria-selected');
         any||=selected;
       }
-      row.classList.toggle('hao-grid-selected-row',!mode.cell&&rowSelected);
+      row.classList.toggle('xom-grid-selected-row',!mode.cell&&rowSelected);
       row.setAttribute('aria-selected',String(any));if(any)count++;
       const check=row.querySelector('[data-action="checkRow"]');if(check)check.checked=rowSelected;
     }
@@ -1154,7 +1179,7 @@ export class Grid {
       const rows=[...this.items()],a=rows.find(r=>r.dataset.rowKey===this._anchor.rowKey);
       const start=Number(a?.dataset.virtualIndex),end=Number(row.dataset.virtualIndex);
       const need=Math.abs(end-start)+1;
-      const available=this._remoteVirtual.grouped?Array.from(this.tbodyNode.querySelectorAll('tr[data-virtual-index]:not(.hao-grid-placeholder)')):rows;
+      const available=this._remoteVirtual.grouped?Array.from(this.tbodyNode.querySelectorAll('tr[data-virtual-index]:not(.xom-grid-placeholder)')):rows;
       if(!a||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||available.filter(r=>Number(r.dataset.virtualIndex)>=Math.min(start,end)&&Number(r.dataset.virtualIndex)<=Math.max(start,end)).length!==need){
         this._error='Virtual range selection requires every row in the range to be loaded and visible.';this._failedOperation=null;this._status();return
       }
@@ -1178,7 +1203,7 @@ export class Grid {
   }
   select(value){
     const mode=this._selectionMode();
-    if(arguments.length===0)return this.$(mode.cell?this.tbodyNode.querySelectorAll('.hao-grid-selected-cell'):this.tbodyNode.querySelectorAll('.hao-grid-selected-row'));
+    if(arguments.length===0)return this.$(mode.cell?this.tbodyNode.querySelectorAll('.xom-grid-selected-cell'):this.tbodyNode.querySelectorAll('.xom-grid-selected-row'));
     const nodes=typeof value==='string'?Array.from(this.tbodyNode.querySelectorAll(value)):value?.jquery?value.toArray():value?.nodeType?[value]:list(value);
     if(!mode.multiple)this.selected.clear();
     for(const n of nodes){
@@ -1214,8 +1239,8 @@ export class Grid {
     const n=nodeOf(cell,this.$);if(n&&this.tbodyNode.contains(n)&&n.matches('td[data-col-key]')&&n.closest('tr[data-row-key]'))this._setCurrent(n,false);
   }
   _setCurrent(td,focus=true){
-    if(this._current&&this._current!==td){this._current.tabIndex=-1;this._current.classList.remove('hao-grid-current')}
-    this._current=td;td.tabIndex=0;td.classList.add('hao-grid-current');if(focus)td.focus({preventScroll:true});
+    if(this._current&&this._current!==td){this._current.tabIndex=-1;this._current.classList.remove('xom-grid-current')}
+    this._current=td;td.tabIndex=0;td.classList.add('xom-grid-current');if(focus)td.focus({preventScroll:true});
   }
   _focusCell(rowKey,colKey,focus=true){
     const row=Array.from(this.tbodyNode.querySelectorAll('tr[data-row-key]')).find(n=>n.dataset.rowKey===rowKey);
@@ -1224,10 +1249,13 @@ export class Grid {
   }
   _onKey(e){
     if(this._sizing.keydown(e))return;
-    if(e.target.matches('[data-filter-row]')&&e.key==='Enter'){e.preventDefault();if(!queueFilterControlCommit(this,e.target))this._applyRowFilter(e.target);return}
+    if(e.target.matches('[data-filter-row]')&&e.key==='Enter'){if(e.isComposing||e.keyCode===229||this._rowFilterDebounce.composing===e.target)return;e.preventDefault();this._rowFilterDebounce.cancelInput(e.target);if(!queueFilterControlCommit(this,e.target))this._applyRowFilter(e.target);return}
+    if(e.target.dataset.role==='grid-search'&&e.key==='Enter'){if(e.isComposing||e.keyCode===229||this._searchComposition===e.target)return;e.preventDefault();this._cancelSearchTimer();this._applySearch(e.target.value);return}
     if(e.target.matches('[data-role="page-input"]')&&e.key==='Enter'){e.preventDefault();this._page(+e.target.value);return}
     if(this._remoteVirtual?.grouped&&this.options.navigatable&&e.target.matches('[data-action=toggleGroup]')&&['ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key)){this._remoteKey(e);return}
     if(this._edit){
+      if(e._xomEditorPopupKey){e.preventDefault();return}
+      if(e.defaultPrevented)return;
       if(e.key==='Escape'){e.preventDefault();this.cancelRow();return}
       if(e.key==='Enter'&&this._edit.mode==='incell'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();this.saveRow();return}
       return
@@ -1300,7 +1328,7 @@ export class Grid {
       switch(action){
         case 'sort':this._sort(c,e);return;
         case 'columnMenu':this._openColumnMenu(c,btn);return;
-        case 'clearFilter':this._setFieldFilter(c.field,null);return;
+        case 'clearFilter':{const input=btn.closest('.xom-grid-filter-row-input')?.querySelector('[data-filter-row]'),plain=this._rowFilterDebounce.info(input);this._rowFilterDebounce.cancelField(c.field);if(plain)input.value='';this._setFieldFilter(c.field,null,!!plain);return}
         case 'page':this._page(Number(btn.dataset.page));return;
         case 'refresh':this._readInitial();return;
         case 'retry':{
@@ -1344,14 +1372,27 @@ export class Grid {
     }
     if(t.dataset.role==='page-size'){const size=t.value==='all'?Math.max(1,this.dataSource.total()):+t.value;if(this._remoteVirtual&&(!Number.isSafeInteger(size)||size<20||size>500))return;if(size>0&&Number.isFinite(size)&&!this._emit('page',{page:1,pageSize:size})){this.contentNode.scrollTop=0;this._dsCall('pageSize',size)}return}
     if(t.dataset.role==='page-input'){this._page(+t.value);return}
-    if(t.dataset.filterOperator){const input=t.parentElement.querySelector('[data-filter-row]');if(input){setFilterControlEnabled(this,input,!noValueOperators.has(t.value));this._applyRowFilter(input)}return}
-    if(t.dataset.filterRow){if(!queueFilterControlCommit(this,t))this._applyRowFilter(t);return}
+    if(t.dataset.filterOperator){if(!this._filterControls?.has(t))this._onRowOperator(t);return}
+    if(t.dataset.filterRow){if(this._rowFilterDebounce.rendering||this._rowFilterDebounce.composing===t||this._rowFilterDebounce.pendingFor(t)||t.validity?.badInput)return;if(!queueFilterControlCommit(this,t))this._applyRowFilter(t);return}
+  }
+  _cancelSearchTimer(){if(this._searchTimer!=null)this.win.clearTimeout(this._searchTimer);this._searchTimer=null}
+  _onCompositionStart(e){
+    if(e.target.dataset.role==='grid-search'){this._cancelSearchTimer();this._searchComposition=e.target}
+    else this._rowFilterDebounce.compositionStart(e.target);
+  }
+  _onCompositionEnd(e){
+    let resumed=this._rowFilterDebounce.compositionEnd(e.target);
+    if(this._searchComposition===e.target){this._searchComposition=null;this._onInput({target:e.target});resumed=true}
+    if(resumed&&this._pendingRefresh)this.refresh();
   }
   _onInput(e){
-    if(e.target.dataset.role!=='grid-search')return;
-    this._searchValue=e.target.value;
-    if(this._searchTimer)this.win.clearTimeout(this._searchTimer);
-    this._searchTimer=this.win.setTimeout(()=>{this._searchTimer=null;this._applySearch(this._searchValue)},Math.max(0,configObject(this.options.search).delay??220));
+    const target=e.target;
+    if(e.isComposing)return;
+    if(target.dataset.filterRow){this._rowFilterDebounce.schedule(target);return}
+    if(target.dataset.role!=='grid-search'||this._searchComposition===target)return;
+    this._searchValue=target.value;
+    this._cancelSearchTimer();
+    this._searchTimer=this.win.setTimeout(()=>{this._searchTimer=null;if(!this._destroyed)this._applySearch(this._searchValue)},Math.max(0,configObject(this.options.search).delay??220));
   }
   _dsCall(method,...args){
     // Pending editors must be resolved explicitly before pagination/sort/filter.
@@ -1410,7 +1451,7 @@ export class Grid {
     const current=this.dataSource.filter?.()??null;
     const signature=filterSignature(current);
     // Direct external DataSource.filter calls supersede grid-generated filters.
-    if(signature!==this._filterSnapshot){this._filterBase=current;this._searchDescriptor=null;this._searchValue='';this._filterSnapshot=signature}
+    if(signature!==this._filterSnapshot){this._rowFilterDebounce.cancelAll();this._cancelSearchTimer();this._filterBase=current;this._searchDescriptor=null;this._searchValue='';this._filterSnapshot=signature}
     return this._filterBase;
   }
   _commitFilters(base,search){
@@ -1419,88 +1460,229 @@ export class Grid {
     this._applyingFilters=true;this.contentNode.scrollTop=0;
     try{this._dsCall('filter',compoundFilter(base,search)??{logic:'and',filters:[]});this._filterSnapshot=filterSignature(this.dataSource.filter?.())}finally{this._applyingFilters=false}
   }
-  _setFieldFilter(field,descriptor){
+  _setFieldFilter(field,descriptor,dedupe=false){
+    this._rowFilterDebounce.cancelField(field);
     const base=this._baseFilter(), next=compoundFilter(withoutField(base,field),descriptor);
+    if(dedupe){const current=fieldFilters(base,field);if(descriptor===null&&!current.length)return;
+      if(descriptor&&current.length===1&&current[0].operator===descriptor.operator&&same(current[0].value,descriptor.value)&&(current[0].ignoreCase!==false)===(descriptor.ignoreCase!==false))return}
     if(this._emit('filter',{field,filter:descriptor}))return;
     this._commitFilters(next,this._searchDescriptor);
   }
+  _onRowOperator(op){
+    const input=op.closest('.xom-grid-filter-row-input')?.querySelector('[data-filter-row]');
+    if(input){setFilterControlEnabled(this,input,!noValueOperators.has(readFilterControl(this,op)));this._applyRowFilter(input)}
+  }
   _applyRowFilter(input){
-    const c=this._column(input.dataset.filterRow);if(!c?.field)return;
-    const type=this._fieldType(c.field),v=readFilterControl(this,input),op=input.closest('.hao-grid-filter-row-input')?.querySelector('[data-filter-operator]')?.value??configObject(c.filterable).cell?.operator??(type==='string'?'contains':'eq');
-    if(noValueOperators.has(op)){this._setFieldFilter(c.field,{field:c.field,operator:op});return}
-    if(v===''||v==null){this._setFieldFilter(c.field,null);return}
+    const c=this._column(input.dataset.filterRow);if(!c?.field||input.validity?.badInput)return;
+    const type=this._fieldType(c.field),v=readFilterControl(this,input),control=input.closest('.xom-grid-filter-row-input')?.querySelector('[data-filter-operator]'),op=(control?readFilterControl(this,control):null)??configObject(c.filterable).cell?.operator??(type==='string'?'contains':'eq');
+    if(noValueOperators.has(op)){this._setFieldFilter(c.field,{field:c.field,operator:op},true);return}
+    if(v===''||v==null){this._setFieldFilter(c.field,null,true);return}
     const val=this._parseFilterValue(v,type);if(Number.isNaN(val)||val===null||Array.isArray(val))return;
     const ignoreCase=configObject(c.filterable).cell?.ignoreCase??configObject(c.filterable).ignoreCase??configObject(this.options.filterable).ignoreCase;
-    this._setFieldFilter(c.field,{field:c.field,operator:op,value:val,...(type==='string'&&ignoreCase===false?{ignoreCase:false}:{})});
+    this._setFieldFilter(c.field,{field:c.field,operator:op,value:val,...(type==='string'&&ignoreCase===false?{ignoreCase:false}:{})},true);
   }
   _applySearch(value){
     const fields=this.options.search?.fields??this.columns.filter(c=>c.field&&!c.hidden&&this._fieldType(c.field)==='string').map(c=>c.field);
     const descriptors=fields.map(f=>typeof f==='string'?{name:f,operator:'contains'}:f).filter(f=>f.name);
     const base=this._baseFilter();
     const search=value&&descriptors.length?{logic:'or',filters:descriptors.map(f=>({field:f.name,operator:f.operator??'contains',value,ignoreCase:true}))}:null;
-    this._searchValue=value;this._commitFilters(base,search);
+    this._searchValue=value;if(filterSignature(this._searchDescriptor)===filterSignature(search))return;this._commitFilters(base,search);
   }
+  // The column menu lives in body (outside clipping scroll containers), but
+  // its lifetime is bound to the header anchor. Only the active submenu is
+  // constructed; lazy filter widgets never outlive their view.
   _openColumnMenu(c,anchor){
     if(!c)return;if(this.popupAnchor===anchor){this._closePopup(true);return}this._closePopup();
-    const d=this.doc,pending=[],popup=el(d,'div','hao-grid-popover',undefined,{role:'dialog','aria-label':this.msg.Filter+': '+(c.title??c.field??'column')});
-    this.popup=popup;this.popupAnchor=anchor;anchor.setAttribute('aria-expanded','true');
-    const title=el(d,'div','hao-grid-popover-title',c.title??c.field??this.msg.columns);popup.append(title);
-    const menu=configObject(this.options.columnMenu),fMode=configObject(this.options.filterable).mode??'menu';
+    const d=this.doc,menu=configObject(this.options.columnMenu),fMode=configObject(this.options.filterable).mode??'menu';
     const canFilter=!!this.options.filterable&&c.field&&c.filterable!==false&&fMode.includes('menu');
-    const act=(label,fn,icon)=>{const b=this._button(label,'popupAction',{},icon);b.addEventListener('click',()=>{this._closePopup(true);fn()});popup.append(b);return b};
+    const labels=this.options.messages??{},vi=/^vi(?:-|$)/i.test(this.kendo.culture?.().name??'');
+    const sortLabel=labels.sort??(vi?'Sắp xếp':'Sort'),groupLabel=labels.groupMenu??(vi?'Nhóm':'Group'),backLabel=labels.back??(vi?'Quay lại':'Back');
+    const filterLabel=labels.Filter??(vi?'Lọc':'Filter'),columnsLabel=labels.columns??(vi?'Cột':'Columns');
+    const title=c.title??c.field??columnsLabel;
+    const popup=el(d,'div','xom-grid-popover',undefined,{role:'dialog','aria-label':title+' — '+(labels.columnMenu??(vi?'Tùy chọn cột':'Column options')),id:uid(),tabindex:'-1'});
+    this.popup=popup;this.popupAnchor=anchor;anchor.setAttribute('aria-expanded','true');anchor.setAttribute('aria-controls',popup.id);
+    const root=this._popupRoot=el(d,'div','xom-grid-menu-root');
+    const heading=el(d,'div','xom-grid-popover-title',title);root.append(heading);popup.append(root);
+    popup.dir=this.win.getComputedStyle(anchor).direction;
+    d.body.append(popup);
+    const items=el(d,'div','xom-grid-menu-items',undefined,{role:'group','aria-label':title});root.append(items);
+    const act=(panel,label,fn,icon,disabled=false)=>{
+      const b=this._button(label,'popupAction',{},icon);b.classList.add('xom-grid-menu-action');b.disabled=disabled;
+      b.addEventListener('click',()=>this._columnMenuAction(c,fn));panel.append(b);return b;
+    };
+    const submenu=(key,label,icon,build)=>{
+      const b=this._button(label,'popupSection',{'data-menu-section':key,'aria-expanded':'false'},icon);
+      b.classList.add('xom-grid-menu-action','xom-grid-menu-category');
+      b.append(createIcon('chevron-right',{document:d,size:16,directional:true,className:'xom-grid-menu-chevron'}));
+      const open=()=>this._openColumnSubmenu(b,key,label,backLabel,build);
+      b.addEventListener('click',open);items.append(b);return b;
+    };
     if(this.options.columnMenu){
-      if(this.options.sortable&&c.field&&c.sortable!==false&&menu.sortable!==false){const group=el(d,'div','hao-grid-menu-section');for(const [label,dir] of [[this.msg.sortAsc,'asc'],[this.msg.sortDesc,'desc'],[this.msg.unsort,null]]){const b=this._button(label,'popupAction',{},dir==='asc'?'sort-asc':dir==='desc'?'sort-desc':'sort-clear');b.addEventListener('click',()=>{this._closePopup(true);this._sort(c,null,dir)});group.append(b)}popup.append(group)}
-      if(this.options.groupable&&c.field&&c.groupable!==false)act(this.msg.group,()=>this._groupColumn(c),'group');
-      if(this.options.reorderable&&c.reorderable!==false){const i=this.columns.indexOf(c);const b=act(this.msg.moveLeft,()=>this.reorderColumn(i-1,c),'arrow-left');b.disabled=i===0;const b2=act(this.msg.moveRight,()=>this.reorderColumn(i+1,c),'arrow-right');b2.disabled=i===this.columns.length-1}
-      if(c.lockable!==false){act(c.locked?this.msg.unlock:this.msg.lock,()=>c.locked?this.unlockColumn(c):this.lockColumn(c),c.locked?'unlock':'lock')}
-      if(menu.columns!==false){
-        const fieldset=el(d,'fieldset','hao-grid-menu-columns');const legend=el(d,'legend',undefined,this.msg.columns);legend.prepend(createIcon('columns',{document:d,size:15}));fieldset.append(legend);
-        for(const col of this.columns.filter(x=>x.menu!==false)){
-          const label=el(d,'label','hao-grid-option');const cb=el(d,'input','hao-grid-check',undefined,{type:'checkbox'});cb.checked=!col.hidden;
-          cb.disabled=!col.hidden&&this._visible().length===1;
-          cb.addEventListener('change',()=>{this._closePopup();cb.checked?this.showColumn(col):this.hideColumn(col)});label.append(cb,d.createTextNode(col.title??col.field??'Column'));fieldset.append(label);
+      if(this.options.sortable&&c.field&&c.sortable!==false&&menu.sortable!==false)submenu('sort',sortLabel,'sort-asc',panel=>{
+        for(const [label,dir,icon] of [[this._filterLabel('sortAsc','Tăng dần'),'asc','sort-asc'],[this._filterLabel('sortDesc','Giảm dần'),'desc','sort-desc'],[this._filterLabel('unsort','Bỏ sắp xếp'),null,'sort-clear']]){
+          const b=act(panel,label,()=>this._sort(c,null,dir),icon);
+          const current=this._sorts().find(x=>x.field===c.field)?.dir??null;
+          if(current===dir){b.classList.add('xom-grid-menu-current');b.setAttribute('aria-current','true')}
         }
-        popup.append(fieldset);
+      });
+      if(this.options.groupable&&c.field&&c.groupable!==false)submenu('group',groupLabel,'group',panel=>{
+        const grouped=this._groups().some(g=>g.field===c.field);
+        act(panel,this._filterLabel('group','Nhóm theo cột này'),()=>this._groupColumn(c),'group',grouped);
+        if(grouped)act(panel,this._filterLabel('ungroup','Bỏ nhóm'),()=>this._group(this._groups().filter(g=>g.field!==c.field)),'x');
+      });
+      const canMove=this.options.reorderable&&c.reorderable!==false,canLock=c.lockable!==false,canHide=menu.columns!==false;
+      if(canMove||canLock||canHide)submenu('columns',columnsLabel,'columns',panel=>{
+        if(canMove||canLock){
+          const section=el(d,'div','xom-grid-menu-section');
+          if(canMove){const i=this.columns.indexOf(c);act(section,this._filterLabel('moveLeft','Dời sang trái'),()=>this.reorderColumn(i-1,c),'arrow-left',i===0);act(section,this._filterLabel('moveRight','Dời sang phải'),()=>this.reorderColumn(i+1,c),'arrow-right',i===this.columns.length-1)}
+          if(canLock)act(section,c.locked?this._filterLabel('unlock','Bỏ cố định cột'):this._filterLabel('lock','Cố định cột'),()=>c.locked?this.unlockColumn(c):this.lockColumn(c),c.locked?'unlock':'lock');
+          panel.append(section);
+        }
+        if(canHide){
+          const fieldset=el(d,'fieldset','xom-grid-menu-columns');const legend=el(d,'legend',undefined,columnsLabel);legend.prepend(createIcon('columns',{document:d,size:15}));fieldset.append(legend);
+          for(const col of this.columns.filter(x=>x.menu!==false)){
+            const label=el(d,'label','xom-grid-option');const cb=el(d,'input','xom-grid-check',undefined,{type:'checkbox'});cb.checked=!col.hidden;
+            cb.disabled=!col.hidden&&this._visible().length===1;
+            cb.addEventListener('change',()=>this._columnMenuAction(c,()=>cb.checked?this.showColumn(col):this.hideColumn(col)));
+            label.append(cb,d.createTextNode(col.title??col.field??'Column'));fieldset.append(label);
+          }
+          panel.append(fieldset);
+        }
+      });
+      if(canFilter){
+        const b=submenu('filter',filterLabel,'filter',panel=>this._renderColumnFilter(panel,c));
+        if(containsField(this._baseFilter(),c.field)){b.classList.add('xom-grid-menu-current');b.setAttribute('aria-label',filterLabel+' ('+(vi?'đang áp dụng':'active')+')')}
       }
+    }else if(canFilter){
+      // A dedicated filter button is already a single operation; keep the
+      // direct filter experience rather than requiring an unnecessary click.
+      popup.classList.add('xom-grid-direct-filter');this._renderColumnFilter(items,c);
     }
-    if(canFilter&&configObject(c.filterable).multi===true)this._renderMultiFilter(popup,c);
-    else if(canFilter){
+    if(!items.children.length){this._closePopup(true);return}
+    popup.addEventListener('keydown',e=>this._columnMenuKey(e));
+    this._layoutColumnMenu();
+    this._focusMenu(root);
+  }
+  _focusMenu(view,selector='button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]'){
+    [...view.querySelectorAll(selector)].find(n=>n.getClientRects().length&&this.win.getComputedStyle(n).visibility!=='hidden')?.focus({preventScroll:true});
+  }
+  _columnMenuAction(c,fn){
+    const key=c._key,old=this.popupAnchor;
+    this._closePopup();
+    fn();
+    // Operations may synchronously rebuild the header (sort/hide/lock).
+    const next=[...this.theadNode.querySelectorAll('[data-action=columnMenu]')].find(b=>b.dataset.colKey===key);
+    (next??(old?.isConnected?old:null)??this.theadNode.querySelector('[data-action=columnMenu]')??this.contentNode)?.focus({preventScroll:true});
+  }
+  _openColumnSubmenu(invoker,key,label,backLabel,build){
+    if(!this.popup||!this._popupRoot.contains(invoker))return;
+    if(this._popupInvoker===invoker){this._backColumnMenu();return}
+    this._removeColumnSubmenu();
+    const d=this.doc,panel=el(d,'div','xom-grid-menu-submenu',undefined,{id:uid(),role:'group','aria-label':label,'data-menu-view':key});
+    const head=el(d,'div','xom-grid-submenu-heading');
+    const back=this._button(backLabel,'popupBack',{'aria-label':backLabel},{name:'chevron-left',only:true,directional:true});
+    back.classList.add('xom-grid-menu-back');back.addEventListener('click',()=>this._backColumnMenu());
+    head.append(back,el(d,'strong',undefined,label));panel.append(head);
+    this._popupChild=panel;this._popupInvoker=invoker;invoker.setAttribute('aria-expanded','true');invoker.setAttribute('aria-controls',panel.id);
+    this.popup.append(panel);this._layoutColumnMenu();if(!this.popup?.contains(panel))return;build(panel);this._layoutColumnMenu();
+    this._focusMenu(panel);
+  }
+  _removeColumnSubmenu(){
+    if(!this._popupChild)return;
+    destroyFilterControls(this,'menu');
+    this._popupChild.remove();this._popupChild=null;
+    this._popupInvoker?.setAttribute('aria-expanded','false');this._popupInvoker?.removeAttribute('aria-controls');this._popupInvoker=null;
+    this._popupRoot.hidden=false;this.popup.classList.remove('xom-grid-menu-drilldown');
+  }
+  _backColumnMenu(){
+    const invoker=this._popupInvoker;if(!invoker)return;
+    this._removeColumnSubmenu();this._layoutColumnMenu();invoker.focus({preventScroll:true});
+  }
+  _columnMenuKey(e){
+    if(e.defaultPrevented)return;
+    const target=e.target,rtl=this.popup.dir==='rtl',nextKey=rtl?'ArrowLeft':'ArrowRight',backKey=rtl?'ArrowRight':'ArrowLeft';
+    if(target.matches?.('[data-menu-section]')&&e.key===nextKey){e.preventDefault();target.click();return}
+    if(target.matches?.('[data-action=popupAction],[data-action=popupBack]')&&e.key===backKey&&this._popupChild){e.preventDefault();this._backColumnMenu();return}
+    // Native select/input arrow keys remain untouched; menu navigation applies
+    // only to buttons. Tab naturally reaches the interactive filter controls.
+    if(!target.matches?.('[data-menu-section],[data-action=popupAction],[data-action=popupBack]')||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+    const panel=target.closest('.xom-grid-menu-submenu')??this._popupRoot;
+    const buttons=[...panel.querySelectorAll('[data-menu-section],[data-action=popupAction],[data-action=popupBack]')].filter(b=>!b.disabled&&b.getClientRects().length);
+    if(!buttons.length)return;e.preventDefault();const i=buttons.indexOf(target),next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+    buttons[next].focus({preventScroll:true});
+  }
+  _layoutColumnMenu(){
+    const popup=this.popup,anchor=this.popupAnchor;if(!popup||!anchor)return;
+    if(!anchor.isConnected){this._closePopup();return}
+    const win=this.win,v=win.visualViewport,edge=8,ox=v?.offsetLeft??0,oy=v?.offsetTop??0,w=v?.width??win.innerWidth,h=v?.height??win.innerHeight;
+    const left=ox+edge,right=ox+w-edge,top=oy+edge,bottom=oy+h-edge,rect=anchor.getBoundingClientRect();
+    if(rect.bottom<=top-edge||rect.top>=bottom+edge||rect.right<=left-edge||rect.left>=right+edge){this._closePopup();return}
+    const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,Math.max(lo,hi)));
+    // Reset former drilldown so we can measure the root on orientation or
+    // viewport changes; keep all dimensions within the visual viewport.
+    popup.classList.remove('xom-grid-menu-drilldown');this._popupRoot.hidden=false;
+    popup.style.maxWidth=Math.max(1,right-left)+'px';popup.style.maxHeight=Math.max(1,bottom-top)+'px';
+    let child=this._popupChild,invoker=this._popupInvoker;
+    if(child){child.style.maxHeight=Math.max(1,bottom-top)+'px';child.style.maxWidth=Math.max(1,right-left)+'px'}
+    let pr=popup.getBoundingClientRect(),pw=pr.width,ph=pr.height;
+    let x=clamp(popup.dir==='rtl'?rect.right-pw:rect.left,left,right-pw),y=rect.bottom+4;
+    if(y+ph>bottom&&rect.top-ph-4>=top)y=rect.top-ph-4;
+    y=clamp(y,top,bottom-ph);
+    popup.style.left=x+'px';popup.style.top=y+'px';
+    if(!child)return;
+    const cw=child.getBoundingClientRect().width,ch=child.getBoundingClientRect().height,tryRight=x+pw+6,tryLeft=x-cw-6;
+    const rightFits=tryRight+cw<=right,leftFits=tryLeft>=left;
+    // Mobile and narrow edge cases drill into the same card. Wider screens
+    // open on the available side (respect RTL preference).
+    if(w<600||(!rightFits&&!leftFits)){
+      popup.classList.add('xom-grid-menu-drilldown');this._popupRoot.hidden=true;
+      child.style.removeProperty('left');child.style.removeProperty('top');child.style.removeProperty('maxHeight');
+      pr=popup.getBoundingClientRect();pw=pr.width;ph=pr.height;x=clamp(popup.dir==='rtl'?rect.right-pw:rect.left,left,right-pw);y=rect.bottom+4;
+      if(y+ph>bottom&&rect.top-ph-4>=top)y=rect.top-ph-4;
+      popup.style.left=x+'px';popup.style.top=clamp(y,top,bottom-ph)+'px';
+    }else{
+      child.style.left=((popup.dir==='rtl'?leftFits:!rightFits)?tryLeft:tryRight)+'px';
+      child.style.top=clamp(invoker.getBoundingClientRect().top,top,bottom-ch)+'px';
+    }
+  }
+  _renderColumnFilter(panel,c){
+    const d=this.doc,pending=[];
+    if(configObject(c.filterable).multi===true)this._renderMultiFilter(panel,c);
+    else{
       const type=this._fieldType(c.field),fieldCfg=configObject(c.filterable),existing=fieldFilters(this._baseFilter(),c.field);
-      const f=el(d,'form','hao-grid-filter-form');const opCfg=configObject(configObject(this.options.filterable).operators)[type]??configObject(fieldCfg.operators)[type];
-      const opOpts=opCfg?Object.entries(opCfg):operators[type]??operators.string;
+      const f=el(d,'form','xom-grid-filter-form');const opOpts=this._filterOperators(type,c);
       const makeCondition=(descriptor,second=false)=>{
-        const wrap=el(d,'div','hao-grid-filter-condition');
-        const op=el(d,'select','hao-grid-input',undefined,{'aria-label':second?'Second filter operator':'Filter operator'});
+        const wrap=el(d,'div','xom-grid-filter-condition');
+        const op=el(d,'select','xom-grid-input',undefined,{'aria-label':second?'Second filter operator':'Filter operator'});
         if(second)op.append(el(d,'option',undefined,'—',{value:''}));
         for(const [value,label] of opOpts)op.append(el(d,'option',undefined,label,{value}));
         op.value=descriptor?.operator??(second?'':opOpts[0]?.[0]);
-        const input=this._filterInput(type);input.setAttribute('aria-label',second?'Second filter value':'Filter value');input.value=this._inputFilterValue(descriptor?.value,type);
-        const toggle=()=>setFilterControlEnabled(this,input,!!op.value&&!noValueOperators.has(op.value),true);op.addEventListener('change',toggle);toggle();
-        wrap.append(op,input);f.append(wrap);pending.push(()=>{mountFilterControl(this,input,c,type,'menu');toggle()});
-        return {read:()=>{const operator=op.value;if(!operator)return null;if(noValueOperators.has(operator))return {field:c.field,operator};const raw=readFilterControl(this,input);if(raw==null||raw===''&&type!=='string')return null;let value=this._parseFilterValue(raw,type);if(value===null||Number.isNaN(value)||Array.isArray(value))return null;const ignoreCase=fieldCfg.autocomplete?.ignoreCase??fieldCfg.ignoreCase??configObject(this.options.filterable).ignoreCase;return {field:c.field,operator,value,...(type==='string'&&ignoreCase===false?{ignoreCase:false}:{})}}};
+        const input=this._filterInput(type);input.setAttribute('aria-label',second?'Second filter value':'Filter value');input.value=this._inputFilterValue(descriptor?.value,type);if(type==='date')input._xomDateValue=descriptor?.value;
+        const toggle=()=>{const v=readFilterControl(this,op);setFilterControlEnabled(this,input,!!v&&!noValueOperators.has(v),true);if(this.popup)this._layoutColumnMenu()};
+        op.addEventListener('change',()=>{if(!this._filterControls?.has(op))toggle()});toggle();
+        wrap.append(op,input);f.append(wrap);pending.push(()=>{mountFilterSelect(this,op,c,'menu',toggle);mountFilterControl(this,input,c,type,'menu');toggle()});
+        return {read:()=>{const operator=readFilterControl(this,op);if(!operator)return null;if(noValueOperators.has(operator))return {field:c.field,operator};const raw=readFilterControl(this,input);if(Number.isNaN(raw))return {invalid:true,input};if(raw==null||raw===''&&type!=='string')return null;let value=this._parseFilterValue(raw,type);if(value===null||Number.isNaN(value)||Array.isArray(value))return null;const ignoreCase=fieldCfg.autocomplete?.ignoreCase??fieldCfg.ignoreCase??configObject(this.options.filterable).ignoreCase;return {field:c.field,operator,value,...(type==='string'&&ignoreCase===false?{ignoreCase:false}:{})}}};
       };
       const first=makeCondition(existing[0]);
       let second,logic;
       if(fieldCfg.extra!==false&&configObject(this.options.filterable).extra!==false){
-        logic=el(d,'select','hao-grid-input',undefined,{'aria-label':'Filter conjunction'});logic.append(el(d,'option',undefined,this.msg.and,{value:'and'}),el(d,'option',undefined,this.msg.or,{value:'or'}));logic.value=fieldLogic(this._baseFilter(),c.field)??'and';f.append(logic);second=makeCondition(existing[1],true)
+        logic=el(d,'select','xom-grid-input',undefined,{'aria-label':'Filter conjunction'});logic.append(el(d,'option',undefined,this._filterLabel('and','Và'),{value:'and'}),el(d,'option',undefined,this._filterLabel('or','Hoặc'),{value:'or'}));logic.value=fieldLogic(this._baseFilter(),c.field)??'and';f.append(logic);pending.push(()=>mountFilterSelect(this,logic,c,'menu'));second=makeCondition(existing[1],true)
       }
-      const buttons=el(d,'div','hao-grid-filter-actions');const apply=decorateIconButton(el(d,'button','hao-grid-btn hao-grid-primary',this.msg.apply,{type:'submit'}),'check');const clear=decorateIconButton(el(d,'button','hao-grid-btn',this.msg.clear,{type:'button'}),'filter-clear');clear.addEventListener('click',()=>{this._closePopup(true);this._setFieldFilter(c.field,null)});buttons.append(apply,clear);f.append(buttons);
-      f.addEventListener('submit',e=>{e.preventDefault();const a=first.read(),b=second?.read();const filter=a&&b?{logic:logic.value,filters:[a,b]}:a??b;this._closePopup(true);this._setFieldFilter(c.field,filter)});
-      popup.append(f);
+      const buttons=el(d,'div','xom-grid-filter-actions');const apply=decorateIconButton(el(d,'button','xom-grid-btn xom-grid-primary',this._filterLabel('apply','Áp dụng'),{type:'submit'}),'check');const clear=decorateIconButton(el(d,'button','xom-grid-btn',this._filterLabel('clear','Xóa lọc'),{type:'button'}),'filter-clear');clear.addEventListener('click',()=>{this._columnMenuAction(c,()=>this._setFieldFilter(c.field,null))});buttons.append(apply,clear);f.append(buttons);
+      f.addEventListener('submit',e=>{e.preventDefault();const a=first.read(),b=second?.read();const invalid=[a,b].find(x=>x?.invalid);if(invalid){invalid.input.setAttribute('aria-invalid','true');invalid.input.focus({preventScroll:true});invalid.input.reportValidity?.();return}const filter=a&&b?{logic:readFilterControl(this,logic),filters:[a,b]}:a??b;this._columnMenuAction(c,()=>this._setFieldFilter(c.field,filter))});
+      panel.append(f);
     }
-    d.body.append(popup);for(const mount of pending)mount();
-    const rect=anchor.getBoundingClientRect(),pr=popup.getBoundingClientRect();
-    popup.style.left=Math.max(6,Math.min(rect.left,this.win.innerWidth-pr.width-6))+'px';popup.style.top=Math.max(6,Math.min(rect.bottom+4,this.win.innerHeight-pr.height-6))+'px';
-    popup.querySelector('button,input,select')?.focus({preventScroll:true});
+    for(const mount of pending)mount();
   }
   _renderMultiFilter(popup,c){
+    const owner=this.popup,live=()=>this.popup===owner&&owner?.contains(popup);
     const d=this.doc,cfg=configObject(c.filterable),type=this._fieldType(c.field);
-    const form=el(d,'form','hao-grid-filter-form hao-grid-multi-filter');
-    const status=el(d,'div','hao-grid-multi-note',this.msg.uniqueLoading,{role:'status'});form.append(status);
-    const search=el(d,'input','hao-grid-input',undefined,{type:'search',placeholder:this.msg.uniqueSearch,'aria-label':this.msg.uniqueSearch});const searchWrap=searchAdornment(d,el(d,'div','hao-grid-distinct-search'),search);form.append(searchWrap);searchWrap.hidden=search.hidden=cfg.search===false;
-    const allWrap=el(d,'label','hao-grid-multi-option hao-grid-multi-all');const all=el(d,'input','hao-grid-check',undefined,{type:'checkbox'});allWrap.append(all,d.createTextNode(this.msg.uniqueAll));allWrap.hidden=cfg.checkAll===false;form.append(allWrap);
-    const valuesNode=el(d,'div','hao-grid-multi-values',undefined,{role:'group','aria-label':'Filter values'});form.append(valuesNode);
-    const buttons=el(d,'div','hao-grid-filter-actions'), apply=decorateIconButton(el(d,'button','hao-grid-btn hao-grid-primary',this.msg.apply,{type:'submit'}),'check'), clear=decorateIconButton(el(d,'button','hao-grid-btn',this.msg.clear,{type:'button'}),'filter-clear');
+    const form=el(d,'form','xom-grid-filter-form xom-grid-multi-filter');
+    const status=el(d,'div','xom-grid-multi-note',this.msg.uniqueLoading,{role:'status'});form.append(status);
+    const search=el(d,'input','xom-grid-input',undefined,{type:'search',placeholder:this.msg.uniqueSearch,'aria-label':this.msg.uniqueSearch});const searchWrap=searchAdornment(d,el(d,'div','xom-grid-distinct-search'),search);form.append(searchWrap);searchWrap.hidden=search.hidden=cfg.search===false;
+    const allWrap=el(d,'label','xom-grid-multi-option xom-grid-multi-all');const all=el(d,'input','xom-grid-check',undefined,{type:'checkbox'});allWrap.append(all,d.createTextNode(this.msg.uniqueAll));allWrap.hidden=cfg.checkAll===false;form.append(allWrap);
+    const valuesNode=el(d,'div','xom-grid-multi-values',undefined,{role:'group','aria-label':'Filter values'});form.append(valuesNode);
+    const buttons=el(d,'div','xom-grid-filter-actions'), apply=decorateIconButton(el(d,'button','xom-grid-btn xom-grid-primary',this._filterLabel('apply','Áp dụng'),{type:'submit'}),'check'), clear=decorateIconButton(el(d,'button','xom-grid-btn',this._filterLabel('clear','Xóa lọc'),{type:'button'}),'filter-clear');
     apply.disabled=true;all.disabled=true;search.disabled=true;buttons.append(apply,clear);form.append(buttons);popup.append(form);
     const remote=!!(this.dataSource.options?.serverPaging||this.dataSource.options?.serverFiltering||this.dataSource.options?.serverGrouping), dedicated=cfg.dataSource!=null||Array.isArray(cfg.values)||Array.isArray(c.values);
     const data=cfg.values??c.values??cfg.dataSource;
@@ -1510,27 +1692,27 @@ export class Grid {
     const sync=()=>{const total=shown.length, num=shown.filter(x=>checked.has(x.key)).length;all.checked=total>0&&num===total;all.indeterminate=num>0&&num<total;all.disabled=!total;apply.disabled=!checked.size};
     const render=()=>{
       const q=search.value.trim().toLocaleLowerCase();shown=choices.filter(x=>!q||x.label.toLocaleLowerCase().includes(q));valuesNode.replaceChildren();
-      if(!shown.length){valuesNode.append(el(d,'p','hao-grid-multi-note',this.msg.uniqueNone));sync();return}
+      if(!shown.length){valuesNode.append(el(d,'p','xom-grid-multi-note',this.msg.uniqueNone));sync();return}
       // Each menu is capped by filterMaxValues rather than creating an unbounded DOM.
       for(const item of shown.slice(0,2000)){
-        const label=el(d,'label','hao-grid-multi-option'),cb=el(d,'input','hao-grid-check',undefined,{type:'checkbox'});cb.checked=checked.has(item.key);
+        const label=el(d,'label','xom-grid-multi-option'),cb=el(d,'input','xom-grid-check',undefined,{type:'checkbox'});cb.checked=checked.has(item.key);
         cb.addEventListener('change',()=>{if(cb.checked)checked.add(item.key);else checked.delete(item.key);sync()});label.append(cb,d.createTextNode(item.label));valuesNode.append(label);
       }
       sync();
     };
     search.addEventListener('input',render);
     all.addEventListener('change',()=>{for(const item of shown)if(all.checked)checked.add(item.key);else checked.delete(item.key);render()});
-    clear.addEventListener('click',()=>{this._closePopup(true);this._setFieldFilter(c.field,null)});
+    clear.addEventListener('click',()=>{this._columnMenuAction(c,()=>this._setFieldFilter(c.field,null))});
     form.addEventListener('submit',e=>{
       e.preventDefault();if(!checked.size)return;
       const chosen=choices.filter(x=>checked.has(x.key));
       // On a complete local list, selecting every value means no column restriction.
       const unrestricted=!remote&&!dedicated&&chosen.length===choices.length;
       const filters=chosen.map(x=>x.value==null?{field:c.field,operator:'isnull'}:{field:c.field,operator:'eq',value:x.value});
-      this._closePopup(true);this._setFieldFilter(c.field,unrestricted?null:filters.length===1?filters[0]:{logic:'or',filters});
+      this._columnMenuAction(c,()=>this._setFieldFilter(c.field,unrestricted?null:filters.length===1?filters[0]:{logic:'or',filters}));
     });
     const populate=(rows,paired=false)=>{
-      if(this.popup!==popup)return;
+      if(!live())return;
       const seen=new Map(),max=Math.max(1,Math.min(2000,Number(this.options.filterMaxValues??2000)||2000));
       let overLimit=false;
       const add=(value,label)=>{
@@ -1553,32 +1735,32 @@ export class Grid {
       if(existing.length)checked=new Set(existing.map(f=>key(f.operator==='isnull'?null:f.value)));else checked=new Set(choices.map(x=>x.key));
       status.textContent=overLimit?this.msg.uniqueLimit:remote&&!dedicated?(this._remoteVirtual?'Available values in the loaded visible window':this.msg.uniquePage):'';
       status.hidden=!status.textContent;
-      search.disabled=false;render();
+      search.disabled=false;render();this._layoutColumnMenu();
       // Never apply incomplete distinct lists: filtering by truncated values could drop data.
       if(overLimit){apply.disabled=true;search.disabled=true;all.disabled=true;valuesNode.querySelectorAll('input').forEach(x=>x.disabled=true)}
     };
     if(Array.isArray(data))populate(data,true);
     else if(data!=null){
       let source;
-      try{source=isDataSource(data)?data:new this.kendo.data.DataSource(data);const loading=source.fetch();Promise.resolve(loading).then(()=>populate(source.data(),true)).catch(e=>{if(this.popup===popup)status.textContent=statusError(e)});}catch(e){status.textContent=statusError(e)}
+      try{source=isDataSource(data)?data:new this.kendo.data.DataSource(data);const loading=source.fetch();Promise.resolve(loading).then(()=>populate(source.data(),true)).catch(e=>{if(live())status.textContent=statusError(e)});}catch(e){status.textContent=statusError(e)}
     }else populate(remote?this._allRows??[]:this.dataSource.data(),false);
   }
-  _closePopup(focus=false){if(!this.popup)return;const a=this.popupAnchor;destroyFilterControls(this,'menu');this.popup.remove();this.popup=null;this.popupAnchor=null;a?.setAttribute('aria-expanded','false');if(focus&&a?.isConnected)a.focus({preventScroll:true})}
+  _closePopup(focus=false){if(!this.popup)return;const a=this.popupAnchor;destroyFilterControls(this,'menu');this.popup.remove();this.popup=null;this.popupAnchor=null;this._popupRoot=null;this._popupChild=null;this._popupInvoker=null;a?.setAttribute('aria-expanded','false');a?.removeAttribute('aria-controls');if(focus&&a?.isConnected)a.focus({preventScroll:true})}
   _dragStart(e){
     const th=e.target.closest('th[data-col-key]');if(!th||!th.draggable)return;
-    const c=this._column(th.dataset.colKey);if(!c)return;this._dragColumn=c;th.classList.add('hao-grid-dragging');e.dataTransfer?.setData('text/plain',c._key);if(e.dataTransfer)e.dataTransfer.effectAllowed='move';
+    const c=this._column(th.dataset.colKey);if(!c)return;this._dragColumn=c;th.classList.add('xom-grid-dragging');e.dataTransfer?.setData('text/plain',c._key);if(e.dataTransfer)e.dataTransfer.effectAllowed='move';
   }
   _dragOver(e){
-    if(!this._dragColumn)return;const th=e.target.closest('th[data-col-key]'),group=e.target.closest('.hao-grid-groupbar');
-    if(group&&this.options.groupable||th&&this.options.reorderable){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';this.node.querySelectorAll('.hao-grid-drop-target').forEach(n=>n.classList.remove('hao-grid-drop-target'));(group??th).classList.add('hao-grid-drop-target')}
+    if(!this._dragColumn)return;const th=e.target.closest('th[data-col-key]'),group=e.target.closest('.xom-grid-groupbar');
+    if(group&&this.options.groupable||th&&this.options.reorderable){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';this.node.querySelectorAll('.xom-grid-drop-target').forEach(n=>n.classList.remove('xom-grid-drop-target'));(group??th).classList.add('xom-grid-drop-target')}
   }
   _drop(e){
-    if(!this._dragColumn)return;const c=this._dragColumn,group=e.target.closest('.hao-grid-groupbar'),th=e.target.closest('th[data-col-key]');
+    if(!this._dragColumn)return;const c=this._dragColumn,group=e.target.closest('.xom-grid-groupbar'),th=e.target.closest('th[data-col-key]');
     if(group&&this.options.groupable){e.preventDefault();this._groupColumn(c)}
     else if(th&&this.options.reorderable){e.preventDefault();const to=this.columns.indexOf(this._column(th.dataset.colKey));this.reorderColumn(to,c)}
     this._dragCleanup();
   }
-  _dragCleanup(){this._dragColumn=null;this.node.querySelectorAll('.hao-grid-drop-target,.hao-grid-dragging').forEach(n=>n.classList.remove('hao-grid-drop-target','hao-grid-dragging'))}
+  _dragCleanup(){this._dragColumn=null;this.node.querySelectorAll('.xom-grid-drop-target,.xom-grid-dragging').forEach(n=>n.classList.remove('xom-grid-drop-target','xom-grid-dragging'))}
   _resizeStart(e){this._sizing.start(e)}
   resizeColumn(ref,width){return this._sizing.resizeColumn(ref,width)}
   autoFitColumns(refs){return this._sizing.autoFitColumns(refs==null?undefined:list(refs))}
@@ -1621,12 +1803,12 @@ export class Grid {
     const f=this._fieldConfig(c.field);return f.editable!==false&&(!model?.editable||model.editable(c.field));
   }
   _toolbarAction(name,btn,event){
-    const command=btn._haoCommand;
+    const command=btn._xomCommand;
     if(typeof command?.click==='function'){command.click.call(this,{sender:this,preventDefault:()=>event.preventDefault(),originalEvent:event});return}
     switch(name){case 'create':this.addRow();break;case 'save':this.saveChanges();break;case 'cancel':this.cancelChanges();break;case 'excel':this.saveAsExcel().catch(e=>this._exportError(e));break;case 'pdf':this.saveAsPDF().catch(e=>this._exportError(e));break;case 'csv':this.saveAsCSV().catch(e=>this._exportError(e));break;default:this._emit(name,{originalEvent:event})}
   }
   _command(name,btn,event,row,model){
-    const cmd=btn._haoCommand;
+    const cmd=btn._xomCommand;
     if(typeof cmd?.click==='function'){const e=this.$.Event(event);e.sender=this;e.dataItem=model;e.currentTarget=btn;cmd.click.call(this,e);return}
     if(name==='edit')this.editRow(row);
     else if(name==='destroy')this.removeRow(row,{confirm:true});
@@ -1641,44 +1823,34 @@ export class Grid {
     try{return fn()}finally{if(autoSync)cfg.autoSync=autoSync;this._hold--}
   }
   _editor(container,c,model){
-    const d=this.doc,field=c.field,f=this._fieldConfig(field),type=this._fieldType(field);let input;
+    const field=c.field,f=this._fieldConfig(field),type=this._fieldType(field),original=cloneDate(fieldValue(model,field));let input,entry;
     if(typeof c.editor==='function'){
-      c.editor(this.$(container),{field,model,format:c.format,values:c.values});
+      c.editor(this.$(container),{field,model,format:c.format,values:c.values,popupContainer:container.closest('.xom-grid-editor-dialog')??null});
       input=Array.from(container.querySelectorAll('input,select,textarea')).find(n=>n.name===field)??container.querySelector('input,select,textarea');
       if(!input)throw new Error('Custom editor must create an input, select or textarea.');
       if(!input.name)input.name=field;
-      // Kendo custom widget usually reads its initial value from options/model;
-      // only supply model value for a plain empty input.
-      if(!input.value&&!this._widgetValue(input,field,true).found&&input.type!=='checkbox'&&!input.matches('select'))input.value=this._inputFilterValue(fieldValue(model,field),type);
+      const widget=getEditorWidget(this,input);
+      if(!input.value&&!widget&&input.type!=='checkbox'&&!input.matches('select'))input.value=this._inputFilterValue(original,type);
+      entry={input,widget,original};
     }else{
-      const value=fieldValue(model,field);
-      if(c.values){
-        input=el(d,'select','hao-grid-input');for(const v of list(c.values))input.append(el(d,'option',undefined,v.text??v.value,{value:String(v.value)}));input.value=String(value??'');
-      }else if(type==='boolean'){
-        input=el(d,'input','hao-grid-check',undefined,{type:'checkbox'});input.checked=!!value
-      }else{
-        input=el(d,'input','hao-grid-input',undefined,{type:type==='number'?'number':type==='date'?'date':'text',autocomplete:'off'});
-        input.value=this._inputFilterValue(value,type);
-        if(type==='number')input.step=String(c.step??'any');
-      }
-      input.name=field;container.append(input)
+      entry=createDefaultEditor(this,c,type,original);input=entry.input;
+      input.name=field;container.append(input);
     }
     const validation=f.validation??c.validation??{};
     if(validation.required===true)input.required=true;
     for(const attr of ['min','max','step','maxlength','minlength','pattern'])if(validation[attr]!=null&&typeof validation[attr]!=='function')input.setAttribute(attr,String(validation[attr]));
     input.setAttribute('aria-label',c.title??field);
-    return {container,input,c,type,validation,original:cloneDate(fieldValue(model,field))};
+    return {...entry,container,c,type,validation};
   }
   _widgetValue(input,field,onlyFind=false){
-    const data=this.$(input).data()??{};
-    for(const [key,widget] of Object.entries(data)){
-      if(/^kendo(?:DatePicker|DateTimePicker|DropDownList|ComboBox|MultiSelect|NumericTextBox|TimePicker|AutoComplete|MaskedTextBox|Switch)$/i.test(key)&&typeof widget?.value==='function')return {found:true,value:onlyFind?undefined:widget.value()};
-    }
-    return {found:false};
+    const widget=getEditorWidget(this,input);
+    return widget?{found:true,value:onlyFind?undefined:widget.value()}:{found:false};
   }
   _readEditor(entry){
+    if(entry.kind)return readDefaultEditor(this,entry);
     const {input,c,type}=entry;const widget=this._widgetValue(input,c.field);
     if(widget.found){
+      if(input.validity?.customError)return NaN;
       const v=widget.value;
       if(type==='number'&&typeof v==='string')return parseNumeric(v);
       if(type==='boolean'&&typeof v==='string')return v==='true';
@@ -1692,22 +1864,23 @@ export class Grid {
     return input.value;
   }
   _editorError(entry,msg){
-    const old=entry.container.querySelector('.hao-grid-validation');old?.remove();
-    entry.input.setAttribute('aria-invalid',String(!!msg));
-    if(msg)entry.container.append(el(this.doc,'div','hao-grid-validation',msg,{role:'alert'}));
+    const old=entry.container.querySelector('.xom-grid-validation');old?.remove();
+    entry.input.setAttribute('aria-invalid',String(!!msg));markEditorInvalid(entry,!!msg);
+    if(msg)entry.container.append(el(this.doc,'div','xom-grid-validation',msg,{role:'alert'}));
   }
   _validate(entry,value){
     let msg='';
     if(Number.isNaN(value)||value instanceof Date&&Number.isNaN(+value))msg=this.msg.invalid;
     if(entry.input.required&&(value==null||value===''||Array.isArray(value)&&!value.length))msg=this.msg.required;
     if(!msg&&!entry.input.checkValidity())msg=entry.input.validationMessage||this.msg.invalid;
+    if(!msg)msg=editorValidationMessage(this,entry,value);
     if(!msg)for(const [key,rule] of Object.entries(entry.validation??{}))if(typeof rule==='function'){
       try{const result=rule(this.$(entry.input));if(result===false){msg=entry.input.getAttribute('data-'+key+'-msg')??this.msg.invalid;break}if(typeof result==='string'&&result){msg=result;break}}catch(e){msg=statusError(e);break}
     }
     this._editorError(entry,msg);return !msg;
   }
   _editButtons(container){
-    const wrap=el(this.doc,'div','hao-grid-edit-actions');const save=this._button(this.msg.update,'editSave');save.classList.add('hao-grid-primary');wrap.append(save,this._button(this.msg.cancel,'editCancel'));container.append(wrap)
+    const wrap=el(this.doc,'div','xom-grid-edit-actions');const save=this._button(this.msg.update,'editSave');save.classList.add('xom-grid-primary');wrap.append(save,this._button(this.msg.cancel,'editCancel'));container.append(wrap)
   }
   _startEdit(model,row,mode,cell=null,isNew=false){
     if(this._edit||!model||(!isNew&&configObject(this.options.editable).update===false))return false;
@@ -1716,20 +1889,20 @@ export class Grid {
     const d=this.doc,entries=[];let popup=null,container=row,footer=null;
     try{
       if(mode==='popup'){
-        popup=el(d,typeof d.createElement('dialog').showModal==='function'?'dialog':'div','hao-grid-editor-dialog',undefined,{role:'dialog','aria-label':isNew?this.msg.create:this.msg.edit,'aria-modal':'true'});
-        const panel=el(d,'div','hao-grid-editor-panel');panel.append(el(d,'h2','hao-grid-editor-title',isNew?this.msg.create:this.msg.edit));
-        const fields=el(d,'div','hao-grid-editor-fields');
+        popup=el(d,typeof d.createElement('dialog').showModal==='function'?'dialog':'div','xom-grid-editor-dialog',undefined,{role:'dialog','aria-label':isNew?this.msg.create:this.msg.edit,'aria-modal':'true'});
+        const panel=el(d,'div','xom-grid-editor-panel');panel.append(el(d,'h2','xom-grid-editor-title',isNew?this.msg.create:this.msg.edit));
+        const fields=el(d,'div','xom-grid-editor-fields');panel.append(fields);popup.append(panel);
         for(const c of this.columns.filter(x=>!x.hidden&&this._editable(x,model))){
-          const label=el(d,'label','hao-grid-editor-field');label.append(el(d,'span','hao-grid-editor-label',c.title??c.field));
-          const inputWrap=el(d,'div','hao-grid-editor-control');label.append(inputWrap);fields.append(label);entries.push(this._editor(inputWrap,c,model));
+          const label=el(d,'label','xom-grid-editor-field');label.append(el(d,'span','xom-grid-editor-label',c.title??c.field));
+          const inputWrap=el(d,'div','xom-grid-editor-control');label.append(inputWrap);fields.append(label);entries.push(this._editor(inputWrap,c,model));
         }
-        panel.append(fields);footer=el(d,'div','hao-grid-popup-footer');this._editButtons(footer);panel.append(footer);popup.append(panel);this.node.append(popup);
-        popup.addEventListener('cancel',e=>{e.preventDefault();this.cancelRow()});
-        if(popup.showModal)popup.showModal();else popup.classList.add('hao-grid-editor-fallback');
+        footer=el(d,'div','xom-grid-popup-footer');this._editButtons(footer);panel.append(footer);this.node.append(popup);
+        popup.addEventListener('cancel',e=>{e.preventDefault();if(!entries.some(editorPopupOpen))this.cancelRow()});
+        if(popup.showModal)popup.showModal();else popup.classList.add('xom-grid-editor-fallback');
         container=popup;
       }else if(mode==='incell'){
         const c=this._column(cell?.dataset.colKey);if(!this._editable(c,model))return false;
-        cell.replaceChildren();cell.classList.add('hao-grid-editing-cell');entries.push(this._editor(cell,c,model));this._editButtons(cell);container=cell;
+        cell.replaceChildren();cell.classList.add('xom-grid-editing-cell');entries.push(this._editor(cell,c,model));this._editButtons(cell);container=cell;
       }else{
         if(!row)return false;
         for(const td of row.querySelectorAll('td[data-col-key]')){
@@ -1740,11 +1913,18 @@ export class Grid {
         if(!footer){const last=row.lastElementChild;if(last)this._editButtons(last)}
       }
       if(!entries.length){if(popup){popup.close?.();popup.remove()}this.refresh();return false}
-      this._edit={model,row,mode,entries,container,popup,isNew,saving:false,dirtyBefore:model.dirty,dirtyFieldsBefore:model.dirtyFields?{...model.dirtyFields}:null};
-      if(row)row.classList.add('hao-grid-editing-row');
+      for(const entry of entries)if(entry.kind)mountDefaultEditor(this,entry,popup);
+      // Capture before Core closes its sub-popup on Enter/Escape: these
+      // keystrokes belong to the calendar/list, not to save/cancel the row.
+      const captureKey=e=>{
+        if((e.key==='Enter'||e.key==='Escape')&&entries.some(editorPopupOpen))e._xomEditorPopupKey=true;
+      };
+      container.addEventListener('keydown',captureKey,true);
+      this._edit={model,row,mode,entries,container,popup,captureKey,isNew,saving:false,dirtyBefore:model.dirty,dirtyFieldsBefore:model.dirtyFields?{...model.dirtyFields}:null};
+      if(row)row.classList.add('xom-grid-editing-row');
       if(this._emit('edit',{model,container:this.$(container),row:this.$(row??[])})){this.cancelRow({silent:true});return false}
-      entries[0].input.focus({preventScroll:true});return true;
-    }catch(e){try{this.kendo.destroy?.(popup??row)}catch{}if(popup){try{popup.close?.()}catch{}popup.remove()}this._edit=null;this._error=statusError(e);this._status();this.refresh();return false}
+      editorFocus(entries[0]);return true;
+    }catch(e){for(const entry of entries)try{entry.cleanup?.()}catch{}try{this.kendo.destroy?.(popup??row)}catch{}if(popup){try{popup.close?.()}catch{}popup.remove()}this._edit=null;this._error=statusError(e);this._status();this.refresh();return false}
   }
   editCell(cell){
     const n=nodeOf(cell,this.$);if(!n||this._mode()!=='incell'||!this.tbodyNode.contains(n))return;
@@ -1778,7 +1958,8 @@ export class Grid {
   _finishEditor({refresh=true}={}){
     const edit=this._edit;if(!edit)return;
     // Kendo Core widgets created by custom editors must not leak body popups.
-    for(const entry of edit.entries)try{this.kendo.destroy?.(entry.container)}catch{}
+    edit.container?.removeEventListener('keydown',edit.captureKey,true);
+    for(const entry of edit.entries)try{entry.cleanup?.();this.kendo.destroy?.(entry.container)}catch{}
     if(edit.popup){try{edit.popup.close?.()}catch{}edit.popup.remove()}
     this._edit=null;if(refresh)this.refresh();
   }
@@ -1790,7 +1971,7 @@ export class Grid {
     }
     const values={};let valid=true;
     for(const entry of edit.entries){const v=this._readEditor(entry);if(!this._validate(entry,v))valid=false;if(!same(fieldValue(edit.model,entry.c.field),v))values[entry.c.field]=v}
-    if(!valid){edit.entries.find(x=>x.input.getAttribute('aria-invalid')==='true')?.input.focus();return false}
+    if(!valid){const invalid=edit.entries.find(x=>x.input.getAttribute('aria-invalid')==='true');if(invalid)editorFocus(invalid);return false}
     if(this._emit('save',{model:edit.model,container:this.$(edit.container),values}))return false;
     edit.saving=true;this._error=null;
     try{
@@ -1858,10 +2039,11 @@ export class Grid {
   }
   setOptions(options={}){
     if(this._edit)throw new Error('Save or cancel the active edit before reconfiguring the grid.');
+    this._rowFilterDebounce.cancelAll();this._cancelSearchTimer();this._searchComposition=null;
     this.options={...this.options,...options};this._sizing.reconfigure(options);this.msg={...defaultMessages,...this.options.messages};
     if(own(options,'columns')){this._columnsSpecified=!!options.columns?.length;this.columns=flattenColumns(options.columns??[])}
     if(own(options,'selectable')||own(options,'persistSelection'))this.clearSelection();
-    this._setStyle();this.contentNode.classList.toggle('hao-grid-scroll-off',this.options.scrollable===false);
+    this._setStyle();this.contentNode.classList.toggle('xom-grid-scroll-off',this.options.scrollable===false);
     this.contentNode.tabIndex=this.options.navigatable?0:-1;
     if(own(options,'dataSource'))this.setDataSource(options.dataSource,options.gridState);else if(this._remoteVirtual||configObject(configObject(this.options.scrollable).virtual).remote===true){const state=options.gridState??(this._remoteVirtual?{virtualIndex:this._remoteVirtual.firstVisible,...(this._remoteVirtual.grouped?{virtualExpansion:this._remoteVirtual.expansionState()}:{})}:null);this._configureRemoteVirtual(state);if(this.options.autoBind!==false)this._readInitial();else this.refresh()}else this.refresh();
   }
@@ -1943,14 +2125,14 @@ export class Grid {
     if(this._edit){if(this._edit.saving)this._finishEditor({refresh:false});else this.cancelRow({silent:true})}
     this._closePopup();destroyFilterControls(this);this._sizing.destroy();this.resizeObserver?.disconnect();
     if(this._scrollRAF)this.win.cancelAnimationFrame(this._scrollRAF);
-    if(this._searchTimer)this.win.clearTimeout(this._searchTimer);
+    this._cancelSearchTimer();this._rowFilterDebounce.cancelAll();this._searchComposition=null;
     for(const f of this.listeners.splice(0))f();
     if(this._dsHandlers)for(const [name,handler] of Object.entries(this._dsHandlers))this.dataSource.unbind(name,handler);
     this.events.clear();
     // Destroy child widgets before restoring original element, excluding
-    // this grid instance itself (haoGrid is not registered under Core.ui).
-    for(const row of this.tbodyNode.querySelectorAll('.hao-grid-detail-content'))try{this.kendo.destroy?.(row)}catch{}
-    if(this.element.data('haoGrid')===this)this.element.removeData('haoGrid');
+    // this grid instance itself (xomGrid is not registered under Core.ui).
+    for(const row of this.tbodyNode.querySelectorAll('.xom-grid-detail-content'))try{this.kendo.destroy?.(row)}catch{}
+    if(this.element.data('xomGrid')===this)this.element.removeData('xomGrid');
     if(this.element.data('kendoGrid')===this)this.element.removeData('kendoGrid');
     this.node.replaceChildren(...this._initial.html);this.node.className=this._initial.className;
     fitAttr(this.node,'style',this._initial.style);fitAttr(this.node,'role',this._initial.role);fitAttr(this.node,'aria-busy',this._initial.busy);fitAttr(this.node,'aria-label',this._initial.label);
@@ -1959,26 +2141,26 @@ export class Grid {
 }
 
 export function installGrid($, kendo){
-  if(!$?.fn||!kendo?.data?.DataSource)throw new Error('Hao Grid requires jQuery and Kendo UI Core DataSource.');
-  if($.fn.haoGrid?._haoGrid)return Grid;
-  if($.fn.haoGrid)throw new Error('haoGrid is already registered by another library.');
+  if(!$?.fn||!kendo?.data?.DataSource)throw new Error('Xóm Grid requires jQuery and Kendo UI Core DataSource.');
+  if($.fn.xomGrid?._xomGrid)return Grid;
+  if($.fn.xomGrid)throw new Error('xomGrid is already registered by another library.');
   const plugin=function(options,...args){
     if(typeof options==='string'){
       if(!options||options.startsWith('_')||['constructor','__proto__','prototype'].includes(options))throw new Error('Invalid grid method.');
       let result, hasResult=false;
-      this.each(function(){const instance=$(this).data('haoGrid');if(!instance)throw new Error('haoGrid has not been initialized.');const method=instance[options];if(typeof method!=='function')throw new Error('Unknown grid method: '+options);const r=method.apply(instance,args);if(!hasResult&&r!==undefined&&r!==instance){result=r;hasResult=true}});
+      this.each(function(){const instance=$(this).data('xomGrid');if(!instance)throw new Error('xomGrid has not been initialized.');const method=instance[options];if(typeof method!=='function')throw new Error('Unknown grid method: '+options);const r=method.apply(instance,args);if(!hasResult&&r!==undefined&&r!==instance){result=r;hasResult=true}});
       return hasResult?result:this;
     }
     this.each(function(){
-      const old=$(this).data('haoGrid');
+      const old=$(this).data('xomGrid');
       if(old){old.setOptions(options??{});return}
-      const instance=new Grid(this,options??{},{ $,kendo });$(this).data('haoGrid',instance);
+      const instance=new Grid(this,options??{},{ $,kendo });$(this).data('xomGrid',instance);
       if(!$(this).data('kendoGrid')&&$.fn.kendoGrid===plugin)$(this).data('kendoGrid',instance);
     });
     return this;
   };
-  Object.defineProperty(plugin,'_haoGrid',{value:true});
-  $.fn.haoGrid=plugin;
+  Object.defineProperty(plugin,'_xomGrid',{value:true});
+  $.fn.xomGrid=plugin;
   if(!$.fn.kendoGrid)$.fn.kendoGrid=plugin;
   return Grid;
 }

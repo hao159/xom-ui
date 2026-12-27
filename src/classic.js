@@ -4,7 +4,7 @@ import {
 } from './runtime.js';
 
 const runtime = finishInstall(prepareJQuery(window.jQuery));
-window.HaoUI = Object.freeze({
+window.XomUI = Object.freeze({
   ...runtime, version, coreVersion: runtime.coreVersion, Grid,
   getRuntime, setCulture, createGrid, createDatePicker, createDateTimePicker,
   createDropDownList, createMultiSelect, createAutoComplete, createComboBox, createDataSource,

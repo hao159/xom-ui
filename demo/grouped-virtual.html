@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Xóm UI · Báo cáo nhóm 100.000 đơn hàng</title>
 <link rel="stylesheet" href="/demo/demo.css">
-<link rel="stylesheet" href="/dist/hao-ui.css">
+<link rel="stylesheet" href="/dist/xom-ui.css">
 <style>
-#grouped-orders{--hao-grid-accent:#126c65;--hao-grid-selected:#dff2ec;--hao-grid-hover:#edf8f5}
+#grouped-orders{--xom-grid-accent:#126c65;--xom-grid-selected:#dff2ec;--xom-grid-hover:#edf8f5}
 .group-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
 .group-metrics article{min-width:0}
 .group-metrics strong{font-size:clamp(17px,2.15vw,27px);overflow-wrap:anywhere}
@@ -23,7 +23,7 @@
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true">H</span><div><strong>Xóm UI</strong><small>SERVER REPORTING</small></div></div><div class="top-right"><span class="pill"><i></i> Local HTTP mock</span><a href="/demo/index.html">Demo chính</a><a href="/demo/remote-virtual.html">Virtual phẳng</a></div></header>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">X</span><div><strong>Xóm UI</strong><small>SERVER REPORTING</small></div></div><div class="top-right"><span class="pill"><i></i> Local HTTP mock</span><a href="/demo/index.html">Demo chính</a><a href="/demo/remote-virtual.html">Virtual phẳng</a></div></header>
 <main>
  <section class="intro"><div><p class="eyebrow">GROUPING · AGGREGATES · VIRTUAL SCROLL</p><h1>Thống kê đơn hàng theo chi nhánh</h1><p class="sub">100.000 đơn giả lập, nhóm theo chi nhánh và trạng thái. Mở nhóm, kéo cuộn hoặc nhảy xa để thấy server chỉ gửi vùng cần xem. Số tiền và tổng nhóm được tính trên <strong>toàn bộ dữ liệu khớp bộ lọc</strong>, không phải trang hiện tại.</p></div><span class="version">READ-ONLY</span></section>
  <section class="metrics group-metrics" aria-label="Trạng thái báo cáo">
@@ -50,7 +50,7 @@
  <footer>Xóm UI · Báo cáo giả lập cục bộ · <a href="/demo/index.html">Grid thường</a> · <a href="/demo/remote-virtual.html">Virtual phẳng</a></footer>
 </main>
 <div id="boot-error" role="alert" hidden></div>
-<script src="/dist/jquery.min.js"></script><script src="/dist/hao-ui.min.js"></script>
+<script src="/dist/jquery.min.js"></script><script src="/dist/xom-ui.min.js"></script>
 <script>
 (function(){
  const $=window.jQuery,fmt=new Intl.NumberFormat('vi-VN');let grid,working=false;
@@ -59,7 +59,7 @@
  const groups=()=>['branch','status'].map(field=>({field,dir:'asc',aggregates:aggregate.map(x=>({...x}))}));
  const n=v=>Number.isFinite(v)?fmt.format(v):'—';
  function fail(e){const node=document.querySelector('#boot-error');node.hidden=false;node.textContent='Không mở được demo: '+(e.message||e)}
- if(!$||!$.fn.haoGrid){fail(new Error('Chạy npm run build rồi npm run demo trước.'));return}
+ if(!$||!$.fn.xomGrid){fail(new Error('Chạy npm run build rồi npm run demo trước.'));return}
  function update(g){
    const s=g.virtualState(),a=g.virtualAggregates();
    $('#g-records').text(n(s.recordTotal));$('#g-total').text(n(s.total));$('#g-sum').text(n(a?.amount?.sum));
@@ -71,8 +71,8 @@
  }
  const model={id:'id',fields:{id:{type:'number',editable:false},customer:{type:'string'},branch:{type:'string'},status:{type:'string'},amount:{type:'number'},quantity:{type:'number'}}};
  try{
-   window.HaoUI?.setCulture?.('vi-VN');
-   $('#grouped-orders').haoGrid({
+   window.XomUI?.setCulture?.('vi-VN');
+   $('#grouped-orders').xomGrid({
      dataSource:{serverPaging:true,serverSorting:true,serverFiltering:true,serverGrouping:true,serverAggregates:true,pageSize:100,
        group:groups(),aggregate,transport:{read:{url:'/api/grouped-report',type:'POST',contentType:'application/json'},parameterMap:o=>JSON.stringify(o)},
        schema:{data:'data',groups:'groups',total:'total',aggregates:'aggregates',model}},
@@ -96,7 +96,7 @@
        group:'Nhóm theo',groupHint:'Kéo tiêu đề cột vào đây để nhóm',ungroup:'Bỏ nhóm',expand:'Mở',collapse:'Thu gọn'},
      dataBound(e){update(e.sender)}
    });
-   grid=$('#grouped-orders').data('haoGrid');window.haoGroupedDemo={get grid(){return grid}};
+   grid=$('#grouped-orders').data('xomGrid');window.xomGroupedDemo={get grid(){return grid}};
    const jump=i=>{if(grid.scrollToIndex(i))update(grid);else $('#group-status').text('Vị trí chưa có hoặc vượt quá tổng hàng logic.')};
    $('#jump-form').on('submit',e=>{e.preventDefault();jump(Number($('#jump-row').val())-1)});
    $('#jump-mid').on('click',()=>jump(Math.floor((grid.virtualState().total||0)/2)));

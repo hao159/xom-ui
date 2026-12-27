@@ -102,7 +102,7 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const agg=['sum','count','average','min','max'].map(a=>({field:'amount',aggregate:a}));
 const init=async(options={})=>{
   requests.length=0;corrupt=slow=null;peak=0;
-  await page.goto(base);await page.waitForFunction(()=>!!window.jQuery?.fn?.haoGrid);
+  await page.goto(base);await page.waitForFunction(()=>!!window.jQuery?.fn?.xomGrid);
   await page.evaluate(({options,agg})=>{
     const fields={id:{type:'number',editable:false},area:{type:'string'},dept:{type:'string'},amount:{type:'number'},bucket:{type:'number'},day:{type:'date'}};
     window.createGrid=(over={})=>{
@@ -115,7 +115,7 @@ const init=async(options={})=>{
         columns:[{field:'id',title:'ID'},{field:'area',title:'Area'},{field:'dept',title:'Department'},
           {field:'amount',title:'Amount',groupHeaderColumnTemplate:d=>'Group sum '+d.aggregates.amount.sum,groupFooterTemplate:d=>'Subtotal '+d.sum,footerTemplate:d=>'Global '+d.sum},
           {field:'day',format:'yyyy-MM-dd'}]};
-      $('#fixture').haoGrid({...base,...over});return window.grid=$('#fixture').data('haoGrid');
+      $('#fixture').xomGrid({...base,...over});return window.grid=$('#fixture').data('xomGrid');
     };
     createGrid(options);
   },{options,agg});
@@ -139,7 +139,7 @@ try{
   assert.match(await groupHeader('Area: North').innerText(),/50000/);
   assert.match(await groupHeader('Area: North').innerText(),/1250025000/);
   assert.match(await page.locator('tfoot').innerText(),/5000050000/);
-  assert.match(await page.locator('.hao-grid-page-info').innerText(),/100000 records/);
+  assert.match(await page.locator('.xom-grid-page-info').innerText(),/100000 records/);
   await toggle('Area: North');await waitState({total:5,expandedGroups:1});
   assert.match(await groupHeader('Department: A').innerText(),/25000/);
   await toggle('Department: A');await waitState({total:25006,expandedGroups:2});
@@ -184,7 +184,7 @@ try{
   await page.evaluate(()=>grid.dataSource.filter({field:'area',operator:'eq',value:'South'}));
   await waitState({total:1,recordTotal:50000,expandedGroups:0});await page.waitForTimeout(500);
   assert.equal(await page.evaluate(()=>grid.virtualAggregates().amount.sum),3750025000);
-  assert.match(await page.locator('.hao-grid-group-row').innerText(),/South/);
+  assert.match(await page.locator('.xom-grid-group-row').innerText(),/South/);
   await toggle('Area: South');await waitState({total:4,expandedGroups:1});await toggle('Department: A');
   await waitState({total:25005,expandedGroups:2});await dataAt(2,50001);
   await page.evaluate(()=>grid.dataSource.sort({field:'id',dir:'desc'}));
@@ -230,7 +230,7 @@ try{
   await jump(650);await dataAt(650,75500);
   assert.equal(await page.locator('tr[data-virtual-kind=footer]').count(),0);
   await toggle('Bucket: 151 (500)');
-  assert.match(await page.locator('.hao-grid-status').innerText(),/expansion limit/);
+  assert.match(await page.locator('.xom-grid-status').innerText(),/expansion limit/);
   assert.equal((await state()).expandedGroups,1);
   await jump(150);await page.waitForFunction(()=>!!document.querySelector('tr[data-virtual-index="150"][data-virtual-kind=group]'));
   await page.evaluate(()=>grid.collapseGroup(document.querySelector('tr[data-virtual-index="150"]')));

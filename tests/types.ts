@@ -16,7 +16,7 @@ async function demo() {
   ds.filter({logic:'and',filters:[{field:'active',operator:'eq',value:true}]});
   ds.sort({field:'salary',dir:'desc'});
   await direct.read();
-  $('#grid').haoGrid(options);
+  $('#grid').xomGrid(options);
   $('#legacy').kendoGrid(options);
   const grid:Grid<Person> = createGrid('#another', options);
   grid.dataSource.add({name:'Hảo',salary:100});
@@ -53,7 +53,7 @@ const remoteOptions:GridOptions<Person> = {
   dataBound(e){ const count:number|undefined=e.virtual?.cachedRows; void count; }
 };
 function remoteTypeAcceptance() {
-  $('#remote').haoGrid(remoteOptions);
+  $('#remote').xomGrid(remoteOptions);
   $('#legacyRemote').kendoGrid(remoteOptions);
   const grid = createGrid<Person>('#remoteFactory',remoteOptions);
   const state:GridVirtualState = grid.virtualState();
@@ -107,7 +107,7 @@ async function themeTypeAcceptance() {
   const state:import('../src/index.js').ThemeState=installed.setTheme('dark');
   const themeMode:'light'|'dark'|undefined=h.getTheme()?.resolvedMode;
   const currentFont:number=state.tokens.fontSize;
-  window.HaoUI?.setTheme({mode:'light',tokens:{fontSize:15}});
+  window.XomUI?.setTheme({mode:'light',tokens:{fontSize:15}});
   // @ts-expect-error Modes outside the three documented choices are invalid.
   h.setTheme('sepia');
   // @ts-expect-error Only declared density values are accepted.
@@ -147,7 +147,7 @@ async function iconTypeAcceptance() {
   const icon:SVGSVGElement = runtime.createIcon('file-excel',{size:20,label:'Export'});
   const candidate:unknown = 'refresh';
   if(h.hasIcon(candidate)) h.createIcon(candidate);
-  const names:readonly import('../src/index.js').HaoIconName[] = runtime.iconNames;
+  const names:readonly import('../src/index.js').XomIconName[] = runtime.iconNames;
   const applied:boolean = h.applyCoreIcons();
   const grid:GridOptions<Person> = {toolbar:[{name:'settings',text:'Preferences',icon:'settings',iconOnly:true},{name:'excel',icon:false}],columns:[{field:'name',template:()=>icon}]};
   // @ts-expect-error Only library-owned geometry is accepted.
@@ -160,7 +160,7 @@ async function emptyStateTypeAcceptance() {
   const h=await import('../src/index.js');
   h.createEmptyState({kind:'empty',icon:'box',action:{label:'Add',onClick(context){context.element.focus();context.kind}}});
   h.renderEmptyState('#state',{kind:'loading',compact:true});
-  $('#state').haoEmptyState({kind:'no-permission',description:false});
+  $('#state').xomEmptyState({kind:'no-permission',description:false});
   const cfg=h.withPickerEmptyState({dataSource:['One','Two'],optionLabel:'Choose'},{states:{'no-results':{title:'Try another'}}});
   $('#native-picker').kendoDropDownList(cfg);
   h.createDropDownList('#picker',{dataSource:[],emptyState:{icon:'shield',title:'Nothing'}});

@@ -3,15 +3,18 @@
 // The ephemeral HTTP server and synthetic records never touch real customer data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+const selectFilter=(loc,value)=>loc.evaluate((node,v)=>{const widget=window.jQuery(node).data('kendoDropDownList');if(widget){widget.value(v);widget.trigger('change')}else{node.value=v;node.dispatchEvent(new Event('change',{bubbles:true}))}},value);
+const filterSection=async page=>{const b=page.locator('[data-menu-section=filter]');if(await b.count())await b.click()};
+
 import { chromium } from 'playwright-core';
 import chromiumBinary from '@sparticuz/chromium';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
 const dist = new URL('../dist/', import.meta.url);
-const html = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/grid.css"></head><body><div id="fixture"></div><script src="/jquery.js"></script><script src="/hao.js"></script></body></html>';
+const html = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/grid.css"></head><body><div id="fixture"></div><script src="/jquery.js"></script><script src="/xom.js"></script></body></html>';
 const files = new Map([
-  ['/jquery.js', ['jquery.min.js', 'text/javascript']], ['/hao.js', ['hao-ui.min.js','text/javascript']], ['/grid.css', ['hao-grid.css','text/css']]
+  ['/jquery.js', ['jquery.min.js', 'text/javascript']], ['/xom.js', ['xom-ui.min.js','text/javascript']], ['/grid.css', ['xom-grid.css','text/css']]
 ]);
 const server = createServer(async (req,res) => {
   try {
@@ -32,13 +35,13 @@ test('Independent migration audit: destructive regression guards', { timeout: 18
     async function pageWithFixture() {
       const page=await browser.newPage({viewport:{width:1200,height:800}});
       await page.goto('http://127.0.0.1:'+server.address().port);
-      await page.waitForFunction(()=>typeof window.jQuery?.fn?.haoGrid==='function');
+      await page.waitForFunction(()=>typeof window.jQuery?.fn?.xomGrid==='function');
       await page.evaluate(()=>{
         window.fixtureRows=[{id:1,name:'Alpha',city:'Huế',amount:0,flag:false},{id:2,name:'Beta',city:'HCM',amount:4,flag:true},{id:3,name:'Alphabet',city:'Đà Nẵng',amount:10,flag:false},{id:4,name:'Gamma',city:'HCM',amount:8,flag:true}];
         window.fixtureSchema={model:{id:'id',fields:{id:{type:'number',editable:false},name:{type:'string',validation:{required:true}},city:{type:'string'},amount:{type:'number'},flag:{type:'boolean'}}}};
         window.fixtureColumns=[{field:'name'},{field:'city'},{field:'amount'},{field:'flag'}];
         window.makeFixture=(opts={})=>{
-          const n=jQuery('#fixture');n.haoGrid({dataSource:{data:fixtureRows,schema:fixtureSchema},columns:fixtureColumns,...opts});return n.data('haoGrid');
+          const n=jQuery('#fixture');n.xomGrid({dataSource:{data:fixtureRows,schema:fixtureSchema},columns:fixtureColumns,...opts});return n.data('xomGrid');
         };
       });
       return page;
@@ -49,9 +52,9 @@ test('Independent migration audit: destructive regression guards', { timeout: 18
       await p.evaluate(()=>window.grid=makeFixture({toolbar:['search'],filterable:true,search:{fields:['name','city'],delay:10}}));
       const search=p.locator('input[data-role=grid-search]');await search.fill('Alpha');
       await p.waitForFunction(()=>grid.dataSource.total()===2);await search.fill('Beta');await p.waitForFunction(()=>grid.dataSource.total()===1);
-      await p.locator('th').filter({hasText:'name'}).locator('[data-action=columnMenu]').click();
-      await p.getByLabel('Filter operator',{exact:true}).selectOption('eq');await p.getByLabel('Filter value',{exact:true}).fill('Alphabet');
-      await p.locator('.hao-grid-popover button[type=submit]').click();await p.waitForFunction(()=>grid.dataSource.total()===0);
+      await p.locator('th').filter({hasText:'name'}).locator('[data-action=columnMenu]').click();await filterSection(p);
+      await selectFilter(p.locator('select[aria-label="Filter operator"]'),'eq');await p.getByLabel('Filter value',{exact:true}).fill('Alphabet');
+      await p.locator('.xom-grid-popover button[type=submit]').click();await p.waitForFunction(()=>grid.dataSource.total()===0);
       await search.fill('');await p.waitForFunction(()=>grid.dataSource.total()===1,{},{timeout:3000});
       assert.equal(await p.evaluate(()=>grid.dataSource.view()[0].id),3);
     }));
@@ -62,12 +65,12 @@ test('Independent migration audit: destructive regression guards', { timeout: 18
     }));
 
     await t.test('beforeEdit can reject adding a row without leaving a dirty orphan',async()=>withPage(async p=>{
-      const r=await p.evaluate(()=>{let before=0;let g=makeFixture({editable:'popup',beforeEdit(e){before++;e.preventDefault()}});g.addRow();return{before,count:g.dataSource.data().length,dirty:g.dataSource.hasChanges(),edit:!!document.querySelector('.hao-grid-editor-dialog')}});
+      const r=await p.evaluate(()=>{let before=0;let g=makeFixture({editable:'popup',beforeEdit(e){before++;e.preventDefault()}});g.addRow();return{before,count:g.dataSource.data().length,dirty:g.dataSource.hasChanges(),edit:!!document.querySelector('.xom-grid-editor-dialog')}});
       assert.deepEqual(r,{before:1,count:4,dirty:false,edit:false});
     }));
 
     await t.test('Custom editor failure during addRow cannot leave a dirty orphan',async()=>withPage(async p=>{
-      const r=await p.evaluate(()=>{let g=makeFixture({editable:'popup',columns:[{field:'name',editor(){throw Error('synthetic editor failure')}}]});try{g.addRow()}catch{}return{rows:g.dataSource.data().length,dirty:g.dataSource.hasChanges(),editor:!!document.querySelector('.hao-grid-editor-dialog')}});
+      const r=await p.evaluate(()=>{let g=makeFixture({editable:'popup',columns:[{field:'name',editor(){throw Error('synthetic editor failure')}}]});try{g.addRow()}catch{}return{rows:g.dataSource.data().length,dirty:g.dataSource.hasChanges(),editor:!!document.querySelector('.xom-grid-editor-dialog')}});
       assert.deepEqual(r,{rows:4,dirty:false,editor:false});
     }));
 
@@ -82,7 +85,7 @@ test('Independent migration audit: destructive regression guards', { timeout: 18
     }));
 
     await t.test('Rejected autoSync update cannot close editor or report save success (or explicitly reject unsupported autoSync)',async()=>withPage(async p=>{
-      const r=await p.evaluate(async()=>{let calls=0;const ds=new kendo.data.DataSource({schema:{...fixtureSchema,data:'data',total:'total'},serverPaging:true,pageSize:1,autoSync:true,transport:{read(o){o.success({data:[fixtureRows[0]],total:1})},update(o){calls++;setTimeout(()=>o.error({status:500,responseJSON:{message:'synthetic error'}},'error','fail'),10)}}});let g;try{g=makeFixture({dataSource:ds,editable:'popup'})}catch(e){return{unsupported:/auto.?sync/i.test(String(e.message)),calls}}g.editRow(g.items()[0]);document.querySelector('input[name=name]').value='DEF';document.querySelector('input[name=amount]').value='9';let ok;try{ok=await g.saveRow()}catch{ok=false}await new Promise(r=>setTimeout(r,75));return{reportedSave:ok,dirty:ds.hasChanges(),calls,editor:!!document.querySelector('.hao-grid-editor-dialog')}});
+      const r=await p.evaluate(async()=>{let calls=0;const ds=new kendo.data.DataSource({schema:{...fixtureSchema,data:'data',total:'total'},serverPaging:true,pageSize:1,autoSync:true,transport:{read(o){o.success({data:[fixtureRows[0]],total:1})},update(o){calls++;setTimeout(()=>o.error({status:500,responseJSON:{message:'synthetic error'}},'error','fail'),10)}}});let g;try{g=makeFixture({dataSource:ds,editable:'popup'})}catch(e){return{unsupported:/auto.?sync/i.test(String(e.message)),calls}}g.editRow(g.items()[0]);document.querySelector('input[name=name]').value='DEF';document.querySelector('input[name=amount]').value='9';let ok;try{ok=await g.saveRow()}catch{ok=false}await new Promise(r=>setTimeout(r,75));return{reportedSave:ok,dirty:ds.hasChanges(),calls,editor:!!document.querySelector('.xom-grid-editor-dialog')}});
       if(r.unsupported){assert.equal(r.calls,0);return}assert.notEqual(r.reportedSave,true);assert.ok(r.editor,'failed save must preserve popup');assert.ok(r.calls<=1,'two fields must not send independent sync requests');
     }));
 

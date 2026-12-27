@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 const exec=promisify(execFile);
 const root=fileURLToPath(new URL('../',import.meta.url));
-const tmp=await mkdtemp(join(tmpdir(),'hao-ui-consumer-'));
-const env={...process.env,npm_config_cache:process.env.npm_config_cache||join(tmpdir(),'hao-ui-npm-cache')};
+const tmp=await mkdtemp(join(tmpdir(),'xom-ui-consumer-'));
+const env={...process.env,npm_config_cache:process.env.npm_config_cache||join(tmpdir(),'xom-ui-npm-cache')};
 const npm=process.env.npm_execpath?process.execPath:(process.platform==='win32'?'npm.cmd':'npm');
 const npmPrefix=process.env.npm_execpath?[process.env.npm_execpath]:[];
 let server,browser;
@@ -26,10 +26,10 @@ try {
     const {stdout}=await exec(npm,[...npmPrefix,'pack','--ignore-scripts','--pack-destination',tmp,'--json'],{cwd:root,env});
     tar=join(tmp,JSON.parse(stdout)[0].filename);
   }
-  await writeFile(join(consumer,'package.json'),JSON.stringify({name:'hao-ui-isolated-consumer',private:true,type:'module'}));
+  await writeFile(join(consumer,'package.json'),JSON.stringify({name:'xom-ui-isolated-consumer',private:true,type:'module'}));
   const install=await exec(npm,[...npmPrefix,'install',tar,'jquery@3.6.4','--ignore-scripts','--no-audit','--no-fund','--prefer-offline'],{cwd:consumer,env,timeout:180000});
   console.log(install.stdout.trim());
-  const cjs=await exec(process.execPath,['-e',`const assert=require('node:assert/strict'); const p=require('@hao159/xom-ui'); assert.equal(p.version,'0.4.0'); assert.equal(p.kendo,undefined); assert.equal(typeof p.install,'function'); assert.equal(p.getTheme(),null); assert.equal(p.getThemePresets().length,8); assert.equal(p.iconNames.length,52); assert.equal(typeof p.createEmptyState,'function'); assert.ok(p.getThemePresets().some(p=>p.id==='shadcn')); assert.throws(()=>p.setTheme('dark'), /browser document/); assert.throws(()=>p.getRuntime(),/not initialized/); console.log("CJS SSR-safe import OK")`],{cwd:consumer,env});
+  const cjs=await exec(process.execPath,['-e',`const assert=require('node:assert/strict'); const p=require('@hao159/xom-ui'); assert.equal(p.version,'0.5.0'); assert.equal(p.kendo,undefined); assert.equal(typeof p.install,'function'); assert.equal(p.getTheme(),null); assert.equal(p.getThemePresets().length,8); assert.equal(p.iconNames.length,52); assert.equal(typeof p.createEmptyState,'function'); assert.ok(p.getThemePresets().some(p=>p.id==='shadcn')); assert.throws(()=>p.setTheme('dark'), /browser document/); assert.throws(()=>p.getRuntime(),/not initialized/); console.log("CJS SSR-safe import OK")`],{cwd:consumer,env});
   console.log(cjs.stdout.trim());
   const esm=await exec(process.execPath,['--input-type=module','-e',`import assert from 'node:assert/strict'; import {install,Grid,kendo,setTheme,getTheme,getThemePresets,resetTheme} from '@hao159/xom-ui'; import ready from '@hao159/xom-ui/jquery'; assert.equal(typeof install,'function'); assert.equal(typeof Grid,'function'); assert.equal(kendo,undefined); assert.equal(ready,null); assert.equal(getTheme(),null); assert.equal(resetTheme(),null); assert.equal(getThemePresets().length,8); assert.throws(()=>setTheme('dark'),/browser document/); console.log("ESM SSR-safe import OK")`],{cwd:consumer,env});
   console.log(esm.stdout.trim());
@@ -40,7 +40,7 @@ try {
     import $ from 'jquery';
     import { install, setTheme, getTheme, getThemePresets, createGrid, createDatePicker, createAutoComplete, createComboBox, createIcon, createEmptyState, type GridOptions, type ThemeOptions, type ThemePreset } from '@hao159/xom-ui';
     const options:GridOptions<{name:string}>={dataSource:[{name:'Hảo'}],columns:[{field:'name'}]};
-    async function smoke(){const theme:ThemeOptions={preset:'antd',mode:'dark',tokens:{density:'compact',radius:10}};const h=await install($,{theme});setTheme('system');h.setTheme(theme);void getTheme()?.tokens.fontSize;const preset:ThemePreset=getThemePresets()[0].id;void preset;$('#grid').haoGrid(options);createGrid('#grid',options);createDatePicker('#date',{format:'dd/MM/yyyy'});createAutoComplete('#ac',{dataSource:['A']});createComboBox('#combo',{dataSource:['B'],filter:'contains'});const icon:SVGSVGElement=createIcon('refresh');const em:HTMLDivElement=createEmptyState({title:'Empty'});void [icon,em];}
+    async function smoke(){const theme:ThemeOptions={preset:'antd',mode:'dark',tokens:{density:'compact',radius:10}};const h=await install($,{theme});setTheme('system');h.setTheme(theme);void getTheme()?.tokens.fontSize;const preset:ThemePreset=getThemePresets()[0].id;void preset;$('#grid').xomGrid(options);createGrid('#grid',options);createDatePicker('#date',{format:'dd/MM/yyyy'});createAutoComplete('#ac',{dataSource:['A']});createComboBox('#combo',{dataSource:['B'],filter:'contains'});const icon:SVGSVGElement=createIcon('refresh');const em:HTMLDivElement=createEmptyState({title:'Empty'});void [icon,em];}
     void smoke;
   `);
   const check=await exec(process.execPath,[join(root,'node_modules','typescript','bin','tsc'),'--noEmit','--strict','--module','NodeNext','--moduleResolution','NodeNext','--target','ES2022','--esModuleInterop','types.ts'],{cwd:consumer,env});
@@ -60,7 +60,7 @@ try {
       const ms=createMultiSelect('#ms',{dataSource:['A','B'],value:['B']});
       const ac=createAutoComplete('#ac',{dataSource:['A','B'],value:'A',filter:'contains'});
       const cb=createComboBox('#cb',{dataSource:[{id:1,text:'C'}],dataTextField:'text',dataValueField:'id',value:1,filter:'contains'});
-      return {culture:h.kendo.culture().name,registry:h.$===$&&window.jQuery===$,kendoRegistry:h.kendo.jQuery===$||Object.prototype.isPrototypeOf.call($.fn,h.kendo.jQuery.fn),runtime:h===h2,alias:$.fn.haoGrid===$.fn.kendoGrid,grid:$('#grid').data('kendoGrid')===g,rows:g.dataSource.total(),date:d.value().getDate(),time:dt.value().getHours()+':'+dt.value().getMinutes(),drop:dd.text(),multi:ms.value(),auto:ac.value(),combo:cb.text(),theme:getTheme().resolvedMode,preset:getTheme().preset,presetCount:getThemePresets().length,themeColor:getComputedStyle(g.element[0]).backgroundColor,themeRuntime:h.setTheme===setTheme,icon: createIcon('refresh').localName, iconCount:iconNames.length, empty: createEmptyState({title:'Empty'}).textContent.includes('Empty')};
+      return {culture:h.kendo.culture().name,registry:h.$===$&&window.jQuery===$,kendoRegistry:h.kendo.jQuery===$||Object.prototype.isPrototypeOf.call($.fn,h.kendo.jQuery.fn),runtime:h===h2,alias:$.fn.xomGrid===$.fn.kendoGrid,grid:$('#grid').data('kendoGrid')===g,rows:g.dataSource.total(),date:d.value().getDate(),time:dt.value().getHours()+':'+dt.value().getMinutes(),drop:dd.text(),multi:ms.value(),auto:ac.value(),combo:cb.text(),theme:getTheme().resolvedMode,preset:getTheme().preset,presetCount:getThemePresets().length,themeColor:getComputedStyle(g.element[0]).backgroundColor,themeRuntime:h.setTheme===setTheme,icon: createIcon('refresh').localName, iconCount:iconNames.length, empty: createEmptyState({title:'Empty'}).textContent.includes('Empty')};
     })();
   `);
   await writeFile(join(consumer,'convenience.js'),`
@@ -103,6 +103,14 @@ try {
       errors=[];await page.goto('http://127.0.0.1:'+server.address().port+'/?entry='+entry);
       await page.waitForFunction(()=>window.complete!==undefined,null,{timeout:10000});
       assert.deepEqual(await page.evaluate(()=>window.complete),expected);
+      if(entry==='explicit'){
+        const field=page.locator('#dt');
+        await field.fill('31/02/2024 26:70');
+        await page.locator('#grid').click();
+        assert.deepEqual(await page.evaluate(()=>({text:document.querySelector('#dt').value,invalid:document.querySelector('#dt').validity.customError})),{text:'29/02/2024 15:30',invalid:true});
+        await field.fill('01/03/2024 18:45');await field.press('Enter');
+        assert.deepEqual(await page.evaluate(()=>({text:document.querySelector('#dt').value,invalid:document.querySelector('#dt').validity.customError,value:window.jQuery('#dt').data('kendoDateTimePicker').value().getHours()})),{text:'01/03/2024 18:45',invalid:false,value:18});
+      }
       assert.deepEqual(errors,[]);
       console.log(entry+' browser import/registry/widget smoke OK');
     }

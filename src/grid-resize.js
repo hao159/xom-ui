@@ -1,5 +1,5 @@
 /*
- * Original spreadsheet-style resizing for Hao Grid.
+ * Original spreadsheet-style resizing for Xóm Grid.
  * Sizing is deliberately separate from DataSource and virtual range accounting.
  */
 const config = value => value && typeof value === 'object' ? value : {};
@@ -118,7 +118,7 @@ export class GridSizer {
   makeColumnHandle(c) {
     const limits = this.columnLimits(c);
     const handle = createHandle(this.d, {
-      class: 'hao-grid-resize', 'data-resize': c._key, role: 'separator',
+      class: 'xom-grid-resize', 'data-resize': c._key, role: 'separator',
       'aria-orientation': 'vertical', tabindex: 0,
       'aria-label': 'Resize ' + (c.title ?? c.field ?? 'column'),
       title: 'Drag to resize; double-click or Enter to fit',
@@ -155,7 +155,7 @@ export class GridSizer {
   }
   geometry() {
     const g = this.grid, cols = g._visible();
-    const detail = g.theadNode.querySelector('.hao-grid-detail-col');
+    const detail = g.theadNode.querySelector('.xom-grid-detail-col');
     return {
       cols, // store measured widths rather than configured widths; native tables can distribute extra room.
       widths: new Map(cols.map(c => [c, this.columnWidth(c)])),
@@ -223,7 +223,7 @@ export class GridSizer {
     const byCol = new Map(cols.map(c => [c._key, { c, width: 0, samples: 0 }]));
     for (const cell of g.tableNode.querySelectorAll('th[data-col-key],td[data-col-key]')) {
       const info = byCol.get(cell.dataset.colKey);
-      if (!info || cell.closest('table') !== g.tableNode || cell.closest('.hao-grid-filter-row')) continue;
+      if (!info || cell.closest('table') !== g.tableNode || cell.closest('.xom-grid-filter-row')) continue;
       const isRow = !!cell.closest('tr[data-row-key]');
       if (isRow && info.samples++ >= sample) continue;
       info.width = Math.max(info.width, naturalWidth(cell, this.win, cvs, true));
@@ -257,7 +257,7 @@ export class GridSizer {
       try { node = g.tbodyNode.querySelector(ref); } catch { return null; }
     } else node = ref?.jquery ? ref[0] : ref;
     const row = node?.closest?.('tr[data-row-key]');
-    return row && row.parentElement === g.tbodyNode && row.classList.contains('hao-grid-data-row') ? row : null;
+    return row && row.parentElement === g.tbodyNode && row.classList.contains('xom-grid-data-row') ? row : null;
   }
   rowNodes(refs) {
     if (refs == null) return Array.from(this.grid.items()).filter(row => this.rowNode(row) === row);
@@ -267,7 +267,7 @@ export class GridSizer {
   rowHeight(row) { return row.getBoundingClientRect().height || 36; }
   selectedRows(row) {
     const g = this.grid;
-    if (!g._selectionMode().cell && row.classList.contains('hao-grid-selected-row')) return this.rowNodes().filter(n => n.classList.contains('hao-grid-selected-row'));
+    if (!g._selectionMode().cell && row.classList.contains('xom-grid-selected-row')) return this.rowNodes().filter(n => n.classList.contains('xom-grid-selected-row'));
     return [row];
   }
   decorateRow(row, model) {
@@ -275,11 +275,11 @@ export class GridSizer {
     const key = this.rowKey(model), record = key && this.rows.get(key.key);
     const limits = this.rowLimits();
     for (const [i,cell] of Array.from(row.cells).entries()) {
-      const wrap = this.d.createElement('div');wrap.className = 'hao-grid-row-content';
+      const wrap = this.d.createElement('div');wrap.className = 'xom-grid-row-content';
       wrap.append(...Array.from(cell.childNodes));cell.append(wrap);
-      cell.classList.add('hao-grid-row-resize-cell');
+      cell.classList.add('xom-grid-row-resize-cell');
       const h = createHandle(this.d, {
-        class: 'hao-grid-row-resize', 'data-row-resize': '', role: i === 0 ? 'separator' : undefined,
+        class: 'xom-grid-row-resize', 'data-row-resize': '', role: i === 0 ? 'separator' : undefined,
         'aria-orientation': i === 0 ? 'horizontal' : undefined, tabindex: i === 0 ? 0 : -1,
         'aria-hidden': i === 0 ? undefined : 'true',
         'aria-label': i === 0 ? 'Resize row ' + row.getAttribute('aria-rowindex') : undefined,
@@ -307,22 +307,22 @@ export class GridSizer {
   }
   drawRow(row, height) {
     if (height == null) {
-      row.classList.remove('hao-grid-row-sized');row.style.removeProperty('--hao-grid-row-size');
+      row.classList.remove('xom-grid-row-sized');row.style.removeProperty('--xom-grid-row-size');
     } else {
-      row.classList.add('hao-grid-row-sized');row.style.setProperty('--hao-grid-row-size',height+'px');
+      row.classList.add('xom-grid-row-sized');row.style.setProperty('--xom-grid-row-size',height+'px');
     }
   }
   snapshotRows(rows) {
     return rows.map(row => ({
       row, key:this.rowData(row), oldHeight:this.rowHeight(row),
-      resized:row.classList.contains('hao-grid-row-sized'), style:row.style.getPropertyValue('--hao-grid-row-size'),
+      resized:row.classList.contains('xom-grid-row-sized'), style:row.style.getPropertyValue('--xom-grid-row-size'),
     }));
   }
   rollbackRows(snapshot) {
     for (const s of snapshot) {
-      s.row.classList.toggle('hao-grid-row-sized',s.resized);
-      if (s.style) s.row.style.setProperty('--hao-grid-row-size',s.style);
-      else s.row.style.removeProperty('--hao-grid-row-size');
+      s.row.classList.toggle('xom-grid-row-sized',s.resized);
+      if (s.style) s.row.style.setProperty('--xom-grid-row-size',s.style);
+      else s.row.style.removeProperty('--xom-grid-row-size');
     }
     this.updateRowHandles(snapshot.map(s => s.row));
   }
@@ -402,7 +402,7 @@ export class GridSizer {
   }
   handleOf(target) {
     const h = target?.closest?.(HANDLE_SELECTOR);
-    return h && h.closest('.hao-grid') === this.grid.node ? h : null;
+    return h && h.closest('.xom-grid') === this.grid.node ? h : null;
   }
   isHandle(target) { return !!this.handleOf(target); }
   describe(handle) {
@@ -461,13 +461,13 @@ export class GridSizer {
     const draggable=isCol?h.parentElement.draggable:false, originalParent=h.parentElement;
     if(isCol) originalParent.draggable=false;
     (isCol?h:desc.row.querySelector('[data-row-resize][role=separator]')??h).focus({preventScroll:true});
-    g.node.classList.add('hao-grid-resizing',isCol?'hao-grid-resizing-column':'hao-grid-resizing-row');
+    g.node.classList.add('xom-grid-resizing',isCol?'xom-grid-resizing-column':'xom-grid-resizing-row');
     const target = ev => clamp(desc.initial+(ev[axis]-start)*(rtl?-1:1),desc.limits.min,desc.limits.max);
     const paint=()=>{
       frame=null;if(!moved)return;preview=true;
       if(isCol){const map=new Map(snap.widths);map.set(desc.c,current);this.drawWidths(snap,map);}
       else for(const row of rows)this.drawRow(row,current);
-      if(!indicator){indicator=createHandle(this.d,{class:'hao-grid-size-indicator','aria-hidden':'true'});g.node.append(indicator);}
+      if(!indicator){indicator=createHandle(this.d,{class:'xom-grid-size-indicator','aria-hidden':'true'});g.node.append(indicator);}
       indicator.textContent=current+' px';
       if(point){indicator.style.left=Math.max(6,Math.min(this.win.innerWidth-82,point.x+14))+'px';indicator.style.top=Math.max(6,Math.min(this.win.innerHeight-32,point.y-30))+'px';}
     };
@@ -484,7 +484,7 @@ export class GridSizer {
       this.d.removeEventListener('keydown',cancelKey,true);this.win.removeEventListener('blur',cancel);
       h.removeEventListener('lostpointercapture',cancelEvent);this.drag=null;
       if(isCol)originalParent.draggable=draggable;
-      g.node.classList.remove('hao-grid-resizing','hao-grid-resizing-column','hao-grid-resizing-row');
+      g.node.classList.remove('xom-grid-resizing','xom-grid-resizing-column','xom-grid-resizing-row');
       try{if(h.hasPointerCapture(id))h.releasePointerCapture(id)}catch{}
       if(preview){if(isCol)this.rollbackWidths(snap);else this.rollbackRows(snap);}
     };

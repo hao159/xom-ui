@@ -1,5 +1,5 @@
 (function(){
- const H=window.HaoUI,$=window.jQuery,status=document.getElementById('theme-status'),error=document.getElementById('theme-error');
+ const H=window.XomUI,$=window.jQuery,status=document.getElementById('theme-status'),error=document.getElementById('theme-error');
  if(!H?.setTheme||!H?.getThemePresets||!$){status.textContent='Chạy npm run build để mở demo.';return}
  H.setCulture('vi-VN');
  const branches=['TP. Hồ Chí Minh','Hà Nội','Đà Nẵng','Cần Thơ'],statuses=['Mới','Đang xử lý','Hoàn thành','Đã hủy'];
@@ -9,8 +9,8 @@
  $('#order-count').text(rows.length);$('#paid-count').text(rows.filter(r=>r.paid).length);$('#order-total').text(money.format(rows.reduce((sum,r)=>sum+r.amount,0)));
  const fonts={system:undefined,arial:'Arial, Helvetica, sans-serif',mono:'Consolas, Monaco, monospace',serif:'Georgia, Times New Roman, serif'};
  const presets=H.getThemePresets();
- const shortNames={hao:'Hảo Classic',shadcn:'Shadcn',heroui:'HeroUI',material:'Material',antd:'Ant Design',fluent:'Fluent',bootstrap:'Bootstrap',daisyui:'daisyUI'};
- let mode='light',preset='hao',overrides={};
+ const shortNames={xom:'Xóm Classic',shadcn:'Shadcn',heroui:'HeroUI',material:'Material',antd:'Ant Design',fluent:'Fluent',bootstrap:'Bootstrap',daisyui:'daisyUI'};
+ let mode='light',preset='xom',overrides={};
  for(const info of presets){
   const button=document.createElement('button');button.type='button';button.className='preset-button';button.dataset.preset=info.id;button.title=info.name+' · '+info.description;button.setAttribute('aria-label',info.name);
   const preview=document.createElement('span');preview.className='preset-sample';preview.setAttribute('aria-hidden','true');
@@ -31,7 +31,7 @@
    document.querySelectorAll('[data-accent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===current.accent)));
    $('#radius').val(current.radius);$('#font-size').val(current.fontSize);$('#radius-value').text(current.radius+'px');$('#font-size-value').text(current.fontSize+'px');$('#custom-color').val(current.accent);
    status.textContent='● '+({light:'Sáng',dark:'Tối',system:'Hệ thống · '+(state.resolvedMode==='dark'?'Tối':'Sáng')}[mode]);
-   $('#theme-code').text('HaoUI.setTheme('+JSON.stringify(cfg,null,2)+');');error.hidden=true;
+   $('#theme-code').text('XomUI.setTheme('+JSON.stringify(cfg,null,2)+');');error.hidden=true;
   }catch(e){error.textContent=e.message;error.hidden=false}
  }
  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;renderTheme()}));
@@ -60,9 +60,9 @@
    height:window.innerWidth<720?440:385,sortable:{mode:'multiple'},pageable:{pageSizes:[12,24,48],buttonCount:4},filterable:true,groupable:true,columnMenu:true,resizable:true,reorderable:true,selectable:'multiple,row',editable:'popup',toolbar:['create','excel','csv'],excel:{fileName:'theme-demo.xlsx'},csv:{fileName:'theme-demo.csv'},
    messages:{create:'Thêm đơn',excel:'Xuất Excel',csv:'Xuất CSV',edit:'Sửa',destroy:'Xóa',update:'Lưu',cancel:'Hủy',groupHint:'Kéo tiêu đề cột vào đây để nhóm',required:'Bắt buộc',apply:'Áp dụng',clear:'Xóa lọc',empty:'Không có dữ liệu',items:'dòng',pageSize:'Số dòng mỗi trang',confirmDelete:'Xóa đơn này?'},
    dataBound:function(){ $('#grid-state').text('Đã tải '+this.dataSource.total()+' đơn · Mở menu cột hoặc chọn một dòng để xem trạng thái tương tác.') }};
-  $('#theme-orders').haoGrid(options);const grid=$('#theme-orders').data('haoGrid');
+  $('#theme-orders').xomGrid(options);const grid=$('#theme-orders').data('xomGrid');
   $('#filter-apply').on('click',()=>{const clauses=[],branch=$('#theme-branch').data('kendoDropDownList').value(),selected=$('#theme-status-select').data('kendoMultiSelect').value(),date=$('#theme-date').data('kendoDatePicker').value(),name=$('#theme-auto').data('kendoAutoComplete').value().trim();if(name)clauses.push({field:'name',operator:'contains',value:name});if(branch)clauses.push({field:'branch',operator:'eq',value:branch});if(selected.length)clauses.push({logic:'or',filters:selected.map(value=>({field:'status',operator:'eq',value}))});if(date)clauses.push({field:'date',operator:'gte',value:new Date(date.getFullYear(),date.getMonth(),date.getDate())},{field:'date',operator:'lt',value:new Date(date.getFullYear(),date.getMonth(),date.getDate()+1)});grid.dataSource.filter(clauses.length?{logic:'and',filters:clauses}:null);$('#filter-status').text('Đã áp dụng bộ lọc · '+grid.dataSource.total()+' đơn')});
   $('#filter-reset').on('click',()=>{$('#theme-auto').data('kendoAutoComplete').value('');$('#theme-combo').data('kendoComboBox').value('');$('#theme-date').data('kendoDatePicker').value(null);$('#theme-branch').data('kendoDropDownList').value('');$('#theme-status-select').data('kendoMultiSelect').value([]);grid.dataSource.filter(null);$('#filter-status').text('Đã xóa bộ lọc')});
-  window.haoThemeDemo={grid,rows,theme:()=>H.getTheme()};
+  window.xomThemeDemo={grid,rows,theme:()=>H.getTheme()};
  }catch(e){status.textContent='Lỗi mở demo';error.textContent=e.message;error.hidden=false;throw e}
 })();

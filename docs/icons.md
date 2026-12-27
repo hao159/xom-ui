@@ -23,14 +23,14 @@ if (hasIcon('filter')) console.log(createIcon('filter'));
 ## jQuery / script tag
 
 ```html
-<link rel="stylesheet" href="/dist/hao-ui.css">
+<link rel="stylesheet" href="/dist/xom-ui.css">
 <script src="/dist/jquery.min.js"></script>
-<script src="/dist/hao-ui.min.js"></script>
+<script src="/dist/xom-ui.min.js"></script>
 ```
 
 ```js
-$('#tools').append(HaoUI.createIcon('search', { size: 20 }));
-$('#grid').haoGrid({
+$('#tools').append(XomUI.createIcon('search', { size: 20 }));
+$('#grid').xomGrid({
   dataSource: [{ id: 1, name: 'Hảo' }],
   columns: [
     { field: 'id' },
@@ -64,12 +64,12 @@ Bản đóng gói tự bật phần SVG Core qua CSS có phạm vi trên các l�
 ```js
 await install(window.jQuery, {coreIcons: true});
 // Hoặc bản script tag:
-HaoUI.applyCoreIcons(true);
+XomUI.applyCoreIcons(true);
 // Hoàn tác artwork các widget; giữ nguyên dữ liệu và vòng đời.
-HaoUI.applyCoreIcons(false);
+XomUI.applyCoreIcons(false);
 ```
 
-Các mask là SVG data URL cố định sinh từ catalog, không tải tài nguyên qua mạng. Nếu chính sách CSP cấm SVG data URL hoặc môi trường không hỗ trợ CSS mask, có thể giữ biểu tượng Core gốc bằng `coreIcons:false` / `applyCoreIcons(false)`. Đối với checkbox Grid, đánh dấu <code>&lt;html data-hao-native-checkboxes="true"&gt;</code> nếu CSP không cho phép mask data URL; checkbox dùng hình gốc của trình duyệt. Chế độ forced-colors cũng dùng checkbox và icon Core gốc để tương thích độ tương phản. Nút chọn và chỉ báo của native HTML select, input date/time/search do trình duyệt vẽ, không phải thành phần Core; chúng không bị thay bằng icon giả.
+Các mask là SVG data URL cố định sinh từ catalog, không tải tài nguyên qua mạng. Nếu chính sách CSP cấm SVG data URL hoặc môi trường không hỗ trợ CSS mask, có thể giữ biểu tượng Core gốc bằng `coreIcons:false` / `applyCoreIcons(false)`. Đối với checkbox Grid, đánh dấu <code>&lt;html data-xom-native-checkboxes="true"&gt;</code> nếu CSP không cho phép mask data URL; checkbox dùng hình gốc của trình duyệt. Chế độ forced-colors cũng dùng checkbox và icon Core gốc để tương thích độ tương phản. Nút chọn và chỉ báo của native HTML select, input date/time/search do trình duyệt vẽ, không phải thành phần Core; chúng không bị thay bằng icon giả.
 
 ## Demo và kiểm tra
 

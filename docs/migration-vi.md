@@ -4,7 +4,7 @@
 
 - Lập danh sách các widget đang dùng, phiên bản jQuery, phiên bản Kendo, cấu hình Grid và các extension nội bộ. Đừng thay JavaScript/CSS toàn hệ thống một lần.
 - Bốn widget chọn ngày/chọn dữ liệu có trong Kendo UI Core miễn phí (Apache 2.0): DatePicker, DateTimePicker, DropDownList, MultiSelect. Ưu tiên giữ API của các widget này. Xác minh script culture, theme và những phụ thuộc khác (Validator, Window, NumericTextBox...).
-- Chuyển từng Grid sang `.haoGrid()`. Mỗi Grid có thể dùng lại cấu hình DataSource trong phạm vi đã hỗ trợ. Dùng `.data("haoGrid")` để tránh va chạm tên khi migration.
+- Chuyển từng Grid sang `.xomGrid()`. Mỗi Grid có thể dùng lại cấu hình DataSource trong phạm vi đã hỗ trợ. Dùng `.data("xomGrid")` để tránh va chạm tên khi migration.
 - Giữ adapter hiện tại cho server, kiểm tra schema/transport/parameterMap, page, sort, filter, CRUD, lỗi mạng, quyền truy cập. Khi danh sách server lớn, không tự ý tải mọi bản ghi chỉ để render một trang.
 - Kiểm tra tính năng nâng cao bằng ma trận hỗ trợ. Không suy luận rằng một configuration key được nhận nghĩa là đã có hành vi giống 100%.
 

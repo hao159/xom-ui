@@ -41,7 +41,7 @@ const hasOpenpyxl=hasCommand('python',['-c','import openpyxl']);
 const hasPdftotext=hasCommand('pdftotext',['-v']);
 
 async function withTemp(fn) {
-  const dir=await mkdtemp(join(tmpdir(),'hao-export-'));
+  const dir=await mkdtemp(join(tmpdir(),'xom-export-'));
   try { return await fn(dir); } finally { await rm(dir,{recursive:true,force:true}); }
 }
 
@@ -151,7 +151,7 @@ test('PDF is real, embedded-font table with Vietnamese text and visible paginati
     const p=join(dir,'file.pdf');await writeFile(p,bytes);
     const raw=new TextDecoder().decode(bytes);
     assert.match(raw,/\/Count [2-9]|\/Count \d{2,}/);
-    assert.match(raw,/HaoPDFSans/);
+    assert.match(raw,/XomPDFSans/);
     if(hasPdftotext) {
       const text=execFileSync('pdftotext',['-layout',p,'-'],{encoding:'utf8'});
       assert.match(text,/Báo cáo tháng 12/);

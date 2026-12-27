@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 const dist=fileURLToPath(new URL('../dist/',import.meta.url));
 let server, browser, base, page, errors;
 const source={
-  html:`<!doctype html><html lang="vi"><head><meta charset="utf-8"><link rel="stylesheet" href="/dist/hao-ui.css"></head>
+  html:`<!doctype html><html lang="vi"><head><meta charset="utf-8"><link rel="stylesheet" href="/dist/xom-ui.css"></head>
 <body><main style="width:720px;padding:30px;display:grid;gap:18px">
 <input id="date"><input id="datetime"><select id="dropdown"></select><select id="multi"></select>
 <input id="parent"><input id="child"><div id="grid"></div><div id="othergrid"></div></main>
@@ -19,7 +19,7 @@ const source={
 if(location.search.includes('vendor')) { window.originalGridPlugin=function(){return 'vendor'}; jQuery.fn.kendoGrid=window.originalGridPlugin; }
 if(location.search.includes('partial')) {window.kendo={sentinel:true};}
 if(location.search.includes('noConflict')) { window.$='other-library'; }</script>
-<script src="/dist/hao-ui.min.js"></script></body></html>`,
+<script src="/dist/xom-ui.min.js"></script></body></html>`,
   data:[{id:1,name:'Hà Nội'},{id:2,name:'Huế'},{id:3,name:'Đà Nẵng'}]
 };
 before(async()=>{
@@ -60,49 +60,54 @@ async function reset(params=''){
 async function initialize(){
   await reset();
   assert.deepEqual(errors,[]);
-  assert.equal(await page.evaluate(()=>!!window.HaoUI),true);
+  assert.equal(await page.evaluate(()=>!!window.XomUI),true);
 }
 test('classic initialization, original jQuery ancestry, safe aliases, repeat script and noConflict',async()=>{
   await reset('noConflict');
   assert.deepEqual(errors,[]);
   const info=await page.evaluate(async()=>{
-    const jq=window.originalJQuery, h=HaoUI, kd=h.kendo;
+    const jq=window.originalJQuery, h=XomUI, kd=h.kendo;
     const original=jq.fn.kendoDatePicker;
     jq('#date').kendoDatePicker({value:new Date(2024,1,29)});
     const date=jq('#date').data('kendoDatePicker');
     jq('#grid').kendoGrid({dataSource:[{id:1,name:'Việt Nam'}],columns:['name']});
-    const grid=jq('#grid').data('haoGrid');
-    await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='/dist/hao-ui.min.js';s.onload=resolve;s.onerror=reject;document.head.append(s);});
+    const grid=jq('#grid').data('xomGrid');
+    await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='/dist/xom-ui.min.js';s.onload=resolve;s.onerror=reject;document.head.append(s);});
     return {
       version:h.version,core:kd.version,registry:h.$===jq, ancestry:kd.jQuery===jq||Object.prototype.isPrototypeOf.call(jq.fn,kd.jQuery.fn),
-      alias:jq.fn.haoGrid===jq.fn.kendoGrid, sameGrid:grid===jq('#grid').data('kendoGrid'),
+      alias:jq.fn.xomGrid===jq.fn.kendoGrid, sameGrid:grid===jq('#grid').data('kendoGrid'),
       sameDate:date===jq('#date').data('kendoDatePicker'),sameDatePlugin:original===jq.fn.kendoDatePicker,
-      sameRuntime:h===window.HaoUI,conflict:window.$==='other-library',
+      sameRuntime:h===window.XomUI,conflict:window.$==='other-library',
       widgetTypes:['DatePicker','DateTimePicker','DropDownList','MultiSelect'].map(n=>typeof jq.fn['kendo'+n])
     };
   });
-  assert.deepEqual(info,{version:'0.4.0',core:'2026.4.1214',registry:true,ancestry:true,alias:true,sameGrid:true,sameDate:true,sameDatePlugin:true,sameRuntime:true,conflict:true,widgetTypes:Array(4).fill('function')});
+  assert.deepEqual(info,{version:'0.5.0',core:'2026.4.1214',registry:true,ancestry:true,alias:true,sameGrid:true,sameDate:true,sameDatePlugin:true,sameRuntime:true,conflict:true,widgetTypes:Array(4).fill('function')});
+  assert.equal(await page.evaluate(()=>{
+    const oldGlobal=['Hao','UI'].join(''),oldPlugin=['hao','Grid'].join(''),oldEmpty=['hao','EmptyState'].join('');
+    return typeof window[oldGlobal]==='undefined'&&typeof window.originalJQuery.fn[oldPlugin]==='undefined'&&typeof window.originalJQuery.fn[oldEmpty]==='undefined'&&
+      typeof window.XomUI==='object'&&typeof window.originalJQuery.fn.xomGrid==='function'&&typeof window.originalJQuery.fn.xomEmptyState==='function';
+  }),true,'the brand migration introduces no legacy global/plugin aliases');
   assert.deepEqual(errors,[]);
 });
 test('preserve pre-existing vendor Grid and refuse incomplete Core without modifying existing runtime',async()=>{
   await reset('vendor');
   const result=await page.evaluate(()=>{
-    jQuery('#grid').haoGrid({dataSource:[{id:1}],columns:['id']});
-    return {same:jQuery.fn.kendoGrid===window.originalGridPlugin, result:jQuery('#grid').kendoGrid(),hao:!!jQuery('#grid').data('haoGrid'),vendorData:!!jQuery('#grid').data('kendoGrid')};
+    jQuery('#grid').xomGrid({dataSource:[{id:1}],columns:['id']});
+    return {same:jQuery.fn.kendoGrid===window.originalGridPlugin, result:jQuery('#grid').kendoGrid(),xom:!!jQuery('#grid').data('xomGrid'),vendorData:!!jQuery('#grid').data('kendoGrid')};
   });
-  assert.deepEqual(result,{same:true,result:'vendor',hao:true,vendorData:false});
+  assert.deepEqual(result,{same:true,result:'vendor',xom:true,vendorData:false});
   assert.deepEqual(errors,[]);
   await reset('partial');
-  assert.equal(await page.evaluate(()=>window.kendo.sentinel && !window.HaoUI && !jQuery.fn.kendoDatePicker),true);
+  assert.equal(await page.evaluate(()=>window.kendo.sentinel && !window.XomUI && !jQuery.fn.kendoDatePicker),true);
   assert.equal(errors.length,1);
   assert.match(errors[0],/incomplete/i);
 });
 test('DatePicker leap-year, locale, range, disabled dates, actual popup selection and change',async()=>{
   await initialize();
   const info=await page.evaluate(()=>{
-    HaoUI.setCulture('vi-VN');
+    XomUI.setCulture('vi-VN');
     window.changes=0;
-    const d=HaoUI.createDatePicker('#date',{
+    const d=XomUI.createDatePicker('#date',{
       value:new Date(2024,1,28),min:new Date(2024,1,1),max:new Date(2024,1,29),
       format:'dd/MM/yyyy',parseFormats:['d/M/yyyy'],
       disableDates:date=>date?.getDate()===27,
@@ -111,9 +116,9 @@ test('DatePicker leap-year, locale, range, disabled dates, actual popup selectio
     });
     window.d=d; d.open();
     return {
-      culture:HaoUI.kendo.culture().name,text:jQuery('#date').val(),
-      leap:HaoUI.kendo.parseDate('29/02/2024','dd/MM/yyyy')?.getDate(),
-      invalid:HaoUI.kendo.parseDate('29/02/2025','dd/MM/yyyy')===null,
+      culture:XomUI.kendo.culture().name,text:jQuery('#date').val(),
+      leap:XomUI.kendo.parseDate('29/02/2024','dd/MM/yyyy')?.getDate(),
+      invalid:XomUI.kendo.parseDate('29/02/2025','dd/MM/yyyy')===null,
       popup:d.dateView.popup.visible(),min:d.min().getDate(),max:d.max().getDate()
     };
   });
@@ -132,8 +137,8 @@ test('DatePicker leap-year, locale, range, disabled dates, actual popup selectio
 test('DateTimePicker date/time popup, range and local timezone boundaries',async()=>{
   await initialize();
   const info=await page.evaluate(()=>{
-    HaoUI.setCulture('vi-VN');
-    const d=HaoUI.createDateTimePicker('#datetime',{
+    XomUI.setCulture('vi-VN');
+    const d=XomUI.createDateTimePicker('#datetime',{
       value:new Date(2024,1,29,14,15),min:new Date(2024,1,29,9),max:new Date(2024,1,29,18),
       interval:15,format:'dd/MM/yyyy HH:mm',timeFormat:'HH:mm',animation:false
     });
@@ -161,10 +166,10 @@ test('DateTimePicker date/time popup, range and local timezone boundaries',async
 test('DropDownList filtering, real selection, cascade and remote DataSource paging',async()=>{
   await initialize();
   const result=await page.evaluate(async data=>{
-    window.dd=HaoUI.createDropDownList('#dropdown',{dataSource:data,dataTextField:'name',dataValueField:'id',filter:'contains',optionLabel:'Chọn tỉnh',value:2,animation:false,delay:0});
-    window.parentDDL=HaoUI.createDropDownList('#parent',{dataSource:[{id:1,name:'A'},{id:2,name:'B'}],dataTextField:'name',dataValueField:'id',value:1,animation:false});
-    window.childDDL=HaoUI.createDropDownList('#child',{cascadeFrom:'parent',cascadeFromField:'parentId',dataSource:[{id:1,parentId:1,name:'A-1'},{id:2,parentId:2,name:'B-1'}],dataTextField:'name',dataValueField:'id',animation:false});
-    const remote=HaoUI.createDataSource({transport:{read:{url:'/api',dataType:'json'}},schema:{data:'data',total:'total'},serverPaging:true,pageSize:1});
+    window.dd=XomUI.createDropDownList('#dropdown',{dataSource:data,dataTextField:'name',dataValueField:'id',filter:'contains',optionLabel:'Chọn tỉnh',value:2,animation:false,delay:0});
+    window.parentDDL=XomUI.createDropDownList('#parent',{dataSource:[{id:1,name:'A'},{id:2,name:'B'}],dataTextField:'name',dataValueField:'id',value:1,animation:false});
+    window.childDDL=XomUI.createDropDownList('#child',{cascadeFrom:'parent',cascadeFromField:'parentId',dataSource:[{id:1,parentId:1,name:'A-1'},{id:2,parentId:2,name:'B-1'}],dataTextField:'name',dataValueField:'id',animation:false});
+    const remote=XomUI.createDataSource({transport:{read:{url:'/api',dataType:'json'}},schema:{data:'data',total:'total'},serverPaging:true,pageSize:1});
     await Promise.resolve(remote.read());
     const result={current:dd.value(),text:dd.text(),cascade:childDDL.dataSource.view().length,total:remote.total(),first:remote.view()[0].name};
     await Promise.resolve(remote.query({page:2,pageSize:1}));
@@ -185,7 +190,7 @@ test('DropDownList filtering, real selection, cascade and remote DataSource pagi
 test('MultiSelect real filtering/selection, selected values, chip removal and max selection',async()=>{
   await initialize();
   const result=await page.evaluate(data=>{
-    window.ms=HaoUI.createMultiSelect('#multi',{dataSource:data,dataTextField:'name',dataValueField:'id',filter:'contains',value:[1],maxSelectedItems:2,autoClose:false,animation:false,delay:0});
+    window.ms=XomUI.createMultiSelect('#multi',{dataSource:data,dataTextField:'name',dataValueField:'id',filter:'contains',value:[1],maxSelectedItems:2,autoClose:false,animation:false,delay:0});
     ms.open();
     return ms.value();
   },source.data);

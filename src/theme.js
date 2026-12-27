@@ -21,14 +21,14 @@ function snapshot(root,mode,preset,palettes) {
 }
 
 /**
- * Apply the optional document-wide theme for Hao Grid and the official Core
+ * Apply the optional document-wide theme for Xóm Grid and the official Core
  * controls. Validates before changing the page. Application layout and storage
  * are not modified. Calling again replaces (rather than merges) overrides.
  */
 export function setTheme(input) {
   const root=rootOrNull();
-  if(!root)throw new Error('Hao UI themes require a browser document.');
-  // CSS-only applications can instead use data-hao-ui-theme on <html>.
+  if(!root)throw new Error('Xóm UI themes require a browser document.');
+  // CSS-only applications can instead use data-xom-ui-theme on <html>.
   const config=normalizeTheme(input);
   let state=managed.get(root);
   if(!state){
@@ -54,7 +54,7 @@ export function getTheme() {
   if(!root||!modeIsKnown(mode))return null;
   const state=managed.get(root);
   const attribute=root.getAttribute(presetAttribute);
-  const preset=hasThemePreset(attribute)?attribute:'hao';
+  const preset=hasThemePreset(attribute)?attribute:'xom';
   return snapshot(root,mode,preset,state?.config?.palettes);
 }
 /** Restore any pre-existing declarations/attribute which the API replaced. */

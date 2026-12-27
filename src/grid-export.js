@@ -387,7 +387,7 @@ function workbookParts({sheetName:sheet,worksheet,styles,creator}) {
     'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>'+xmlEscape(creator)+'</dc:creator>'+
     '<dcterms:created xsi:type="dcterms:W3CDTF">'+now+'</dcterms:created></cp:coreProperties>';
   const app=XML_DECL+'<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'+
-    '<Application>Hao UI</Application></Properties>';
+    '<Application>Xóm UI</Application></Properties>';
   return {'[Content_Types].xml':types,'_rels/.rels':pkgRels,'xl/workbook.xml':wb,
     'xl/_rels/workbook.xml.rels':wbRels,'xl/styles.xml':styles,'xl/worksheets/sheet1.xml':worksheet,
     'docProps/core.xml':core,'docProps/app.xml':app};
@@ -453,7 +453,7 @@ export async function createExcel(options) {
   if(opts.title&&columns.length>1) xml.push('<mergeCells count="1"><mergeCell ref="A1:'+lastColumn+'1"/></mergeCells>');
   xml.push('</worksheet>');
   const parts=workbookParts({sheetName:sheetName(opts.sheetName),worksheet:xml.join(''),
-    styles:styles.xml(),creator:safeString(opts.creator||'Hao UI')});
+    styles:styles.xml(),creator:safeString(opts.creator||'Xóm UI')});
   const {zipSync,strToU8}=await import('fflate');
   const archive={};
   for(const [path,content] of Object.entries(parts)) archive[path]=strToU8(content);
@@ -568,22 +568,22 @@ export async function createPdf(options) {
     compress:true,putOnlyUsedFonts:true,
   });
   const locale=cultureOf(opts);
-  let fontName='HaoPDFSans', defaultCoverage=null;
+  let fontName='XomPDFSans', defaultCoverage=null;
   if (opts.font && typeof opts.font === 'object' && opts.font.regular) {
-    fontName='HaoCustomFont';
+    fontName='XomCustomFont';
     const regular=fontBase64(opts.font.regular);
     const bold=opts.font.bold ? fontBase64(opts.font.bold) : regular;
-    doc.addFileToVFS('HaoCustom-Regular.ttf',regular);
-    doc.addFont('HaoCustom-Regular.ttf',fontName,'normal');
-    doc.addFileToVFS('HaoCustom-Bold.ttf',bold);
-    doc.addFont('HaoCustom-Bold.ttf',fontName,'bold');
+    doc.addFileToVFS('XomCustom-Regular.ttf',regular);
+    doc.addFont('XomCustom-Regular.ttf',fontName,'normal');
+    doc.addFileToVFS('XomCustom-Bold.ttf',bold);
+    doc.addFont('XomCustom-Bold.ttf',fontName,'bold');
   } else {
     const {regular,bold,coverage}=await import('./export-font.js');
     defaultCoverage=coverage;
-    doc.addFileToVFS('HaoPDFSans-Regular.ttf',regular);
-    doc.addFont('HaoPDFSans-Regular.ttf',fontName,'normal');
-    doc.addFileToVFS('HaoPDFSans-Bold.ttf',bold);
-    doc.addFont('HaoPDFSans-Bold.ttf',fontName,'bold');
+    doc.addFileToVFS('XomPDFSans-Regular.ttf',regular);
+    doc.addFont('XomPDFSans-Regular.ttf',fontName,'normal');
+    doc.addFileToVFS('XomPDFSans-Bold.ttf',bold);
+    doc.addFont('XomPDFSans-Bold.ttf',fontName,'bold');
   }
   const unknown=new Set();
   const cleanText=(value)=>{

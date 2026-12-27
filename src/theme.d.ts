@@ -1,6 +1,6 @@
-/** Document-level, opt-in themes for Hao Grid and bundled Core widgets. */
+/** Document-level, opt-in themes for Xóm Grid and bundled Core widgets. */
 export type ThemeMode = 'light' | 'dark' | 'system';
-export type ThemePreset = 'hao' | 'shadcn' | 'heroui' | 'material' | 'antd' | 'fluent' | 'bootstrap' | 'daisyui';
+export type ThemePreset = 'xom' | 'shadcn' | 'heroui' | 'material' | 'antd' | 'fluent' | 'bootstrap' | 'daisyui';
 export type ThemeDensity = 'compact' | 'comfortable' | 'spacious';
 export interface ThemeTokens {
   /** Opaque #RGB or #RRGGBB. */
@@ -24,7 +24,7 @@ export interface ThemeTokens {
 }
 export interface ThemeOptions {
   mode?: ThemeMode;
-  /** Independent appearance profile, defaults to Hao Classic. */
+  /** Independent appearance profile, defaults to Xóm Classic. */
   preset?: ThemePreset;
   /** Applied to the selected fixed mode, or both modes for system. */
   tokens?: ThemeTokens;

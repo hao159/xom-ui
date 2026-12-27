@@ -29,18 +29,18 @@ const culture = await build({...opts,entryPoints:['src/cultures-vi.js'],format:'
 const classic = await build({...opts,entryPoints:['src/classic.js'],format:'iife',write:false});
 metas.push(core.metafile,culture.metafile,classic.metafile);
 const code = x => x.outputFiles[0].text;
-const banner = '/*! Hao UI '+pkg.version+' | Apache-2.0 | Kendo Core bundled via esbuild, free $ bound to window.jQuery | See THIRD_PARTY_LICENSES.txt */\n';
+const banner = '/*! Xóm UI '+pkg.version+' | Apache-2.0 | Kendo Core bundled via esbuild, free $ bound to window.jQuery | See THIRD_PARTY_LICENSES.txt */\n';
 const preflight = `
 ;(function () {
-  if (typeof window === 'undefined' || !window.document) throw new Error('Hao UI requires a browser.');
-  if (window.HaoUI) {
-    if (window.HaoUI.version === ${JSON.stringify(pkg.version)} && window.HaoUI.$ === window.jQuery && window.HaoUI.kendo === window.kendo) return;
-    throw new Error('A different Hao UI runtime is already loaded.');
+  if (typeof window === 'undefined' || !window.document) throw new Error('Xóm UI requires a browser.');
+  if (window.XomUI) {
+    if (window.XomUI.version === ${JSON.stringify(pkg.version)} && window.XomUI.$ === window.jQuery && window.XomUI.kendo === window.kendo) return;
+    throw new Error('A different Xóm UI runtime is already loaded.');
   }
   var jq = window.jQuery;
   var version = String(jq && jq.fn && jq.fn.jquery || '').split('.').map(Number);
   if (typeof jq !== 'function' || !jq.fn || !((version[0] === 1 && version[1] >= 10) || version[0] === 2 || (version[0] === 3 && version[1] <= 6))) {
-    throw new Error('Load jQuery 1.10–3.6.x (tested 3.6.4) before Hao UI.');
+    throw new Error('Load jQuery 1.10–3.6.x (tested 3.6.4) before Xóm UI.');
   }
   var names = ['DatePicker','DateTimePicker','DropDownList','MultiSelect','AutoComplete','ComboBox'];
   var kd = window.kendo;
@@ -55,18 +55,18 @@ const preflight = `
     ${code(culture)}
   }
   ${code(classic)}
-  if (!full) window.HaoUI.applyCoreIcons();
+  if (!full) { window.XomUI.applyCoreIcons(); window.XomUI.install(jq,{strictDateInput:true}); }
 })();
 `;
-await writeFile(join(dist,'hao-ui.min.js'),banner+preflight);
+await writeFile(join(dist,'xom-ui.min.js'),banner+preflight);
 
 // ESM exports are split so reports/download dependencies load only when
 // invoked. jQuery is external and resolves to the consuming app's registry.
-const esm = await build({...opts, entryPoints:{'hao-ui.esm':'src/index.js','hao-ui.jquery':'src/jquery.js'},
+const esm = await build({...opts, entryPoints:{'xom-ui.esm':'src/index.js','xom-ui.jquery':'src/jquery.js'},
   outdir:dist,format:'esm',splitting:true, external:['jquery'],
   chunkNames:'chunks/[name]-[hash]', banner:{js:banner}});
 metas.push(esm.metafile);
-const cjs = await build({...opts, entryPoints:['src/index.js'],outfile:join(dist,'hao-ui.cjs'),
+const cjs = await build({...opts, entryPoints:['src/index.js'],outfile:join(dist,'xom-ui.cjs'),
   format:'cjs',external:['jquery'],banner:{js:banner}});
 metas.push(cjs.metafile);
 
@@ -76,8 +76,8 @@ const theme = await readFile(join(modules,'@progress/kendo-theme-default/dist/de
 const gridCSS = await readFile(join(root,'src/grid.css'),'utf8')+'\n'+buildCoreIconsCSS();
 const themeCSS = buildThemeVariablesCSS()+'\n'+await readFile(join(root,'src/theme.css'),'utf8');
 const themeNotice = '/*! Official Default Theme 14.12.0; Copyright Progress Software Corporation. Apache-2.0; see licenses. */\n';
-await writeFile(join(dist,'hao-ui.css'),themeNotice+theme+'\n'+gridCSS+'\n'+themeCSS);
-await writeFile(join(dist,'hao-grid.css'),banner+gridCSS+'\n'+themeCSS);
+await writeFile(join(dist,'xom-ui.css'),themeNotice+theme+'\n'+gridCSS+'\n'+themeCSS);
+await writeFile(join(dist,'xom-grid.css'),banner+gridCSS+'\n'+themeCSS);
 await copyFile(join(root,'LICENSE'),join(dist,'LICENSE'));
 await copyFile(join(root,'NOTICE'),join(dist,'NOTICE'));
 
@@ -104,7 +104,7 @@ for (const meta of metas) {
 for (const name of ['jquery','kendo-ui-core','@progress/kendo-theme-default','fflate','jspdf','jspdf-autotable']) {
   await addPackage(join(modules,name));
 }
-let licenses = 'Hao UI bundled third-party license notices\n'+
+let licenses = 'Xóm UI bundled third-party license notices\n'+
   'The following notices refer to the actual packages used by the generated bundles.\n'+
   'Source packages retain their respective authors and licenses.\n';
 const sorted = [...packageRoots].sort((a,b)=>a[1].name.localeCompare(b[1].name)||String(a[1].version).localeCompare(String(b[1].version)));
@@ -134,4 +134,4 @@ for(const filename of fontFiles) {
   licenses += '\n\n--- '+filename+' ---\n'+data+'\n';
 }
 await writeFile(join(dist,'THIRD_PARTY_LICENSES.txt'),licenses);
-console.log('Built Hao UI classic JS, ESM, CommonJS and CSS; collected '+packageRoots.size+' bundled package notices.');
+console.log('Built Xóm UI classic JS, ESM, CommonJS and CSS; collected '+packageRoots.size+' bundled package notices.');

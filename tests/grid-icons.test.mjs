@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+const selectFilter=(loc,value)=>loc.evaluate((node,v)=>{const widget=window.jQuery(node).data('kendoDropDownList');if(widget){widget.value(v);widget.trigger('change')}else{node.value=v;node.dispatchEvent(new Event('change',{bubbles:true}))}},value);
+const filterSection=async page=>{const b=page.locator('[data-menu-section=filter]');if(await b.count())await b.click()};
+
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
@@ -19,12 +22,12 @@ test('52 closed original SVG names, SSR-safe discovery and fixed generated CSS',
   assert.throws(()=>createIcon('search'),/browser document/);
   assert.throws(()=>createIcon('not-allowed'),/Unknown/);
   const css=buildCoreIconsCSS();
-  assert.match(css,/data-hao-core-icons/);assert.match(css,/forced-colors/);assert(!css.includes('https://'));
+  assert.match(css,/data-xom-core-icons/);assert.match(css,/forced-colors/);assert(!css.includes('https://'));
 });
 
 test('Actual Grid and six official Core controls: SVG, pointer, keyboard, theme, mobile and lifecycle',{timeout:120000},async t=>{
   const external=await build({absWorkingDir:root,entryPoints:['src/core-widgets.js'],bundle:true,format:'iife',platform:'browser',target:'es2020',write:false,define:{'$':'window.jQuery'},logLevel:'warning'});
-  const fixture=(isExternal=false)=>`<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/dist/hao-ui.css"><body><input id="date"><div id="grid"></div><script src="/dist/jquery.min.js"></script>${isExternal?'<script src="/external.js"></script>':''}<script src="/dist/hao-ui.min.js"></script>`;
+  const fixture=(isExternal=false)=>`<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/dist/xom-ui.css"><body><input id="date"><div id="grid"></div><script src="/dist/jquery.min.js"></script>${isExternal?'<script src="/external.js"></script>':''}<script src="/dist/xom-ui.min.js"></script>`;
   const server=createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');
     if(url.pathname==='/external'){res.setHeader('Content-Type','text/html');res.end(fixture(true));return}
@@ -46,7 +49,7 @@ test('Actual Grid and six official Core controls: SVG, pointer, keyboard, theme,
       await page.evaluate(()=>{
         const data=Array.from({length:12},(_,i)=>({id:i+1,name:'Item '+String(i+1).padStart(2,'0'),group:i%2?'North':'South',value:(i+1)*10}));
         window.customClicks=0;
-        window.g=HaoUI.createGrid('#grid',{
+        window.g=XomUI.createGrid('#grid',{
           dataSource:{data,pageSize:5,schema:{model:{id:'id',fields:{id:{type:'number',editable:false},name:{type:'string'},group:{type:'string'},value:{type:'number'}}}}},
           toolbar:['create','excel','pdf','csv','search',{name:'custom',text:'Preferences',icon:'settings',iconOnly:true,click(){customClicks++}},{name:'noicon',text:'Plain',icon:false}],
           columns:[{selectable:true,width:45},{field:'id',width:90},{field:'name',width:150},{field:'group',width:150},{field:'value',width:110},{command:['edit',{name:'destroy',iconOnly:true}],width:160}],
@@ -55,18 +58,18 @@ test('Actual Grid and six official Core controls: SVG, pointer, keyboard, theme,
         });
       });
     };
-    const iconName=async sel=>page.locator(sel).locator('svg').first().getAttribute('data-hao-icon');
+    const iconName=async sel=>page.locator(sel).locator('svg').first().getAttribute('data-xom-icon');
     await t.test('factory returns closed geometry, unique labels, non-executable text',async()=>{
       await create();
       assert.equal(await page.evaluate(()=>{
-        const h=HaoUI,n=h.iconNames;
+        const h=XomUI,n=h.iconNames;
         const s=n.map(name=>h.createIcon(name));return s.length===52&&new Set(s.map(e=>e.outerHTML)).size===52&&s.every(e=>e.namespaceURI==='http://www.w3.org/2000/svg'&&e.getAttribute('viewBox')==='0 0 24 24'&&e.getAttribute('aria-hidden')==='true'&&e.getAttribute('stroke')==='currentColor'&&e.getAttribute('width')==='24'&&!e.querySelector('use,image,script,foreignObject'));
       }),true);
       assert.deepEqual(await page.evaluate(()=>{
         const label='"><script>bad()</script>';
-        const i=HaoUI.createIcon('search',{size:32,label,className:'valid x"><script>evil()'});
-        let throws=0;for(const x of ['__proto__','unknown'])try{HaoUI.createIcon(x)}catch{throws++}
-        try{HaoUI.createIcon('check',{size:NaN})}catch{throws++}
+        const i=XomUI.createIcon('search',{size:32,label,className:'valid x"><script>evil()'});
+        let throws=0;for(const x of ['__proto__','unknown'])try{XomUI.createIcon(x)}catch{throws++}
+        try{XomUI.createIcon('check',{size:NaN})}catch{throws++}
         return [i.getAttribute('aria-label'),i.getAttribute('role'),i.querySelectorAll('script').length,i.classList.contains('valid'),throws];
       }),['"><script>bad()</script>','img',0,true,3]);
     });
@@ -91,55 +94,55 @@ test('Actual Grid and six official Core controls: SVG, pointer, keyboard, theme,
       await page.getByRole('button',{name:'First page',exact:true}).press('Enter');assert.equal(await page.evaluate(()=>g.dataSource.page()),1);
       await page.locator('[data-action=toggleDetail]').first().click();
       assert.equal(await iconName('[data-action=toggleDetail]'),'chevron-down');
-      assert.equal(await page.locator('.hao-grid-detail-row').count(),1);
+      assert.equal(await page.locator('.xom-grid-detail-row').count(),1);
       await page.locator('[data-action=toggleDetail]').first().click();
       assert.equal(await iconName('[data-action=toggleDetail]'),'chevron-right');
       await page.locator('[data-action="command:edit"]').first().click();
       await page.locator('tbody input[name=name]').fill('Updated');
       assert.equal(await iconName('[data-action=editSave]'),'check');
       await page.locator('[data-action=editSave]').first().click();assert.equal(await page.evaluate(()=>g.dataSource.get(1).name),'Updated');
-      await page.getByRole('button',{name:'Filter: group',exact:true}).click();
-      assert.equal(await page.getByRole('button',{name:'Sort ascending',exact:true}).locator('svg').getAttribute('data-hao-icon'),'sort-asc');
-      await page.getByRole('button',{name:'Group by',exact:true}).click();
+      await page.getByRole('button',{name:'Filter: group',exact:true}).click();await page.locator('[data-menu-section=sort]').click();
+      assert.equal(await page.getByRole('button',{name:'Sort ascending',exact:true}).locator('svg').getAttribute('data-xom-icon'),'sort-asc');
+      await page.locator('[data-menu-section=group]').click();await page.getByRole('button',{name:'Group by',exact:true}).click();
       const toggle=page.locator('[data-action=toggleGroup]').first();
-      assert.equal(await toggle.locator('svg').getAttribute('data-hao-icon'),'chevron-down');
-      await toggle.press('Enter');assert.equal(await toggle.locator('svg').getAttribute('data-hao-icon'),'chevron-right');
-      await toggle.press('Enter');assert.equal(await toggle.locator('svg').getAttribute('data-hao-icon'),'chevron-down');
+      assert.equal(await toggle.locator('svg').getAttribute('data-xom-icon'),'chevron-down');
+      await toggle.press('Enter');assert.equal(await toggle.locator('svg').getAttribute('data-xom-icon'),'chevron-right');
+      await toggle.press('Enter');assert.equal(await toggle.locator('svg').getAttribute('data-xom-icon'),'chevron-down');
       await page.locator('[data-action=ungroup]').click();assert.equal(await page.locator('[data-action=toggleGroup]').count(),0);
-      await page.getByRole('button',{name:'Filter: value',exact:true}).click();
-      await page.locator('.hao-grid-popover select[aria-label="Filter operator"]').selectOption('gt');
-      await page.locator('.hao-grid-popover input[aria-label="Filter value"]').fill('30');
+      await page.getByRole('button',{name:'Filter: value',exact:true}).click();await filterSection(page);
+      await selectFilter(page.locator('.xom-grid-popover select[aria-label="Filter operator"]'),'gt');
+      await page.locator('.xom-grid-popover input[aria-label="Filter value"]').fill('30');
       await page.getByRole('button',{name:'Apply',exact:true}).click();assert.equal(await page.evaluate(()=>g.dataSource.total()),9);
       assert.equal(await iconName('[aria-label="Filter: value"]'),'filter');
       await page.getByRole('button',{name:'Clear value',exact:true}).click();assert.equal(await page.evaluate(()=>g.dataSource.total()),12);
     });
     await t.test('theme color inheritance, RTL direction, native checkbox fallback, no page overflow on touch-sized mobile',async()=>{
-      await page.evaluate(()=>HaoUI.setTheme({mode:'dark',tokens:{accent:'#b9cee9'}}));
+      await page.evaluate(()=>XomUI.setTheme({mode:'dark',tokens:{accent:'#b9cee9'}}));
       const colors=await page.locator('[data-action="toolbar:create"]').evaluate(b=>[getComputedStyle(b).color,getComputedStyle(b.querySelector('svg')).stroke]);
       assert.equal(colors[0],colors[1]);
       await page.evaluate(()=>document.documentElement.dir='rtl');
-      assert.match(await page.locator('[data-hao-icon="first-page"]').evaluate(s=>getComputedStyle(s).transform),/matrix\(-1/);
-      assert.equal(await page.locator('[data-hao-icon="plus"]').evaluate(s=>getComputedStyle(s).transform),'none');
+      assert.match(await page.locator('[data-xom-icon="first-page"]').evaluate(s=>getComputedStyle(s).transform),/matrix\(-1/);
+      assert.equal(await page.locator('[data-xom-icon="plus"]').evaluate(s=>getComputedStyle(s).transform),'none');
       await page.evaluate(()=>document.documentElement.dir='ltr');
       await page.emulateMedia({forcedColors:'active'});
       assert.equal(await page.locator('[data-action=selectAll]').evaluate(e=>getComputedStyle(e).appearance),'auto');
       await page.emulateMedia({forcedColors:'none'});
-      await page.evaluate(()=>document.documentElement.dataset.haoNativeCheckboxes='true');
+      await page.evaluate(()=>document.documentElement.dataset.xomNativeCheckboxes='true');
       assert.equal(await page.locator('[data-action=selectAll]').evaluate(e=>getComputedStyle(e).appearance),'auto');
-      await page.evaluate(()=>document.documentElement.removeAttribute('data-hao-native-checkboxes'));
+      await page.evaluate(()=>document.documentElement.removeAttribute('data-xom-native-checkboxes'));
       const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
       mobile.on('pageerror',e=>errors.push(e.message));
       await mobile.goto(base+'/demo/icons.html');await mobile.waitForFunction(()=>window.iconGrid);
       assert.deepEqual(await mobile.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]),[390,390]);
       await mobile.getByRole('button',{name:'Tối',exact:true}).tap();
-      assert.equal(await mobile.evaluate(()=>HaoUI.getTheme().resolvedMode),'dark');
+      assert.equal(await mobile.evaluate(()=>XomUI.getTheme().resolvedMode),'dark');
       await mobile.getByRole('button',{name:'Trang sau',exact:true}).tap();
       assert.equal(await mobile.evaluate(()=>iconGrid.dataSource.page()),2);
       await mobile.close();
     });
     await t.test('all six Core controls inherit masks, lazy popups render, clearing and re-init remain functional',async()=>{
       await page.goto(base+'/demo/icons.html');await page.waitForFunction(()=>window.iconGrid);
-      assert.equal(await page.evaluate(()=>document.documentElement.dataset.haoCoreIcons),'true');
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.xomCoreIcons),'true');
       const inspect=async selector=>page.locator(selector).first().evaluate(e=>({
         mask:getComputedStyle(e,'::after').maskImage,
         opacity:getComputedStyle(e.querySelector('svg')).opacity,
@@ -161,8 +164,8 @@ test('Actual Grid and six official Core controls: SVG, pointer, keyboard, theme,
       await page.evaluate(()=>{const w=$('#icon-date').data('kendoDatePicker');w.setOptions({format:'dd-MM-yyyy'});});
       assert.match((await inspect('.k-datepicker .k-svg-i-calendar')).mask,/data:image\/svg\+xml/);
       // Scope/opt-out: native icon DOM never removed and is immediately visible.
-      await page.evaluate(()=>HaoUI.applyCoreIcons(false));assert.equal((await inspect('.k-datepicker .k-svg-i-calendar')).opacity,'1');
-      await page.evaluate(()=>HaoUI.applyCoreIcons());assert.equal((await inspect('.k-datepicker .k-svg-i-calendar')).opacity,'0');
+      await page.evaluate(()=>XomUI.applyCoreIcons(false));assert.equal((await inspect('.k-datepicker .k-svg-i-calendar')).opacity,'1');
+      await page.evaluate(()=>XomUI.applyCoreIcons());assert.equal((await inspect('.k-datepicker .k-svg-i-calendar')).opacity,'0');
       await page.evaluate(()=>{kendo.destroy(document.getElementById('widget-example'));});
       await wait();assert.equal(await page.locator('.k-calendar-container:visible,.k-list-container:visible').count(),0);
     });
@@ -170,11 +173,11 @@ test('Actual Grid and six official Core controls: SVG, pointer, keyboard, theme,
       await page.goto(base+'/external');
       await page.evaluate(()=>$('#date').kendoDatePicker({value:new Date()}));
       const icon=page.locator('.k-datepicker .k-svg-i-calendar');
-      assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-hao-core-icons')),false);
+      assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-xom-core-icons')),false);
       assert.equal(await icon.locator('svg').evaluate(e=>getComputedStyle(e).opacity),'1');
-      await page.evaluate(()=>HaoUI.install(undefined,{coreIcons:true}));
+      await page.evaluate(()=>XomUI.install(undefined,{coreIcons:true}));
       assert.equal(await icon.locator('svg').evaluate(e=>getComputedStyle(e).opacity),'0');
-      await page.evaluate(()=>HaoUI.install(undefined,{coreIcons:false}));
+      await page.evaluate(()=>XomUI.install(undefined,{coreIcons:false}));
       assert.equal(await icon.locator('svg').evaluate(e=>getComputedStyle(e).opacity),'1');
     });
     assert.deepEqual(errors,[]);assert.deepEqual(foreign,[]);

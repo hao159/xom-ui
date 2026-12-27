@@ -42,31 +42,31 @@ async function reset(){
  await page.evaluate(()=>{
   window.dsConfig={serverPaging:true,serverSorting:true,serverFiltering:true,pageSize:100,transport:{read:{url:'/data',dataType:'json'},parameterMap:data=>({q:JSON.stringify(data)})},schema:{data:'data',total:'total',model:{id:'id',fields:{id:{type:'number'},name:{type:'string'}}}}};
   window.gridOptions={columns:['id','name'],height:340,pageable:{refresh:true},filterable:{mode:'row'}};
-  window.makeGrid=(options)=>{const old=$('#g').data('haoGrid');old?.destroy();$('#g').haoGrid({...gridOptions,...options});return window.grid=$('#g').data('haoGrid')};
+  window.makeGrid=(options)=>{const old=$('#g').data('xomGrid');old?.destroy();$('#g').xomGrid({...gridOptions,...options});return window.grid=$('#g').data('xomGrid')};
  });
 }
-const kind=k=>page.waitForFunction(k=>document.querySelector('#g .hao-empty-state')?.dataset.haoEmptyKind===k,k);
+const kind=k=>page.waitForFunction(k=>document.querySelector('#g .xom-empty-state')?.dataset.xomEmptyKind===k,k);
 try{
  await test('Original icon, localized empty/filtered state, literal template/custom text, explicit action, false',async()=>{
   await reset();await page.evaluate(()=>makeGrid({dataSource:[]}));
-  await kind('empty');assert.equal(await page.locator('#g .hao-empty-illustration svg').count(),1);
-  assert.equal(await page.locator('#g .hao-empty-state').getAttribute('role'),'status');
+  await kind('empty');assert.equal(await page.locator('#g .xom-empty-illustration svg').count(),1);
+  assert.equal(await page.locator('#g .xom-empty-state').getAttribute('role'),'status');
   await page.evaluate(()=>{H.setCulture('vi-VN');makeGrid({dataSource:[{id:1,name:'Đơn'}]});grid.dataSource.filter({field:'name',operator:'eq',value:'X'});});
-  await kind('no-results');assert.match(await page.locator('#g .hao-empty-title').textContent(),/Không tìm thấy/);
+  await kind('no-results');assert.match(await page.locator('#g .xom-empty-title').textContent(),/Không tìm thấy/);
   assert.equal(await page.evaluate(()=>grid.dataSource.filter().filters[0].value),'X');
   await page.evaluate(()=>{window.clicked=0;makeGrid({dataSource:[],noRecords:{title:'<img src=x onerror=clicked++>',description:false,icon:'shield',action:{label:'Add item',onClick(){clicked++}}}})});
-  assert.equal(await page.locator('#g .hao-empty-title').textContent(),'<img src=x onerror=clicked++>');
-  assert.equal(await page.locator('#g img').count(),0);await page.locator('#g .hao-empty-action').click();assert.equal(await page.evaluate(()=>clicked),1);
-  await page.evaluate(()=>makeGrid({dataSource:[],noRecords:{template:'<b>Legacy plain</b>'}}));assert.equal(await page.locator('.hao-grid-empty td').textContent(),'<b>Legacy plain</b>');assert.equal(await page.locator('.hao-grid-empty b').count(),0);
-  await page.evaluate(()=>makeGrid({dataSource:[],noRecords:false}));assert.equal(await page.locator('#g .hao-grid-empty').count(),0);
+  assert.equal(await page.locator('#g .xom-empty-title').textContent(),'<img src=x onerror=clicked++>');
+  assert.equal(await page.locator('#g img').count(),0);await page.locator('#g .xom-empty-action').click();assert.equal(await page.evaluate(()=>clicked),1);
+  await page.evaluate(()=>makeGrid({dataSource:[],noRecords:{template:'<b>Legacy plain</b>'}}));assert.equal(await page.locator('.xom-grid-empty td').textContent(),'<b>Legacy plain</b>');assert.equal(await page.locator('.xom-grid-empty b').count(),0);
+  await page.evaluate(()=>makeGrid({dataSource:[],noRecords:false}));assert.equal(await page.locator('#g .xom-grid-empty').count(),0);
  });
  await test('Remote record page idle/loading/confirmed zero/error/permission/partial remain distinct',async()=>{
   await reset();await page.evaluate(()=>makeGrid({dataSource:dsConfig,autoBind:false}));
   await kind('idle');assert.equal(requests.length,0);
-  latency=280;await page.evaluate(()=>{grid.dataSource.fetch()});await kind('loading');assert.equal(await page.locator('#g [data-hao-empty-kind=empty]').count(),0);
+  latency=280;await page.evaluate(()=>{grid.dataSource.fetch()});await kind('loading');assert.equal(await page.locator('#g [data-xom-empty-kind=empty]').count(),0);
   await kind('empty');assert.equal(await page.locator('#g[aria-busy=true]').count(),0);
-  mode='denied';await page.evaluate(()=>{grid.dataSource.read()});await kind('loading');await kind('no-permission');assert.match(await page.locator('#g .hao-grid-error').textContent(),/Synthetic|Forbidden|Error/);
-  mode='error';await page.locator('#g button[data-action=retry]').click();await kind('error');assert.equal(await page.locator('#g .hao-grid-data-row').count(),0);
+  mode='denied';await page.evaluate(()=>{grid.dataSource.read()});await kind('loading');await kind('no-permission');assert.match(await page.locator('#g .xom-grid-error').textContent(),/Synthetic|Forbidden|Error/);
+  mode='error';await page.locator('#g button[data-action=retry]').click();await kind('error');assert.equal(await page.locator('#g .xom-grid-data-row').count(),0);
   mode='partial';await page.locator('#g button[data-action=retry]').click();await kind('unavailable');assert.equal(await page.locator('#g table').getAttribute('aria-rowcount'),'-1');
   mode='empty';await page.evaluate(()=>{grid.dataSource.filter({field:'name',operator:'eq',value:'missing'})});await kind('no-results');
   assert.deepEqual(errors,[]);
@@ -76,7 +76,7 @@ try{
   await kind('idle');latency=250;await page.evaluate(()=>{grid.dataSource.fetch()});await kind('loading');await kind('empty');
   mode='rows';await page.evaluate(()=>{grid.options.autoBind=true;grid.setDataSource(dsConfig)});
   await page.waitForFunction(()=>grid.virtualState().total===100000&&grid.items().length>0);
-  await page.evaluate(()=>grid.scrollToIndex(50000));assert.equal(await page.locator('#g .hao-grid-empty').count(),0);assert.ok(await page.locator('#g .hao-grid-placeholder').count()>0);
+  await page.evaluate(()=>grid.scrollToIndex(50000));assert.equal(await page.locator('#g .xom-grid-empty').count(),0);assert.ok(await page.locator('#g .xom-grid-placeholder').count()>0);
   await page.waitForFunction(()=>grid.virtualState().firstIndex===50000&&grid.virtualState().inFlight===0);
   await page.evaluate(()=>{grid.dataSource.filter({field:'name',operator:'eq',value:'missing'})});await kind('no-results');
   mode='denied';await page.locator('#g button[data-action=refresh]').click();await kind('no-permission');
@@ -84,19 +84,19 @@ try{
  await test('Grouped virtual zero/loading and permission errors use separate state, not misleading empty',async()=>{
   await reset();latency=500;
   await page.evaluate(()=>makeGrid({dataSource:{...dsConfig,serverGrouping:true,serverAggregates:true,group:{field:'name'},aggregate:[],schema:{...dsConfig.schema,groups:'groups',aggregates:'aggregates'}},groupable:true,scrollable:{virtual:{remote:true,grouped:true,groupedRead:'/grouped',cachePages:4}}}));
-  try{await kind('loading');await kind('empty')}catch(e){console.log('grouped debug',requests,await page.evaluate(()=>({state:grid.virtualState(),kind:document.querySelector('#g .hao-empty-state')?.dataset.haoEmptyKind,html:document.querySelector('#g .hao-grid-error')?.textContent})));throw e}assert.equal(await page.evaluate(()=>grid.virtualState().recordTotal),0);
+  try{await kind('loading');await kind('empty')}catch(e){console.log('grouped debug',requests,await page.evaluate(()=>({state:grid.virtualState(),kind:document.querySelector('#g .xom-empty-state')?.dataset.xomEmptyKind,html:document.querySelector('#g .xom-grid-error')?.textContent})));throw e}assert.equal(await page.evaluate(()=>grid.virtualState().recordTotal),0);
   mode='denied';await page.locator('#g button[data-action=refresh]').click();await kind('no-permission');
  });
  await test('Reusable jQuery/NPM renderer and safe function template, reduced motion and theme',async()=>{
   await reset();await page.evaluate(()=>{
     H.setTheme('dark');
-    $('#fixture').haoEmptyState({kind:'loading',title:'Đang tải dữ liệu',description:'Chờ trong giây lát'});
+    $('#fixture').xomEmptyState({kind:'loading',title:'Đang tải dữ liệu',description:'Chờ trong giây lát'});
   });
-  assert.equal(await page.locator('#fixture .hao-empty-state').getAttribute('aria-busy'),'true');
+  assert.equal(await page.locator('#fixture .xom-empty-state').getAttribute('aria-busy'),'true');
   assert.equal(await page.locator('#fixture svg .spin').evaluate(n=>getComputedStyle(n).animationName),'none');
-  assert.notEqual(await page.locator('#fixture .hao-empty-title').evaluate(n=>getComputedStyle(n).color),'rgb(23, 39, 55)');
+  assert.notEqual(await page.locator('#fixture .xom-empty-title').evaluate(n=>getComputedStyle(n).color),'rgb(23, 39, 55)');
   await page.evaluate(()=>{window.pwn=0;$('#dd').kendoDropDownList({dataSource:[],noDataTemplate:H.emptyStateTemplate({title:'<img src=x onerror=pwn++> #= pwn++ #'})});$('#dd').data('kendoDropDownList').open()});
-  assert.equal(await page.locator('.hao-empty-title').filter({hasText:'#= pwn++ #'}).count(),1);assert.equal(await page.locator('.hao-picker-empty img,.hao-empty-state img').count(),0);assert.equal(await page.evaluate(()=>pwn),0);
+  assert.equal(await page.locator('.xom-empty-title').filter({hasText:'#= pwn++ #'}).count(),1);assert.equal(await page.locator('.xom-picker-empty img,.xom-empty-state img').count(),0);assert.equal(await page.evaluate(()=>pwn),0);
  });
  await test('Native Core pickers: reusable noDataTemplate, optionLabel preserved, filtered state and custom opt-out',async()=>{
   await reset();
@@ -110,23 +110,23 @@ try{
       w.open?.();
     }
   });
-  assert.equal(await page.locator('.hao-picker-empty [data-hao-empty-kind=no-results]').count(),4);
+  assert.equal(await page.locator('.xom-picker-empty [data-xom-empty-kind=no-results]').count(),4);
   assert.match(await page.evaluate(()=>widgets[0].text()),/Choose a fruit/);
   await page.evaluate(()=>{for(const w of widgets){w.dataSource.filter({});w.close?.()}});
   const results=await page.evaluate(()=>widgets.map(w=>w.dataSource.total()));assert.deepEqual(results,[1,1,1,1]);
   await page.evaluate(()=>{for(const w of widgets)w.destroy();$('#dd').kendoDropDownList(H.withPickerEmptyState({dataSource:[],noDataTemplate:'Original custom'}));$('#dd').data('kendoDropDownList').open()});
   assert.equal(await page.locator('.k-no-data').filter({hasText:'Original custom'}).count(),1);
-  assert.equal(await page.locator('.k-no-data .hao-picker-empty').count(),0);
+  assert.equal(await page.locator('.k-no-data .xom-picker-empty').count(),0);
  });
  await test('Picker remote data lifecycle updates an existing no-data card without forcing a popup or retry',async()=>{
   await reset();latency=200;
   await page.evaluate(()=>{window.w=H.createDropDownList('#dd',{dataSource:{...dsConfig,serverPaging:false},dataTextField:'name',dataValueField:'id',optionLabel:'Pick',filter:'none'});w.open()});
-  await page.waitForFunction(()=>!!document.querySelector('.hao-picker-empty [data-hao-empty-kind=empty]'));
+  await page.waitForFunction(()=>!!document.querySelector('.xom-picker-empty [data-xom-empty-kind=empty]'));
   const initialReads=requests.filter(r=>r.kind==='/data').length;
-  mode='denied';await page.evaluate(()=>{w.dataSource.read()});await page.waitForFunction(()=>!!document.querySelector('.hao-picker-empty [data-hao-empty-kind=loading]'));
-  await page.waitForFunction(()=>!!document.querySelector('.hao-picker-empty [data-hao-empty-kind=no-permission]'));
-  mode='error';await page.evaluate(()=>{w.dataSource.read()});await page.waitForFunction(()=>!!document.querySelector('.hao-picker-empty [data-hao-empty-kind=error]'));
-  mode='empty';await page.evaluate(()=>{w.dataSource.read()});await page.waitForFunction(()=>!!document.querySelector('.hao-picker-empty [data-hao-empty-kind=empty]'));
+  mode='denied';await page.evaluate(()=>{w.dataSource.read()});await page.waitForFunction(()=>!!document.querySelector('.xom-picker-empty [data-xom-empty-kind=loading]'));
+  await page.waitForFunction(()=>!!document.querySelector('.xom-picker-empty [data-xom-empty-kind=no-permission]'));
+  mode='error';await page.evaluate(()=>{w.dataSource.read()});await page.waitForFunction(()=>!!document.querySelector('.xom-picker-empty [data-xom-empty-kind=error]'));
+  mode='empty';await page.evaluate(()=>{w.dataSource.read()});await page.waitForFunction(()=>!!document.querySelector('.xom-picker-empty [data-xom-empty-kind=empty]'));
   assert.equal(await page.evaluate(()=>w.value()),'');
   assert.equal(requests.filter(r=>r.kind==='/data').length,initialReads+3);
   await page.evaluate(()=>{const ds=w.dataSource;w.destroy();ds.read();});await wait(250);

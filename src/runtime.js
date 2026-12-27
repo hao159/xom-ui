@@ -1,16 +1,17 @@
+import { installStrictDateInput } from './date-input.js';
 import { Grid, installGrid } from './grid.js';
 import { setTheme, getTheme, resetTheme, getThemePresets } from './theme.js';
 import { createIcon, iconNames, hasIcon, registerCoreIcons } from './icons.js';
 import { createEmptyState,renderEmptyState,emptyStateTemplate,withPickerEmptyState,installEmptyState } from './empty-state.js';
 
-export const version = '0.4.0';
+export const version = '0.5.0';
 export const coreVersion = '2026.4.1214';
 const widgets = ['DatePicker', 'DateTimePicker', 'DropDownList', 'MultiSelect', 'AutoComplete', 'ComboBox'];
 let active;
 
 export function browserWindow() {
   if (typeof window === 'undefined' || !window.document) {
-    throw new Error('Hao UI runs in a browser. Call install() after the DOM is available.');
+    throw new Error('Xóm UI runs in a browser. Call install() after the DOM is available.');
   }
   return window;
 }
@@ -25,7 +26,7 @@ export function supportedJQuery(jq) {
 export function prepareJQuery(candidate) {
   const win = browserWindow();
   if (!supportedJQuery(candidate)) {
-    throw new Error('Hao UI requires jQuery 1.10–3.6.x (tested with 3.6.4). Load one supported jQuery instance.');
+    throw new Error('Xóm UI requires jQuery 1.10–3.6.x (tested with 3.6.4). Load one supported jQuery instance.');
   }
   if (win.jQuery && win.jQuery !== candidate) {
     throw new Error('Different global jQuery instance detected. Call install(window.jQuery) or remove the duplicate jQuery import.');
@@ -48,7 +49,7 @@ export function coreState(jq) {
 
 export function assertNoPartialCore(jq) {
   if (coreState(jq) === 'partial') {
-    throw new Error('An incomplete Kendo runtime is already loaded. Load either Hao UI or a complete compatible Kendo Core, not overlapping widget script bundles.');
+    throw new Error('An incomplete Kendo runtime is already loaded. Load either Xóm UI or a complete compatible Kendo Core, not overlapping widget script bundles.');
   }
 }
 
@@ -61,7 +62,7 @@ export function finishInstall(jq, options = {}) {
   }
   // Core intentionally derives a Kendo-specific jQuery subclass from jq.fn.
   // Object identity alone is not a duplicate-registry test.
-  // The authored Grid always exposes haoGrid. Its installer must not replace
+  // The authored Grid always exposes xomGrid. Its installer must not replace
   // an existing kendoGrid function or existing Kendo UI widget registration.
   if (!active || active.$ !== jq || active.kendo !== kd) {
     installGrid(jq, kd);
@@ -76,13 +77,14 @@ export function finishInstall(jq, options = {}) {
     });
   }
   if (typeof options.coreIcons === 'boolean') applyCoreIcons(options.coreIcons);
+  if (typeof options.strictDateInput === 'boolean') installStrictDateInput(jq, kd, options.strictDateInput);
   if (options.culture !== undefined) setCulture(options.culture);
   if (options.theme !== undefined) setTheme(options.theme);
   return active;
 }
 
 export function getRuntime() {
-  if (!active) throw new Error('Hao UI is not initialized. Call await install() first.');
+  if (!active) throw new Error('Xóm UI is not initialized. Call await install() first.');
   return active;
 }
 
@@ -101,7 +103,7 @@ export function setCulture(culture) {
 }
 
 export function createGrid(element, options = {}) {
-  return createWidget(element, 'haoGrid', options);
+  return createWidget(element, 'xomGrid', options);
 }
 export function createDatePicker(element, options = {}) {
   return createWidget(element, 'kendoDatePicker', options);

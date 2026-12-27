@@ -2,7 +2,7 @@
 
 ## 0.1.0 preview (bản bàn giao trước, không phải kết quả nghiệm thu 0.2.0)
 
-**27/12/2026 · Linux cloud · Node.js 24.24.0 · Chromium headless 158 (Sparticuz).** Dữ liệu giả lập; không chạy trên app production của Hảo hoặc điện thoại vật lý.
+**27/12/2026 · Linux cloud · Node.js 24.24.0 · Chromium headless 158 (Sparticuz).** Dữ liệu giả lập; không chạy trên ứng dụng production thực tế hoặc điện thoại vật lý.
 
 ## Kết quả cuối
 
@@ -66,7 +66,7 @@ Grouped demo: 100.000 đơn giả lập, 100.040 logical slots khi mở đủ 20
 
 Theme thực tế kiểm Light/Dark/System với popup date/time/dropdown/multiselect và AutoComplete/ComboBox, custom palette, font/radius/density, editor, error states, không làm lệch fixed virtual rows. Resize thực tế kiểm pointer và touch, keyboard, auto-fit và hàng chọn, state theo ID; hàng variable-height không dùng cùng virtual. Autocomplete kiểm local distinct, endpoint riêng bounded và stale response, fail/destroy, typed filter operators. Ảnh demo final đã xem lại trực tiếp từ bundle v0.3.
 
-Không chạy app production của Hảo, mobile vật lý, Safari/Firefox/Edge, WAN thực hay chứng nhận WCAG. Không publish npm.
+Không chạy ứng dụng production thực tế, mobile vật lý, Safari/Firefox/Edge, WAN thực hay chứng nhận WCAG. Không publish npm.
 Classic bundle SHA-256: dccac10162346dff8b53093233a3f8c678e042dd75996a3848f574053638c8d5. CSS SHA-256: 0800bb58ea51cb312e198add86256ac9992e45a39f639017999c64c452fbfda2.
 
 ## 0.4.0 release — nghiệm thu thực tế

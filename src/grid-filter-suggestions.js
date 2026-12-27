@@ -74,7 +74,7 @@ function dispose(c){
   if(c.onEscape)c.input.removeEventListener('keydown',c.onEscape,true);
   if(c.widget)try{c.widget.destroy()}catch{}
   // Only remove a popup owned by this individual control.
-  c.popupElement?.remove();c.popupParent?.remove();
+  for(const n of c.popupElements??[])n.remove();for(const n of c.popupParents??[])n.remove();
 }
 function coreWidget(g,input){
   for(const name of ['AutoComplete','ComboBox','DropDownList','MultiSelect','DatePicker','DateTimePicker','NumericTextBox']){
@@ -91,24 +91,65 @@ function queue(c){
     if(!c.disposed&&!g._destroyed&&c.input.isConnected&&!c.input.disabled)g._applyRowFilter(c.input);
   },0);
 }
+function popupObjects(c){return [c.widget?.popup,c.widget?.dateView?.popup,c.widget?.timeView?.popup].filter(Boolean)}
 function ownPopup(c){
-  // Give the listbox a distinct accessible name from its input.
-  c.widget?.ul?.attr('aria-label','Suggestions for '+(c.input.getAttribute('aria-label')??c.col.title??c.col.field));
-  const popup=c.widget?.popup,element=popup?.element?.[0];
-  if(!element)return;
-  c.popupElement=element;
-  const wrapper=popup.wrapper?.[0]??element.closest('.k-animation-container');
-  if(c.scope==='menu'&&wrapper)wrapper.classList.add('hao-grid-filter-menu-list');
-  if(wrapper&&wrapper!==element&&wrapper.classList.contains('k-animation-container'))c.popupParent=wrapper;
+  c.widget?.ul?.attr('aria-label',(c.type==='string'?'Suggestions for ':'Options for ')+(c.input.getAttribute('aria-label')??c.col?.title??c.col?.field??'Filter'));
+  c.popupElements??=new Set();c.popupParents??=new Set();
+  for(const popup of popupObjects(c)){
+    const element=popup.element?.[0];if(!element)continue;
+    c.popupElements.add(element);const wrapper=popup.wrapper?.[0]??element.closest('.k-animation-container');
+    if(c.scope==='menu'){element.classList.add('xom-grid-filter-menu-list');wrapper?.classList.add('xom-grid-filter-menu-list')}
+    if(wrapper&&wrapper!==element&&wrapper.classList.contains('k-animation-container'))c.popupParents.add(wrapper);
+  }
 }
 function bindControl(g,c){
   const w=c.widget;if(!w)return false;
   controls(g).set(c.input,c);ownPopup(c);
-  w.wrapper?.addClass('hao-grid-filter-widget').removeClass('hao-grid-input');c.input.classList.remove('hao-grid-input');
-  w.bind('change',()=>queue(c));
+  w.wrapper?.addClass('xom-grid-filter-widget').removeClass('xom-grid-input');c.input.classList.remove('xom-grid-input');
+  // The original SELECT is hidden by Core; label the real focusable combobox.
+  const label=c.input.getAttribute('aria-label');if(label){
+    const visible=w.wrapper?.[0];if(visible?.matches('[role=combobox]'))visible.setAttribute('aria-label',label);
+    else visible?.querySelector('[role=combobox]')?.setAttribute('aria-label',label);
+  }
+  w.bind('change',()=>{
+    if(typeof c.onChange!=='function'){queue(c);return}
+    if(c.scope!=='row'){c.onChange();return}
+    if(c.commitTimer!=null)g.win.clearTimeout(c.commitTimer);
+    c.commitTimer=g.win.setTimeout(()=>{c.commitTimer=null;if(!c.disposed&&c.input.isConnected)c.onChange()},0);
+  });
   w.bind('dataBound',()=>ownPopup(c));
   w.bind('open',()=>{ownPopup(c);g.win.setTimeout(()=>{if(!c.disposed)ownPopup(c)},0)});
   return true;
+}
+function isoLocal(value){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(value??'');if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3]?d:null}
+export function dateWidgetOptions(g,col,scope){
+  const culture=g.kendo.culture?.(),vi=/^vi(?:-|$)/i.test(culture?.name??'');
+  const columnFormat=typeof col?.format==='string'?col.format.replace(/^\{0:(.+)\}$/,'$1'):null;
+  const cfg=obj(col?.filterable),specific=scope==='row'?(obj(cfg.cell).dateFormat??cfg.dateFormat):scope==='menu'?cfg.dateFormat:null;
+  let format=specific??columnFormat??(vi?'dd/MM/yyyy':culture?.calendar?.patterns?.d??'MM/dd/yyyy');
+  if(culture?.calendar?.patterns?.[format])format=culture.calendar.patterns[format];
+  if(typeof format!=='string'||!/[dMy]/.test(format))format=vi?'dd/MM/yyyy':'MM/dd/yyyy';
+  return {format,widget:/[Hhstm]/.test(format)&&!/^d+[/.-]M+[/.-]y+$/i.test(format)&&g.$.fn.kendoDateTimePicker?'DateTimePicker':'DatePicker'};
+}
+export function mountDateWidget(g,input,col,scope,initial){
+  if(!g.$.fn.kendoDatePicker)return null;
+  const spec=dateWidgetOptions(g,col,scope),raw=input.value;
+  // Native date controls only understand ISO; switch to text before
+  // initializing the shipped Core picker with an explicitly typed Date.
+  input.type='text';input.value='';
+  try{
+    const value=initial instanceof Date&&!Number.isNaN(+initial)?new Date(initial):isoLocal(raw);
+    g.$(input)['kendo'+spec.widget]({format:spec.format,value,animation:false});
+    return g.$(input).data('kendo'+spec.widget);
+  }catch(e){input.type='date';input.value=raw;return null}
+}
+export function mountFilterSelect(g,input,col,scope,onChange){
+  if(!g.$.fn.kendoDropDownList)return null;
+  const c={grid:g,input,col,type:'select',scope,onChange,generation:0,disposed:false,commitTimer:null};
+  const disabled=input.disabled;
+  try{g.$(input).kendoDropDownList({animation:false});c.widget=coreWidget(g,input);if(bindControl(g,c)){setFilterControlEnabled(g,input,!disabled);return c}}
+  catch(e){c.widget=coreWidget(g,input);dispose(c);controls(g).delete(input);g._emit('filterSuggestionError',{field:col.field,scope,error:e})}
+  return null;
 }
 export function mountFilterControl(g,input,col,type,scope){
   const fieldCfg=obj(col.filterable),cellCfg=obj(fieldCfg.cell),cb=scope==='row'?cellCfg.template:fieldCfg.ui,disabled=input.disabled;
@@ -128,6 +169,12 @@ export function mountFilterControl(g,input,col,type,scope){
     }catch(error){c.widget=coreWidget(g,input);dispose(c);controls(g).delete(input);g._emit('filterSuggestionError',{field:col.field,scope,error})}
     return null;
   }
+  if(type==='date'&&g.$.fn.kendoDatePicker){
+    c.widget=mountDateWidget(g,input,col,scope,input._xomDateValue);
+    if(bindControl(g,c)){setFilterControlEnabled(g,input,!disabled);return c}
+    return null;
+  }
+  if(type==='boolean'&&input.tagName==='SELECT')return mountFilterSelect(g,input,col,scope);
   if(type!=='string'||!g.$.fn.kendoAutoComplete||!plan||typeof cb==='string'&&cb.toLowerCase()!=='autocomplete')return null;
   c.plan=plan;c.latest=term(input.value,plan.ignoreCase);c.resultTerm=null;
   if(Number.isFinite(Number(plan.cfg.inputWidth))&&Number(plan.cfg.inputWidth)>0)input.style.width=Math.min(2000,Number(plan.cfg.inputWidth))+'px';
@@ -192,7 +239,7 @@ export function mountFilterControl(g,input,col,type,scope){
     return c;
   }catch(error){c.widget=coreWidget(g,input);dispose(c);controls(g).delete(input);g._emit('filterSuggestionError',{field:col.field,scope,error});return null}
 }
-export function readFilterControl(g,input){const w=g._filterControls?.get(input)?.widget;return w?.value?w.value():input.value}
+export function readFilterControl(g,input){const c=g._filterControls?.get(input),w=c?.widget;if(c?.type==='date'&&(input.validity?.customError||w?.value&&input.value.trim()&&w.value()==null))return NaN;return w?.value?w.value():input.value}
 export function setFilterControlEnabled(g,input,enabled,hide=false){
   const w=g._filterControls?.get(input)?.widget;
   input.disabled=!enabled;
@@ -204,8 +251,8 @@ export function destroyFilterControls(g,scope){for(const [input,c] of [...g._fil
 export function ownsFilterPopup(g,node,scope){
   for(const c of g._filterControls?.values()??[]){
     if(scope&&c.scope!==scope)continue;
-    if(c.widget?.popup?.element?.[0]?.contains(node)||c.popupParent?.contains(node))return true;
-    for(const view of [c.widget?.dateView,c.widget?.timeView])if(view?.popup?.element?.[0]?.contains(node))return true;
+    for(const popup of popupObjects(c))if(popup.element?.[0]?.contains(node)||popup.wrapper?.[0]?.contains(node)||popup.element?.[0]?.closest('.k-animation-container')?.contains(node))return true;
+    for(const n of c.popupParents??[])if(n.contains(node))return true;
   }
   return false;
 }

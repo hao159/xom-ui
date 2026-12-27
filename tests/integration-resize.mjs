@@ -15,22 +15,22 @@ test('Classic resize demo desktop/mobile with real drag and saved sizes', {timeo
     browser=await chromium.launch({executablePath:await cb.executablePath(),args:[...cb.args,'--no-sandbox'],headless:true});
     const errors=[];
     const desktop=await browser.newPage({viewport:{width:1440,height:960},deviceScaleFactor:1});desktop.on('pageerror',e=>errors.push(e.message));
-    await desktop.goto(base);await desktop.waitForFunction(()=>window.jQuery?.('#resize-orders')?.data('haoGrid')?.items().length===12);
+    await desktop.goto(base);await desktop.waitForFunction(()=>window.jQuery?.('#resize-orders')?.data('xomGrid')?.items().length===12);
     await desktop.click('#select-two');
     const handle=desktop.locator('tr[data-row-key] [data-row-resize][role=separator]').first(),b=await handle.boundingBox();assert(b);
     await desktop.mouse.move(b.x+b.width/2,b.y+b.height/2);await desktop.mouse.down();
     await desktop.mouse.move(b.x+b.width/2,b.y+b.height/2+56,{steps:6});await desktop.mouse.up();
     await desktop.waitForFunction(()=>document.querySelector('#resize-info').textContent.includes('2 hàng'));
-    const getHeights=()=>window.jQuery('#resize-orders').data('haoGrid').getOptions().gridState.rowHeights;
+    const getHeights=()=>window.jQuery('#resize-orders').data('xomGrid').getOptions().gridState.rowHeights;
     const before=await desktop.evaluate(getHeights);
     assert.equal(before.length,2);assert.equal(before[0].height,before[1].height);
     await desktop.click('#restore');
     assert.deepEqual(await desktop.evaluate(getHeights),before);
     await desktop.click('#reset-heights');assert.deepEqual(await desktop.evaluate(getHeights),[]);
     const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});mobile.on('pageerror',e=>errors.push(e.message));
-    await mobile.goto(base);await mobile.waitForFunction(()=>window.jQuery?.('#resize-orders')?.data('haoGrid')?.items().length===12);
+    await mobile.goto(base);await mobile.waitForFunction(()=>window.jQuery?.('#resize-orders')?.data('xomGrid')?.items().length===12);
     assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-    assert.equal(await mobile.evaluate(()=>{const g=window.jQuery('#resize-orders').data('haoGrid');return g.contentNode.scrollWidth>g.contentNode.clientWidth}),true);
+    assert.equal(await mobile.evaluate(()=>{const g=window.jQuery('#resize-orders').data('xomGrid');return g.contentNode.scrollWidth>g.contentNode.clientWidth}),true);
     assert.deepEqual(errors,[]);
   }finally{if(browser)await browser.close();child.kill()}
 });

@@ -1,5 +1,5 @@
 (async()=>{
-  const h=window.HaoUI;
+  const h=window.XomUI;
   await h.ready;
   h.setCulture('vi-VN');
   h.setTheme({mode:'light',tokens:{accent:'#126c65',radius:8,density:'comfortable'}});

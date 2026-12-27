@@ -28,7 +28,7 @@ const server=createServer((req,res)=>{
  if(req.url==='/') {res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><meta charset="utf-8"><button id="excel">Excel</button><button id="pdf">PDF</button><button id="csv">CSV</button><output id="status"></output><script src="/app.js"></script>');return;}
  res.writeHead(404);res.end();
 });
-const temp=await mkdtemp(join(tmpdir(),'hao-export-browser-'));
+const temp=await mkdtemp(join(tmpdir(),'xom-export-browser-'));
 let browser;
 try {
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});

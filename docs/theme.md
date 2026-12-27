@@ -1,19 +1,19 @@
 # Xóm UI: Light / Dark / System và giao diện tùy chỉnh
 
-Xóm UI thêm hệ màu độc lập, sử dụng biến màu của Default Theme chính thức dành cho Core Apache-2.0 và CSS tự viết cho Hao Grid. Tất cả là mã CSS/JS, không có tài sản Kendo thương mại.
+Xóm UI thêm hệ màu độc lập, sử dụng biến màu của Default Theme chính thức dành cho Core Apache-2.0 và CSS tự viết cho Xóm Grid. Tất cả là mã CSS/JS, không có tài sản Kendo thương mại.
 
 ## Dùng nhanh với jQuery
 
-Sau khi nạp `hao-ui.css`, jQuery và `hao-ui.min.js`:
+Sau khi nạp `xom-ui.css`, jQuery và `xom-ui.min.js`:
 
 ```html
-<link rel="stylesheet" href="/dist/hao-ui.css">
+<link rel="stylesheet" href="/dist/xom-ui.css">
 <script src="/dist/jquery.min.js"></script>
-<script src="/dist/hao-ui.min.js"></script>
+<script src="/dist/xom-ui.min.js"></script>
 <script>
-  HaoUI.setTheme('dark');
+  XomUI.setTheme('dark');
   // 'light' | 'dark' | 'system'
-  $('#orders').haoGrid({ dataSource: [{id:1, name:'Hà Nội'}], columns:['id','name'] });
+  $('#orders').xomGrid({ dataSource: [{id:1, name:'Hà Nội'}], columns:['id','name'] });
   $('#date').kendoDatePicker({ format:'dd/MM/yyyy' });
 </script>
 ```
@@ -63,7 +63,7 @@ setTheme(config);
 | fontFamily | Danh sách font CSS có tên/phẩy/quote bình thường; không dùng hàm CSS. |
 | fontSize | 12–20 px. |
 | radius | 0–24 px; bo control được tính theo tỷ lệ của radius. |
-| density | compact, comfortable, spacious. |
+| density | compact (30px), comfortable (34px), spacious (38px): chiều cao tối thiểu control desktop. Hàng Grid giữ khoảng ngang thoáng hơn khoảng dọc; nội dung dài / font lớn được phép mở rộng. |
 
 Color token phải là màu đục `#RGB` hoặc `#RRGGBB`. API từ chối màu chữ/chữ phụ có độ tương phản dưới 4,5:1 trên hai nền, màu sai cú pháp, giá trị font/radius/density ngoài giới hạn và cấu hình không biết, trước khi thay đổi DOM. Tự tính màu chữ trên nút chính, màu dấu báo/viền và màu hover/selected. Đây là kiểm tra các cặp màu token và trạng thái đã nghiệm thu, không phải chứng nhận WCAG cho mọi layout hoặc custom CSS.
 
@@ -72,17 +72,17 @@ Color token phải là màu đục `#RGB` hoặc `#RRGGBB`. API từ chối màu
 Chỉ cần đặt attribute trên HTML (không cần JS):
 
 ```html
-<html data-hao-ui-theme="system">
+<html data-xom-ui-theme="system">
 ```
 
-Khi theme đã được bật, ứng dụng có thể dùng biến `--hao-ui-surface`, `--hao-ui-surface-alt`, `--hao-ui-text`, `--hao-ui-muted`, `--hao-ui-border`, `--hao-ui-accent`, `--hao-ui-accent-text`, `--hao-ui-on-accent`, `--hao-ui-radius`, `--hao-ui-font-family`, `--hao-ui-font-size` để thiết kế layout riêng:
+Khi theme đã được bật, ứng dụng có thể dùng biến `--xom-ui-surface`, `--xom-ui-surface-alt`, `--xom-ui-text`, `--xom-ui-muted`, `--xom-ui-border`, `--xom-ui-accent`, `--xom-ui-accent-text`, `--xom-ui-on-accent`, `--xom-ui-radius`, `--xom-ui-font-family`, `--xom-ui-font-size` để thiết kế layout riêng:
 
 ```css
 .my-app-panel {
-  background: var(--hao-ui-surface, #ffffff);
-  color: var(--hao-ui-text, #182534);
-  border: 1px solid var(--hao-ui-border, #d2dce7);
-  border-radius: var(--hao-ui-radius, 8px);
+  background: var(--xom-ui-surface, #ffffff);
+  color: var(--xom-ui-text, #182534);
+  border: 1px solid var(--xom-ui-border, #d2dce7);
+  border-radius: var(--xom-ui-radius, 8px);
 }
 ```
 

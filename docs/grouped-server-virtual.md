@@ -18,7 +18,7 @@ const money = [
   { field: 'amount', aggregate: 'average' },
   { field: 'id', aggregate: 'count' }
 ];
-$('#report').haoGrid({
+$('#report').xomGrid({
   height: 560, groupable: true, pageable: { input: true, refresh: true },
   sortable: { mode: 'multiple' }, filterable: { mode: 'row' },
   navigatable: true, selectable: 'multiple,row', persistSelection: true,
@@ -58,7 +58,7 @@ $('#report').haoGrid({
       footerTemplate: d => `Tổng báo cáo: ${d.sum}` }
   ]
 });
-const grid = $('#report').data('haoGrid');
+const grid = $('#report').data('xomGrid');
 const state = grid.virtualState(); // grouped:true, total, recordTotal, cachedRows, cachedRecords ...
 const aggregate = grid.virtualAggregates(); // null trước khi tải hoặc khi lỗi
 // Index 0-based tính theo hàng logic, không phải ID hay chỉ số bản ghi.
@@ -81,7 +81,7 @@ Có thể dùng `groupedRead: {url, headers, beforeSend, xhrFields}` (POST JSON 
   "aggregate": [{"field": "amount", "aggregate": "sum"}],
   "expandedGroups": [[{"field": "branch", "value": "HCM"}]],
   "includeFooters": true,
-  "requestId": "hao-grid-12:5:1",
+  "requestId": "xom-grid-12:5:1",
   "revision": "orders-snapshot-17"
 }
 ```
@@ -100,7 +100,7 @@ Ví dụ minh họa báo cáo 2 bản ghi sau khi mở group HCM với một c�
 {
   "skip": 0,
   "take": 100,
-  "requestId": "hao-grid-12:5:0",
+  "requestId": "xom-grid-12:5:0",
   "total": 4,
   "recordTotal": 2,
   "revision": "orders-snapshot-17",

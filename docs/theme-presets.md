@@ -4,31 +4,31 @@ Các preset Xóm UI là **thiết kế CSS nguyên bản lấy cảm hứng từ
 
 | Preset | Phong cách | Hình học và cấu trúc |
 |---|---|---|
-| `hao` | Hảo Classic | Giao diện v0.3 giữ nguyên; teal, đường kẻ rõ và mật độ vừa. |
+| `xom` | Xóm Classic | Teal, đường kẻ rõ và mật độ cân đối. |
 | `shadcn` | Shadcn-inspired | Trung tính đen-trắng, radius vừa, header cùng nền, hàng không sọc, đường ngang. |
-| `heroui` | HeroUI-inspired | Bo lớn, nền field mềm, chip tonal, khoảng cách rộng và bóng nhẹ. |
+| `heroui` | HeroUI-inspired | Bo lớn, nền field mềm, chip tonal, khoảng cách cân đối và bóng nhẹ. |
 | `material` | Material-inspired | Nền tonal tím ấm, nút tròn, nét chân input, bảng ít đường kẻ. |
 | `antd` | Ant Design-inspired | Xanh enterprise, font nhỏ hơn, density compact, viền bảng, cell thông tin gọn. |
 | `fluent` | Fluent-inspired | Neutral, bo góc nhỏ, Segoe UI fallback, nét focus ở chân control. |
 | `bootstrap` | Bootstrap-inspired | Xanh công việc, accent rõ, hàng sọc vừa, form viền và vòng focus mềm. |
 | `daisyui` | daisyUI-inspired | Nền kem/cam trong sáng tối, nút đậm, bo lớn và bảng có đường kẻ. |
 
-Mỗi preset có Light/Dark/System; không chỉ đổi màu mà còn đổi font, độ bo, mật độ, nút, nền header/toolbar/field, sọc dòng, chiều dày nét ngăn cột và bóng đổ. Các lựa chọn định dạng không thay đổi rowHeight của local/remote virtual Grid. Các CSS override chỉ chạy khi một theme đã được bật.
+Mỗi preset có Light/Dark/System; không chỉ đổi màu mà còn đổi font, độ bo, mật độ, nút, nền header/toolbar/field, sọc dòng, chiều dày nét ngăn cột và bóng đổ. Các lựa chọn định dạng không thay đổi rowHeight của local/remote virtual Grid. Các CSS override chỉ chạy khi một theme đã được bật. Từ v0.4.1, cả tám preset cân lại khoảng cách: cột ngang thoáng hơn, giảm padding dọc, nút và hàng không virtual gọn hơn. HeroUI mặc định chuyển từ spacious sang comfortable, vẫn giữ hình dáng và palette riêng.
 
 ## Chọn và tùy chỉnh từ jQuery / npm
 
 ```js
-// Classic browser, window.HaoUI
-HaoUI.setTheme({ preset: 'shadcn', mode: 'dark' });
-const list = HaoUI.getThemePresets();
+// Classic browser, window.XomUI
+XomUI.setTheme({ preset: 'shadcn', mode: 'dark' });
+const list = XomUI.getThemePresets();
 console.log(list.map(p => [p.id, p.name, p.light.accent, p.dark.accent]));
-HaoUI.setTheme({
+XomUI.setTheme({
   preset: 'heroui',
   mode: 'system',
   tokens: { density: 'compact', radius: 12 },
   dark: { accent: '#bba4ff' }
 });
-console.log(HaoUI.getTheme().preset); // heroui
+console.log(XomUI.getTheme().preset); // heroui
 ```
 
 ```ts
@@ -41,12 +41,12 @@ await install($,{theme:{preset:'antd',mode:'dark'}});
 setTheme({preset:selected,mode:'light'});
 ```
 
-CommonJS và convenience entry `@hao159/xom-ui/jquery` có cùng API. `getThemePresets()` an toàn khi SSR; trả danh sách bất biến gồm id, tên, mô tả và thông tin preview hai mode. `getTheme()` bổ sung `preset` bên cạnh mode, resolvedMode và tokens. Nếu không chọn preset, `hao` là mặc định; cách dùng `setTheme('dark')` / `setTheme('light')` cũ giữ nguyên Classic.
+CommonJS và convenience entry `@hao159/xom-ui/jquery` có cùng API. `getThemePresets()` an toàn khi SSR; trả danh sách bất biến gồm id, tên, mô tả và thông tin preview hai mode. `getTheme()` bổ sung `preset` bên cạnh mode, resolvedMode và tokens. Nếu không chọn preset, `xom` là mặc định; cách dùng `setTheme('dark')` / `setTheme('light')` cũ giữ nguyên Classic.
 
 CSS-only (không cần JS, không đọc storage):
 
 ```html
-<html data-hao-ui-theme="system" data-hao-ui-preset="shadcn">
+<html data-xom-ui-theme="system" data-xom-ui-preset="shadcn">
 ```
 
 Khi gọi API, theme được áp dụng theo document để popup mount vào body cùng palette. `resetTheme()` phục hồi cả hai attribute trước đó; không sửa layout/body, không tự lưu lựa chọn. Đổi preset bằng API để đảm bảo các override đi cùng. Palette override được kiểm tra trước khi áp dụng; xem [tài liệu theme](theme.md).
@@ -67,7 +67,7 @@ Khi gọi API, theme được áp dụng theo document để popup mount vào bo
 npm run build
 npm run demo
 # http://localhost:4173/demo/theme.html
-node --test tests/theme-browser.test.mjs tests/theme-presets.test.mjs
+node --test tests/theme-browser.test.mjs tests/theme-presets.test.mjs tests/theme-density.test.mjs
 npm run test:types
 npm run test:package
 ```

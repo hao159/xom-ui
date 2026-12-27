@@ -32,7 +32,7 @@ The runtime must include all six advertised controls. Existing Core installation
 
 String columns use Core AutoComplete. Local suggestions are deduplicated by text at search time from underlying records, including records beyond the current local page. The original Grid DataSource is never mutated by a suggestion query. Enter, Tab/blur, or choosing a suggestion commits the row filter; the filter menu retains its explicit Apply button. Numeric/date/boolean keep typed inputs.
 
-    $('#orders').haoGrid({
+    $('#orders').xomGrid({
       dataSource: { data: orders, pageSize: 20 },
       columns: [{
         field: 'customer',
@@ -48,7 +48,7 @@ String columns use Core AutoComplete. Local suggestions are deduplicated by text
       filterable: { mode: 'menu, row' }
     });
 
-Cell options apply to both row and menu by default; override menu lookup with columns.filterable.autocomplete (Hảo-specific). Disable row with cell.autocomplete:false, menu with columns.filterable.autocomplete:false, or all with filterable.autocomplete:false. Free-text filtering remains. Suggestion operator defaults to startswith and does not change the actual filter operator. Explicit ignoreCase:false affects matching and the string query.
+Cell options apply to both row and menu by default; override menu lookup with columns.filterable.autocomplete (Xóm-specific). Disable row with cell.autocomplete:false, menu with columns.filterable.autocomplete:false, or all with filterable.autocomplete:false. Free-text filtering remains. Plain string/number row inputs (without a suggestion/custom widget) filter as you type by default, using one debounced query per field after 300 ms. Set `filterable: {mode:"row",rowDebounce:300}` globally, or `columns.filterable.cell.debounce` per column (number in ms, 0–5000; `false` restores change/Enter). This debounce is separate from the suggestion endpoint delay. Enter commits immediately, clear cancels a pending draft, and blur after an unchanged commit does not request the same filter again. IME composition waits until the composed text is complete; date/boolean and AutoComplete/custom widget selection behavior stay unchanged. Remote data still uses normal bounded filter queries, not a fetch-all search. Suggestion operator defaults to startswith and does not change the actual filter operator. Explicit ignoreCase:false affects matching and the string query.
 
 ### Dedicated lookup endpoint for large/virtual Grids
 
@@ -62,7 +62,7 @@ The record API is never scanned or queried for suggestions. Without a dedicated 
       schema: { data: 'items', total: 'total' },
       serverFiltering: true
     };
-    $('#orders').haoGrid({
+    $('#orders').xomGrid({
       dataSource: {
         transport: { read: { url: '/api/orders' } },
         serverPaging: true, serverFiltering: true, pageSize: 50,

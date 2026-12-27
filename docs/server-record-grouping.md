@@ -1,6 +1,6 @@
 # Server paging + grouping + aggregates (ordinary Grid)
 
-Hao Grid uses the licensed Core DataSource for ordinary record paging. With the five server operation flags, the backend filters, orders, groups and aggregates the **same filtered dataset**. The browser receives one record page and full-set aggregate values. This is **not** Telerik's separate native `groupPaging` protocol.
+Xóm Grid uses the licensed Core DataSource for ordinary record paging. With the five server operation flags, the backend filters, orders, groups and aggregates the **same filtered dataset**. The browser receives one record page and full-set aggregate values. This is **not** Telerik's separate native `groupPaging` protocol.
 
 ## Configuration
 
@@ -14,7 +14,7 @@ const measures = [
   { field: 'amount', aggregate: 'max' },
   { field: 'id', aggregate: 'count' }
 ];
-$('#orders').haoGrid({
+$('#orders').xomGrid({
   dataSource: {
     transport: {
       read: { url: '/orders/report', type: 'POST', contentType: 'application/json', dataType: 'json' },
@@ -102,7 +102,7 @@ The default group caption uses explicit `itemCount` or an available count aggreg
 
 ## Templates and query behavior
 
-- `columns.aggregates`: list of aggregate names to include in each Grid-owned group descriptor. When a user groups a column via the Grid UI, the global aggregate descriptors also become group aggregate descriptors. Existing group descriptor aggregates are retained/deduplicated. If you pass an already constructed Core DataSource, configure its initial group descriptors yourself; Hao Grid does not silently reconfigure that shared object.
+- `columns.aggregates`: list of aggregate names to include in each Grid-owned group descriptor. When a user groups a column via the Grid UI, the global aggregate descriptors also become group aggregate descriptors. Existing group descriptor aggregates are retained/deduplicated. If you pass an already constructed Core DataSource, configure its initial group descriptors yourself; Xóm Grid does not silently reconfigure that shared object.
 - `groupHeaderTemplate` on the actual grouping column controls the entire group header and takes precedence over per-column header templates. A `groupHeaderColumnTemplate` on an ordinary visible column is placed in a header cell; the first visible cell also holds the group caption and toggle. This is a single-table implementation, not a claim of pixel-identical commercial Grid layout.
 - `groupHeaderTemplate`, `groupHeaderColumnTemplate`, `groupFooterTemplate` receive aggregate keys applicable to the column (for instance, `sum`, `average`) plus `field`, `value`, `items`, `group`, `aggregates`, `data`, `loadedCount`, `countIsPartial`. Cross-column summary access is `aggregates.amount.sum` or `data.amount.sum`; `data.amount.group` references the group. A string template accepts restricted field interpolation, not arbitrary embedded JavaScript. Function templates are trusted application callbacks.
 - `footerTemplate` always describes the global aggregate result when `serverAggregates:true` and the backend calculates full-query totals. It receives same-column metrics and the complete aggregate map as `data` and `aggregates`.
@@ -125,7 +125,7 @@ Shared external DataSources keep their identity and callbacks unmodified. After 
 
 ## Native GroupPaging vs explicit grouped virtual mode
 
-The official commercial Grid's `dataSource.groupPaging:true` changes paging to count collapsed group headers, inserts descendants into that logical list as groups expand, and requests descendants from the server by group filters. Nested group expansion can make a further count request. This differs from ordinary record paging, where the page is a fixed slice of records no matter which captions are collapsed. Hao Grid currently rejects the native flag in ordinary mode rather than pretending to support that protocol. The separately documented grouped virtual adapter is an explicit bounded logical-row protocol for similar user behavior; it does not reuse proprietary server adapters or promise native wire compatibility. Use this ordinary configuration when the backend already provides Kendo's documented server grouping response.
+The official commercial Grid's `dataSource.groupPaging:true` changes paging to count collapsed group headers, inserts descendants into that logical list as groups expand, and requests descendants from the server by group filters. Nested group expansion can make a further count request. This differs from ordinary record paging, where the page is a fixed slice of records no matter which captions are collapsed. Xóm Grid currently rejects the native flag in ordinary mode rather than pretending to support that protocol. The separately documented grouped virtual adapter is an explicit bounded logical-row protocol for similar user behavior; it does not reuse proprietary server adapters or promise native wire compatibility. Use this ordinary configuration when the backend already provides Kendo's documented server grouping response.
 
 Public references (Telerik documentation, independently implemented Grid, no paid source):
 - [DataSource schema and server group/aggregate response formats](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/schema)

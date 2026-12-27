@@ -1,21 +1,21 @@
 # Tích hợp jQuery và npm
 
-Hao UI không sao chép mã của Kendo UI Grid thương mại. Bốn control nhập liệu và `DataSource` được tích hợp từ bản **Kendo UI Core chính thức, Apache-2.0**. Hao Grid là phần viết riêng, nhằm giảm công chuyển đổi dự án jQuery. Các tính năng Grid chưa tương đương hoàn toàn được ghi riêng ở tài liệu ma trận tính năng.
+Xóm UI không sao chép mã của Kendo UI Grid thương mại. Bốn control nhập liệu và `DataSource` được tích hợp từ bản **Kendo UI Core chính thức, Apache-2.0**. Xóm Grid là phần viết riêng, nhằm giảm công chuyển đổi dự án jQuery. Các tính năng Grid chưa tương đương hoàn toàn được ghi riêng ở tài liệu ma trận tính năng.
 
 ## 1. Dùng script thường, không cần bundler
 
 Trong gói đã build, lấy cùng phiên bản thư mục `dist/` và giữ kèm các thông báo giấy phép:
 
 ```html
-<link rel="stylesheet" href="./dist/hao-ui.css">
+<link rel="stylesheet" href="./dist/xom-ui.css">
 <input id="ngay">
 <select id="tinh"></select>
 <div id="bang"></div>
 
 <script src="./dist/jquery.min.js"></script>
-<script src="./dist/hao-ui.min.js"></script>
+<script src="./dist/xom-ui.min.js"></script>
 <script>
-  HaoUI.setCulture("vi-VN");
+  XomUI.setCulture("vi-VN");
   $("#ngay").kendoDatePicker({ format: "dd/MM/yyyy" });
   $("#tinh").kendoDropDownList({
     dataSource: [{ id: 1, name: "Hà Nội" }, { id: 2, name: "Huế" }],
@@ -24,24 +24,24 @@ Trong gói đã build, lấy cùng phiên bản thư mục `dist/` và giữ kè
     filter: "contains",
     optionLabel: "Chọn tỉnh"
   });
-  $("#bang").haoGrid({
+  $("#bang").xomGrid({
     dataSource: [{ id: 1, name: "Hảo" }],
     columns: [{ field: "id", title: "Mã" }, { field: "name", title: "Họ tên" }]
   });
-  const grid = $("#bang").data("haoGrid");
+  const grid = $("#bang").data("xomGrid");
 </script>
 ```
 
-`$("#bang").kendoGrid(...)` cũng hoạt động khi chưa có một plugin cùng tên. `$("#bang").data("kendoGrid")` khi đó trả về đúng đối tượng Hao Grid. Nếu dự án đã dùng một Kendo Grid được cấp phép, Hao UI không ghi đè nó; hãy dùng tên `haoGrid` để tránh nhầm lẫn.
+`$("#bang").kendoGrid(...)` cũng hoạt động khi chưa có một plugin cùng tên. `$("#bang").data("kendoGrid")` khi đó trả về đúng đối tượng Xóm Grid. Nếu dự án đã dùng một Kendo Grid được cấp phép, Xóm UI không ghi đè nó; hãy dùng tên `xomGrid` để tránh nhầm lẫn.
 
-Chỉ tải **một bản jQuery**. Hao UI giữ nguyên alias `$` nếu nó đã thuộc về thư viện khác. Dùng `HaoUI.$` để truy cập đúng registry. Bản đóng gói không chèn thêm jQuery vào script chính. Các tham chiếu tự do `$` của Core được gắn với `window.jQuery` lúc build để tránh xung đột; không sửa file upstream. Kendo UI Core có thể tạo một jQuery subclass nội bộ; hai đối tượng constructor khác nhau trong trường hợp này là bình thường.
+Chỉ tải **một bản jQuery**. Xóm UI giữ nguyên alias `$` nếu nó đã thuộc về thư viện khác. Dùng `XomUI.$` để truy cập đúng registry. Bản đóng gói không chèn thêm jQuery vào script chính. Các tham chiếu tự do `$` của Core được gắn với `window.jQuery` lúc build để tránh xung đột; không sửa file upstream. Kendo UI Core có thể tạo một jQuery subclass nội bộ; hai đối tượng constructor khác nhau trong trường hợp này là bình thường.
 
 ## 2. Dùng npm, ESM, TypeScript
 
 Tên gói dự kiến là `@hao159/xom-ui`, hiện chưa công bố trên npm registry. Cài từ file tarball bàn giao:
 
 ```sh
-npm install /duong-dan-den/hao159-xom-ui-0.4.0.tgz
+npm install /duong-dan-den/hao159-xom-ui-0.5.0.tgz
 ```
 
 Trong code chạy ở browser:
@@ -87,8 +87,9 @@ Các biến live-export `kendo`, `DataSource`, `DatePicker`... chỉ có giá tr
 ## 3. Ngày/giờ, dropdown, dữ liệu
 
 - Ngày tháng mặc định theo culture toàn ứng dụng. Culture `vi-VN` được đăng ký nhưng không tự đổi locale của trang đang chạy. Gọi `setCulture("vi-VN")` hoặc truyền culture khi cài đặt. Chọn `format` và `parseFormats` phù hợp; không dùng chuỗi ngày phụ thuộc locale để gửi API.
-- Giá trị `Date` là ngày giờ theo timezone của browser, không phải một timezone do Hao UI tự áp đặt. Với dữ liệu có thời điểm chính xác, xác định rõ UTC/offset với backend; với ngày lịch không có giờ, gửi riêng YYYY-MM-DD theo quy tắc nghiệp vụ.
-- DatePicker hỗ trợ min/max, lịch, ngày bị vô hiệu hóa, phân tích chuỗi ngày và các tùy chọn Core chính thức. DateTimePicker có popup lịch/giờ, format, khoảng thời gian, min/max. Không tự đổi ý nghĩa hoặc áp thêm validation của thư viện Hao.
+- Giá trị `Date` là ngày giờ theo timezone của browser, không phải một timezone do Xóm UI tự áp đặt. Với dữ liệu có thời điểm chính xác, xác định rõ UTC/offset với backend; với ngày lịch không có giờ, gửi riêng YYYY-MM-DD theo quy tắc nghiệp vụ.
+- DatePicker hỗ trợ min/max, lịch, ngày bị vô hiệu hóa, phân tích chuỗi ngày và các tùy chọn Core chính thức. DateTimePicker có popup lịch/giờ, format, khoảng thời gian, min/max. Với Core đóng gói, Xóm UI mặc định kiểm tra nghiêm định dạng khi nhập tay (xem dưới); giá trị gán bằng API và lịch vẫn thuộc Core.
+- **Nhập tay ngày/giờ:** theo đúng `format`, ví dụ `dd/MM/yyyy HH:mm` (27/12/2026 14:00). Ô dạng số chặn chữ và dấu phân cách sai vị trí; cho phép xóa/sửa đoạn và nhập ngày hợp lệ, kể cả dán từ clipboard. Khi xác nhận bằng Enter hoặc rời ô, kiểm tra chính xác chuỗi theo culture/format, ngày nhuận, giờ/phút, min/max và `disableDates`. Với format có tên tháng/ngày hoặc AM/PM, Core phân tích chính xác khi xác nhận. Nếu sai, giữ giá trị đã xác nhận trước đó (không ghi model mới) và hiển thị thông báo, `aria-invalid`, native `setCustomValidity`; hãy xác nhận giá trị hợp lệ để bỏ lỗi. Form tùy chỉnh nên kiểm tra `input.checkValidity()` trước khi lưu. Khi người dùng chưa hoàn thành nhập và chưa blur/Enter, giá trị widget vẫn là giá trị đã xác nhận như Core; ứng dụng lưu bằng handler đặc biệt cần xác nhận hoặc validate chuỗi hiện tại trước khi đọc giá trị. `parseFormats` vẫn hỗ trợ gán giá trị qua API Core, nhưng không mở rộng định dạng nhập tay mặc định. Nếu cần hành vi nhập tự do cũ, đặt `strictInput:false` cho từng widget; `dateInput:true` dùng bộ nhập theo đoạn chính thức của Core thay cho lớp này. Core bên ngoài không bị đổi mặc định; có thể opt-in bằng `install($,{strictDateInput:true})`.
 - DropDownList và MultiSelect dùng trực tiếp Core DataSource: hỗ trợ nguồn local/remote, lọc, nhóm, template, value/text field, cascading DropDownList, item ảo, giới hạn lựa chọn tương ứng theo tài liệu của từng widget. API và hành vi cụ thể theo phiên bản Core đã khóa.
 - Lưu ý `value(...)` bằng code và hành động người dùng có hành vi sự kiện khác nhau trong Core; việc đưa dữ liệu programmatic không giả lập sự kiện `change`.
 - Ví dụ API hợp lệ phải có kiểm tra quyền, phân trang, validate filter/sort/schema và ghi dữ liệu phía server. UI không thay thế kiểm tra bảo mật backend. Chỉ cho cấu hình template, callback và transport từ mã ứng dụng đáng tin cậy, không lấy code/template trực tiếp từ người dùng hoặc bản ghi API.
@@ -105,7 +106,7 @@ Nguồn tài liệu chính thức:
 - [Kendo UI for jQuery widgets API](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/)
 - [Kendo UI themes](https://github.com/telerik/kendo-themes)
 
-Tên Kendo/Telerik thuộc chủ sở hữu tương ứng; Hao UI là dự án độc lập, không có liên kết hay chứng nhận chính thức.
+Tên Kendo/Telerik thuộc chủ sở hữu tương ứng; Xóm UI là dự án độc lập, không có liên kết hay chứng nhận chính thức.
 
 ## 5. Kiểm tra cục bộ
 

@@ -7,7 +7,7 @@ Built-in original SVG, with seven distinct data states, semantic status text, EN
 New Grids use the illustrated default if there are no records:
 
 ```js
-$("#grid").haoGrid({
+$("#grid").xomGrid({
   dataSource: { data: [], pageSize: 20 },
   columns: [{ field: "name", title: "Tên sản phẩm" }],
   noRecords: {
@@ -18,14 +18,14 @@ $("#grid").haoGrid({
     states: {
       "no-results": { title: "Không có sản phẩm phù hợp", icon: "search" },
       error: { title: "Chưa tải được danh sách", action: {
-        label: "Thử lại", onClick: () => $("#grid").data("haoGrid").dataSource.read()
+        label: "Thử lại", onClick: () => $("#grid").data("xomGrid").dataSource.read()
       }}
     }
   }
 });
 ```
 
-The same options work with `createGrid` in classic `HaoUI` and npm, and with the `kendoGrid` alias where the independently implemented Hao Grid owns it. Commercial Grid plugins are not modified.
+The same options work with `createGrid` in classic `XomUI` and npm, and with the `kendoGrid` alias where the independently implemented Xóm Grid owns it. Commercial Grid plugins are not modified.
 
 - `noRecords: false` hides the confirmed zero-record card only. Errors/pending/unknown responses remain visible.
 - `noRecords: { icon: false, description: false }` uses text alone.
@@ -49,12 +49,12 @@ Existing rows, error messages, loading status, group headers/footers and virtual
 Classic scripts:
 
 ```html
-<link rel="stylesheet" href="/path/hao-ui.css">
+<link rel="stylesheet" href="/path/xom-ui.css">
 <script src="/path/jquery.min.js"></script>
-<script src="/path/hao-ui.min.js"></script>
+<script src="/path/xom-ui.min.js"></script>
 <div id="orders-empty"></div>
 <script>
-  $("#orders-empty").haoEmptyState({
+  $("#orders-empty").xomEmptyState({
     kind: "empty", title: "Chưa có đơn hàng", icon: "box",
     action: { label: "Tạo đơn hàng", onClick: () => openNewOrder() }
   });
@@ -74,14 +74,14 @@ document.querySelector("#status")?.append(status);
 renderEmptyState("#orders-empty", { kind: "no-permission", locale: "vi" });
 ```
 
-`createEmptyState(options, document?)` returns a standalone HTMLDivElement. `renderEmptyState(target, options)` replaces the target's children; target accepts selector, DOM element or jQuery. `$(target).haoEmptyState(options)` is chainable. Available icons: `box`, `search`, `shield`, `alert`, `clock`, `document`, or `false`. Text, action label and icon choices are safe by default (no dynamic markup/URL injection). Use `locale` for a language override, `compact` for small spaces, `announce:false` only when a surrounding application already announces the state.
+`createEmptyState(options, document?)` returns a standalone HTMLDivElement. `renderEmptyState(target, options)` replaces the target's children; target accepts selector, DOM element or jQuery. `$(target).xomEmptyState(options)` is chainable. Available icons: `box`, `search`, `shield`, `alert`, `clock`, `document`, or `false`. Text, action label and icon choices are safe by default (no dynamic markup/URL injection). Use `locale` for a language override, `compact` for small spaces, `announce:false` only when a surrounding application already announces the state.
 
 ## DropDownList, MultiSelect, ComboBox and AutoComplete
 
-The four `HaoUI.create*` factory functions now use the safe illustrated popup template by default:
+The four `XomUI.create*` factory functions now use the safe illustrated popup template by default:
 
 ```js
-const picker = HaoUI.createDropDownList("#supplier", {
+const picker = XomUI.createDropDownList("#supplier", {
   dataSource: [], optionLabel: "Chọn nhà cung cấp",
   emptyState: { title: "Chưa có nhà cung cấp", icon: "box",
     states: { "no-results": { title: "Không tìm thấy nhà cung cấp" } } }
@@ -91,10 +91,10 @@ const picker = HaoUI.createDropDownList("#supplier", {
 For the **official Kendo UI Core** jQuery plugin directly, wrap options with the public helper:
 
 ```js
-$("#supplier").kendoDropDownList(HaoUI.withPickerEmptyState({
+$("#supplier").kendoDropDownList(XomUI.withPickerEmptyState({
   dataSource: [], optionLabel: "Chọn nhà cung cấp", filter: "contains"
 }, { locale: "vi" }));
-$("#products").kendoMultiSelect(HaoUI.withPickerEmptyState({
+$("#products").kendoMultiSelect(XomUI.withPickerEmptyState({
   dataSource: [], placeholder: "Chọn sản phẩm"
 }));
 ```

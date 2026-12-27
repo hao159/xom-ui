@@ -3,9 +3,9 @@ import type { ThemeInput, ThemeState, ThemePresetInfo } from './theme.js';
 export type { ThemeMode, ThemePreset, ThemePresetPreview, ThemePresetInfo, ThemeDensity, ThemeTokens, ThemeOptions, ThemeInput, ThemeState } from './theme.js';
 export { setTheme, getTheme, resetTheme, getThemePresets } from './theme.js';
 /**
- * Public Hao UI types. Official Kendo UI Core widgets support additional public
+ * Public Xóm UI types. Official Kendo UI Core widgets support additional public
  * options documented by Progress; these types cover the common options of the
- * six bundled widgets, the Core DataSource, and the authored Hao Grid.
+ * six bundled widgets, the Core DataSource, and the authored Xóm Grid.
  * No commercial Grid or unsupported commercial widgets are declared here.
  */
 export type ElementTarget = string | HTMLElement | JQuery;
@@ -132,6 +132,8 @@ export interface DateOptionsBase {
   start?: 'month'|'year'|'decade'|'century'; depth?: 'month'|'year'|'decade'|'century';
   dates?: Date[]; disableDates?: string[] | ((date: Date | null) => boolean);
   animation?: boolean | object; dateInput?: boolean; footer?: string | false;
+  /** Strict manual display-format validation by default with bundled Core. Set false for legacy parseFormats input. */
+  strictInput?: boolean;
   weekNumber?: boolean; calendarButton?: boolean;
   componentType?: 'classic'|'modern'; size?: 'small'|'medium'|'large'|'none';
   rounded?: string; fillMode?: string;
@@ -284,7 +286,7 @@ export interface MultiSelectConstructor { new <T = any>(element: ElementTarget, 
 export type TemplateOutput = string | number | boolean | HTMLElement | SVGElement | JQuery | null | undefined;
 export type GridTemplate<T> = string | ((data: T) => TemplateOutput);
 /** Original icons are decorative by default; pass a label for independent images. */
-export type HaoIconName =
+export type XomIconName =
   | 'chevron-left' | 'chevron-right' | 'chevron-up' | 'chevron-down' | 'chevrons-up-down'
   | 'first-page' | 'last-page' | 'arrow-left' | 'arrow-right' | 'arrow-up' | 'arrow-down'
   | 'sort-asc' | 'sort-desc' | 'sort-clear' | 'search' | 'filter' | 'filter-clear'
@@ -294,29 +296,31 @@ export type HaoIconName =
   | 'file-excel' | 'file-pdf' | 'file-csv' | 'calendar' | 'clock'
   | 'alert-circle' | 'info' | 'warning' | 'loader' | 'sun' | 'moon' | 'monitor'
   | 'copy' | 'external-link' | 'settings';
-export interface HaoIconOptions {
+export interface XomIconOptions {
   document?: Document; size?: number; label?: string; className?: string;
   /** Mirror horizontal direction icons when their computed direction is RTL. */
   directional?: boolean;
 }
-export const iconNames: readonly HaoIconName[];
-export function hasIcon(name: unknown): name is HaoIconName;
-export function createIcon(name: HaoIconName, options?: HaoIconOptions): SVGSVGElement;
+export const iconNames: readonly XomIconName[];
+export function hasIcon(name: unknown): name is XomIconName;
+export function createIcon(name: XomIconName, options?: XomIconOptions): SVGSVGElement;
 /** Apply scoped original icon artwork to supported official Core control classes. */
 export function applyCoreIcons(enabled?: boolean): boolean;
 export interface InstallOptions {
   culture?: string; theme?: ThemeInput;
   /** Override only six supported Core widgets and their popup helpers. Default true for packaged Core, false for existing external Core. */
   coreIcons?: boolean;
+  /** Guard plain-text date entry. Defaults to true only for bundled Core. */
+  strictDateInput?: boolean;
 }
 export interface GridCommand<T> {
   name: string; text?: string | { edit?:string; update?:string; cancel?:string };
   click?: (this: Grid<T>, e: Event & { sender?: Grid<T> }) => void;
   visible?: (model: Model<T>) => boolean;
   className?: string;
-  iconClass?: string; icon?: HaoIconName | false; iconOnly?: boolean;
+  iconClass?: string; icon?: XomIconName | false; iconOnly?: boolean;
 }
-export interface GridEditorOptions<T> { field: Field<T>; model: Model<T>; format?: string; values?: Array<{text:string;value:Primitive}> }
+export interface GridEditorOptions<T> { field: Field<T>; model: Model<T>; format?: string; values?: Array<{text:string;value:Primitive}>; /** Set Core popup.appendTo to this modal container for custom popup controls. */ popupContainer?: HTMLElement|null }
 export interface FilterSuggestionOptions<T = any> {
   /** A dedicated source (not the grid DataSource); remote requires serverFiltering:true. */
   dataSource?: DataSourceInput<any>; dataTextField?: string;
@@ -325,12 +329,16 @@ export interface FilterSuggestionOptions<T = any> {
   ignoreCase?: boolean; maxSuggestions?: number; requestTimeout?: number; maxTermLength?: number;
 }
 export interface FilterCellOptions<T = any> extends FilterSuggestionOptions<T> {
-  enabled?: boolean; operator?: string; showOperators?: boolean; autocomplete?: boolean;
+  enabled?: boolean; operator?: string; showOperators?: boolean; autocomplete?: boolean; dateFormat?: string;
+  /** Plain string/number row-filter delay (ms, default 300). false restores explicit change/Enter. */
+  debounce?: number | false;
   template?: (args:{element:JQuery;dataSource:DataSource<any>})=>void;
 }
 export interface ColumnFilterOptions<T = any> {
   multi?: boolean; search?: boolean; checkAll?: boolean; dataSource?: DataSourceInput<T>;
   cell?: FilterCellOptions<T>;
+  /** Optional display format for Core date filters; defaults to column/culture date format. */
+  dateFormat?: string;
   autocomplete?: false | FilterSuggestionOptions<T>; ignoreCase?: boolean;
   ui?: 'autocomplete' | ((element: JQuery) => void);
   [option:string]:unknown;
@@ -349,6 +357,8 @@ export interface GridColumn<T = any> {
   command?: string | GridCommand<T> | Array<string|GridCommand<T>>;
   editable?: boolean | ((model: Model<T>) => boolean);
   editor?: (container: JQuery, options: GridEditorOptions<T>) => void;
+  /** Options for a Grid-owned Core editor; custom editor callbacks take precedence. */
+  editorOptions?: { widget?: 'date'|'datetime'; format?: string; culture?: string; timeFormat?: string; filter?: 'none'|'startswith'|'endswith'|'contains'; [option:string]:unknown };
   values?: Array<{ text: string; value: Primitive }>;
   exportable?: boolean | { excel?: boolean; pdf?: boolean };
 }
@@ -511,7 +521,7 @@ export type GridOptions<T = any> = {
   columns?: Array<Field<T> | GridColumn<T>>; height?: number | string; width?: number | string;
   pageable?: boolean | GridPageable;
   sortable?: boolean | { mode?: 'single'|'multiple'|'mixed'; allowUnsort?: boolean; showIndexes?: boolean };
-  filterable?: boolean | { mode?: 'row'|'menu'|'menu, row'; extra?: boolean; operators?: object; messages?: Record<string,string>; autocomplete?: false | FilterSuggestionOptions<T>; ignoreCase?: boolean };
+  filterable?: boolean | { mode?: 'row'|'menu'|'menu, row'; extra?: boolean; operators?: object; messages?: Record<string,string>; autocomplete?: false | FilterSuggestionOptions<T>; ignoreCase?: boolean; rowDebounce?: number | false };
   filterMaxSuggestions?: number;
   groupable?: boolean | object; columnMenu?: boolean | object; resizable?: boolean | GridResizable; reorderable?: boolean;
   scrollable?: boolean | GridScrollableOptions<T>;
@@ -625,9 +635,9 @@ export function createDataSource<T = any>(options?: DataSourceOptions<T>): DataS
 
 declare global {
   interface JQuery<TElement = HTMLElement> {
-    haoEmptyState(options?: EmptyStateOptions): this;
-    haoGrid<T = any>(options?: GridOptions<T>): this;
-    haoGrid(method: string, ...args: unknown[]): any;
+    xomEmptyState(options?: EmptyStateOptions): this;
+    xomGrid<T = any>(options?: GridOptions<T>): this;
+    xomGrid(method: string, ...args: unknown[]): any;
     /** Alias only if the commercial plugin is absent. */
     kendoGrid<T = any>(options?: GridOptions<T>): this;
     kendoGrid(method: string, ...args: unknown[]): any;
@@ -637,7 +647,7 @@ declare global {
     kendoMultiSelect<T = any>(options?: MultiSelectOptions<T>): this;
     kendoAutoComplete<T = any>(options?: AutoCompleteOptions<T>): this;
     kendoComboBox<T = any>(options?: ComboBoxOptions<T>): this;
-    data(key: 'haoGrid'): Grid<any> | undefined;
+    data(key: 'xomGrid'): Grid<any> | undefined;
     data(key: 'kendoDatePicker'): DatePicker | undefined;
     data(key: 'kendoDateTimePicker'): DateTimePicker | undefined;
     data(key: 'kendoDropDownList'): DropDownList<any> | undefined;
@@ -646,7 +656,7 @@ declare global {
     data(key: 'kendoComboBox'): ComboBox<any> | undefined;
   }
   interface Window {
-    HaoUI?: Runtime & {
+    XomUI?: Runtime & {
       getRuntime: typeof getRuntime; setCulture: typeof setCulture;
       install(jquery?: JQueryStatic, options?: InstallOptions): Runtime;
       createGrid: typeof createGrid; createDataSource: typeof createDataSource;

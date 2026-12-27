@@ -1,5 +1,5 @@
 (() => {
-  const H = window.HaoUI, $ = H.$;
+  const H = window.XomUI, $ = H.$;
   H.setCulture('vi-VN');
   const D = document;
   const theme = mode => {
@@ -36,7 +36,7 @@
     toolbar:['create','excel','pdf','search'],editable:'inline',sortable:{mode:'multiple'},selectable:'multiple,row',groupable:true,filterable:true,columnMenu:true,resizable:{columns:true,rows:true},pageable:{pageSizes:[5,10,20],refresh:true},
     messages:{create:'Thêm đơn',excel:'Excel',pdf:'PDF',search:'Tìm đơn hàng…',groupHint:'Kéo tiêu đề cột vào đây để nhóm',edit:'Sửa',destroy:'Xóa',first:'Trang đầu',last:'Trang cuối',previous:'Trang trước',next:'Trang sau',items:'đơn',of:'/',pageSize:'Hiển thị',selectAll:'Chọn mọi đơn trên trang này',Filter:'Lọc',apply:'Áp dụng',clear:'Xóa lọc',columns:'Cột',group:'Nhóm theo',lock:'Ghim cột',unlock:'Bỏ ghim',sortAsc:'Sắp xếp tăng',sortDesc:'Sắp xếp giảm',unsort:'Bỏ sắp xếp',and:'Và',or:'Hoặc',cancel:'Hủy',update:'Lưu'},
     columns:[{selectable:true,width:43},{field:'id',title:'Mã đơn',width:103},{field:'customer',title:'Khách hàng',width:171},{field:'branch',title:'Chi nhánh',width:137},{field:'status',title:'Trạng thái',width:136,template:m=>{
-      const span=D.createElement('span');span.style.display='inline-flex';span.style.alignItems='center';span.style.gap='5px';span.style.color=m.status==='Hoàn thành'?'var(--hao-ui-success,#16815c)':m.status==='Đang giao'?'var(--hao-ui-accent,#245cc9)':'var(--hao-ui-muted,#627185)';
+      const span=D.createElement('span');span.style.display='inline-flex';span.style.alignItems='center';span.style.gap='5px';span.style.color=m.status==='Hoàn thành'?'var(--xom-ui-success,#16815c)':m.status==='Đang giao'?'var(--xom-ui-accent,#245cc9)':'var(--xom-ui-muted,#627185)';
       span.append(H.createIcon(m.status==='Hoàn thành'?'check':m.status==='Đang giao'?'clock':'info',{size:15}),D.createTextNode(m.status));return span;
     }},{field:'total',title:'Tổng tiền',format:'{0:n0}',width:145,footerTemplate:d=>'Tổng: '+H.kendo.toString(d.sum,'n0')},{command:[{name:'edit',text:'Sửa'},{name:'destroy',text:'Xóa',icon:'trash',iconOnly:true}],title:'Thao tác',width:146}]
   });

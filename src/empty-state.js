@@ -28,23 +28,23 @@ export function emptyStateOptions(options={},doc){
   return {...o,kind,title:text(o.title,160)??labels[0],description:o.description===false?'':text(o.description)??labels[1],icon:o.icon===false?false:Object.prototype.hasOwnProperty.call(illustrations,o.icon)?o.icon:preset[kind]};
 }
 export function createEmptyState(options={},doc=globalThis.document){
-  if(!doc?.createElement)throw new Error('Hao UI empty-state requires a document.');
+  if(!doc?.createElement)throw new Error('Xóm UI empty-state requires a document.');
   const o=emptyStateOptions(options,doc),node=doc.createElement('div');
-  node.className='hao-empty-state'+(o.compact?' hao-empty-state-compact':'');
-  node.dataset.haoEmptyKind=o.kind;
+  node.className='xom-empty-state'+(o.compact?' xom-empty-state-compact':'');
+  node.dataset.xomEmptyKind=o.kind;
   if(o.announce!==false){node.setAttribute('role',o.kind==='error'||o.kind==='no-permission'?'alert':'status');node.setAttribute('aria-atomic','true')}
   if(o.kind==='loading')node.setAttribute('aria-busy','true');
   if(o.icon!==false){
-    const picture=doc.createElement('div');picture.className='hao-empty-illustration';
+    const picture=doc.createElement('div');picture.className='xom-empty-illustration';
     // Only literal, original SVG data selected from a fixed allow-list. All
     // application/server-supplied text below goes through textContent.
     picture.innerHTML='<svg viewBox="0 0 112 84" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+illustrations[o.icon]+'</svg>';
     node.append(picture);
   }
-  const title=doc.createElement('div');title.className='hao-empty-title';title.textContent=o.title;node.append(title);
-  if(o.description){const description=doc.createElement('p');description.className='hao-empty-description';description.textContent=o.description;node.append(description)}
+  const title=doc.createElement('div');title.className='xom-empty-title';title.textContent=o.title;node.append(title);
+  if(o.description){const description=doc.createElement('p');description.className='xom-empty-description';description.textContent=o.description;node.append(description)}
   if(typeof o.action?.onClick==='function'&&text(o.action.label,100)){
-    const button=doc.createElement('button');button.type='button';button.className='hao-empty-action';button.textContent=text(o.action.label,100);
+    const button=doc.createElement('button');button.type='button';button.className='xom-empty-action';button.textContent=text(o.action.label,100);
     button.addEventListener('click',event=>{event.stopPropagation();o.action.onClick({event,kind:o.kind,element:node})});node.append(button);
   }
   return node;
@@ -61,7 +61,7 @@ export function emptyStateTemplate(options={},doc){
   return data=>createEmptyState({...options,action:undefined},doc??data?.instance?.element?.[0]?.ownerDocument??globalThis.document).outerHTML;
 }
 export function installEmptyState($){
-  if(!$.fn.haoEmptyState)$.fn.haoEmptyState=function(options={}){
+  if(!$.fn.xomEmptyState)$.fn.xomEmptyState=function(options={}){
     return this.each(function(){renderEmptyState(this,options)});
   };
 }
@@ -76,7 +76,7 @@ function trackerFor(ds,doc=globalThis.document){
   if(!ds||typeof ds.bind!=='function')return null;
   let tracker=sourceTrackers.get(ds);
   if(tracker){if(doc)tracker.doc=doc;return tracker}
-  tracker={id:'hao-picker-'+(++sequence),doc,source:ds,pending:false,resolved:!readSource(ds)||Number(ds.total?.())>0,error:null};
+  tracker={id:'xom-picker-'+(++sequence),doc,source:ds,pending:false,resolved:!readSource(ds)||Number(ds.total?.())>0,error:null};
   sourceTrackers.set(ds,tracker);
   ds.bind('requestStart',e=>{if(e.type==='read'&&!e.isDefaultPrevented?.())markStart(tracker)});
   ds.bind('change',()=>{tracker.pending=false;tracker.resolved=true;tracker.error=null;refreshPickerCards(tracker)});
@@ -109,8 +109,8 @@ function pickerStateCard(tracker,doc,presentation,kind){
 }
 function refreshPickerCards(tracker){
   const doc=tracker.doc;if(!doc?.querySelectorAll)return;
-  for(const node of doc.querySelectorAll('[data-hao-picker-tracker="'+tracker.id+'"]')){
-    let p={};try{p=JSON.parse(node.dataset.haoPickerPresentation??'{}')}catch{}
+  for(const node of doc.querySelectorAll('[data-xom-picker-tracker="'+tracker.id+'"]')){
+    let p={};try{p=JSON.parse(node.dataset.xomPickerPresentation??'{}')}catch{}
     node.replaceChildren(pickerStateCard(tracker,doc,p,pickerKind(tracker,tracker.source)));
   }
 }
@@ -139,8 +139,8 @@ export function withPickerEmptyState(options={},presentation){
   }
   config.noDataTemplate=function(data){
     const widget=data?.instance,ds=widget?.dataSource,doc=widget?.element?.[0]?.ownerDocument??globalThis.document,tracker=trackerFor(ds,doc);
-    const marker=doc.createElement('div');marker.className='hao-picker-empty';
-    if(tracker){marker.dataset.haoPickerTracker=tracker.id;marker.dataset.haoPickerPresentation=JSON.stringify(p)}
+    const marker=doc.createElement('div');marker.className='xom-picker-empty';
+    if(tracker){marker.dataset.xomPickerTracker=tracker.id;marker.dataset.xomPickerPresentation=JSON.stringify(p)}
     marker.append(pickerStateCard(tracker,doc,p,pickerKind(tracker,ds)));return marker.outerHTML;
   };
   return config;
