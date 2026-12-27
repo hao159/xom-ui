@@ -41,3 +41,10 @@ jobs:
       - name: Validate native API and browser fixture (no deployment)
         if: ${{ hashFiles('packages/vanilla/package.json') != '' }}
         run: npm run test:native-reference
+      - name: Upload static docs and playable fixture preview (no deploy)
+        uses: actions/upload-artifact@v4
+        with:
+          name: xom-ui-docs-preview
+          path: _site
+          if-no-files-found: error
+          retention-days: 14

@@ -26,3 +26,39 @@ test('grouped stale and canceled generations cannot populate a new cache',async(
 test('grouped cross-boundary duplicate record identity and invalid path fail closed',async()=>{let poison=false;const store=new GroupedWindowStore(gsource(),async q=>{const r=groupFixture(q);if(poison&&q.offset===10){const row=r.rows[0];r.rows[0]={...row,data:{...row.data,id:1}}}return r},()=>{},{pageSize:10,maxPages:4});store.setExpanded(rootPath(),true);store.setExpanded(leafPath(),true);store.request(0,10);await until(()=>store.loaded&&!store.loading);poison=true;store.request(10,20);await until(()=>store.error!==null);assert.match(store.error.message,/duplicate/);assert.equal(store.cacheSize,0);store.dispose()});
 
 test('grouped expansion cannot alter recordTotal/global aggregate or group metadata with same revision',async()=>{for(const spoof of ['global','group']){let poison=false;const store=new GroupedWindowStore(gsource(),async q=>{const r=groupFixture(q);if(poison&&spoof==='global'){r.recordTotal=801;r.aggregates.id.count=801;r.aggregates.amount.sum=8010}if(poison&&spoof==='group')r.rows[0]={...r.rows[0],count:201,aggregates:{id:{count:201},amount:{sum:2010}}};return r},()=>{},{pageSize:10});store.request(0,4);await until(()=>store.loaded&&!store.loading);poison=true;store.setExpanded(rootPath(),true);store.request(0,7);await until(()=>store.error!==null);assert.equal(store.cacheSize,0);assert.match(store.error.message,/revision/);store.dispose()}});
+
+test('remote snapshots clear omitted group and aggregate metadata on successful subsequent reads',async()=>{
+ const ds=new DataSource({pageSize:10,group:[{field:'city',dir:'asc'}],aggregate:[{field:'id',aggregate:'count'}],read:async q=>({data:[{id:1,city:'A'}],total:1,...(q.group.length?{groups:[{field:'city',value:'A',count:1,items:[{id:1,city:'A'}],hasSubgroups:false}]}:{}),...(q.aggregate.length?{aggregates:{id:{count:1}}}:{})})});
+ await ds.read();assert.equal(ds.snapshot.groups.length,1);assert.equal(ds.snapshot.aggregates.id.count,1);
+ await ds.setQuery({group:[],aggregate:[]});assert.equal(ds.snapshot.groups,undefined);assert.equal(ds.snapshot.aggregates,undefined);
+});
+test('remote source rejects non-record rows; non-finite identity cannot be inserted',async()=>{
+ for(const bad of [null,[],3,'row']){
+  const ds=new DataSource({read:async()=>({data:[bad],total:1})});await ds.read();assert.match(ds.snapshot.error.message,/Invalid data source response/);
+ }
+ const ds=new DataSource({data:[]});assert.throws(()=>ds.insert({id:Infinity}),/Missing row identity/);assert.throws(()=>ds.insert({id:NaN}),/Missing row identity/);
+});
+
+test('descriptor-only query clears stale data, group and aggregate metadata',async()=>{
+ const ds=new DataSource({read:async()=>({data:[{id:1,name:'alpha'}],total:1,aggregates:{id:{count:1}}})});await ds.read();
+ await ds.setQuery({filter:{field:'name',operator:'eq',value:'beta'}},{read:false});
+ assert.equal(ds.snapshot.total,0);assert.deepEqual(ds.snapshot.data,[]);assert.equal(ds.snapshot.aggregates,undefined);assert.equal(ds.snapshot.settled,false);await ds.read();assert.equal(ds.snapshot.settled,true);
+});
+test('local mutation rejects duplicate IDs from initial data rather than picking an arbitrary row',async()=>{
+ const ds=new DataSource({data:[{id:1,name:'first'},{id:1,name:'second'}]});
+ assert.throws(()=>ds.update(1,{name:'changed'}),/Duplicate row identity/);
+ assert.throws(()=>ds.remove(1),/Duplicate row identity/);
+ assert.deepEqual(ds.rows.map(r=>r.name),['first','second']);
+});
+
+test('seeded 300-query paging and grouped aggregate differential check',()=>{
+ let seed=12;const rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};
+ const rows=Array.from({length:240},(_,i)=>({id:i+1,city:['A','B','C'][rand(3)],status:['new','done','hold'][rand(3)],value:rand(1000),paid:!!rand(2)}));
+ for(let t=0;t<300;t++){
+  const lo=rand(1000),city=['A','B','C'][rand(3)],descending=!!rand(2),offset=rand(100),take=rand(30)+1;
+  const matched=rows.filter(r=>r.value>=lo&&(r.city===city||r.status==='done'));
+  const ordered=[...matched].sort((a,b)=>a.city.localeCompare(b.city)||(descending?b.value-a.value:a.value-b.value));
+  const q={offset,take,group:[{field:'city',dir:'asc',aggregates:[{field:'value',aggregate:'sum'}]}],sort:[{field:'value',dir:descending?'desc':'asc'}],filter:{logic:'and',filters:[{field:'value',operator:'gte',value:lo},{logic:'or',filters:[{field:'city',operator:'eq',value:city},{field:'status',operator:'eq',value:'done'}]}]},aggregate:[{field:'value',aggregate:'sum'},{field:'id',aggregate:'count'}]};
+  const actual=queryLocal(rows,q);assert.deepEqual(actual.data.map(r=>r.id),ordered.slice(offset,offset+take).map(r=>r.id));assert.equal(actual.total,matched.length);assert.equal(actual.aggregates.value.sum,matched.reduce((n,r)=>n+r.value,0));assert.equal(actual.aggregates.id.count,matched.length);assert.equal(actual.groups.reduce((n,g)=>n+g.count,0),matched.length);for(const g of actual.groups){assert.equal(g.aggregates.value.sum,matched.filter(r=>r.city===g.value).reduce((n,r)=>n+r.value,0))}
+ }
+});

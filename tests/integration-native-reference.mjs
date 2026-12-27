@@ -8,9 +8,9 @@ import sp from '@sparticuz/chromium';
 test('Vanilla alpha: separately labeled API pages and static browser fixture preview from released candidate', {timeout:120000},async()=>{
  const root=resolve('_site'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.json':'application/json'};
  const catalog=JSON.parse(await readFile(resolve(root,'api/catalog.json'),'utf8'));
- const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.2.0-alpha.1');assert.equal(native.components,10);assert(native.members>450);
+ const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.1');assert.equal(native.components,11);assert(native.members>500);
  // Ensure static preview assets match frozen candidate, not legacy dist.
- for(const f of ['index.js','data.js','grid.js','widgets.js','dom.js','grouped-window.js','reports.js','xom-ui.css','xom-ui.iife.js','xom-ui.reports.iife.js','REPORT_LICENSES.txt']){
+ for(const f of ['index.js','data.js','grid.js','widgets.js','dom.js','grouped-window.js','numeric.js','reports.js','xom-ui.css','xom-ui.iife.js','xom-ui.reports.iife.js','REPORT_LICENSES.txt']){
   assert.deepEqual(await readFile(resolve(root,'native-preview/dist',f)),await readFile(resolve(process.env.XOM_NATIVE_BUILD_ROOT||'packages/vanilla','dist',f)));
  }
  const server=createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost');if(!url.pathname.startsWith('/xom-ui/')||req.method!=='GET')return res.writeHead(404).end();let file=resolve(root,decodeURIComponent(url.pathname.slice('/xom-ui/'.length)));if(file!==root&&!file.startsWith(root+sep))return res.writeHead(403).end();if((await stat(file)).isDirectory())file=resolve(file,'index.html');res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'}).end(await readFile(file));}catch{res.writeHead(404).end()}});
@@ -35,6 +35,15 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
   await page.locator('.api-actions a').filter({hasText:'Mở preview'}).click();assert.match(page.url(),/native-preview\/index\.html$/);
   await page.waitForSelector('tbody tr[data-row-id="1"]');
   assert.equal(await page.evaluate(()=>typeof jQuery+':'+typeof kendo),'undefined:undefined');
+  assert(await page.evaluate(async()=>{
+    const {DataSource,parseNumber,createNumericTextBox,createMultiSelect}=await import('./dist/index.js');
+    const ds=new DataSource({data:[{id:1,name:'An'}]});await ds.read();const settled=ds.snapshot.settled;
+    await ds.setQuery({filter:{field:'name',operator:'eq',value:'Bình'}},{read:false});const cleared=!ds.snapshot.settled&&ds.snapshot.data.length===0&&ds.snapshot.aggregates===undefined;ds.dispose();
+    const host=document.createElement('div');document.body.append(host);
+    const number=createNumericTextBox(host,{decimals:2});number.setValue(1.005);const rounded=number.value()===1.01;number.destroy();
+    const multi=createMultiSelect(host,{items:[{value:1,label:'An'},{value:2,label:'Bình'}],maxSelected:1});let limit=false;try{multi.setValue([1,2])}catch{limit=true}multi.destroy();host.remove();
+    return settled&&cleared&&rounded&&limit&&parseNumber('900719925474099,91','vi-VN')===null;
+  }));
   const customer=page.getByRole('textbox',{name:'Lọc Khách hàng'});await customer.fill('Mai');await page.waitForFunction(()=>demo.ds.snapshot.total>0&&demo.ds.snapshot.total<250);assert((await page.locator('tbody tr[data-row-id] td[data-field="customer"]').allTextContents()).every(v=>v.includes('Mai')));await page.getByRole('button',{name:'Xóa lọc',exact:true}).click();await page.waitForFunction(()=>demo.ds.snapshot.total===250);
   await page.click('[data-mode=remote]');await page.waitForFunction(()=>demo.ds.snapshot.total===100000&&!demo.ds.snapshot.loading);await page.getByRole('button',{name:'Trang sau',exact:true}).click();await page.waitForSelector('tbody tr[data-row-id="26"]');await page.getByRole('button',{name:'Menu Khu vực',exact:true}).click();await page.getByRole('button',{name:'Nhóm theo cột',exact:true}).click();await page.waitForSelector('tbody .xv-group-row');
   await page.click('[data-mode=virtual]');await page.waitForFunction(()=>demo.grid.virtualState().total===100000);await page.waitForSelector('tbody tr[data-row-id="1"]');await page.evaluate(()=>demo.grid.scrollToIndex(50000));await page.waitForSelector('tbody tr[data-row-id="50001"]');assert((await page.evaluate(()=>demo.grid.virtualState().cachedPages))<=5);assert((await page.locator('tbody tr[data-row-id]').count())<80);
@@ -50,6 +59,29 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
   assert((await page.evaluate(()=>demo.grid.virtualState().cachedPages))<=5);
   if(process.env.API_NATIVE_SHOTS)await page.screenshot({path:process.env.API_NATIVE_SHOTS+'/native-preview-grouped.png',fullPage:true});
   // Actual opt-in report module: verified binary downloads, not fake CSV wrappers.
+  await page.click('[data-mode=local]');await page.waitForSelector('tbody tr[data-row-id="1"]');
+  // Independent advanced widget controls rendered by the actual candidate demo.
+  const numberInput=page.locator('#numeric input');
+  await numberInput.scrollIntoViewIfNeeded();await numberInput.fill('12.34');await numberInput.press('Tab');
+  assert.equal(await numberInput.getAttribute('aria-invalid'),'true');assert.equal(await page.evaluate(()=>demo.numeric.valid()),false);
+  await numberInput.fill('1234');await numberInput.press('Tab');assert.equal(await page.evaluate(()=>demo.numeric.value()),1234);
+  await page.locator('#longList').scrollIntoViewIfNeeded();await page.waitForTimeout(180);await page.locator('#longList button').click();
+  const longOptions=page.locator('#longList [role=option]');await longOptions.first().waitFor();assert((await longOptions.count())<60);
+  const choiceInput=page.locator('#longList input');await choiceInput.fill('099999');
+  await longOptions.filter({hasText:'Khách hàng 099999'}).waitFor();
+  await longOptions.filter({hasText:'Khách hàng 099999'}).click();
+  assert.equal(await page.evaluate(()=>demo.longList.value()),99999);
+  if(process.env.API_NATIVE_SHOTS)await page.screenshot({path:process.env.API_NATIVE_SHOTS+'/native-preview-advanced-widgets.png',fullPage:true});
+  await page.click('[data-mode=excel]');await page.waitForSelector('tbody tr[data-row-id="1"]');
+  await page.waitForFunction(()=>demo.grid.getPinnedColumns().filter(c=>c.effective).length===2);
+  await page.evaluate(()=>demo.grid.autoFitRow(1));assert((await page.evaluate(()=>demo.grid.getRowHeight(1)))>38);
+  await page.evaluate(()=>demo.grid.resizeRow(1,85));assert.equal(await page.evaluate(()=>demo.grid.getRowHeight(1)),85);
+  if(process.env.API_NATIVE_SHOTS)await page.screenshot({path:process.env.API_NATIVE_SHOTS+'/native-preview-excel-rows.png',fullPage:true});
+  await page.click('[data-mode=incell]');await page.waitForSelector('tbody tr[data-row-id="1"]');
+  await page.locator('tbody tr[data-row-id="1"] td[data-field="customer"]').dblclick();
+  assert.deepEqual(await page.evaluate(()=>demo.grid.getEditingState().fields),['customer']);
+  const editor=page.locator('tbody .xv-inline-edit').getByRole('textbox',{name:'Khách hàng',exact:true});await editor.fill('Static incell OK');await editor.press('Enter');
+  await page.waitForFunction(()=>demo.ds.rows[0].customer==='Static incell OK'&&!demo.grid.getEditingState().active);
   await page.click('[data-mode=local]');await page.waitForSelector('tbody tr[data-row-id="1"]');
   for(const [label,expected] of [['Excel','PK'],['PDF','%PDF-']]){
     const event=page.waitForEvent('download');await page.getByRole('button',{name:label,exact:true}).click();const download=await event;const bytes=await readFile(await download.path());assert.equal(bytes.subarray(0,expected.length).toString(),expected);
@@ -70,6 +102,6 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
   if(process.env.API_NATIVE_SHOTS)await mobile.screenshot({path:process.env.API_NATIVE_SHOTS+'/native-preview-mobile.png',fullPage:true});
   const classic=await browser.newPage();watch(classic);await classic.goto(base+'native-preview/classic.html');await classic.getByText('Bản ghi không jQuery',{exact:true}).waitFor();assert.equal(await classic.evaluate(()=>typeof XomUIVanilla.createGrid+' '+typeof jQuery+' '+typeof kendo),'function undefined undefined');
   assert.deepEqual(errors,[]);assert(!network.some(url=>!url.startsWith(base)||/\/api\/(orders|suggestions)/.test(url)||/jquery|kendo/i.test(url)));
-  console.log('Native combined preview: 463 member/type pages, search/deep links; 100k fixture record/grouped logical range, bounded cache, mutation retry/delete, real XLSX/PDF downloads, mobile choice, classic IIFE; no jQuery/Kendo or HTTP API calls.');
+  console.log('Native 0.3 preview: '+native.members+' member/type pages, search/deep links; 100k fixture record/grouped logical range, bounded cache, strict numeric & 100k choice, pin/resize/incell, mutation retry/delete, real XLSX/PDF downloads, mobile choice, classic IIFE; no jQuery/Kendo or HTTP API calls.');
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });

@@ -34,3 +34,32 @@
 @media(max-width:600px){.xv-grid,.xv-widget{--xv-fs:13px;--xv-control:36px;--xv-cell-x:8px;--xv-gap:4px}.xv-toolbar,.xv-pager{padding:6px}.xv-grid .xv-btn{padding-inline:8px}.xv-grid .xv-icon-btn{padding:0}.xv-edit-fields{grid-template-columns:1fr}.xv-option{min-height:40px}.xv-popup{max-height:50dvh}.xv-calendar{max-height:70dvh}.xv-day{height:34px}}
 
 .xv-group-footer td{background:color-mix(in srgb,var(--xv-alt),var(--xv-surface) 40%);color:var(--xv-muted);font-size:12px}.xv-group-footer small{margin-inline-start:5px}
+/* Phase 3: pinned columns and Excel-like row sizing. Virtual rows remain fixed. */
+.xv-table tbody tr[data-row-key] td{height:var(--xv-current-row-height,var(--xv-row-height,38px));max-height:none;position:relative}
+.xv-table tbody .xv-cell-content{max-height:calc(var(--xv-current-row-height,var(--xv-row-height,38px)) - 4px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.35}
+.xv-table tbody .xv-wrap-cell{white-space:normal;word-break:break-word;overflow-wrap:anywhere;}
+.xv-fixed-virtual .xv-table tbody tr[data-row-key] td{height:var(--xv-row-height);max-height:var(--xv-row-height)}
+.xv-row-resizer{position:absolute;left:1px;bottom:0;width:29px;height:8px;cursor:row-resize;touch-action:none;z-index:4;border-radius:3px;background:transparent}
+.xv-row-resizer::before{content:'';position:absolute;left:4px;right:4px;top:4px;height:1px;background:var(--xv-border)}
+.xv-row-resizer:hover::before,.xv-row-resizer:focus-visible::before{height:2px;background:var(--xv-accent)}
+.xv-table :is(th,td)[data-xv-pin]{position:sticky!important;background:var(--xv-surface);z-index:1}
+.xv-table thead :is(th,td)[data-xv-pin]{z-index:5;background:var(--xv-alt)}
+.xv-table .xv-filter-row th[data-xv-pin]{background:var(--xv-surface)}
+.xv-table tfoot td[data-xv-pin]{z-index:3;background:var(--xv-alt)}
+.xv-table tbody tr:hover td[data-xv-pin]{background:color-mix(in srgb,var(--xv-accent),var(--xv-surface) 94%)}
+.xv-table tbody tr[aria-selected=true] td[data-xv-pin]{background:color-mix(in srgb,var(--xv-accent),var(--xv-surface) 83%)}
+.xv-table [data-xv-pin=left][data-xv-pin-edge=true]{box-shadow:3px 0 5px color-mix(in srgb,var(--xv-text),transparent 91%)}
+.xv-table [data-xv-pin=right][data-xv-pin-edge=true]{box-shadow:-3px 0 5px color-mix(in srgb,var(--xv-text),transparent 91%)}
+/* Ordinary Grid editing. No variable-height inline controls in fixed virtual mode. */
+.xv-table tbody tr.xv-inline-edit{height:auto;background:color-mix(in srgb,var(--xv-accent),var(--xv-surface) 96%)}
+.xv-table tbody tr.xv-inline-edit td{padding:4px 5px;min-height:40px;height:auto;max-height:none;vertical-align:middle;overflow:visible}
+.xv-table tbody tr.xv-inline-edit td[data-xv-pin]{background:color-mix(in srgb,var(--xv-accent),var(--xv-surface) 96%)}
+.xv-table td[data-xv-editable=true]{cursor:cell}.xv-table td[data-xv-editable=true]:focus-visible{outline:2px solid var(--xv-accent);outline-offset:-2px}
+.xv-inline-actions{white-space:nowrap}.xv-inline-actions .xv-btn{height:28px;width:28px;margin-inline:2px}.xv-inline-save{color:var(--xv-accent)}
+.xv-pin-note{font-size:11px;color:var(--xv-muted);white-space:normal}
+
+/* Date month/year drill-down and time stepper */
+.xv-cal-title{flex:1;font-weight:650;text-transform:capitalize;white-space:nowrap}.xv-cal-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px}.xv-cal-choice{min-height:38px;font-size:13px}.xv-time .xv-input{min-width:56px;max-width:92px}.xv-time .xv-btn{flex-shrink:0;padding-inline:7px}
+
+.xv-choice-virtual{overflow:auto;overflow-anchor:none}.xv-choice-virtual .xv-option{box-sizing:border-box;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xv-choice-spacer{pointer-events:none;flex-shrink:0}
+.xv-number-stepper{display:flex;align-items:stretch;flex-shrink:0;gap:2px;padding:2px}.xv-number-stepper>.xv-btn{padding-inline:7px;min-width:28px;font-size:15px;font-weight:650}.xv-numeric .xv-input{font-variant-numeric:tabular-nums}

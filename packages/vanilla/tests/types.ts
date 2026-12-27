@@ -7,3 +7,20 @@ const opts:GridOptions<Order>={dataSource:source,columns:[{field:'name',type:'st
 source.sort([{field:'id',dir:'up'}]);
 // @ts-expect-error invalid widget value
 createMultiSelect('#multi',{value:'One'});
+
+const excelGrid=createGrid<Order>('#excel',{dataSource:source,columns:[{field:'id',pinned:'left'},{field:'name',wrap:true},{field:'amount',pinned:'right'}],resizable:{rows:true,columns:true,minRowHeight:28,maxRowHeight:260,maxRowSizes:500},editable:{mode:'incell',save:async(row,previous,signal,context)=>{signal.throwIfAborted();context.requestId.toUpperCase();row.id;previous?.id;}}});
+excelGrid.pinColumn('name','left');excelGrid.pinColumn('name',false);excelGrid.resizeRow(1,90);excelGrid.autoFitRow(1);excelGrid.autoFitRows();excelGrid.resetRowHeight(1);excelGrid.getPinnedColumns().map(x=>x.effective);excelGrid.editRow(1);excelGrid.editCell(1,'name');excelGrid.cancelEdit();excelGrid.getEditingState().mode;
+// @ts-expect-error invalid pin side
+excelGrid.pinColumn('name','middle');
+// @ts-expect-error invalid editor mode
+createGrid('#invalid',{dataSource:source,columns:['id'],editable:{mode:'spreadsheet'}});
+
+// Native widgets and reports have framework-independent TypeScript types.
+import {createNumericTextBox,createDropDownList,createDateTimePicker,getTheme,resetTheme} from '../dist/index.js';
+import {attachGridReports} from '../dist/reports.js';
+const nativeNumeric=createNumericTextBox('#number',{value:1,step:.25,decimals:2,culture:'vi-VN'});
+nativeNumeric.setReadonly(true);
+createDropDownList('#choices',{virtual:{itemHeight:40},items:[{value:1,label:'One'}]});
+createDatePicker('#date-test',{firstDayOfWeek:0,disableDates:d=>d.getDay()===0});
+createDateTimePicker('#time-test',{timeInterval:15});
+setTheme('#host',{mode:'system'});getTheme('#host');resetTheme('#host');

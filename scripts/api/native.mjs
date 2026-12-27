@@ -302,14 +302,17 @@ function optionEx(c,scope,fragment,name){
   if(scope==='GridVirtualOptions'&&name==='groupedRead')return `// Một phần cấu hình Grid remote; ds là DataSource có group descriptors.\ncreateGrid('#orders',{dataSource:ds,columns:['id','name','amount'],virtual:{${fragment}}});`;
   if(scope==='GridOptions.virtual'||scope==='GridVirtualOptions')return `createGrid('#orders',{dataSource:orders,columns:['id','name'],virtual:{${fragment}}});`;
   if(scope==='GridColumn')return `createGrid('#orders',{dataSource:orders,columns:[{ ${name==='field'?'':"field:'name', "}${fragment} }]});`;
+  if(scope==='GridResizeOptions')return `createGrid('#orders',{dataSource:orders,columns:['id','name'],resizable:{${fragment}}});`;
   if(scope==='GridEditOptions')return name==='save'||name==='remove'?`// Một phần Grid remote; gắn vào editable của Grid có remote DataSource.\nconst options={editable:{${fragment}}};`:`createGrid('#orders',{dataSource:orders,columns:['id','name','amount'],editable:{${fragment}}});`;
  }
  if(c.id==='datasource')return scope==='DataSourceOptions'?`createDataSource({${fragment}});`:`// Descriptor dùng trong Query / DataSourceOptions\nconst descriptor={${fragment}};`;
+ if(c.id==='numerictextbox')return `createNumericTextBox('#picker',{${fragment}});`;
+ if(scope==='ChoiceVirtualOptions')return `create${c.name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],virtual:{${fragment}}});`;
  if(c.id==='theme')return `setTheme('#app',{${fragment}});`;
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.2.0-alpha.1'){
+export function nativeCatalog(files,version='0.3.0-alpha.1'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -359,9 +362,9 @@ export function nativeCatalog(files,version='0.2.0-alpha.1'){
   for(const t of c.types)type(t,'configuration');
   for(const f of c.funcs){const decl=functions.get(f);if(!decl)throw Error('Missing native export '+f);member('Functions',decl,'functions')}
   for(const m of members)if(m.category==='types')m.related=members.filter(n=>n!==m&&n.source===m.name).map(n=>n.url);
-  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix'],demoPath:'native-preview/index.html'});
+  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix',...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
  }
- return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup CRUD callback, CSV, tùy chọn Reports độc lập. Chưa row resize/pinned columns/full Kendo parity; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
+ return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup/inline/incell CRUD, column pin, row resize thường, date/numeric/choice controls và CSV, Reports độc lập. Chưa full Kendo API parity, grouped list paging từ server, tree-grid, batch editing hay spreadsheet fill/copy; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
 }
 // Phase 2 draft metadata: assembled from current declarations/source, to be
 // revalidated against final integrated build, docs, and browser evidence.
@@ -476,4 +479,143 @@ dispose¦Hủy cache/pending; không reuse.¦¦groupedWindow.dispose();
 add('Functions',`
 groupScalar¦Chuẩn hóa Date thành ISO, undefined thành null và xác minh scalar.¦¦console.log(groupScalar(new Date(2026,11,27)));
 groupPathKey¦Tạo định danh JSON ổn định cho path field/value.¦¦console.log(groupPathKey([{field:'city',value:'Huế'}]));
+`);
+// Phase 3 draft only until integrated 0.3 declarations and test evidence freeze.
+const numericSpec={id:'numerictextbox',name:'NumericTextBox',family:'Biểu mẫu',summary:'Nhập số theo locale, giới hạn, precision, spinner, validation strict và trạng thái read-only.',option:['NumericTextBoxOptions'],classes:['NumericTextBox'],types:[],funcs:['createNumericTextBox','parseNumber'],init:"const widget=createNumericTextBox('#picker',{culture:'vi-VN',min:0,max:1000000,decimals:2,value:250000});"};
+const firstDate=specs.findIndex(c=>c.id==='datepicker');specs.splice(firstDate,0,numericSpec);
+specs.find(c=>c.id==='datetimepicker').option.unshift('DateTimeOptions');
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceVirtualOptions');
+specs.find(c=>c.id==='theme').funcs.push('getTheme','resetTheme');
+specs.find(c=>c.id==='theme').types.push('ThemeState');
+specs.find(c=>c.id==='theme').summary='Theme theo host: 8 palette, light/dark/system, CSS token, getTheme/resetTheme.';
+specs.find(c=>c.id==='grid').types.push('GridResizeOptions','ColumnPin');
+specs.find(c=>c.id==='grid').summary='Grid DOM native: filter row/menu, grouped server virtual, pin trái/phải có fallback responsive, co giãn hàng thường, popup/inline/incell CRUD, CSV và toolbar report opt-in.';
+Object.assign(typeDesc,{
+ ChoiceVirtualOptions:'Windowing fixed-height cho danh sách item đã tải (local/remote lookup result). Không phải server range/remote value mapper.',
+ ThemeState:'Snapshot theo host; mode có thể system, resolvedMode thực tế light/dark. Tokens là inline --xv-* trên host.',
+ GridResizeOptions:'Điều khiển resize cột và hàng thường. Virtual rows giữ chiều cao cố định; manual sizes trong instance, không tự persist JSON.',
+ ColumnPin:'left, right hoặc false; requested pin có thể bị hạ xuống false khi viewport hẹp.',
+ DateTimeOptions:'Kế thừa DateOptions và thêm timeInterval (phút) cho danh sách chọn giờ; format vẫn ngày + HH:mm.'
+});
+add('NumericTextBoxOptions',`
+value¦Giá trị số hữu hạn ban đầu hoặc null.¦null¦value:200000
+min¦Giới hạn số dưới (finite, trong ±MAX_SAFE_INTEGER).¦Không ràng buộc dưới¦min:0
+max¦Giới hạn số trên (finite, trong ±MAX_SAFE_INTEGER).¦Không ràng buộc trên¦max:1000000
+step¦Mỗi lần tăng giảm spinner/phím mũi tên, số dương hữu hạn.¦1¦step:1000
+decimals¦Số chữ số thập phân 0–12; làm tròn trước khi kiểm tra cận.¦2¦decimals:2
+culture¦Locale Intl.NumberFormat dùng format và parse ký tự.¦vi-VN¦culture:'vi-VN'
+useGrouping¦Hiển thị phân cách hàng nghìn theo locale khi input không focus.¦true¦useGrouping:false
+placeholder¦Gợi ý lúc trống.¦Chuỗi rỗng¦placeholder:'Số tiền'
+label¦Nhãn accessible cho spinbutton.¦Số¦label:'Số lượng'
+disabled¦Tắt input và spinner.¦false¦disabled:true
+readonly¦Chỉ đọc, khác disabled.¦false¦readonly:true
+allowEmpty¦Cho phép giá trị null; valid() false nếu bắt buộc nhưng trống.¦true¦allowEmpty:false
+spinner¦Hiện nút tăng/giảm.¦true¦spinner:false
+onChange¦Callback number|null khi commit thực sự đổi giá trị.¦¦onChange:value=>console.log(value)
+`);
+add('NumericTextBox',`
+constructor¦Tạo control với host và NumericTextBoxOptions; factory tương đương.¦¦const widget=new NumericTextBox('#picker',{culture:'vi-VN',decimals:2});
+element¦HTMLElement wrapper control.
+input¦HTMLInputElement text có inputMode numeric/decimal, spinbutton semantics.
+value¦Lấy số hợp lệ đã commit hoặc null.¦¦console.log(widget.value());
+setValue¦Đặt giá trị trong bounds/precision; throw nếu sai; emit=false mặc định.¦emit=false¦widget.setValue(12345.67,true);
+valid¦Kiểm tra input/required state trước submit. Không dùng giá trị cũ để bỏ qua lỗi nhập sai.¦¦if(!widget.valid()) throw Error('Số nhập chưa hợp lệ');
+enable¦Bật/tắt control.¦true¦widget.enable(false);
+setReadonly¦Thay trạng thái chỉ đọc.¦true¦widget.setReadonly(true);
+destroy¦Gỡ event và DOM do widget tạo.¦¦widget.destroy();
+`);
+add('Functions',`
+createNumericTextBox¦Tạo NumericTextBox độc lập locale, không jQuery.¦¦const widget=createNumericTextBox('#picker',{culture:'vi-VN',min:0,step:1000,decimals:0});
+parseNumber¦Parse strict decimal theo locale, kiểm tra grouping, không số mũ, trả null nếu sai hoặc vượt MAX_SAFE_INTEGER. Kiểu JavaScript Number, không phải decimal chính xác tuyệt đối cho quyết toán tài chính.¦culture:'vi-VN'¦console.log(parseNumber('1.234,56','vi-VN')); // 1234.56
+getTheme¦Đọc theme theo host; trả preset/mode/resolvedMode/density và inline tokens.¦¦console.log(getTheme('#app'));
+resetTheme¦Gỡ cấu hình theme/--xv-* khỏi host, hủy system listener; không xóa inline style khác.¦¦resetTheme('#app');
+`);
+add('DateOptions',`
+culture¦Locale dùng nhãn lịch qua Intl; format nhập vẫn trong ba pattern DateFormat.¦vi-VN¦culture:'en-US'
+firstDayOfWeek¦Ngày bắt đầu tuần 0 (Chủ nhật) đến 6 (Thứ bảy).¦1 (Thứ hai)¦firstDayOfWeek:1
+disableDates¦Callback nhận ngày để chặn chọn/commit ngày đó.¦Không có¦disableDates:date=>date.getDay()===0
+`);
+add('DateTimeOptions',`timeInterval¦Bước phút mỗi lần tăng/giảm bằng nút hoặc phím mũi tên, 1–1440. Không ép nhập tay theo bội số.¦30¦timeInterval:15`);
+add('ChoiceOptions',`virtual¦Windowing danh sách item đã tải, chỉ render viewport và overscan. true dùng defaults; object cấu hình.¦false¦virtual:{itemHeight:40,maxHeight:280,overscan:4}¦Không có server range/valueMapper; read vẫn chỉ trả danh sách kết quả ứng dụng.`);
+add('ChoiceVirtualOptions',`
+itemHeight¦Chiều cao cố định item, 24–120 px.¦40¦itemHeight:40
+maxHeight¦Chiều cao vùng cuộn danh sách, 80–640 px.¦280¦maxHeight:280
+overscan¦Số items render thêm ngoài viewport, 0–20.¦4¦overscan:5
+`);
+add('ThemeOptions',`mode¦light, dark hoặc system theo OS preference.¦light khi host chưa có mode¦mode:'system'`);
+add('ThemeState',`
+preset¦Preset hiện tại của host.
+mode¦Mode yêu cầu light/dark/system.
+resolvedMode¦Mode effective light/dark sau OS preference.
+density¦compact hoặc normal.
+tokens¦Map inline --xv-* của host; không phản ánh toàn bộ computed CSS/inherited styles.
+`);
+add('GridOptions',`
+resizable¦true hoặc object cho phép co giãn cột/hàng. Hàng chỉ resize ngoài virtual khi rows:true.¦true cho cột, false cho hàng¦resizable:{columns:true,rows:true,minRowHeight:28,maxRowHeight:320}
+editable¦true hoặc GridEditOptions: popup mặc định; inline/incell tùy chọn trên row thường.¦false¦editable:{mode:'incell',create:()=>({id:Date.now(),name:'',amount:0})}¦Virtual read-only editing combinations phải theo capability matrix; lưu/hủy rõ ràng.
+`);
+add('GridColumn',`
+pinned¦Yêu cầu pin trái, phải hoặc false. Effective pins có thể giảm trên viewport hẹp để giữ nội dung khả dụng.¦false¦pinned:'left'
+locked¦Alias compatibility cho pin trái; dùng pinned trong code native mới.¦false¦locked:true
+wrap¦Cho text cell xuống dòng, phù hợp row thường và auto-fit. Virtual vẫn fixed-height.¦false¦wrap:true
+`);
+add('GridResizeOptions',`
+columns¦Cho phép kéo cạnh cột.¦true¦columns:true
+rows¦Cho kéo chiều cao hàng thường ngoài virtual.¦false¦rows:true
+minRowHeight¦Cỡ tối thiểu px, clamp 24–300.¦28¦minRowHeight:28
+maxRowHeight¦Cỡ tối đa px, clamp min đến 1200.¦320¦maxRowHeight:180
+maxRowSizes¦Giới hạn số ID lưu chiều cao trong instance (1–10000).¦5000¦maxRowSizes:2000
+`);
+add('GridEditOptions',`mode¦popup, inline hoặc incell. Trong incell chỉnh một field; row ID hiện hữu bất biến.¦popup¦mode:'incell'`);
+add('Grid',`
+pinColumn¦Đặt hướng pin cho field; false bỏ pin. Thao tác bị chặn khi editor draft đang mở.¦side:left¦grid.pinColumn('name','left');
+getPinnedColumns¦Mảng {field, requested, effective}; requested có thể giữ nhưng effective false do viewport hẹp.¦¦console.log(grid.getPinnedColumns());
+getRowHeight¦Đọc chiều cao custom theo ID hoặc rowHeight chuẩn.¦¦console.log(grid.getRowHeight(1));
+resizeRow¦Đặt chiều cao theo stable row ID, clamp min/max, giới hạn map. Throw nếu virtual hoặc rows:false.¦¦grid.resizeRow(1,72);
+resetRowHeight¦Bỏ kích thước custom cho ID hoặc tất cả.¦¦grid.resetRowHeight(1);
+autoFitRow¦Đo nội dung cell của row đang render; ngoài virtual, rows:true.¦¦grid.autoFitRow(1);
+autoFitRows¦Auto-fit tối đa 500 rows đang hiển thị; trả số ID đã xử lý.¦¦grid.autoFitRows();
+editRow¦Mở editor theo row ID đã tải; false nếu đang edit.¦¦grid.editRow(1);
+editCell¦Mở editor một field khi mode incell, row đã tải, field editable và không phải ID.¦¦grid.editCell(1,'name');
+cancelEdit¦Hủy editor đang mở nếu không mutation pending; bool kết quả.¦¦grid.cancelEdit();
+getEditingState¦Trả active/mode/pending/fields của editor hiện tại.¦¦console.log(grid.getEditingState());
+`);
+// Verified correctness changes requested during integrated final audit.
+add('DataSource',`
+setQuery¦Gộp descriptor; filter/sort/group/take đổi reset offset 0 trừ khi truyền offset. read:false hủy đọc cũ, xóa data/total/groups/aggregates cũ thay vì trình bày dữ liệu stale.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦Với read:false snapshot trống chưa xác minh zero-results; consumer tiếp theo cần read hoặc readWindow theo descriptor mới.
+update¦Sửa record local theo stable ID; không cho đổi ID hoặc sửa tùy tiện khi ID trùng.¦¦await ds.update(1,{amount:300});
+remove¦Xóa record local theo stable ID; từ chối ID trùng thay vì xóa tùy tiện.¦¦await ds.remove(2);
+read¦Tính lại local hoặc đọc provider; hủy request cũ, bỏ stale response, từ chối malformed/duplicate remote rows. Lỗi provider vào snapshot.error.¦¦const state=await ds.read(); if(state.error)console.error(state.error);
+`);
+add('DataSourceOptions',`idField¦Field nhận diện record, own-property dotted path; stable ID duy nhất để mutation và remote range nhất quán.¦id¦idField:'id'¦Mutation local từ chối ID trùng; response remote phải chứa các hàng có identity hợp lệ, không trùng.`);
+add('ChoiceOptions',`
+read¦Lookup remote term + signal; khi từ khóa đổi, kết quả cũ bị xóa ngay và abort, response stale bị bỏ.¦Không có¦read:async (term,signal)=>{const r=await fetch('/api/lookup?q='+encodeURIComponent(term),{signal});if(!r.ok)throw Error('Lookup failed');return r.json();}
+debounceMs¦MS chờ sau khi nhập; kết quả cũ không còn là lựa chọn hợp lệ trong thời gian debounce.¦300¦debounceMs:250
+`);
+add('MultiSelectOptions',`
+value¦Mảng ID string/number hữu hạn, duy nhất. Constructor và setValue kiểm tra maxSelected.¦[]¦value:[1]¦Mảng sai kiểu, NaN/Infinity, giá trị lặp hoặc nhiều hơn maxSelected bị từ chối.
+maxSelected¦Số tag tối đa, số nguyên không âm an toàn, áp dụng cả lựa chọn UI lẫn setValue.¦Không giới hạn nếu không đặt¦maxSelected:2
+`);
+add('ChoiceWidget',`
+setValue¦Đặt giá trị đúng kiểu của control; kiểm tra type, số hữu hạn và giới hạn/duplicate trong MultiSelect. emit=false mặc định.¦emit=false¦widget.setValue(1,true);¦MultiSelect dùng mảng ID duy nhất không vượt maxSelected. DropDownList dùng ID string/finite number hoặc null; text controls dùng string.
+`);
+add('NumericTextBoxOptions',`
+decimals¦Số chữ số thập phân 0–12; làm tròn decimal half-away-from-zero trước kiểm tra cận.¦2¦decimals:2¦Kiểu number không bảo đảm độ chính xác tài chính tuyệt đối; dùng decimal/integer minor unit cho quyết toán nếu cần.
+`);
+add('NumericTextBox',`
+setValue¦Đặt số/null, làm tròn half-away-from-zero theo decimals rồi kiểm tra cận; sai phạm vi throw. emit=false mặc định.¦emit=false¦widget.setValue(12345.67,true);
+`);
+add('Functions',`
+parseNumber¦Parse strict decimal theo locale, kiểm tra grouping, không số mũ, trả null nếu sai, vượt MAX_SAFE_INTEGER hoặc mất chữ số khi chuyển Number.¦culture:'vi-VN'¦console.log(parseNumber('1.234,56','vi-VN')); // 1234.56¦Không nhận literal quá chính xác mà JavaScript Number làm mất chữ số. Không phải decimal kế toán.
+`);
+add('DataSnapshot',`
+settled¦true sau page read/tính toán thành công đã xác minh; false khi remote ban đầu chưa đọc, read:false, đang tải hoặc lỗi. Chỉ dùng số liệu khi settled.¦false trước remote read hoặc descriptor-only¦const state=await ds.read(); if(state.settled && !state.error) console.log(state.total);
+`);
+add('DataSource',`
+snapshot¦Bản sao data/total/groups/aggregates/query/loading/error/settled. data là page hiện tại; settled xác nhận lần đọc thành công.¦¦const state=ds.snapshot; if(state.settled)console.log(state.total);
+setQuery¦Gộp descriptor; filter/sort/group/take đổi reset offset 0 trừ offset rõ. read:false hủy read cũ, xóa dữ liệu và metadata cũ, settled:false.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦Với read:false snapshot chưa xác minh zero-results; consumer cần read/readWindow theo descriptor mới.
+read¦Tính lại local hoặc đọc provider; hủy request cũ, bỏ stale, từ chối malformed/duplicate remote rows. Lỗi provider vào snapshot.error và settled:false.¦¦const state=await ds.read(); if(state.settled && !state.error) console.log(state.total);
+`);
+add('Grid',`
+getExportData¦Trả rows/columns. Page thường phải settled; virtual dùng metadata cache riêng, chỉ xuất visible records đã tải, loại header/footer. all chỉ local.¦scope:page¦const {rows,columns}=await grid.getExportData({scope:'page'});¦Page chưa đọc, descriptor-only, pending, lỗi hoặc virtual range thiếu đều từ chối xuất; không giả file rỗng đã xác minh.
 `);

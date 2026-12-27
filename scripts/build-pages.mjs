@@ -7,6 +7,7 @@ import {build} from 'esbuild';
 import {buildApiReference} from './api/build.mjs';
 import {nativeCatalog} from './api/native.mjs';
 import {reportsComponent} from './api/reports.mjs';
+import {appendMethodOptionPages} from './api/method-options.mjs';
 import {buildNativePreview} from './api/native-preview.mjs';
 import {loadNativeBuild,declarationFiles} from './api/native-stage.mjs';
 
@@ -20,7 +21,7 @@ const groups=[
  ['Giao diện',[['theme','Theme & custom tokens'],['theme-presets','8 theme presets'],['icons','52 icon SVG'],['empty-state','No data & empty states'],['core-integration','Core widgets & DataSource']]],
  ['Dự án',[['release-0.5.0','Phiên bản 0.5.0'],['release-0.4.1','Phiên bản 0.4.1'],['release-0.4.0','Phiên bản 0.4.0'],['release-0.3.0','Phiên bản 0.3.0'],['release-0.2.0','Phiên bản 0.2.0'],['security-notes','Lưu ý bảo mật'],['test-results','Kết quả kiểm thử'],['roadmap-vi','Roadmap & giới hạn']]]
 ];
-if(nativeBuild)groups.push(['Vanilla · '+nativeBuild.version,[['native-api','API native'],['native-remote','Hợp đồng server native'],['native-feature-matrix','Ma trận native'],['native-reports','Reports XLSX/PDF']]]);
+if(nativeBuild)groups.push(['Vanilla · '+nativeBuild.version,[['native-api','API native'],['native-remote','Hợp đồng server native'],['native-feature-matrix','Ma trận native'],['native-reports','Reports XLSX/PDF'],['native-widgets','Widget nâng cao']]]);
 const demos=[
  ['index','Grid & biểu mẫu','Phân trang, CRUD, nhóm, bộ lọc và xuất báo cáo. Cả dữ liệu local và mô phỏng server.','table'],
  ['remote-virtual','Virtual 100.000 dòng','Cuộn và nhảy đến bản ghi bất kỳ; cache theo trang, không render cả dataset.','rows'],
@@ -59,7 +60,7 @@ import $ from 'jquery';
 import '@hao159/xom-ui/style.css';
 
 await install($, { culture: 'vi-VN' });
-$('#orders').xomGrid({ dataSource: orders });</code></pre><a href="docs/getting-started.html">Xem ví dụ hoàn chỉnh →</a></article><article class="panel"><span class="eyebrow">Developer docs</span><h3>Tài liệu kỹ thuật</h3><div class="docs-list"><a href="api/index.html"><strong>API Reference · từng cấu hình, method, event →</strong></a>${nativeBuild?'<a href="api/native-alpha/index.html">Vanilla alpha · API tách riêng →</a><a href="native-preview/index.html">Vanilla 0.2 alpha · bản chơi thử trên trình duyệt →</a>':''}<a href="docs/server-record-grouping.html">Server paging, group, filter & aggregate →</a><a href="docs/grouped-server-virtual.html">Contract grouped virtual scrolling →</a><a href="docs/grid-resizing.html">Điều khiển, co dãn và auto-fit →</a><a href="docs/theme-presets.html">Preset & tùy chỉnh giao diện →</a><a href="docs/core-integration.html">Kendo Core API integration →</a><a href="docs/compatibility-matrix.html">Tính năng hỗ trợ / chưa hỗ trợ →</a></div></article></section>
+$('#orders').xomGrid({ dataSource: orders });</code></pre><a href="docs/getting-started.html">Xem ví dụ hoàn chỉnh →</a></article><article class="panel"><span class="eyebrow">Developer docs</span><h3>Tài liệu kỹ thuật</h3><div class="docs-list"><a href="api/index.html"><strong>API Reference · từng cấu hình, method, event →</strong></a>${nativeBuild?'<a href="api/native-alpha/index.html">Vanilla alpha · API tách riêng →</a><a href="native-preview/index.html">Vanilla 0.3 alpha · bản chơi thử trên trình duyệt →</a>':''}<a href="docs/server-record-grouping.html">Server paging, group, filter & aggregate →</a><a href="docs/grouped-server-virtual.html">Contract grouped virtual scrolling →</a><a href="docs/grid-resizing.html">Điều khiển, co dãn và auto-fit →</a><a href="docs/theme-presets.html">Preset & tùy chỉnh giao diện →</a><a href="docs/core-integration.html">Kendo Core API integration →</a><a href="docs/compatibility-matrix.html">Tính năng hỗ trợ / chưa hỗ trợ →</a></div></article></section>
 <div class="license-note"><strong>Minh bạch:</strong> Xóm UI sử dụng các widget Apache-2.0 chính thức từ Kendo UI Core. Grid được triển khai độc lập, không phải Telerik Grid thương mại, không có cơ chế bỏ qua bản quyền và chưa tuyên bố tương thích toàn bộ API.</div></main>
 ${footer('')}<script src="dist/jquery.min.js"></script><script src="dist/xom-ui.min.js"></script><script src="site.js"></script><script src="home.js"></script></body></html>`;
 
@@ -115,6 +116,8 @@ if(nativeBuild){
  await buildNativePreview(nativeBuild,out);
  const native=nativeCatalog(await Promise.all(declarationFiles.filter(f=>f!=='reports').map(f=>readFile(join(nativeBuild.root,'dist',f+'.d.ts'),'utf8'))),nativeBuild.version);
  native.components.push(reportsComponent(await readFile(join(nativeBuild.root,'dist','reports.d.ts'),'utf8'),native));
+ appendMethodOptionPages(native);
  await buildApiReference(root,out,[native]);
+ await writeFile(join(out,'OPEN-PREVIEW.txt'),`Xóm UI — bản xem trước tài liệu + demo\nVanilla ${nativeBuild.version} · Legacy ${version}\n\nGiải nén toàn bộ artifact. Mở Terminal/PowerShell tại thư mục chứa index.html, chạy:\n  py -m http.server 8080 --bind 127.0.0.1   (Windows có Python Launcher)\n  python3 -m http.server 8080 --bind 127.0.0.1   (macOS/Linux)\n\nSau đó mở http://127.0.0.1:8080/api/ để tra API, hoặc http://127.0.0.1:8080/native-preview/ để thử Vanilla. Không mở file:// trực tiếp vì ESM/search index cần HTTP local. Không gửi dữ liệu thật, không truy cập backend. Native 100k fixture chỉ trong bộ nhớ tab; reload reset. Ctrl+C dừng server.\n`);
 }else await buildApiReference(root,out);
 console.log(`Pages built: ${demos.length} interactive demos and ${docSet.size+1} documentation pages.`);

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.2.0-alpha.1
+# Xóm UI Vanilla · API 0.3.0-alpha.1
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -30,14 +30,14 @@ unsub(); source.dispose();
 ### Methods and properties
 
 - `new DataSource(options)` hoặc `createDataSource(options)`.
-- `snapshot`: bản sao `{data,total,groups?,aggregates?,query,loading,error}`. `data` là trang hiện tại. Local `groups` là cây đầy đủ trên tập đã lọc/sort, aggregate tính trên toàn tập đã lọc. Remote dựa trên đúng kết quả server.
+- `snapshot`: bản sao `{data,total,groups?,aggregates?,query,loading,settled,error}`. `data` là trang hiện tại. Local `groups` là cây đầy đủ trên tập đã lọc/sort, aggregate tính trên toàn tập đã lọc. Remote dựa trên đúng kết quả server. settled=true nếu dữ liệu trang đã đọc thành công theo descriptor hiện tại; false nếu chưa đọc, đang đọc, lỗi hoặc read:false.
 - `query`: bản sao descriptor hiện tại; `rows`: tất cả dữ liệu local, ném lỗi với remote; `remote`: boolean; `idField`: field nhận diện; `id(row)`: `string | number | undefined`.
 - `subscribe(fn)`: gọi ngay và sau trạng thái thay đổi; trả function unsubscribe. Không sửa snapshot để thay đổi dữ liệu thực.
 - `read()`: tính lại local hoặc tải server; hủy request đang chờ. Remote lỗi giữ snapshot trước và đặt `error`, không ném lỗi từ callback đọc; request stale bị bỏ.
-- `setQuery(patch, {read?: boolean})`: gộp query; `filter/sort/group/take` thay đổi tự reset offset 0 trừ khi truyền offset rõ; mặc định đọc; `read:false` chỉ đổi descriptor, dành cho consumer window.
+- `setQuery(patch, {read?: boolean})`: gộp query; `filter/sort/group/take` thay đổi tự reset offset 0 trừ khi truyền offset rõ; mặc định đọc; `read:false` đổi descriptor, xóa rows/total/groups/aggregates cũ và đặt settled=false; total=0 khi chưa settled không phải tổng dữ liệu xác minh. Dành cho consumer window.
 - `filter(f)`, `sort(sortDescriptors)`, `group(descriptors)`, `aggregate(descriptors)`, `page(pageNumber)` bắt đầu 1, `pageSize(size)` trả Promise snapshot.
 - `readWindow(offset,take,signal?)`: lấy cửa sổ độc lập, không ghi snapshot; offset theo 0, take 1–10000; server callback phải hỗ trợ hủy và trả số hàng chính xác. Xem REMOTE.
-- `replace(rows)`, `insert(row)`, `update(id, patch)`, `remove(id)`: chỉ local, trả Promise snapshot; insert yêu cầu id hiện hữu/không trùng; update không cho đổi id; lỗi ném nếu sai.
+- `replace(rows)`, `insert(row)`, `update(id, patch)`, `remove(id)`: chỉ local, trả Promise snapshot; insert yêu cầu id hiện hữu/không trùng; update không cho đổi id; update/remove từ chối id trùng thay vì chọn tùy tiện; lỗi ném nếu sai.
 - `dispose()`: hủy request/subscriptions, không tái sử dụng instance.
 
 Filter operators: `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `contains`, `doesnotcontain`, `startswith`, `endswith`, `isnull`, `isnotnull`, `isempty`, `isnotempty`. `eq`/`neq` so sánh đúng kiểu; `ignoreCase` mặc định true với text. `Date` so theo timestamp; dữ liệu API JSON cần map ISO về Date theo schema ứng dụng. `count` đếm giá trị khác null/undefined, sum/average chỉ số hữu hạn, min/max primitive so sánh có ý nghĩa; không có giá trị hợp lệ trả `null` ngoại trừ sum/count là 0. Không hỗ trợ so sánh custom operators hoặc biểu thức executable, tránh eval.
@@ -73,7 +73,8 @@ const grid = createGrid('#orders', {
 | `virtual` | false, true, `GridVirtualOptions<T>` | false; `{pageSize,maxPages,overscan,maxInFlight}` mặc định 100,5,12,2; thêm `groupedRead`, `maxExpandedGroups`, `includeFooters`, `requestTimeout`, `maxRows` cho server nhóm |
 | `filterMode` | `'none' \| 'row' \| 'menu' \| 'both'` | `'menu'`; cả hai khi chọn `both` có chủ đích |
 | `debounceMs` | number | 300 ms, IME-aware text input |
-| `sortable`, `groupable`, `resizable`, `reorderable` | boolean | true; tắt toàn grid bằng false |
+| `sortable`, `groupable`, `reorderable` | boolean | true; tắt toàn grid bằng false |
+| `resizable` | boolean / `GridResizeOptions` | true cho cột; `{columns?:boolean,rows?:boolean,minRowHeight?:number,maxRowHeight?:number,maxRowSizes?:number}` bật row resizing rõ ràng, nonvirtual only |
 | `selectable` | false / `'single'` / `'multiple'` | false; Ctrl/Cmd để chọn nhiều |
 | `editable` | boolean / GridEditOptions<T> | false; local UI CRUD hoặc remote callbacks |
 | `toolbar` | boolean | true; tắt toolbar không tắt menu |
@@ -81,9 +82,9 @@ const grid = createGrid('#orders', {
 | `onSelectionChange` | `(ids: RowId[]) => void` | optional |
 | `onError` | `(error: Error) => void` | optional |
 
-`GridColumn<T>`: `field` bắt buộc; `title` mặc định field; `width` 160 px; `minWidth` 72 px (>=48); `maxWidth` 1200 px; `hidden`, `sortable`, `filterable`, `groupable`, `resizable`, `editable`, `required` flags. `type` là `string` (default), `number`, `boolean`, `date`, `datetime`. `items` danh sách `Choice{value:string|number,label:string,disabled?}` cho dropdown editor và suggestions. `suggestions(term,signal)` async autocomplete. `format(value,row)` trả string; `render(value,row)` trả string hoặc Node (render string với textContent, không decode HTML; Node do app sở hữu). Dùng type `number`, `boolean`, `date`/`datetime` cho dữ liệu typed. Cột có immutable id trong edit hiện hữu; tạo mới yêu cầu id hợp lệ.
+`GridColumn<T>`: `field` bắt buộc; `title` mặc định field; `width` 160 px; `minWidth` 72 px (>=48); `maxWidth` 1200 px; `hidden`, `sortable`, `filterable`, `groupable`, `resizable`, `editable`, `required`, `wrap` flags; `pinned?: left|right|false` và `locked:true` alias ghim trái. `wrap:true` cho text xuống dòng nonvirtual, virtual giữ một dòng cố định. `type` là `string` (default), `number`, `boolean`, `date`, `datetime`. `items` danh sách `Choice{value:string|number,label:string,disabled?}` cho dropdown editor và suggestions. `suggestions(term,signal)` async autocomplete. `format(value,row)` trả string; `render(value,row)` trả string hoặc Node (render string với textContent, không decode HTML; Node do app sở hữu). Dùng type `number`, `boolean`, `date`/`datetime` cho dữ liệu typed. Cột có immutable id trong edit hiện hữu; tạo mới yêu cầu id hợp lệ.
 
-`GridEditOptions<T>`: `create(): T` (local mẫu mới, remote bắt buộc để hiện Add), `save(row, previous|null, signal, context):Promise<void>` (remote commit phía server), `remove(row, signal, context):Promise<void>` (remote delete), `context: MutationContext { requestId:string; kind: create|update|delete }`, `validate(row):Record<string,string>|null` trả lỗi theo field hoặc object rỗng. Local save/remove đi qua DataSource; remote app chịu trách nhiệm auth, validation, idempotency, cập nhật dữ liệu. Hủy trước submit không commit bản nháp. Đang commit chặn submit lần hai/đóng dialog bằng UI. Destroy abort signal; transport phải tôn trọng signal. Retry cùng payload trong dialog giữ cùng requestId, sửa draft sinh requestId mới. Server cần lưu idempotency receipt và optimistic version/previous check; client không thể bảo đảm không commit nếu server đã hoàn thành trước khi hủy.
+`GridEditOptions<T>`: `mode?: 'popup'|'inline'|'incell'` (popup default); `create(): T` (local mẫu mới, remote bắt buộc để hiện Add), `save(row, previous|null, signal, context):Promise<void>` (remote commit phía server), `remove(row, signal, context):Promise<void>` (remote delete), `context: MutationContext { requestId:string; kind: create|update|delete }`, `validate(row):Record<string,string>|null` trả lỗi theo field hoặc object rỗng. Local save/remove đi qua DataSource; remote app chịu trách nhiệm auth, validation, idempotency, cập nhật dữ liệu. Hủy trước submit không commit bản nháp. Đang commit chặn submit lần hai/đóng dialog bằng UI. Destroy abort signal; transport phải tôn trọng signal. Retry cùng payload trong dialog giữ cùng requestId, sửa draft sinh requestId mới. Server cần lưu idempotency receipt và optimistic version/previous check; client không thể bảo đảm không commit nếu server đã hoàn thành trước khi hủy.
 
 ### Methods
 
@@ -95,6 +96,13 @@ const grid = createGrid('#orders', {
 | `reorderColumn(field,index)` | đổi vị trí index 0-based; menu trái/phải |
 | `showColumn(field,visible=true)` | ẩn / hiện; giữ ít nhất một cột |
 | `getColumns()` | bản sao metadata cột |
+| `pinColumn(field, side?:left|right|false)` | ghim cột trái/phải/bỏ ghim; default left; bố trí theo dải pinned-left/free/pinned-right |
+| `getPinnedColumns()` | list `{field, requested, effective}`; effective false khi màn hình hẹp không còn vùng cuộn |
+| `resizeRow(id,height)` | nonvirtual + resizable.rows; return height px đã clamp, lưu stable typed ID; kéo cạnh dưới ô đầu hoặc ArrowUp/Down trên separator |
+| `getRowHeight(id)`, `resetRowHeight(id?)` | đọc height theo ID, xóa lựa chọn một dòng hoặc toàn grid |
+| `autoFitRow(id)`, `autoFitRows()` | đo rendered cell content, wrap text; autoFitRows tối đa 500 rendered rows |
+| `editRow(id)`, `editCell(id,field)` | ordinary loaded row/cell, row editor theo mode; editCell chỉ incell, không sửa id hiện hữu |
+| `cancelEdit()`, `getEditingState()` | cancel trước submit; trả `{active,mode,pending,fields}`; false nếu mutation pending |
 | `setColumnFilter(field, filter|null)` | field điều kiện UI, AND với filter ban đầu của source |
 | `clearFilters()` | xóa filter UI và filter nguồn ban đầu; dựng lại header |
 | `getSelection()` / `clearSelection()` | đọc/xóa id đã chọn, không trả toàn row |
@@ -107,7 +115,7 @@ const grid = createGrid('#orders', {
 | `setGroupExpanded(path,expanded,anchorIndex?)`, `getExpandedGroups()` | Grouped remote: path `{field,value}[]`; expand parent trước, collapse dọn descendant; giữ anchor index khi nạp |
 | `destroy()` | hủy subscription, owned source, popup, resize observer, listener và DOM; external source tự dispose |
 
-`toCsv(rows, columns, options?)` là helper đồng bộ không cần DOM. Trường không hiển thị không xuất. Export CSV tích hợp sẵn; xuất Excel/XLSX và PDF thật qua module tùy chọn [Reports](REPORTS.md), không tăng dung lượng core.
+`toCsv(rows, columns, options?)` là helper đồng bộ không cần DOM. Trường không hiển thị không xuất. Export CSV tích hợp; Excel/XLSX và PDF qua module [Reports](REPORTS.md).
 
 ### Group + virtual
 
@@ -124,6 +132,23 @@ const grid = createGrid('#orders',{dataSource:source, columns:['id','city','amou
 ```
 
 `GridVirtualOptions<T>` bao gồm `groupedRead?: GroupedRead<T>`, `maxExpandedGroups` default 256 (1–1024), `includeFooters` default true, `requestTimeout` default 15s (1–60s), `maxRows` default 500k logical (còn giới hạn CSS 16M px theo rowHeight). `GroupedReadRequest<T>` extends Query (offset/take theo logical slots) + `expandedGroups:GroupPath<T>[]`, `includeFooters`, `requestId`, `revision?`; response `GroupedReadResult<T>` gồm `offset,take,requestId,total,recordTotal,revision,aggregates,rows:GroupedEntry<T>[]`. `GroupPath` array `{field,value}` scalar JSON; Date thành ISO string; `GroupedEntry` union `kind:group|footer`, `path,count,aggregates` hoặc `kind:record`, `path,data`. Default toàn bộ group đóng. Validation fail closed nếu malformed/revision/aggregate/recordID/path/order thay đổi. Xem REMOTE cho hợp đồng chính xác. `GroupedWindowStore(source,provider,notify,options)` là primitive public; `request(start,end)`, `get(index)`, `setExpanded(path,value)`, `isExpanded`, `getExpanded`, `reset({keepExpansion?,keepRevision?})`, `dispose`, read-only total/recordTotal/revision/aggregates/cacheSize/cachedRows/inFlight/loading/loaded/error/expansionCount/pageSize/maxPages/maxExpandedGroups/includeFooters. `groupPathKey(path)` canonical key, `groupScalar(value)` kiểm scalar JSON. Chỉ Grid tự quản lý lifecycle khi sử dụng qua factory.
+
+### Excel-style sizing, pinned columns and inline/incell (0.3)
+
+```ts
+const grid = createGrid('#orders', {
+ dataSource: source,
+ columns: [{field:'id',width:85,pinned:'left'}, {field:'customer',wrap:true}, {field:'amount',type:'number',pinned:'right'}],
+ resizable:{columns:true,rows:true,minRowHeight:28,maxRowHeight:320,maxRowSizes:5000},
+ editable:{mode:'incell',create:()=>({id:Date.now(),customer:'',amount:0})},
+ filterMode:'both', virtual:false
+});
+grid.resizeRow(1,90);grid.autoFitRow(1);grid.pinColumn('customer','left');
+```
+
+Column pins use sticky offsets from measured actual widths, including filter row, header/body/footer. Configured columns remain in visual bands left, normal, right; on narrow widths insufficient pinned space, requested pins remain saved in instance but inner pins/right pins may suspend, leaving at least ~96px scroll area. `getPinnedColumns()` reports requested/effective. Row resizing applies only to ordinary nonvirtual data rows with stable unique ID, none for group headers/spacers/virtual. `minRowHeight` default 28, `maxRowHeight` default 320, saved row sizes default cap 5000 (clamped up to 10000); no persistence across instance teardown. Double-click row handle auto-fit; use `wrap:true` on long-text columns. Resizing keyboard separator provides ARIA value state; custom colors still require contrast checks. Manual row resizing with virtual mode and inline/incell modes in virtual are rejected explicitly, not silently inconsistent.
+
+Popup editing is previous mode. `inline`: Edit button opens row controls, Add creates a draft row. `incell`: double-click/focus+F2 or Enter on enabled cell edits one field; Add/Edit button still uses a draft row. Existing ID column immutable; `editable:false` columns read-only. Enter on plain input saves, Esc cancels, dropdown/date keyboard interactions keep their own commit/open behavior; Save/Cancel buttons always visible in action column. User can Tab to controls: not a full Excel cell navigation model. Failed validation retains draft, local changed-row fingerprint conflict fails safe, remote callbacks share `MutationContext` stable idempotency key on unchanged retry. During draft the query toolbar/head/pager controls temporarily disable; external DataSource query change cancels draft, pending mutation signal abort on dispose; editing fields disabled during commit. No draft exported; settle Save/Cancel before report. After inline/incell commit/cancel focus restored to original rendered row/cell when available. Date/dropdown editors use project native widgets, not stock HTML date/dropdown. Numeric input uses standard text/number editor in this isolated Grid implementation.
 
 ## DatePicker / DateTimePicker
 
@@ -146,7 +171,7 @@ const auto = createAutoComplete('#auto',{minLength:2,debounceMs:300,read:async(t
 const combo = createComboBox('#combo',{items:[{value:'hcm',label:'Hồ Chí Minh'}],value:'Hồ Chí Minh'});
 ```
 
-Chung: `items?: readonly Choice[]`, `read?(term,signal):Promise<Choice[]>`, `label`, `placeholder`, `minLength` mặc định 0, `debounceMs` mặc định 300, `disabled` false. API remote bỏ kết quả đã bị hủy; hiển thị loading/error/no data. Remote `value` chưa biết label hiển thị chính value cho đến khi item xuất hiện. Items render textContent. Multi có `maxSelected`; `value` và `onChange` là `ChoiceValue[]` (mảng string hoặc number). Dropdown `value` và `onChange` là `ChoiceValue|null`; không chấp nhận text tự do qua input. AutoComplete/ComboBox là text chọn label hoặc tự nhập, callback string; không trả id item như DropDownList. Không có tag custom, grouping option/virtual list trong alpha.
+Chung: `items?: readonly Choice[]`, `read?(term,signal):Promise<Choice[]>`, `label`, `placeholder`, `minLength` mặc định 0, `debounceMs` mặc định 300, `disabled` false. API remote bỏ kết quả đã bị hủy; hiển thị loading/error/no data. Remote `value` chưa biết label hiển thị chính value cho đến khi item xuất hiện. Items render textContent. Multi có `maxSelected`; `value` và `onChange` là `ChoiceValue[]` (mảng string hoặc number). Dropdown `value` và `onChange` là `ChoiceValue|null`; không chấp nhận text tự do qua input. AutoComplete/ComboBox là text chọn label hoặc tự nhập, callback string; không trả id item như DropDownList. Có virtual list giới hạn DOM cho items hoặc kết quả đã nạp; chưa có tag custom, grouping option/server paging choice.
 
 Handle `ChoiceWidget<V>`: `value():V`, `setValue(value,emit=false)`, `setItems(items)`, `open()`, `close()`, `enable(value=true)`, `destroy()`, `element`, `input`. ArrowUp/Down, Enter, Esc, Tab; Backspace xóa chip cuối nếu input rỗng. Search local case insensitive, remote debounced. Callback nhận giá trị sao chép array. `setValue` programmatic mặc định không emit.
 
@@ -156,4 +181,7 @@ Handle `ChoiceWidget<V>`: `value():V`, `setValue(value,emit=false)`, `setItems(i
 setTheme('#app', {preset:'shadcn', mode:'dark', density:'compact', tokens:{'--xv-accent':'#0f766e','--xv-radius':'10px'}});
 ```
 
-Preset `xom`/`default`, `shadcn`, `heroui`/`mantine`, `antd`/`ant`, `material`, `fluent`/`carbon`, `bootstrap`, `daisyui`/`daisy`. Aliases chia sẻ palette, không phải thiết kế riêng khác nhau. `mode: 'light'|'dark'`; `density: 'compact'|'normal'`; `tokens` CSS custom properties `--xv-*` (ví dụ `--xv-accent`, `--xv-on-accent`, `--xv-surface`, `--xv-alt`, `--xv-text`, `--xv-muted`, `--xv-border`, `--xv-radius`, `--xv-font`, `--xv-fs`). Theme inheritance theo DOM host. Lưu lựa chọn qua session/storage của ứng dụng nếu cần. UI token custom cần tự kiểm tra contrast. Không có runtime custom CSS từ HTML input trực tiếp.
+Preset `xom`/`default`, `shadcn`, `heroui`/`mantine`, `antd`/`ant`, `material`, `fluent`/`carbon`, `bootstrap`, `daisyui`/`daisy`. Aliases chia sẻ palette, không phải thiết kế riêng khác nhau. `mode: 'light'|'dark'|'system'`; `density: 'compact'|'normal'`; `tokens` CSS custom properties `--xv-*` (ví dụ `--xv-accent`, `--xv-on-accent`, `--xv-surface`, `--xv-alt`, `--xv-text`, `--xv-muted`, `--xv-border`, `--xv-radius`, `--xv-font`, `--xv-fs`). Theme inheritance theo DOM host. Lưu lựa chọn qua session/storage của ứng dụng nếu cần. UI token custom cần tự kiểm tra contrast. Không có runtime custom CSS từ HTML input trực tiếp.
+
+
+Xem [Bộ nhập liệu nâng cao](WIDGETS-ADVANCED.md) cho NumericTextBox, locale/lịch nâng cao, choice virtualization và getTheme/resetTheme.

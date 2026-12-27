@@ -28,6 +28,7 @@ jobs:
       - run: npm test
       - run: npm run test:types
       - run: npm run test:browser
+      - run: npm run test:widgets
       - run: npm run test:reports
       - run: npm run test:package
       - run: npm audit --omit=dev --audit-level=high

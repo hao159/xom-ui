@@ -13,12 +13,15 @@ export async function buildNativePreview(nativeBuild,out){
  for(const f of ['LICENSE','NOTICE'])await cp(join(source,f),join(dest,f));
  await writeFile(join(dest,'MANIFEST.sha256'),nativeBuild.manifest);
  await writeFile(join(dest,'SOURCE.md'),`# Xóm UI Vanilla ${nativeBuild.version} preview\nRuntime copied from built packages/vanilla/dist. Manifest hashes input runtime, declarations, original demo and guides; generated static adapter fixture-only. Browser mutations are ephemeral, no HTTP API/production DB. Optional report licenses accompany module.\n`);
- const nav='<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:9px 16px;background:#e5f5f0;color:#17594e;font:13px/1.5 system-ui"><a href="../api/native-alpha/index.html" style="color:inherit;font-weight:700">← API Vanilla 0.2 alpha</a><span>Static preview · 100.000 fixture records · browser only · thay đổi chỉ trong tab này</span></div>';
+ const nav='<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:9px 16px;background:#e5f5f0;color:#17594e;font:13px/1.5 system-ui"><a href="../api/native-alpha/index.html" style="color:inherit;font-weight:700">← API Vanilla 0.3 alpha</a><span>Static preview · 100.000 fixture records · browser only · thay đổi chỉ trong tab này</span></div>';
  for(const f of ['index.html','classic.html']){
   let html=await readFile(join(source,'demo',f),'utf8');
   html=html.replaceAll('href="/dist/','href="dist/').replaceAll('src="/dist/','src="dist/').replaceAll('src="/demo/app.js"','src="app.js"').replace('<body>','<body>'+nav);
   html=html.replace('Server mock chạy loopback, không gửi dữ liệu ra ngoài. CSV phía máy chủ chỉ xuất cửa sổ hiện tại.','Provider mock chạy trong bộ nhớ của tab; không gọi HTTP API, không lưu dữ liệu thật. Bản local npm run demo chạy HTTP loopback. CSV/XLSX/PDF từ Grid remote chỉ xuất trang/view đang có.');
   html=html.replaceAll('Server 100.000','Fixture 100.000').replaceAll('Server · nhóm cuộn ảo','Fixture · nhóm cuộn ảo');
+  if(f==='index.html'&&!html.includes('id="numeric"')){
+   html=html.replace('<p class="footnote">','<section class="panel" id="preview-advanced"><div class="caption"><h2>Native 0.3 · nhập liệu và layout nâng cao</h2><small>Fixture browser</small></div><div class="fields"><div><label>Số tiền (vi-VN)</label><div id="preview-numeric"></div></div><div><label>100.000 lựa chọn</label><div id="preview-choice"></div></div><div><label>Ngày khóa Chủ nhật</label><div id="preview-date"></div></div><div><label>Giờ bước 15 phút</label><div id="preview-datetime"></div></div></div><div class="nav"><button id="preview-system">Theo hệ thống</button><button id="preview-reset">Reset theme</button><button id="preview-pin">Pin khách hàng</button><button id="preview-unpin">Bỏ pin</button><button id="preview-row-size">Tăng cao hàng đầu</button><button id="preview-autofit">Auto-fit hàng đầu</button></div><p class="footnote" id="preview-feedback">Row resize chỉ áp dụng chế độ dữ liệu thường. Virtual list chỉ windowing những mục đã tải.</p></section><p class="footnote">');
+  }
   await writeFile(join(dest,f),html);
  }
  const server=await readFile(join(source,'demo','server.mjs'),'utf8');
@@ -53,7 +56,29 @@ export async function buildNativePreview(nativeBuild,out){
  async function mutation(row,previous,signal,ctx){return mutate(row,previous,signal,ctx,mutationFault)}
  `+app.slice(j);
  app=app.replaceAll('API HTTP thực','Fixture browser (không HTTP)').replaceAll("import('/dist/reports.js')","import('./dist/reports.js')");
+ // Additional previews are view-only integrations against the new public API.
+ // If built-in demo includes equivalent numeric control, leave it untouched.
+ if(!(await readFile(join(source,'demo','index.html'),'utf8')).includes('id="numeric"')){
+   app="import {createNumericTextBox, getTheme, resetTheme} from './dist/index.js';\n"+app;
+   app=app.replace("filterMode:'both',debounceMs:300","filterMode:'both',debounceMs:300,resizable:{columns:true,rows:true},");
+   app=app.replace(',resizable:{columns:true,rows:true},,',',resizable:{columns:true,rows:true},');
+   app+=`\nconst numberBox=createNumericTextBox('#preview-numeric',{value:12345.67,min:0,max:1000000,culture:'vi-VN',decimals:2,step:1000,label:'Số tiền'});
+   const manyChoices=Array.from({length:100000},(_,i)=>({value:i+1,label:'Mục '+(i+1)}));
+   const largeChoice=createDropDownList('#preview-choice',{items:manyChoices,virtual:{itemHeight:40,maxHeight:280,overscan:4},label:'100.000 lựa chọn'});
+   createDatePicker('#preview-date',{disableDates:d=>d.getDay()===0,label:'Không chọn Chủ nhật'});
+   createDateTimePicker('#preview-datetime',{timeInterval:15,label:'Giờ bước 15 phút'});
+   const message=text=>document.querySelector('#preview-feedback').textContent=text;
+   document.querySelector('#preview-system').onclick=()=>{setTheme(app,{mode:'system'});message('System: '+getTheme(app).resolvedMode)};
+   document.querySelector('#preview-reset').onclick=()=>{resetTheme(app);message('Đã reset theme host')};
+   document.querySelector('#preview-pin').onclick=()=>{grid.pinColumn('customer','left');message(JSON.stringify(grid.getPinnedColumns()))};
+   document.querySelector('#preview-unpin').onclick=()=>{grid.pinColumn('customer',false);message('Đã bỏ pin')};
+   const firstId=()=>grid.dataSource.id(grid.dataSource.snapshot.data[0]);
+   document.querySelector('#preview-row-size').onclick=()=>{try{const id=firstId();grid.resizeRow(id,68);message('Chiều cao '+grid.getRowHeight(id)+' px')}catch(e){message(e.message)}};
+   document.querySelector('#preview-autofit').onclick=()=>{try{grid.autoFitRow(firstId());message('Đã auto-fit hàng đầu')}catch(e){message(e.message)}};
+   window.demo.advanced={numberBox,largeChoice};
+   `;
+ }
  if(app.includes('fetch(')||app.includes("'/dist/"))throw Error('Unresolved network provider or root-relative runtime import');
  await writeFile(join(dest,'app.js'),app);await cp(join(source,'demo','fixture.mjs'),join(dest,'fixture.mjs'));
- console.log('Native phase2 static preview: frozen modules and optional reports; fixture-only providers, mutations, grouped rows and receipts in browser memory.');
+ console.log('Native '+nativeBuild.version+' static preview: frozen modules and optional reports; fixture-only providers, mutations, grouped rows and receipts in browser memory.');
 }
