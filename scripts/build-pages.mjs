@@ -60,11 +60,13 @@ await stat(join(root,'dist','xom-ui.min.js')); // require a verified library bui
 await rm(out,{force:true,recursive:true}); await mkdir(join(out,'docs'),{recursive:true});await mkdir(join(out,'demo'),{recursive:true});
 for(const file of ['site.css','site.js','home.js','logo.svg'])await cp(join(root,'site',file),join(out,file));
 await cp(join(root,'dist'),join(out,'dist'),{recursive:true});
+await cp(join(root,'docs','assets'),join(out,'docs','assets'),{recursive:true});
 await writeFile(join(out,'.nojekyll'),'');await writeFile(join(out,'index.html'),home);
 const docFiles=await readdir(join(root,'docs'));
 const docSet=new Set(docFiles.filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)));
 function links(fragment){
- return fragment.replace(/href="([^"]*)"/g,(m,h)=>{
+ // GitHub README images use repository-relative paths; the Pages guide is under docs/.
+ return fragment.replace(/src="docs\/assets\//g,'src="assets/').replace(/src="site\/logo\.svg"/g,'src="../logo.svg"').replace(/href="([^"]*)"/g,(m,h)=>{
   if(/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(h))return m;
   const [path,hash]=h.split('#'),suffix=hash?'#'+hash:'';
   if(path.endsWith('.md')){

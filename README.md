@@ -1,241 +1,159 @@
-# Xóm UI
+<div align="center">
+  <img src="site/logo.svg" width="76" height="76" alt="Xóm UI logo">
+  <h1>Xóm UI</h1>
+  <p><strong>Data-rich interfaces. Familiar jQuery APIs. Open source.</strong></p>
+  <p>Grid và bộ điều khiển giao diện cho ứng dụng quản trị, báo cáo và nghiệp vụ.</p>
+  <a href="https://github.com/hao159/xom-ui/releases/tag/v0.5.0"><img src="docs/assets/release.svg" alt="Release v0.5.0 preview"></a>
+  <a href="https://github.com/hao159/xom-ui/actions"><img src="docs/assets/tests.svg" alt="127 tests and 5 integration checks passed"></a>
+  <a href="LICENSE"><img src="docs/assets/license.svg" alt="Apache-2.0 license"></a>
+  <p>
+    <a href="https://hao159.github.io/xom-ui/"><strong>Live demos · Tài liệu</strong></a>
+    &nbsp;·&nbsp; <a href="https://github.com/hao159/xom-ui/releases/tag/v0.5.0">Download v0.5.0</a>
+    &nbsp;·&nbsp; <a href="docs/compatibility-matrix.md">API coverage</a>
+    &nbsp;·&nbsp; <a href="https://github.com/hao159/xom-ui/issues">Issues</a>
+  </p>
+</div>
 
-[Documentation & live demos](https://hao159.github.io/xom-ui/) · [GitHub source](https://github.com/hao159/xom-ui) · Apache-2.0
+[![Xóm UI: live data grid with column actions and typed filter menu](docs/assets/grid-preview.webp)](https://hao159.github.io/xom-ui/demo/index.html)
 
-A jQuery-first, npm-installable UI toolkit for business applications. Xóm UI contains an **independently implemented data grid** and integrates the six official, free [Kendo UI Core](https://github.com/telerik/kendo-ui-core) form controls: DatePicker, DateTimePicker, DropDownList, MultiSelect, AutoComplete and ComboBox. It uses the public Core DataSource for local and remote data.
+**Xóm UI** is a jQuery-first toolkit for business web applications, with an independently implemented Data Grid and official, Apache-licensed [Kendo UI Core](https://github.com/telerik/kendo-ui-core) widgets and DataSource. Use it with a plain HTML/PHP/ASP.NET page, or an npm bundler. No React runtime or JavaScript framework is required.
 
-Xóm UI is not Telerik's commercial Grid, not a commercial license substitute for other premium widgets, and not affiliated with Progress/Telerik. No commercial Grid implementation or activation mechanism is included. See [license and notices](NOTICE) and [compatibility matrix](docs/compatibility-matrix.md) for the supported subset and known gaps. **0.5.0 is a preview, not a claim of total API parity.**
+## Highlights
 
-## Install the local package
+| Data Grid | Forms & appearance |
+| --- | --- |
+| Local and remote CRUD, paging, filtering, sorting, grouping and aggregates | DatePicker, DateTimePicker, DropDownList, MultiSelect, AutoComplete, ComboBox |
+| Bounded virtual scrolling, including a 100,000-record demo and expandable server-backed groups | Strict manual date/time entry, typed cell editors, debounced filter input |
+| Column/row resizing, auto-fit, reorder, locking, keyboard controls | Eight independently designed themes, light/dark/system, custom tokens |
+| Excel (.xlsx), PDF and CSV export; Vietnamese date and number formatting | 52 original SVG icons, seven configurable illustrated empty states |
 
-The package is available from this repository and as a local npm tarball. **It has not been published to the npm registry.** For Git installs (requires Node.js 20+, npm and Git):
+## Download & install
 
-```sh
-npm install github:hao159/xom-ui
-```
+### Ready-to-use release
 
-For a reproducible local build, clone the repo, run `npm ci && npm pack`, and install the resulting tarball. The v0.5.0 release standardizes JavaScript names, CSS hooks and browser filenames under Xóm UI. See the [breaking-name migration guide](docs/release-0.5.0.md) when updating from v0.4.x.
+Get the [v0.5.0 GitHub Release](https://github.com/hao159/xom-ui/releases/tag/v0.5.0). Choose the browser bundle or the npm tarball; source archives are also available.
 
-```sh
+| Asset | Use it for |
+| --- | --- |
+| [`xom-ui-0.5.0-browser.zip`](https://github.com/hao159/xom-ui/releases/download/v0.5.0/xom-ui-0.5.0-browser.zip) | Classic HTML/JS with prebuilt CSS, JavaScript, licenses and an offline demo |
+| [`hao159-xom-ui-0.5.0.tgz`](https://github.com/hao159/xom-ui/releases/download/v0.5.0/hao159-xom-ui-0.5.0.tgz) | npm-compatible package, ESM, CommonJS and TypeScript |
+| [`SHA256SUMS`](https://github.com/hao159/xom-ui/releases/download/v0.5.0/SHA256SUMS) | Verify downloaded release assets |
+
+**Not published to npm registry.** Install the downloaded tarball with npm:
+
+```bash
 npm install ./hao159-xom-ui-0.5.0.tgz
 ```
 
-For direct classic JavaScript use (PHP, ASP.NET, plain HTML), copy the local build files into your application's static assets:
+Or install directly from the GitHub release tag (requires Git and Node.js 20+):
+
+```bash
+npm install github:hao159/xom-ui#v0.5.0
+```
+
+### Quickstart · HTML / jQuery
+
+Extract the browser ZIP and copy the complete `dist/` folder into your project. Open `demo/offline.html` to try the included example.
 
 ```html
-<link rel="stylesheet" href="/assets/xom-ui/xom-ui.css">
-<script src="/assets/xom-ui/jquery.min.js"></script>
-<script src="/assets/xom-ui/xom-ui.min.js"></script>
+<link rel="stylesheet" href="./dist/xom-ui.css">
+<script src="./dist/jquery.min.js"></script>
+<script src="./dist/xom-ui.min.js"></script>
+
 <div id="orders"></div>
-<input id="day">
 <script>
-  $("#orders").xomGrid({
-    dataSource: {
-      data: [
-        { id: 1, name: "Nguyễn An", total: 120000 },
-        { id: 2, name: "Trần Bình", total: 85000 }
-      ],
-      schema: { model: { id: "id", fields: {
-        id: { type: "number", editable: false },
-        name: { type: "string" },
-        total: { type: "number" }
-      } } },
-      pageSize: 20
-    },
+  XomUI.setCulture('vi-VN');
+  XomUI.setTheme({ preset: 'shadcn', mode: 'light' });
+
+  $('#orders').xomGrid({
+    dataSource: [
+      { id: 1, customer: 'Nguyễn An', total: 120000 },
+      { id: 2, customer: 'Trần Bình', total: 85000 }
+    ],
     columns: [
-      { field: "id", title: "Mã", width: 90 },
-      { field: "name", title: "Khách hàng" },
-      { field: "total", title: "Thành tiền", format: "{0:n0}" }
+      { field: 'id', title: 'Mã đơn' },
+      { field: 'customer', title: 'Khách hàng' },
+      { field: 'total', title: 'Thành tiền', format: '{0:n0}' }
     ],
     pageable: true,
     sortable: true,
-    filterable: true
+    filterable: { mode: 'row', rowDebounce: 300 }
   });
-
-  $("#day").kendoDatePicker({ format: "dd/MM/yyyy" });
 </script>
 ```
 
-The Grid instance is exposed on `.data("xomGrid")`. The compatibility alias `.kendoGrid()` is only registered if a Grid with that name does not already exist. Prefer the unambiguous `.xomGrid()` in new applications.
-
-## NPM / bundler
-
-Use the public exports documented by [Core integration](docs/core-integration.md). Example (Vite/Webpack):
+### Quickstart · npm / ESM
 
 ```js
-import { install } from "@hao159/xom-ui";
-import $ from "jquery";
-import "@hao159/xom-ui/style.css";
+import $ from 'jquery';
+import { install } from '@hao159/xom-ui';
+import '@hao159/xom-ui/style.css';
 
 await install($, { culture: 'vi-VN' });
-$("#day").kendoDatePicker({ format: "dd/MM/yyyy" });
+$('#orders').xomGrid({ dataSource: orders, columns: ['id', 'name'] });
 ```
 
-Load one instance of jQuery. Don't load a paid/duplicate Kendo bundle alongside the included Core; use the package's documented setup. All app data and API credentials stay in the caller's application.
+Load only one jQuery instance. See [npm integration, typed APIs and form widgets](docs/core-integration.md) for setup and examples. The Grid instance is available as `$('#orders').data('xomGrid')`.
 
-## Form widgets
+## Explore the components
 
-Bundled Core DatePicker and DateTimePicker accept manual keyboard entry and paste in the configured display format. Invalid dates/times or incomplete text are rejected with an accessible validation message; the last confirmed value is retained. See [date entry and validation](docs/core-integration.md).
+[![Xóm UI virtual Grid: 100,000 sample records, filter row and bounded caching](docs/assets/virtual-preview.webp)](https://hao159.github.io/xom-ui/demo/remote-virtual.html)
 
-```js
-$("#day").kendoDatePicker({
-  format: "dd/MM/yyyy",
-  min: new Date(2020, 0, 1),
-  max: new Date(2035, 11, 31)
-});
+| Demo | What to try |
+| --- | --- |
+| [Grid & forms](https://hao159.github.io/xom-ui/demo/index.html) | Add/edit records, column menus, typed filters, grouping & export |
+| [Virtual Grid: 100k](https://hao159.github.io/xom-ui/demo/remote-virtual.html) | Jump to any row, type a filter, inspect bounded cache |
+| [Grouped virtual Grid](https://hao159.github.io/xom-ui/demo/grouped-virtual.html) | Expand nested groups, scroll logical rows and verify totals |
+| [Excel-style resizing](https://hao159.github.io/xom-ui/demo/resize.html) | Drag column/row borders, double-click auto-fit |
+| [Autocomplete & suggestions](https://hao159.github.io/xom-ui/demo/autocomplete.html) | Searchable controls and server-filter suggestions |
+| [Theme Studio](https://hao159.github.io/xom-ui/demo/theme.html) | Eight profiles, light/dark/system, custom colors, radius and density |
+| [SVG icons](https://hao159.github.io/xom-ui/demo/icons.html) · [Empty states](https://hao159.github.io/xom-ui/demo/empty-state.html) | Original icon set, error/loading/no-data illustrations |
 
-$("#processedAt").kendoDateTimePicker({
-  format: "dd/MM/yyyy HH:mm",
-  timeFormat: "HH:mm",
-  interval: 15
-});
+The hosted demos use synthetic, in-browser fixtures; GitHub Pages does not host an application backend. Run the local demo server for real localhost HTTP requests.
 
-$("#branch").kendoDropDownList({
-  dataSource: [{ id: 1, name: "TP.HCM" }, { id: 2, name: "Hà Nội" }],
-  dataTextField: "name",
-  dataValueField: "id",
-  optionLabel: "Chọn chi nhánh",
-  filter: "contains"
-});
+## Documentation
 
-$("#tags").kendoMultiSelect({
-  dataSource: ["Mới", "Hoàn thành", "Đã hủy"],
-  placeholder: "Chọn trạng thái",
-  filter: "contains"
-});
-```
+| Topic | Guide |
+| --- | --- |
+| Get started / upgrade | [Core integration](docs/core-integration.md) · [v0.5.0 naming migration](docs/release-0.5.0.md) |
+| Grid | [Coverage](docs/grid-coverage.md) · [Compatibility matrix](docs/compatibility-matrix.md) · [Resizing](docs/grid-resizing.md) |
+| Server data | [Paging, grouping, aggregates](docs/server-record-grouping.md) · [Remote virtual rows](docs/remote-virtual-rows.md) · [Grouped virtual contract](docs/grouped-server-virtual.md) |
+| Controls | [Filter and lookup suggestions](docs/autocomplete.md) · [Export](docs/export.md) |
+| Themes | [Tokens & appearance](docs/theme.md) · [Presets](docs/theme-presets.md) · [Icons](docs/icons.md) · [Empty states](docs/empty-state.md) |
+| Engineering | [Security notes](docs/security-notes.md) · [Test results](docs/test-results.md) · [Roadmap](docs/roadmap-vi.md) |
 
-Those controls are implemented by the official Apache-licensed Core; check upstream documentation for options and events.
+**Upgrading from 0.4.x?** The new canonical API is `XomUI`, `xomGrid`, `xomEmptyState` and `xom-ui.*` files. Existing Kendo Core widget names remain unchanged. See the [0.5.0 migration table](docs/release-0.5.0.md).
 
-## Server-side data
+## Development
 
-```js
-$("#orders").xomGrid({
-  dataSource: {
-    transport: {
-      read: { url: "/api/orders", type: "POST", contentType: "application/json" },
-      parameterMap: options => JSON.stringify(options)
-    },
-    schema: { data: "data", total: "total", model: { id: "id" } },
-    serverPaging: true,
-    serverSorting: true,
-    serverFiltering: true,
-    pageSize: 25
-  },
-  columns: [{ field: "id", title: "Mã" }, { field: "name", title: "Tên" }],
-  pageable: { pageSizes: [10, 25, 50] },
-  filterable: true,
-  sortable: true
-});
-```
-
-Return `{ data: [...], total: 12345 }` from the backend after applying the descriptors. Always validate column names, allowed operators, IDs, auth and maximum page size on the server. Never concatenate raw filter values into SQL. Client validation is not an authorization boundary.
-
-## Server-row virtualization (new in 0.2.0)
-
-Enable explicit read-only range virtualization for large remote datasets using
-`scrollable: { virtual: { remote: true, rowHeight: 36, cachePages: 4, snapshotField: "revision" } }`.
-The Grid loads only the viewport's pages and a bounded cache, exposes
-`virtualState()` and `scrollToIndex(index)`, and rejects mismatched/partial
-ranges. This requires a compatible server response (stable IDs/order, exact
-`skip` / `take` echoes and `total`), server-side paging, sorting and filtering,
-and a bounded Grid height. Editing, details, grouping/aggregates and all-pages
-export remain separate workflows. It is not the commercial Grid's drop-in
-virtual-scrolling transport contract.
-
-See [0.2.0 release notes and migration example](docs/release-0.2.0.md) and the
-Grid-specific virtual-mode documentation for limits and integration behavior.
-
-## Play with the demo
-
-[Open the public documentation and interactive demos](https://hao159.github.io/xom-ui/). GitHub Pages is static-only: its remote-mode examples run a deterministic, in-browser fixture adapter, not a real HTTP backend. To exercise real local HTTP requests, run the demo server below.
-
-```sh
+```bash
+git clone https://github.com/hao159/xom-ui.git
+cd xom-ui
 npm ci
 npm run build
 npm run demo
 ```
 
-Open the local address printed by the server. For a no-server example, open `demo/offline.html` directly after extracting/building the distribution. The sample has 1,000 fictional order records, four form widgets and local/remote modes. The mock server has no credentials and binds only to loopback, with in-memory CRUD; it is not a production backend.
+Open the local URL printed by the server (default port 4173). For verification:
 
-For AutoComplete, ComboBox and filter lookups, see [filter suggestions](docs/autocomplete.md) and open /demo/autocomplete.html.
-
-For feature and migration details: [compatibility matrix](docs/compatibility-matrix.md), [Grid coverage](docs/grid-coverage.md), [Core integration](docs/core-integration.md), [Excel/PDF](docs/export.md), [roadmap](docs/roadmap-vi.md). Use the migration checklist, not the similarity of an API name, to decide whether your application's particular features can be moved.
-
-## Development and quality
-
-```sh
-npm ci
-npm run build
+```bash
 npm test
 npm run test:types
+npm run test:integration
+npm run test:package
 ```
 
-See the test results document for actual runs, environment, and known limits. No production application migration is certified by these test results.
+**v0.5.0 validation:** 127/127 tests and 5/5 HTTP integration checks passed, with Chromium browser and npm consumer smoke tests, TypeScript, and a clean runtime dependency audit at validation time. These are specific tested scenarios, not certification of every browser or production migration.
 
-## 0.3.0 — Reporting, theming and spreadsheet interactions
+## Scope & license
 
-- [Server record grouping and aggregate contract](docs/server-record-grouping.md): ordinary Grid, server filter/sort/page, nested groups and authoritative totals. Native commercial `groupPaging:true` is not supported by the ordinary Grid.
-- [Grouped virtual server contract](docs/grouped-server-virtual.md): optional read-only logical row adapter with bounded cache, expand/collapse, group and global aggregate validation. Requires a separate `groupedRead` endpoint or callback; not drop-in native Kendo groupPaging.
-- [Light / Dark / System and custom theme](docs/theme.md): `XomUI.setTheme('dark')`, or color/font/radius/density configuration. The host application opts in.
-- [Excel-style resizing](docs/grid-resizing.md): pointer/touch drag, keyboard, double-click autofit and row sizing in ordinary Grid. Virtual rows keep a fixed height.
-- [Filter autocomplete](docs/autocomplete.md): official Core AutoComplete/ComboBox and local/dedicated-server value suggestions; no all-record fetch for remote suggestions.
+Xóm UI is a **preview**, not a full replacement for every commercial Kendo API. The Data Grid is independently implemented; the form widgets and DataSource come from the official open-source Kendo UI Core. Xóm UI is not affiliated with Progress/Telerik and contains no commercial Grid code, premium bundles or license-bypass mechanism. The `kendoGrid` compatibility alias is only registered if that plugin is absent. Prefer `xomGrid` in new applications.
 
-Run `npm run demo` and open:
-- `http://127.0.0.1:4173/demo/index.html` (normal Grid)
-- `http://127.0.0.1:4173/demo/remote-virtual.html` (100,000 server records)
-- `http://127.0.0.1:4173/demo/grouped-virtual.html` (grouped logical window)
-- `http://127.0.0.1:4173/demo/theme.html`, `/demo/resize.html`, `/demo/autocomplete.html`
+Read-only remote virtual modes require their documented backend contracts; native commercial group paging, advanced clipboard and other compatibility gaps are listed in the [matrix](docs/compatibility-matrix.md). Validate page size, filters, sorting, authentication and authorization on the server; client checks are not security boundaries.
 
-See [0.3.0 release notes](docs/release-0.3.0.md). Production backend compatibility, physical phones, other browsers and commercial API parity remain unverified. Use an application-specific migration QA fixture before replacing production widgets.
+Licensed under [Apache-2.0](LICENSE), including commercial use and redistribution subject to the license terms. Preserve applicable copyright notices, [NOTICE](NOTICE) and third-party license terms. See the generated `dist/THIRD_PARTY_LICENSES.txt` for the bundled dependencies and `dist/licenses/`.
 
-## 0.4.0 — Presets, SVG icons and empty states
-
-- [Theme presets](docs/theme-presets.md): eight independently designed visual profiles (Xóm Classic, shadcn-inspired, HeroUI-inspired, Material, Ant, Fluent, Bootstrap, daisyUI-inspired). Light/dark/system, custom tokens. These are Xóm UI appearance presets, not imported React frameworks.
-- [SVG icons](docs/icons.md): 52 original SVG icons, public safe factory and optional scoped Core icon replacements; Grid controls retain keyboard and accessible names. Demo: `/demo/icons.html`.
-- [Empty states](docs/empty-state.md): illustrations and messages for distinct loading, no data, no results, permission/error and related states, configurable action/template. Demo: `/demo/empty-state.html`.
-
-```js
-XomUI.setTheme({preset:'shadcn', mode:'dark', tokens:{radius:10}});
-XomUI.getThemePresets();
-const icon = XomUI.createIcon('refresh', {size:20,label:'Làm mới'});
-```
-
-Open `/demo/theme.html` for the theme studio. See [0.4.0 release notes](docs/release-0.4.0.md). Prior releases remain unchanged.
-
-## GitHub Pages
-
-The site is built from the Markdown docs and bundled browser demos:
-
-```sh
-# Requires Pandoc, Node.js >=20, and npm.
-npm ci
-npm run build
-npm run build:pages
-npm run test:pages
-```
-
-Publish the generated `_site/` directory via GitHub Pages Actions (see
-`.github/workflows/pages.yml`). All static links support the repository base
-path. On Pages, a demo-only in-memory transport exercises the request/response
-contracts without sending network requests to an API; the localhost demo server
-continues to exercise actual HTTP. All demo data is fictional and edits are
-ephemeral. The static fixture adapter is not an application backend.
-
-## 0.4.1 — Compact column menus and typed filter widgets
-
-[Release notes](docs/release-0.4.1.md): a viewport-aware compact column menu with desktop submenus and mobile drill-down, scroll dismissal to avoid stale anchors, Core date/boolean/operator widgets with Vietnamese localization, and restrained composite focus indicators.
-
-This patch also includes strict format-aware manual date/time input, consistent typed Grid editors (inline/in-cell/popup), and tighter balanced spacing across all eight theme presets. See the release notes for API details.
-
-**Commercial use:** Apache-2.0 allows use in proprietary/commercial applications and redistribution, including paid distributions, provided applicable license and notice obligations are fulfilled. Preserve the original notices and third-party license terms. Xóm UI is not affiliated with Telerik and includes no commercial Kendo Grid code.
-
-## 0.5.0 — Unified Xóm UI branding
-
-A breaking naming cleanup: the browser runtime is `XomUI`, the primary plugin
-is `xomGrid`, and the bundled JS/CSS filenames and CSS hooks consistently use
-`xom` prefixes. Upstream Kendo Core method names and the existing package
-scope `@hao159/xom-ui` stay unchanged. See the [migration table and
-example](docs/release-0.5.0.md) before upgrading an existing v0.4.x app.
-
-Text/number filter-row inputs also filter as you type by default, with a 300 ms debounce, per-column configuration, and duplicate-request/IME guards. Remote virtual mode continues to request bounded filtered windows. See [live filters and suggestions](docs/autocomplete.md).
+<div align="center">
+  <strong>Built for practical web applications.</strong><br>
+  <a href="https://hao159.github.io/xom-ui/">Explore the docs</a> · <a href="https://github.com/hao159/xom-ui/issues">Report an issue</a>
+</div>
