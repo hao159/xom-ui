@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.20
+# Xóm UI Vanilla · API 0.3.0-alpha.21
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -186,7 +186,7 @@ setTheme('#app', {preset:'shadcn', mode:'dark', density:'compact', tokens:{'--xv
 Preset `xom`/`default`, `shadcn`, `heroui`/`mantine`, `antd`/`ant`, `material`, `fluent`/`carbon`, `bootstrap`, `daisyui`/`daisy`. Aliases chia sẻ palette, không phải thiết kế riêng khác nhau. `mode: 'light'|'dark'|'system'`; `density: 'compact'|'normal'`; `tokens` CSS custom properties `--xv-*` (ví dụ `--xv-accent`, `--xv-on-accent`, `--xv-surface`, `--xv-alt`, `--xv-text`, `--xv-muted`, `--xv-border`, `--xv-radius`, `--xv-font`, `--xv-fs`). Theme inheritance theo DOM host. Lưu lựa chọn qua session/storage của ứng dụng nếu cần. UI token custom cần tự kiểm tra contrast. Không có runtime custom CSS từ HTML input trực tiếp.
 
 
-Xem [Bộ nhập liệu nâng cao](WIDGETS-ADVANCED.md) cho NumericTextBox, locale/lịch nâng cao, choice virtualization và getTheme/resetTheme.
+Xem NUMERIC-OPTIONS.md (format/factor, bounds, precision, events) và [Bộ nhập liệu nâng cao](WIDGETS-ADVANCED.md) cho NumericTextBox, locale/lịch nâng cao, choice virtualization và getTheme/resetTheme.
 
 ## Alpha.3: mở rộng API theo nhu cầu Grid nghiệp vụ
 

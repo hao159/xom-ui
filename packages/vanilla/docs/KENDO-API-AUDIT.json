@@ -2,9 +2,9 @@
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 255,
-    "partial": 197,
-    "gap": 141,
+    "native": 272,
+    "partial": 199,
+    "gap": 122,
     "not-applicable": 23
   },
   "rows": [
@@ -5823,20 +5823,20 @@
       "kind": "fields",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/fields/options",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "getOptions()",
+      "why": "Copied configuration including cloned affixes; not mutable private object.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "autoAdjust",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/autoadjust",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "autoAdjust",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "culture",
@@ -5863,50 +5863,50 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/downarrowtext",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "downArrowText",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "factor",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/factor",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "factor",
+      "why": "Power-of-ten scaling from 1 to 10^12, exact safe-number guard.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "fillMode",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/fillmode",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "fillMode",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "format",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/format",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "format",
+      "why": "Intl n/f/c/p with digits 0–12; explicit currency. No arbitrary Kendo custom patterns.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "inputMode",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/inputmode",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "inputMode",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "label",
@@ -5953,10 +5953,10 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/prefixoptions",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "prefixOptions",
+      "why": "Original safe text/Node and separator, not full Kendo icon/button templates.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "restrictDecimals",
@@ -5964,8 +5964,8 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/restrictdecimals",
       "component": "numerictextbox",
       "status": "partial",
-      "native": "strict parser",
-      "why": "Reject phần thập phân không hợp lệ, không mô phỏng Kendo input restrictions.",
+      "native": "restrictDecimals",
+      "why": "Reject fraction length at commit including paste; does not suppress keyboard entry.",
       "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
@@ -5973,9 +5973,9 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/round",
       "component": "numerictextbox",
-      "status": "partial",
-      "native": "rounding half-away-from-zero",
-      "why": "Luôn normalize theo decimals.",
+      "status": "native",
+      "native": "round",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
       "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
@@ -5983,29 +5983,29 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/rounded",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "rounded",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "selectOnFocus",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/selectonfocus",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "selectOnFocus",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "size",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/size",
       "component": "numerictextbox",
-      "status": "partial",
-      "native": "theme density",
-      "why": "Compact/normal.",
+      "status": "native",
+      "native": "size",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
       "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
@@ -6013,10 +6013,10 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/spinners",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "spinners",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "step",
@@ -6033,20 +6033,20 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/suffixoptions",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "suffixOptions",
+      "why": "Original safe text/Node and separator, not full Kendo icon/button templates.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "upArrowText",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/uparrowtext",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "upArrowText",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "value",
@@ -6083,9 +6083,9 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/readonly",
       "component": "numerictextbox",
-      "status": "partial",
-      "native": "setReadonly",
-      "why": "Tên native.",
+      "status": "native",
+      "native": "readonly",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
       "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
@@ -6093,40 +6093,40 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/focus",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "focus",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "max",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/max",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "max",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "min",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/min",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "min",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "step",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/step",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "step",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "value",
@@ -6153,20 +6153,20 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/spin",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onSpin",
+      "why": "Actual changed user value on button/keyboard; typed direction and previous value.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     },
     {
       "name": "kendoKeydown",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/kendokeydown",
       "component": "numerictextbox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onKeyDown",
+      "why": "Native cancellable key before internal handlers, skips IME.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs"
     }
   ]
 }

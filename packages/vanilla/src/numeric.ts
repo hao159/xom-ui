@@ -1,10 +1,18 @@
 import {button,el,resolveHost,uid,type Host} from './dom.js';
+/** Original native affix; text is escaped, a supplied Node is cloned. */
+export interface NumericAdornment {text?:string;template?:string|Node|(()=>string|Node);separator?:boolean}
+export type NumericFormat = 'n'|'f'|'c'|'p'|`n${number}`|`f${number}`|`c${number}`|`p${number}`;
+export interface NumericSpinEvent {previous:number|null;value:number;direction:1|-1;source:'button'|'keyboard'}
 /** A finite numeric value; null represents an intentionally empty field. */
 export interface NumericTextBoxOptions {
  value?:number|null; min?:number; max?:number; step?:number; decimals?:number;
  culture?:string; useGrouping?:boolean; placeholder?:string; label?:string;
- disabled?:boolean; readonly?:boolean; allowEmpty?:boolean; spinner?:boolean;
- onChange?:(value:number|null)=>void;
+ disabled?:boolean; readonly?:boolean; allowEmpty?:boolean; spinner?:boolean;spinners?:boolean;
+ format?:NumericFormat;currency?:string;factor?:number;round?:boolean;restrictDecimals?:boolean;autoAdjust?:boolean;
+ inputMode?:'none'|'text'|'decimal'|'numeric'|'tel'|'search'|'email'|'url';
+ size?:'small'|'medium'|'large';rounded?:'none'|'small'|'medium'|'large'|'full';fillMode?:'solid'|'outline'|'flat';
+ upArrowText?:string;downArrowText?:string;selectOnFocus?:boolean;prefixOptions?:NumericAdornment;suffixOptions?:NumericAdornment;
+ onChange?:(value:number|null)=>void;onSpin?:(event:NumericSpinEvent)=>void;onKeyDown?:(event:KeyboardEvent)=>boolean|void;
 }
 const esc=(s:string)=>s.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&');
 // Canonical shortest decimal spelling, including a finite exponent expansion.
@@ -12,9 +20,15 @@ function expand(value:string){const [mantissa,rawExponent]=value.toLowerCase().s
  const raw=offset<=0?'0.'+'0'.repeat(-offset)+digits:offset>=digits.length?digits+'0'.repeat(offset-digits.length):digits.slice(0,offset)+'.'+digits.slice(offset);
  const [a,b='']=raw.split('.'),left=a.replace(/^0+(?=\d)/,'')||'0',right=b.replace(/0+$/,'');return (negative&&(left!=='0'||right)?'-':'')+left+(right?'.'+right:'')
 }
-function roundDecimal(value:number,places:number){const full=expand(String(value)),negative=full.startsWith('-'),[whole,fraction='']=full.replace(/^-/,'').split('.');const kept=fraction.padEnd(places,'0').slice(0,places);let units=BigInt(whole+kept);if(Number(fraction[places]??0)>=5)units++;const digits=units.toString().padStart(places+1,'0');return Number((negative?'-':'')+(places?digits.slice(0,-places)+'.'+digits.slice(-places):digits))}
+function units(value:number,places:number,round:boolean){const full=expand(String(value)),negative=full.startsWith('-'),[whole,fraction='']=full.replace(/^-/,'').split('.');let n=BigInt(whole+fraction.padEnd(places,'0').slice(0,places));if(round&&Number(fraction[places]??0)>=5)n++;return negative?-n:n}
+function unitsText(value:bigint,places:number){const digits=(value<0n?-value:value).toString().padStart(places+1,'0');return (value<0n?'-':'')+(places?digits.slice(0,-places)+'.'+digits.slice(-places):digits)}
+function exactNumber(raw:string){const n=Number(raw);if(!Number.isFinite(n)||Math.abs(n)>Number.MAX_SAFE_INTEGER||expand(raw)!==expand(String(n)))throw new RangeError('Numeric precision outside safe Number range');return Object.is(n,-0)?0:n}
+function boundUnits(value:number,places:number,lower:boolean){const n=units(value,places,false);const truncated=Number(unitsText(n,places));return lower&&truncated<value?n+1n:!lower&&truncated>value?n-1n:n}
+function decimalShift(value:number,shift:number){return exactNumber(expand(String(value)+'').replace(/$/,'e'+shift))}
+function validBound(value:unknown):value is number{return typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<=Number.MAX_SAFE_INTEGER}
+function adornment(opts:NumericAdornment,side:'prefix'|'suffix'){if(opts.text!==undefined&&typeof opts.text!=='string'||opts.separator!==undefined&&typeof opts.separator!=='boolean')throw TypeError('Invalid numeric adornment');const node=el('span','xv-number-adornment xv-number-'+side);if(opts.separator!==false)node.classList.add('xv-number-separator');const content=typeof opts.template==='function'?opts.template():opts.template??opts.text??'';if(typeof content==='string')node.textContent=content;else if(content instanceof Node)node.append(content.cloneNode(true));else throw TypeError('Invalid numeric adornment content');return node}
 /** Parse a localized, non-exponential decimal. Grouped input must have valid group lengths. */
-export function parseNumber(text:string,culture='vi-VN'):number|null{
+function parseLocalized(text:string,culture='vi-VN'):{value:number;fractionDigits:number}|null{
  const formatter=new Intl.NumberFormat(culture,{useGrouping:true,maximumFractionDigits:12});
  const parts=formatter.formatToParts(123456789.1), decimal=parts.find(x=>x.type==='decimal')?.value??'.', group=parts.find(x=>x.type==='group')?.value??',';
  const minus=formatter.formatToParts(-1).find(x=>x.type==='minusSign')?.value??'-';
@@ -31,40 +45,62 @@ export function parseNumber(text:string,culture='vi-VN'):number|null{
  }
  if(!/^\d+$/.test(whole))return null;
  const raw=sign+whole+(segments.length===2?'.'+segments[1]:'');const result=Number(raw);
- return Number.isFinite(result)&&Math.abs(result)<=Number.MAX_SAFE_INTEGER&&expand(raw)===expand(String(result))?result:null;
+ return Number.isFinite(result)&&Math.abs(result)<=Number.MAX_SAFE_INTEGER&&expand(raw)===expand(String(result))?{value:result,fractionDigits:segments[1]?.length??0}:null;
 }
+export function parseNumber(text:string,culture='vi-VN'):number|null{return parseLocalized(text,culture)?.value??null}
 export class NumericTextBox {
  readonly element:HTMLElement;readonly input:HTMLInputElement;
  private opts:NumericTextBoxOptions;private formatter:Intl.NumberFormat;private editFormatter:Intl.NumberFormat;
  private current:number|null=null;private status:HTMLSpanElement;private buttons:HTMLButtonElement[]=[];
- private events=new AbortController();private precision:number;private step:number;private disabled=false;private readOnly=false;
+ private events=new AbortController();private precision:number;private stepValue:number;private shift:number;private editPrecision:number;private disabled=false;private readOnly=false;private lastPaint='';private composing=false;private selectMouse=false;
  constructor(host:Host,options:NumericTextBoxOptions={}){
-  this.opts={...options};this.precision=options.decimals??2;this.step=options.step??1;
-  if(!Number.isInteger(this.precision)||this.precision<0||this.precision>12||!Number.isFinite(this.step)||this.step<=0||[options.min,options.max].some(v=>v!==undefined&&(!Number.isFinite(v)||Math.abs(v)>Number.MAX_SAFE_INTEGER))||options.min!==undefined&&options.max!==undefined&&options.min>options.max)throw new RangeError('Invalid numeric bounds, precision or step');
-  const culture=options.culture??'vi-VN';
-  this.formatter=new Intl.NumberFormat(culture,{useGrouping:options.useGrouping!==false,maximumFractionDigits:this.precision});
-  this.editFormatter=new Intl.NumberFormat(culture,{useGrouping:false,maximumFractionDigits:this.precision});
-  const root=resolveHost(host);this.element=el('div','xv-widget xv-numeric');const control=el('div','xv-control');
-  this.input=el('input','xv-input');this.input.type='text';this.input.inputMode=this.precision===0?'numeric':'decimal';this.input.autocomplete='off';this.input.required=options.allowEmpty===false;this.input.setAttribute('role','spinbutton');this.input.setAttribute('aria-label',options.label??'Số');if(options.min!==undefined)this.input.setAttribute('aria-valuemin',String(options.min));if(options.max!==undefined)this.input.setAttribute('aria-valuemax',String(options.max));this.input.placeholder=options.placeholder??'';
-  control.append(this.input);if(options.spinner!==false){const group=el('div','xv-number-stepper');const up=button('+',()=>this.adjust(1),'xv-btn');up.setAttribute('aria-label','Tăng giá trị');const down=button('−',()=>this.adjust(-1),'xv-btn');down.setAttribute('aria-label','Giảm giá trị');this.buttons=[up,down];group.append(up,down);control.append(group)}
+  this.opts={...options};for(const key of ['prefixOptions','suffixOptions'] as const){const a=options[key];if(a)this.opts[key]={...a,template:a.template instanceof Node?a.template.cloneNode(true):a.template}}this.precision=options.decimals??2;this.stepValue=options.step??1;this.shift=Math.log10(options.factor??1);
+  if(!Number.isInteger(this.precision)||this.precision<0||this.precision>12||!validBound(this.stepValue)||this.stepValue<=0||!Number.isInteger(this.shift)||this.shift<0||this.shift>12)throw new RangeError('Invalid numeric precision, step or factor');
+  this.editPrecision=Math.max(0,this.precision-this.shift);this.checkBounds(options.min,options.max);
+  if(units(this.stepValue,this.precision,this.opts.round!==false)===0n)throw new RangeError('Step smaller than precision');
+  for(const v of [options.spinner,options.spinners,options.round,options.restrictDecimals,options.autoAdjust,options.selectOnFocus])if(v!==undefined&&typeof v!=='boolean')throw TypeError('Invalid numeric option');
+  if(options.spinners!==undefined&&options.spinner!==undefined&&options.spinners!==options.spinner)throw Error('Conflicting spinner options');
+  if(options.inputMode&&!['none','text','decimal','numeric','tel','search','email','url'].includes(options.inputMode)||options.size&&!['small','medium','large'].includes(options.size)||options.rounded&&!['none','small','medium','large','full'].includes(options.rounded)||options.fillMode&&!['solid','outline','flat'].includes(options.fillMode))throw RangeError('Invalid numeric appearance');
+  const culture=options.culture??'vi-VN',format=options.format===undefined?null:/^([nfcp])(0|[1-9][0-9]?)?$/.exec(options.format);if(options.format!==undefined&&!format)throw RangeError('Invalid numeric format');
+  const digits=format?.[2]===undefined?this.precision:Number(format[2]);if(digits>12)throw RangeError('Invalid format precision');
+  const nf:Intl.NumberFormatOptions={useGrouping:options.useGrouping??format?.[1]!=='f',maximumFractionDigits:digits};if(format){nf.minimumFractionDigits=digits;if(format[1]==='c'){if(!options.currency||! /^[A-Z]{3}$/.test(options.currency))throw RangeError('Currency code required');nf.style='currency';nf.currency=options.currency}else if(format[1]==='p'){nf.style='percent'}}
+  this.formatter=new Intl.NumberFormat(culture,nf);this.editFormatter=new Intl.NumberFormat(culture,{useGrouping:false,maximumFractionDigits:this.editPrecision});
+  const root=resolveHost(host);this.element=el('div','xv-widget xv-numeric');const control=el('div','xv-control');if(options.size)this.element.dataset.xvSize=options.size;if(options.rounded)this.element.dataset.xvRounded=options.rounded;if(options.fillMode)this.element.dataset.xvFill=options.fillMode;
+  this.input=el('input','xv-input');this.input.type='text';this.input.inputMode=options.inputMode??(this.editPrecision===0?'numeric':'decimal');this.input.autocomplete='off';this.input.required=options.allowEmpty===false;this.input.setAttribute('role','spinbutton');this.input.setAttribute('aria-label',options.label??'Số');this.reflectBounds();this.input.placeholder=options.placeholder??'';
+  if(this.opts.prefixOptions)control.append(adornment(this.opts.prefixOptions,'prefix'));control.append(this.input);if(this.opts.suffixOptions)control.append(adornment(this.opts.suffixOptions,'suffix'));
+  if((options.spinners??options.spinner)!==false){const group=el('div','xv-number-stepper');const up=button('+',()=>this.adjust(1,'button'),'xv-btn');up.setAttribute('aria-label',options.upArrowText??'Tăng giá trị');const down=button('−',()=>this.adjust(-1,'button'),'xv-btn');down.setAttribute('aria-label',options.downArrowText??'Giảm giá trị');this.buttons=[up,down];for(const b of this.buttons)b.addEventListener('pointerdown',e=>e.preventDefault(),{signal:this.events.signal});group.append(up,down);control.append(group)}
   this.status=el('span','xv-validation');this.status.id=uid('xv-numeric-error');this.status.hidden=true;this.status.setAttribute('role','status');this.input.setAttribute('aria-describedby',this.status.id);this.element.append(control,this.status);
   this.setValue(options.value??null);root.append(this.element);const signal=this.events.signal;
-  this.input.addEventListener('focus',()=>{if(this.current!==null&&this.valid())this.input.value=this.editFormatter.format(this.current)},{signal});
-  this.input.addEventListener('blur',()=>this.commit(),{signal});
+  this.input.addEventListener('pointerdown',()=>{this.selectMouse=document.activeElement!==this.input&&!!options.selectOnFocus},{signal});
+  this.input.addEventListener('pointerup',e=>{if(this.selectMouse){e.preventDefault();this.selectMouse=false;this.input.select()}},{signal});
+  this.input.addEventListener('focus',()=>{if(this.valid()&&!this.readOnly&&!this.disabled)this.paint(true);if(options.selectOnFocus)this.input.select()},{signal});
+  this.input.addEventListener('compositionstart',()=>this.composing=true,{signal});this.input.addEventListener('compositionend',()=>this.composing=false,{signal});
+  this.input.addEventListener('blur',()=>{if(this.commit()||this.readOnly&&this.valid())this.paint(false);this.selectMouse=false},{signal});
   this.input.addEventListener('change',()=>this.commit(),{signal});
-  this.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();this.commit()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();this.adjust(e.key==='ArrowUp'?1:-1)}},{signal});
+  this.input.addEventListener('keydown',e=>{if(this.composing||e.isComposing||e.keyCode===229)return;if(this.opts.onKeyDown?.(e)===false||e.defaultPrevented){e.preventDefault();return}if(e.key==='Enter'){e.preventDefault();this.commit()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();this.adjust(e.key==='ArrowUp'?1:-1,'keyboard')}},{signal});
   this.enable(!options.disabled);this.setReadonly(!!options.readonly)
  }
- private normalize(v:number):number{if(!Number.isFinite(v)||Math.abs(v)>Number.MAX_SAFE_INTEGER)throw new RangeError('Numeric value outside allowed range');const n=roundDecimal(v,this.precision);if(Math.abs(n)>Number.MAX_SAFE_INTEGER||this.opts.min!==undefined&&n<this.opts.min||this.opts.max!==undefined&&n>this.opts.max)throw new RangeError('Numeric value outside allowed range');return Object.is(n,-0)?0:n}
+ private checkBounds(min?:number,max?:number){if(min!==undefined&&!validBound(min)||max!==undefined&&!validBound(max)||min!==undefined&&max!==undefined&&min>max)throw RangeError('Invalid numeric bounds');if(min!==undefined&&max!==undefined&&boundUnits(min,this.precision,true)>boundUnits(max,this.precision,false))throw RangeError('No representable number within bounds')}
+ private reflectBounds(){for(const [attr,v] of [['aria-valuemin',this.opts.min],['aria-valuemax',this.opts.max]] as const){if(v===undefined)this.input.removeAttribute(attr);else this.input.setAttribute(attr,String(v))}}
+ private normalize(v:number,clamp=false):number{if(!validBound(v))throw RangeError('Numeric value outside allowed range');let n=units(v,this.precision,this.opts.round!==false);const lo=this.opts.min!==undefined?boundUnits(this.opts.min,this.precision,true):undefined,hi=this.opts.max!==undefined?boundUnits(this.opts.max,this.precision,false):undefined;if(lo!==undefined&&n<lo){if(!clamp)throw RangeError('Numeric value outside allowed range');n=lo}if(hi!==undefined&&n>hi){if(!clamp)throw RangeError('Numeric value outside allowed range');n=hi}const value=exactNumber(unitsText(n,this.precision));if(this.shift)decimalShift(value,this.shift);return value}
  private error(message=''){this.status.textContent=message;this.status.hidden=!message;this.input.setCustomValidity(message);this.input.setAttribute('aria-invalid',String(!!message))}
- private commit(){if(this.disabled||this.readOnly)return;const raw=this.input.value.trim();if(!raw&&this.opts.allowEmpty!==false){this.setValue(null,true);return}const value=parseNumber(raw,this.opts.culture??'vi-VN');if(value===null){this.error('Nhập đúng định dạng số.');return}try{this.setValue(value,true)}catch{this.error('Số nằm ngoài giới hạn.');}}
- private adjust(direction:1|-1){if(this.disabled||this.readOnly)return;const baseline=this.current??Math.min(this.opts.max??Infinity,Math.max(this.opts.min??-Infinity,0));const v=Math.min(this.opts.max??Infinity,Math.max(this.opts.min??-Infinity,baseline+direction*this.step));try{this.setValue(v,true)}catch{this.error('Số nằm ngoài giới hạn.')}}
+ private paint(edit=document.activeElement===this.input){this.lastPaint=this.current===null?'':edit?this.editFormatter.format(decimalShift(this.current,this.shift)):this.formatter.format(this.current);this.input.value=this.lastPaint}
+ private pending():number|null{if(this.input.value===this.lastPaint){if(this.current===null&&this.opts.allowEmpty===false)throw Error('Số không được để trống.');return this.current}const raw=this.input.value.trim();if(!raw){if(this.opts.allowEmpty!==false)return null;throw Error('Số không được để trống.')}const p=parseLocalized(raw,this.opts.culture??'vi-VN');if(!p)throw Error('Nhập đúng định dạng số.');if(this.opts.restrictDecimals&&p.fractionDigits>this.editPrecision)throw Error('Quá số chữ số thập phân.');return this.normalize(decimalShift(p.value,-this.shift),this.opts.autoAdjust===true)}
+ private commit():boolean{if(this.disabled||this.readOnly||this.composing)return false;const before=this.current;let next:number|null;try{next=this.pending();this.setValue(next)}catch(e){this.error(e instanceof RangeError?'Số nằm ngoài giới hạn.':e instanceof Error?e.message:'Nhập đúng định dạng số.');return false}if(next!==before)this.opts.onChange?.(next);return true}
+ private adjust(direction:1|-1,source:NumericSpinEvent['source']){if(this.disabled||this.readOnly||this.composing)return;const before=this.current;let v:number;try{const baseline=(this.input.value===this.lastPaint&&this.current===null?null:this.pending())??this.normalize(0,true);let n=units(baseline,this.precision,false)+BigInt(direction)*units(this.stepValue,this.precision,this.opts.round!==false);const lo=this.opts.min!==undefined?boundUnits(this.opts.min,this.precision,true):undefined,hi=this.opts.max!==undefined?boundUnits(this.opts.max,this.precision,false):undefined;if(lo!==undefined&&n<lo)n=lo;if(hi!==undefined&&n>hi)n=hi;v=exactNumber(unitsText(n,this.precision));this.setValue(v)}catch(e){this.error(e instanceof RangeError?'Số nằm ngoài giới hạn.':e instanceof Error?e.message:'Nhập đúng định dạng số.');return}if(v!==before){this.opts.onChange?.(v);this.opts.onSpin?.({previous:before,value:v,direction,source})}}
  value(){return this.current}
- setValue(value:number|null,emit=false){const next=value===null?null:this.normalize(value),changed=next!==this.current;this.current=next;this.input.value=next===null?'':this.formatter.format(next);this.error();if(next===null)this.input.removeAttribute('aria-valuenow');else this.input.setAttribute('aria-valuenow',String(next));if(emit&&changed)this.opts.onChange?.(this.value())}
- valid(){return this.input.validity.valid&&(this.current!==null||this.opts.allowEmpty!==false)}
+ setValue(value:number|null,emit=false){const next=value===null?null:this.normalize(value),changed=next!==this.current;this.current=next;this.paint();this.error();if(next===null)this.input.removeAttribute('aria-valuenow');else this.input.setAttribute('aria-valuenow',String(next));if(emit&&changed)this.opts.onChange?.(this.value())}
+ valid(){if(!this.input.validity.valid||this.composing)return false;try{return this.pending()===this.current}catch{return false}}
+ private bounds(min?:number,max?:number){this.checkBounds(min,max);if(this.current!==null&&(min!==undefined&&this.current<min||max!==undefined&&this.current>max))throw RangeError('Current value outside new bounds');this.opts.min=min;this.opts.max=max;this.reflectBounds()}
+ min():number|undefined;min(value:number|null):void;min(value?:number|null){if(arguments.length===0)return this.opts.min;this.bounds(value??undefined,this.opts.max)}
+ max():number|undefined;max(value:number|null):void;max(value?:number|null){if(arguments.length===0)return this.opts.max;this.bounds(this.opts.min,value??undefined)}
+ step():number;step(value:number):void;step(value?:number){if(arguments.length===0)return this.stepValue;if(!validBound(value)||value<=0||units(value,this.precision,this.opts.round!==false)===0n)throw RangeError('Invalid numeric step');this.stepValue=value;this.opts.step=value}
+ getOptions():Readonly<NumericTextBoxOptions>{const copy={...this.opts};for(const key of ['prefixOptions','suffixOptions'] as const){const a=copy[key];if(a)copy[key]={...a,template:a.template instanceof Node?a.template.cloneNode(true):a.template}}return copy}
+ focus(){this.input.focus()}
  private applyState(){this.input.disabled=this.disabled;this.input.readOnly=this.readOnly;for(const button of this.buttons)button.disabled=this.disabled||this.readOnly}
- enable(value=true){this.disabled=!value;this.applyState()}
- setReadonly(value=true){this.readOnly=value;this.applyState()}
+ enable(value=true){if(!value&&this.valid())this.paint(false);this.disabled=!value;this.applyState()}
+ setReadonly(value=true){if(value&&this.valid())this.paint(false);this.readOnly=value;this.applyState()}
+ readonly(value=true){this.setReadonly(value)}
  destroy(){this.events.abort();this.element.remove()}
 }
 export function createNumericTextBox(host:Host,options:NumericTextBoxOptions={}){return new NumericTextBox(host,options)}

@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const inv=JSON.parse(await readFile(root+'docs/KENDO-API-INVENTORY.json','utf8'));
-const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs',numeric:'tests/widgets3.test.mjs'};
+const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs',numeric:'tests/widgets3.test.mjs, tests/numeric-options.test.mjs'};
 const C=(native,why='Đã có hành vi native; không cam kết kiểu tham số jQuery.')=>({status:'native',native,why});
 const P=(native,why)=>({status:'partial',native,why});
 const N=(why)=>({status:'not-applicable',native:'',why});
@@ -95,11 +95,12 @@ for(const n of ['dropdownlist','multiselect','autocomplete','combobox']){
  for(const name of ['options','list','ul','tagList','span','filterInput'])map(n,'fields',{[name]:N('DOM native, không expose jQuery internals.')});
  map(n,'fields',{input:C('input'),dataSource:C('getDataSource','Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined.')});
 }
-put('numerictextbox','configuration',C,'culture decimals label max min placeholder step value');
-map('numerictextbox','configuration',{restrictDecimals:P('strict parser','Reject phần thập phân không hợp lệ, không mô phỏng Kendo input restrictions.'),round:P('rounding half-away-from-zero','Luôn normalize theo decimals.'),size:P('theme density','Compact/normal.')});
-put('numerictextbox','methods',C,'destroy enable');
-map('numerictextbox','methods',{readonly:P('setReadonly','Tên native.'),value:P('value()/setValue()','Getter/setter riêng.')});
-map('numerictextbox','events',{change:P('onChange','Native number|null.')});
+put('numerictextbox','configuration',C,'culture decimals label max min placeholder step value autoAdjust downArrowText upArrowText fillMode inputMode round rounded selectOnFocus size spinners');
+map('numerictextbox','configuration',{restrictDecimals:P('restrictDecimals','Reject fraction length at commit including paste; does not suppress keyboard entry.'),format:P('format','Intl n/f/c/p with digits 0–12; explicit currency. No arbitrary Kendo custom patterns.'),factor:P('factor','Power-of-ten scaling from 1 to 10^12, exact safe-number guard.'),prefixOptions:P('prefixOptions','Original safe text/Node and separator, not full Kendo icon/button templates.'),suffixOptions:P('suffixOptions','Original safe text/Node and separator, not full Kendo icon/button templates.')});
+put('numerictextbox','methods',C,'destroy enable readonly focus max min step');
+map('numerictextbox','methods',{value:P('value()/setValue()','Getter/setter riêng.')});
+map('numerictextbox','fields',{options:P('getOptions()','Copied configuration including cloned affixes; not mutable private object.')});
+map('numerictextbox','events',{change:P('onChange','Native number|null.'),spin:C('onSpin','Actual changed user value on button/keyboard; typed direction and previous value.'),kendoKeydown:C('onKeyDown','Native cancellable key before internal handlers, skips IME.')});
 const labels={native:'Có (native)',partial:'Một phần / chuyển đổi',gap:'Chưa có', 'not-applicable':'Không áp dụng'};
 const rows=[];for(const [component,{source,members}] of Object.entries(inv.components)){
  const ids=new Set();for(const m of members){const key=component+'.'+m.kind+'.'+m.name;if(ids.has(key))throw Error('Duplicate API '+key);ids.add(key);
@@ -107,7 +108,7 @@ const rows=[];for(const [component,{source,members}] of Object.entries(inv.compo
 }
 const counts=Object.fromEntries(Object.keys(labels).map(k=>[k,rows.filter(x=>x.status===k).length]));
 const esc=v=>String(v).replaceAll('|','\\|').replaceAll('\n',' ');
-let md='# Ma trận API Kendo → Xóm UI Vanilla (Alpha.20)\n\nĐối chiếu **'+rows.length+' mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày '+inv.retrieved+'. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.\n\n';
+let md='# Ma trận API Kendo → Xóm UI Vanilla (Alpha.21)\n\nĐối chiếu **'+rows.length+' mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày '+inv.retrieved+'. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.\n\n';
 md+='Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.\n\n';
 md+='| Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |\n|---|---:|---:|---:|---:|---:|\n';
 for(const c of Object.keys(inv.components)){const rr=rows.filter(r=>r.component===c);md+='| '+c+' | '+Object.keys(labels).map(k=>rr.filter(x=>x.status===k).length).join(' | ')+' | '+rr.length+' |\n'}

@@ -53,3 +53,5 @@ resetTheme('#app'); // bỏ riêng theme Xóm UI, giữ style không liên quan
 ```
 
 system theo prefers-color-scheme và cập nhật khi hệ điều hành đổi sáng/tối. Gọi resetTheme trước khi tháo host hoặc khi không muốn áp dụng theme tùy chỉnh nữa.
+
+Alpha.21: xem NUMERIC-OPTIONS.md về format/factor, round, restrictDecimals, autoAdjust, dynamic bounds, affixes, appearance và events.

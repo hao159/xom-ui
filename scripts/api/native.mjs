@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.20'){
+export function nativeCatalog(files,version='0.3.0-alpha.21'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -504,7 +504,7 @@ value¦Giá trị số hữu hạn ban đầu hoặc null.¦null¦value:200000
 min¦Giới hạn số dưới (finite, trong ±MAX_SAFE_INTEGER).¦Không ràng buộc dưới¦min:0
 max¦Giới hạn số trên (finite, trong ±MAX_SAFE_INTEGER).¦Không ràng buộc trên¦max:1000000
 step¦Mỗi lần tăng giảm spinner/phím mũi tên, số dương hữu hạn.¦1¦step:1000
-decimals¦Số chữ số thập phân 0–12; làm tròn trước khi kiểm tra cận.¦2¦decimals:2
+decimals¦Số chữ số thập phân 0–12; round/truncate trước khi kiểm tra cận.¦2¦decimals:2
 culture¦Locale Intl.NumberFormat dùng format và parse ký tự.¦vi-VN¦culture:'vi-VN'
 useGrouping¦Hiển thị phân cách hàng nghìn theo locale khi input không focus.¦true¦useGrouping:false
 placeholder¦Gợi ý lúc trống.¦Chuỗi rỗng¦placeholder:'Số tiền'
@@ -602,10 +602,10 @@ add('ChoiceWidget',`
 setValue¦Đặt giá trị đúng kiểu của control; kiểm tra type, số hữu hạn và giới hạn/duplicate trong MultiSelect. emit=false mặc định.¦emit=false¦widget.setValue(1,true);¦MultiSelect dùng mảng ID duy nhất không vượt maxSelected. DropDownList dùng ID string/finite number hoặc null; text controls dùng string.
 `);
 add('NumericTextBoxOptions',`
-decimals¦Số chữ số thập phân 0–12; làm tròn decimal half-away-from-zero trước kiểm tra cận.¦2¦decimals:2¦Kiểu number không bảo đảm độ chính xác tài chính tuyệt đối; dùng decimal/integer minor unit cho quyết toán nếu cần.
+decimals¦Số chữ số thập phân 0–12; round half-away-from-zero mặc định hoặc truncate nếu round:false, trước kiểm tra cận.¦2¦decimals:2¦Kiểu number không bảo đảm độ chính xác tài chính tuyệt đối; dùng decimal/integer minor unit cho quyết toán nếu cần.
 `);
 add('NumericTextBox',`
-setValue¦Đặt số/null, làm tròn half-away-from-zero theo decimals rồi kiểm tra cận; sai phạm vi throw. emit=false mặc định.¦emit=false¦widget.setValue(12345.67,true);
+setValue¦Đặt số/null, chuẩn hóa theo round/decimals rồi kiểm tra cận; sai phạm vi throw. emit=false mặc định.¦emit=false¦widget.setValue(12345.67,true);
 `);
 add('Functions',`
 parseNumber¦Parse strict decimal theo locale, kiểm tra grouping, không số mũ, trả null nếu sai, vượt MAX_SAFE_INTEGER hoặc mất chữ số khi chuyển Number.¦culture:'vi-VN'¦console.log(parseNumber('1.234,56','vi-VN')); // 1234.56¦Không nhận literal quá chính xác mà JavaScript Number làm mất chữ số. Không phải decimal kế toán.
@@ -1188,3 +1188,46 @@ timeFormat¦Input and popup time pattern, HH:mm/hh:mm tt/h:mm tt. Default preser
 startTime¦Inclusive lower daily local minute, ignores date portion; no overnight range.¦00:00¦startTime:new Date(2001,0,1,8,30)
 endTime¦Inclusive upper daily local minute, ignores date portion; absolute min/max still apply.¦23:59¦endTime:new Date(2001,0,1,17)
 `);
+
+// Alpha.21 native NumericTextBox formats and state.
+specs.find(c=>c.id==='numerictextbox').types.push('NumericFormat','NumericAdornment','NumericSpinEvent');
+Object.assign(typeDesc,{
+ NumericFormat:'n (number), f (no group), c (currency), p (percent); optional digits 0–12.',
+ NumericAdornment:'Original text or cloned Node template; optional separator.',
+ NumericSpinEvent:'Actual changed user value, previous, direction and interaction source.'
+});
+add('NumericTextBoxOptions',`
+format¦Format unfocused display, separate from edit value. n/f/c/p + digits 0–12.¦locale number¦format:'n2'
+currency¦ISO currency code required for c format.¦¦currency:'VND'
+factor¦Power of ten 1–10^12 for edit scale, bounds/step in stored units.¦1¦factor:100
+round¦Half-away-from-zero or truncate toward zero.¦true¦round:false
+restrictDecimals¦Reject typed/pasted fraction length beyond edit precision at commit.¦false¦restrictDecimals:true
+autoAdjust¦Explicit opt-in clamp valid parsed values to representable bounds on user commit.¦false¦autoAdjust:true
+inputMode¦Native inputmode attribute.¦numeric/decimal by edit precision¦inputMode:'decimal'
+size¦small/medium/large.¦theme default¦size:'large'
+rounded¦none/small/medium/large/full.¦theme default¦rounded:'full'
+fillMode¦solid/outline/flat.¦solid¦fillMode:'outline'
+spinners¦Display spinner buttons; spinner previous alias.¦true¦spinners:false
+upArrowText¦Accessible up button name.¦Tăng giá trị¦upArrowText:'Increase'
+downArrowText¦Accessible down button name.¦Giảm giá trị¦downArrowText:'Decrease'
+selectOnFocus¦Select entire editable value at first focus.¦false¦selectOnFocus:true
+prefixOptions¦Original text/Node adornment before input.¦¦prefixOptions:{text:'USD'}
+suffixOptions¦Original text/Node adornment after input.¦¦suffixOptions:{text:'kg',separator:false}
+onSpin¦Actual user spin change; no synthetic programmatic event.¦¦onSpin:e=>console.log(e.value,e.direction)
+onKeyDown¦Native input key veto before internal handling, skips IME.¦¦onKeyDown:e=>{if(e.key==='ArrowUp')return false}
+`);
+add('NumericTextBox',`
+min¦Getter or atomic setter number/null. Reject current out-of-range.¦¦widget.min(0);
+max¦Getter or atomic setter number/null. Reject current out-of-range.¦¦widget.max(100);
+step¦Getter or setter of positive finite step, rejects step rounding to zero.¦¦widget.step(0.25);
+focus¦Focus actual input.¦¦widget.focus();
+readonly¦Alias setReadonly.¦true¦widget.readonly(true);
+getOptions¦Copy configuration, clones affix payload; not a mutable internal options object.¦¦console.log(widget.getOptions());
+`);
+add('NumericAdornment',`text¦Plain text, never HTML.
+template¦Plain text, cloned Node or callback returning either.
+separator¦Show border separator.¦true`);
+add('NumericSpinEvent',`previous¦Previously committed value or null.
+value¦New committed value.
+direction¦1 or -1.
+source¦button or keyboard.`);

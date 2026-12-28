@@ -1,4 +1,4 @@
-# Ma trận API Kendo → Xóm UI Vanilla (Alpha.20)
+# Ma trận API Kendo → Xóm UI Vanilla (Alpha.21)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
@@ -14,8 +14,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | multiselect | 31 | 23 | 16 | 4 | 74 |
 | autocomplete | 21 | 20 | 17 | 3 | 61 |
 | combobox | 31 | 22 | 19 | 3 | 75 |
-| numerictextbox | 10 | 6 | 19 | 0 | 35 |
-| **Tổng** | 255 | 197 | 141 | 23 | 616 |
+| numerictextbox | 27 | 8 | 0 | 0 | 35 |
+| **Tổng** | 272 | 199 | 122 | 23 | 616 |
 
 ## grid
 
@@ -660,41 +660,41 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |
 |---|---|---|---|
-| fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/fields/options) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/autoadjust) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/fields/options) | Một phần / chuyển đổi | getOptions() · Copied configuration including cloned affixes; not mutable private object. |
+| configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/autoadjust) | Có (native) | autoAdjust · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [culture](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/culture) | Có (native) | culture · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [decimals](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/decimals) | Có (native) | decimals · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [downArrowText](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/downarrowtext) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [factor](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/factor) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/fillmode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [format](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/format) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/inputmode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [downArrowText](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/downarrowtext) | Có (native) | downArrowText · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [factor](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/factor) | Một phần / chuyển đổi | factor · Power-of-ten scaling from 1 to 10^12, exact safe-number guard. |
+| configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/fillmode) | Có (native) | fillMode · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [format](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/format) | Một phần / chuyển đổi | format · Intl n/f/c/p with digits 0–12; explicit currency. No arbitrary Kendo custom patterns. |
+| configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/inputmode) | Có (native) | inputMode · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [label](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/label) | Có (native) | label · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [max](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/max) | Có (native) | max · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [min](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/min) | Có (native) | min · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [placeholder](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/placeholder) | Có (native) | placeholder · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [prefixOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/prefixoptions) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [restrictDecimals](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/restrictdecimals) | Một phần / chuyển đổi | strict parser · Reject phần thập phân không hợp lệ, không mô phỏng Kendo input restrictions. |
-| configuration | [round](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/round) | Một phần / chuyển đổi | rounding half-away-from-zero · Luôn normalize theo decimals. |
-| configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/rounded) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [selectOnFocus](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/selectonfocus) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/size) | Một phần / chuyển đổi | theme density · Compact/normal. |
-| configuration | [spinners](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/spinners) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [prefixOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/prefixoptions) | Một phần / chuyển đổi | prefixOptions · Original safe text/Node and separator, not full Kendo icon/button templates. |
+| configuration | [restrictDecimals](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/restrictdecimals) | Một phần / chuyển đổi | restrictDecimals · Reject fraction length at commit including paste; does not suppress keyboard entry. |
+| configuration | [round](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/round) | Có (native) | round · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/rounded) | Có (native) | rounded · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [selectOnFocus](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/selectonfocus) | Có (native) | selectOnFocus · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/size) | Có (native) | size · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [spinners](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/spinners) | Có (native) | spinners · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [step](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/step) | Có (native) | step · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [suffixOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/suffixoptions) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [upArrowText](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/uparrowtext) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [suffixOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/suffixoptions) | Một phần / chuyển đổi | suffixOptions · Original safe text/Node and separator, not full Kendo icon/button templates. |
+| configuration | [upArrowText](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/uparrowtext) | Có (native) | upArrowText · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/value) | Có (native) | value · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [enable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/enable) | Có (native) | enable · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| methods | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/readonly) | Một phần / chuyển đổi | setReadonly · Tên native. |
-| methods | [focus](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/focus) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [max](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/max) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [min](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/min) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [step](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/step) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| methods | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| methods | [focus](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/focus) | Có (native) | focus · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| methods | [max](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/max) | Có (native) | max · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| methods | [min](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/min) | Có (native) | min · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| methods | [step](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/step) | Có (native) | step · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/value) | Một phần / chuyển đổi | value()/setValue() · Getter/setter riêng. |
 | events | [change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/change) | Một phần / chuyển đổi | onChange · Native number\|null. |
-| events | [spin](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/spin) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/kendokeydown) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [spin](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/spin) | Có (native) | onSpin · Actual changed user value on button/keyboard; typed direction and previous value. |
+| events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/kendokeydown) | Có (native) | onKeyDown · Native cancellable key before internal handlers, skips IME. |
 
 ## Các đợt triển khai tiếp theo
 
