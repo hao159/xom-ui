@@ -12,6 +12,7 @@ const N=(why)=>({status:'not-applicable',native:'',why});
 const rules={};
 function put(component,kind,status,list,why){for(const name of list.split(/\s+/).filter(Boolean))rules[[component,kind,name].join('.')]=status(name,why)}
 function map(component,kind,entries){for(const [key,value] of Object.entries(entries))rules[[component,kind,key].join('.')]=value}
+map('datasource','configuration',{accentFoldingFiltering:C('accentFoldingFiltering','Locale-aware local string filtering; exact typed distinct identity, UI/search/virtual/export/choices consistent; server own policy.')});
 map('grid','configuration',{contextMenu:P('contextMenu / openContextMenu / closeContextMenu','Actual head/body pointer/keyboard/explicit mobile, configurable commands and lifecycle veto, safe custom text; no group chip/submenus or all predefined commands.')});
 map('grid','methods',{highlight:C('highlight(elements?)','Native rendered row/cell elements, independent annotation, stable identity across page/window; getter returns rendered elements.'),clearHighlight:C('clearHighlight()','Clears all annotations without changing selection.')});
 map('grid','configuration',{statusBarTemplate:C('statusBarTemplate / cellAggregates','Actual typed selection aggregate status bar, native text/Node callback, nonvirtual loaded records only.')});

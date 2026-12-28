@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.36
+# Feature matrix — 0.3.0-alpha.37
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -114,3 +114,4 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.34: actual CSV save/export lifecycle callback + optional XLSX/PDF native report callbacks, detached payload, veto, real binary/download checks. Excel/PDF proprietary workbook/drawing progress contracts remain partial.
 - Alpha.35: independent highlight/clearHighlight with native DOM, stable typed row/cell identity and virtual far-index preservation; typed selection metrics/statusBarTemplate, current verified page only, incomplete warning and no fetch-all.
 - Alpha.36: opt-in native Grid context menu head/body with actual pointer/keyboard/mobile explicit trigger, configured built-ins/custom actions and lifecycle veto, viewport positioning and stale-context cleanup. Group menus/submenus/default command catalogue remain partial.
+- Alpha.37: locale-aware native local text search with canonical accents and case, strict typed distinct identities, current totals/virtual/export/choices consistency; remote config rejects explicitly. Grid header context menu survives unrelated body repaint after dialog close.

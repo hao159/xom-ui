@@ -1,15 +1,15 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.36)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.37)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 78 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 79 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
 | grid | 70 | 58 | 13 | 6 | 147 |
-| datasource | 29 | 22 | 9 | 0 | 60 |
+| datasource | 30 | 22 | 8 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
 | dropdownlist | 34 | 31 | 0 | 5 | 70 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 323 | 248 | 22 | 23 | 616 |
+| **Tổng** | 324 | 248 | 21 | 23 | 616 |
 
 ## grid
 
@@ -180,7 +180,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn | Bằng chứng |
 |---|---|---|---|---|
 | class-methods | [create](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/class-methods/create) | Có (native) | DataSource.create · Array/options/existing native DataSource factory. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [accentFoldingFiltering](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/accentfoldingfiltering) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [accentFoldingFiltering](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/accentfoldingfiltering) | Có (native) | accentFoldingFiltering · Locale-aware local string filtering; exact typed distinct identity, UI/search/virtual/export/choices consistent; server own policy. | tests/accent-filter.test.mjs :: actual Grid search, distinct, local virtual, CSV and choice adapter locale consistency desktop and mobile · Real Grid Vietnamese no-diacritic search, totals 200, distinct and CSV exact names, local virtual and choice adapter, mobile Turkish dotless I; unit locale/differential and 100k tests separately. · Local locale option only; remote explicitly rejected, server implements own collation. Substring same base-letter/mark units, no ligature expansion. Exact typed identity criteria never folded. |
 | configuration | [aggregate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/aggregate) | Có (native) | aggregate · Đã có hành vi native; không cam kết kiểu tham số jQuery. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · Initial 6 Pending rows sum 2100000 even page holds five; after Approved 3400000. · Actual fixture backend, no database integration. |
 | configuration | [autoSync](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/autosync) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [batch](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/batch) | Một phần / chuyển đổi | batch:true + commitBatch · Local staged hoặc remote paged atomic contract; virtual / legacy Model chưa tương đương. | Chỉ suite component, chưa có assertion riêng |

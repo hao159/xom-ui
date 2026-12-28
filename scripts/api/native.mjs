@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.36'){
+export function nativeCatalog(files,version='0.3.0-alpha.37'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1410,3 +1410,9 @@ close¦Synchronous user-close veto, forced stale cleanup cannot veto.¦¦close:e
 select¦Synchronous command veto before close and action.¦¦select:e=>{if(e.name==='destroy')e.preventDefault()}
 activate¦Notification after native menu is mounted and positioned.
 deactivate¦Notification after menu is removed.`);
+
+// Alpha.37 locale-aware local filtering.
+add('DataSourceOptions',`accentFoldingFiltering¦Locale for local string comparison using Intl search collation; remote provider must implement its own policy.¦undefined¦accentFoldingFiltering:'vi-VN'`);
+add('DataSource',`accentFoldingFiltering¦Canonical configured local locale; read-only.¦¦console.log(ds.accentFoldingFiltering);`);
+specs.find(c=>c.id==='datasource').funcs.push('matchText');
+add('Functions',`matchText¦Explicit locale text equality/substring search; canonical base-letter/mark units; no multi-unit ligature expansion.¦¦console.log(matchText('Đà Nẵng','da nang','contains',true,'vi-VN'));`);
