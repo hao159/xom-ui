@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.14'){
+export function nativeCatalog(files,version='0.3.0-alpha.15'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1028,3 +1028,22 @@ add('ChoiceWidget',`locateSelected¦Locate verified selected ID in open logical 
 clear¦Explicit clear action, respects readonly and multi veto.¦¦widget.clear();
 deselect¦Multi selected ID removal with veto.¦¦widget.deselect(1);
 selectAllLoaded¦Select/deselect eligible currently loaded choices, never whole remote dataset.¦¦widget.selectAllLoaded(true);`);
+
+// Alpha.15 cascading native choices and raw local metadata.
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceCascadeFilter','ChoiceCascadeEvent');
+add('ChoiceOptions',`cascadeFrom¦Native single-valued parent widget, not a selector string.¦¦cascadeFrom:parentWidget
+cascadeFromField¦Own-property relation path and remote scope field.¦parent dataValueField or value¦cascadeFromField:'groupId'
+cascadeFromParentField¦Optional retained raw local parent property path.¦¦cascadeFromParentField:'region.key'
+cascadeOnCustomValue¦Parent custom text acceptance, child may explicitly override.¦false¦cascadeOnCustomValue:true
+onCascade¦Typed bind/change/source/destroy event; no synthetic onChange.¦¦onCascade:e=>console.log(e.parentValue)
+retainRecords¦Explicit clone of local mapped raw records for getRecord.¦false¦retainRecords:true`);
+add('ChoiceSourceOptions',`retainRecords¦Retain cloned raw local records on source replacement.¦false¦retainRecords:true`);
+add('ChoiceQuery',`cascade¦Optional scoped typed parent relation descriptor.`);
+add('ChoiceCascadeFilter',`field¦Own-property relation path.
+value¦Typed parent scalar string/number.`);
+add('ChoiceCascadeEvent',`field¦Configured relation field.
+parentValue¦Current typed parent key or null.
+reason¦bind/change/destroy/source.`);
+add('ChoiceWidget',`subscribeValue¦Listen to actual value/metadata updates even silent setValue; unsubscribe.¦¦const off=widget.subscribeValue(v=>console.log(v));off();
+getRecord¦Cloned retained local record by ID or selected row.¦¦console.log(widget.getRecord());
+getCascadeFilter¦Current typed relation descriptor or null.¦¦console.log(widget.getCascadeFilter());`);

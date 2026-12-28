@@ -2,9 +2,9 @@
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 203,
+    "native": 212,
     "partial": 188,
-    "gap": 202,
+    "gap": 193,
     "not-applicable": 23
   },
   "rows": [
@@ -3126,7 +3126,7 @@
       "status": "partial",
       "native": "autoBind",
       "why": "Explicit eager binding; open refreshes, native default false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "autoWidth",
@@ -3143,30 +3143,30 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/cascadefrom",
       "component": "dropdownlist",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "cascadeFrom",
+      "why": "Native parent widget link; typed parent key, programmatic changes, cancellation, clear/disable.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "cascadeFromField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/cascadefromfield",
       "component": "dropdownlist",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "cascadeFromField",
+      "why": "Own-property local relationship or explicit remote cascade descriptor.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "cascadeFromParentField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/cascadefromparentfield",
       "component": "dropdownlist",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "cascadeFromParentField",
+      "why": "Retained raw local parent field path; typed relation.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataSource",
@@ -3176,7 +3176,7 @@
       "status": "partial",
       "native": "items / dataSource / read / paged",
       "why": "Native mapped records, lookup callback hoặc bounded page provider; chưa native DataSource instance/observable.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataTextField",
@@ -3186,7 +3186,7 @@
       "status": "native",
       "native": "dataTextField",
       "why": "Own-property path cho native record source hoặc mapChoices().",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataValueField",
@@ -3196,7 +3196,7 @@
       "status": "native",
       "native": "dataValueField",
       "why": "Own-property path với stable typed IDs.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "delay",
@@ -3206,7 +3206,7 @@
       "status": "partial",
       "native": "debounceMs",
       "why": "Delay gõ text.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enable",
@@ -3216,7 +3216,7 @@
       "status": "partial",
       "native": "disabled / enable()",
       "why": "Native option tên khác.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enforceMinLength",
@@ -3236,7 +3236,7 @@
       "status": "native",
       "native": "fillMode",
       "why": "Solid/outline/flat appearance.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "filter",
@@ -3246,7 +3246,7 @@
       "status": "partial",
       "native": "filter + ignoreCase",
       "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "filterTitle",
@@ -3276,7 +3276,7 @@
       "status": "partial",
       "native": "footerTemplate",
       "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "label",
@@ -3286,7 +3286,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "groupTemplate",
@@ -3306,7 +3306,7 @@
       "status": "partial",
       "native": "virtual.maxHeight",
       "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "ignoreCase",
@@ -3316,7 +3316,7 @@
       "status": "native",
       "native": "ignoreCase",
       "why": "Native local matching và explicit paged query flag.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "index",
@@ -3336,7 +3336,7 @@
       "status": "partial",
       "native": "messages",
       "why": "Custom Vietnamese/other labels for current native states; not all Kendo keys.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "minLength",
@@ -3346,7 +3346,7 @@
       "status": "native",
       "native": "minLength",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "noDataTemplate",
@@ -3356,7 +3356,7 @@
       "status": "native",
       "native": "noDataTemplate",
       "why": "Safe Node/text custom empty content.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "popup",
@@ -3396,7 +3396,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "rounded",
@@ -3406,7 +3406,7 @@
       "status": "native",
       "native": "rounded",
       "why": "Control corner radius variant.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "size",
@@ -3416,7 +3416,7 @@
       "status": "native",
       "native": "size",
       "why": "Widget size small/medium/large, responsive CSS.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "headerTemplate",
@@ -3426,7 +3426,7 @@
       "status": "partial",
       "native": "headerTemplate",
       "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "template",
@@ -3436,7 +3436,7 @@
       "status": "partial",
       "native": "template / itemTemplate",
       "why": "Original safe Node/text per projected Choice, not raw record.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "valueTemplate",
@@ -3466,7 +3466,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Kiểu khác tùy widget.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "valuePrimitive",
@@ -3486,7 +3486,7 @@
       "status": "native",
       "native": "virtual / paged.scroll + locateValue + resolveValues",
       "why": "Local and revision-checked remote logical range; index mapper verifies selected ID before highlight, data mapper resolves labels.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "close",
@@ -3496,7 +3496,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataItem",
@@ -3504,9 +3504,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/dataitem",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "dataItem(index?)",
-      "why": "Choice typed, loaded list.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "native": "dataItem(index?) / getRecord",
+      "why": "Projected Choice, optional retained raw local record via getRecord; no remote raw model.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "destroy",
@@ -3516,7 +3516,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "focus",
@@ -3526,7 +3526,7 @@
       "status": "native",
       "native": "focus",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "items",
@@ -3536,7 +3536,7 @@
       "status": "partial",
       "native": "getItems",
       "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enable",
@@ -3546,7 +3546,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "open",
@@ -3556,7 +3556,7 @@
       "status": "native",
       "native": "open",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "readonly",
@@ -3566,7 +3566,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "refresh",
@@ -3576,7 +3576,7 @@
       "status": "partial",
       "native": "refresh()",
       "why": "Reload current accepted term/page then resolve missing selected labels.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "search",
@@ -3586,7 +3586,7 @@
       "status": "native",
       "native": "search",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "select",
@@ -3596,7 +3596,7 @@
       "status": "partial",
       "native": "select(index,emit)",
       "why": "Chỉ index loaded, setter không phát change mặc định.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "setDataSource",
@@ -3606,7 +3606,7 @@
       "status": "native",
       "native": "setDataSource",
       "why": "Atomic source switch local records/choices/lookup/paged, abort stale reads and selection resolves.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "text",
@@ -3616,7 +3616,7 @@
       "status": "partial",
       "native": "text()",
       "why": "Getter label, không setter.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "toggle",
@@ -3626,7 +3626,7 @@
       "status": "native",
       "native": "toggle",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "value",
@@ -3636,7 +3636,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "change",
@@ -3646,7 +3646,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native typed value.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "close",
@@ -3656,7 +3656,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataBound",
@@ -3666,7 +3666,7 @@
       "status": "partial",
       "native": "onDataBound",
       "why": "Verified current page/list sau lookup.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "filtering",
@@ -3676,7 +3676,7 @@
       "status": "native",
       "native": "onFiltering",
       "why": "Cancellable query before new search/debounce, no request on veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "open",
@@ -3686,7 +3686,7 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "select",
@@ -3696,17 +3696,17 @@
       "status": "partial",
       "native": "onSelect",
       "why": "Choice callback có thể veto UI bằng false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "cascade",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/cascade",
       "component": "dropdownlist",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onCascade",
+      "why": "Typed event on bind/change/source/destroy; no fake change event.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "kendoKeydown",
@@ -3736,7 +3736,7 @@
       "status": "native",
       "native": "input",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "options",
@@ -3826,7 +3826,7 @@
       "status": "partial",
       "native": "autoBind",
       "why": "Explicit eager binding; open refreshes, native default false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "autoClose",
@@ -3836,7 +3836,7 @@
       "status": "native",
       "native": "autoClose",
       "why": "Close after successful list selection/deselection.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "autoWidth",
@@ -3856,7 +3856,7 @@
       "status": "native",
       "native": "clearButton",
       "why": "Native clear button, change event and readonly guard.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "checkboxes",
@@ -3866,7 +3866,7 @@
       "status": "native",
       "native": "checkboxes",
       "why": "Selected option checkmark with listbox aria-selected.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataSource",
@@ -3876,7 +3876,7 @@
       "status": "partial",
       "native": "items / dataSource / read / paged",
       "why": "Native mapped records, lookup callback hoặc bounded page provider; chưa native DataSource instance/observable.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataTextField",
@@ -3886,7 +3886,7 @@
       "status": "native",
       "native": "dataTextField",
       "why": "Own-property path cho native record source hoặc mapChoices().",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataValueField",
@@ -3896,7 +3896,7 @@
       "status": "native",
       "native": "dataValueField",
       "why": "Own-property path với stable typed IDs.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "delay",
@@ -3906,7 +3906,7 @@
       "status": "partial",
       "native": "debounceMs",
       "why": "Delay gõ text.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "downArrow",
@@ -3916,7 +3916,7 @@
       "status": "native",
       "native": "downArrow",
       "why": "Hide arrow, input click/keyboard remains usable.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enable",
@@ -3926,7 +3926,7 @@
       "status": "partial",
       "native": "disabled / enable()",
       "why": "Native option tên khác.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enforceMinLength",
@@ -3946,7 +3946,7 @@
       "status": "native",
       "native": "fillMode",
       "why": "Solid/outline/flat appearance.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "filter",
@@ -3956,7 +3956,7 @@
       "status": "partial",
       "native": "filter + ignoreCase",
       "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "fixedGroupTemplate",
@@ -3976,7 +3976,7 @@
       "status": "partial",
       "native": "footerTemplate",
       "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "inputMode",
@@ -3986,7 +3986,7 @@
       "status": "native",
       "native": "inputMode",
       "why": "Native inputmode attribute.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "label",
@@ -3996,7 +3996,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "groupTemplate",
@@ -4016,7 +4016,7 @@
       "status": "partial",
       "native": "virtual.maxHeight",
       "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "highlightFirst",
@@ -4036,7 +4036,7 @@
       "status": "native",
       "native": "ignoreCase",
       "why": "Native local matching và explicit paged query flag.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "messages",
@@ -4046,7 +4046,7 @@
       "status": "partial",
       "native": "messages",
       "why": "Custom Vietnamese/other labels for current native states; not all Kendo keys.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "minLength",
@@ -4056,7 +4056,7 @@
       "status": "native",
       "native": "minLength",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "maxSelectedItems",
@@ -4066,7 +4066,7 @@
       "status": "partial",
       "native": "maxSelected",
       "why": "Giới hạn số IDs native.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "noDataTemplate",
@@ -4076,7 +4076,7 @@
       "status": "native",
       "native": "noDataTemplate",
       "why": "Safe Node/text custom empty content.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "placeholder",
@@ -4086,7 +4086,7 @@
       "status": "native",
       "native": "placeholder",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "popup",
@@ -4106,7 +4106,7 @@
       "status": "partial",
       "native": "headerTemplate",
       "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "itemTemplate",
@@ -4116,7 +4116,7 @@
       "status": "partial",
       "native": "itemTemplate",
       "why": "Safe Node/text projected Choice.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "prefixOptions",
@@ -4156,7 +4156,7 @@
       "status": "partial",
       "native": "tagTemplate",
       "why": "Safe Node/text selected Choice with remove control.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "tagMode",
@@ -4176,7 +4176,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Kiểu khác tùy widget.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "valuePrimitive",
@@ -4196,7 +4196,7 @@
       "status": "native",
       "native": "virtual / paged.scroll + locateValue + resolveValues",
       "why": "Local and revision-checked remote logical range; index mapper verifies selected ID before highlight, data mapper resolves labels.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "readonly",
@@ -4206,7 +4206,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "rounded",
@@ -4216,7 +4216,7 @@
       "status": "native",
       "native": "rounded",
       "why": "Control corner radius variant.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "selectAll",
@@ -4226,7 +4226,7 @@
       "status": "partial",
       "native": "selectAll / selectAllLoaded",
       "why": "Explicit eligible loaded items only, no fetch-all.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "size",
@@ -4236,7 +4236,7 @@
       "status": "native",
       "native": "size",
       "why": "Widget size small/medium/large, responsive CSS.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "close",
@@ -4246,7 +4246,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataItems",
@@ -4256,7 +4256,7 @@
       "status": "partial",
       "native": "dataItems / resolveSelection",
       "why": "Selected known choices, off-page resolver; chưa raw original record.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "destroy",
@@ -4266,7 +4266,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enable",
@@ -4276,7 +4276,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "focus",
@@ -4286,7 +4286,7 @@
       "status": "native",
       "native": "focus",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "items",
@@ -4296,7 +4296,7 @@
       "status": "partial",
       "native": "getItems",
       "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "open",
@@ -4306,7 +4306,7 @@
       "status": "native",
       "native": "open",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "readonly",
@@ -4316,7 +4316,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "refresh",
@@ -4326,7 +4326,7 @@
       "status": "partial",
       "native": "refresh()",
       "why": "Reload current accepted term/page then resolve missing selected labels.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "search",
@@ -4336,7 +4336,7 @@
       "status": "native",
       "native": "search",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "setDataSource",
@@ -4346,7 +4346,7 @@
       "status": "native",
       "native": "setDataSource",
       "why": "Atomic source switch local records/choices/lookup/paged, abort stale reads and selection resolves.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "toggle",
@@ -4356,7 +4356,7 @@
       "status": "native",
       "native": "toggle",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "value",
@@ -4366,7 +4366,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "change",
@@ -4376,7 +4376,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native typed value.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "close",
@@ -4386,7 +4386,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataBound",
@@ -4396,7 +4396,7 @@
       "status": "partial",
       "native": "onDataBound",
       "why": "Verified current page/list sau lookup.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "filtering",
@@ -4406,7 +4406,7 @@
       "status": "native",
       "native": "onFiltering",
       "why": "Cancellable query before new search/debounce, no request on veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "open",
@@ -4416,7 +4416,7 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "select",
@@ -4426,7 +4426,7 @@
       "status": "partial",
       "native": "onSelect",
       "why": "Choice callback có thể veto UI bằng false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "selectAllChange",
@@ -4436,7 +4436,7 @@
       "status": "partial",
       "native": "onSelectAllChange",
       "why": "Loaded-item scope only.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "deselect",
@@ -4446,7 +4446,7 @@
       "status": "native",
       "native": "onDeselect",
       "why": "Cancellable explicit deselect, chip/remove/backspace and bulk/clear.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "kendoKeydown",
@@ -4556,7 +4556,7 @@
       "status": "partial",
       "native": "items / dataSource / read / paged",
       "why": "Native mapped records, lookup callback hoặc bounded page provider; chưa native DataSource instance/observable.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "clearButton",
@@ -4566,7 +4566,7 @@
       "status": "native",
       "native": "clearButton",
       "why": "Native clear button, change event and readonly guard.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataTextField",
@@ -4576,7 +4576,7 @@
       "status": "native",
       "native": "dataTextField",
       "why": "Own-property path cho native record source hoặc mapChoices().",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "delay",
@@ -4586,7 +4586,7 @@
       "status": "partial",
       "native": "debounceMs",
       "why": "Delay gõ text.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enable",
@@ -4596,7 +4596,7 @@
       "status": "partial",
       "native": "disabled / enable()",
       "why": "Native option tên khác.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enforceMinLength",
@@ -4616,7 +4616,7 @@
       "status": "native",
       "native": "fillMode",
       "why": "Solid/outline/flat appearance.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "filter",
@@ -4626,7 +4626,7 @@
       "status": "partial",
       "native": "filter + ignoreCase",
       "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "fixedGroupTemplate",
@@ -4646,7 +4646,7 @@
       "status": "partial",
       "native": "footerTemplate",
       "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "inputMode",
@@ -4656,7 +4656,7 @@
       "status": "native",
       "native": "inputMode",
       "why": "Native inputmode attribute.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "label",
@@ -4666,7 +4666,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "groupTemplate",
@@ -4686,7 +4686,7 @@
       "status": "partial",
       "native": "virtual.maxHeight",
       "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "highlightFirst",
@@ -4706,7 +4706,7 @@
       "status": "native",
       "native": "ignoreCase",
       "why": "Native local matching và explicit paged query flag.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "messages",
@@ -4716,7 +4716,7 @@
       "status": "partial",
       "native": "messages",
       "why": "Custom Vietnamese/other labels for current native states; not all Kendo keys.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "minLength",
@@ -4726,7 +4726,7 @@
       "status": "native",
       "native": "minLength",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "noDataTemplate",
@@ -4736,7 +4736,7 @@
       "status": "native",
       "native": "noDataTemplate",
       "why": "Safe Node/text custom empty content.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "placeholder",
@@ -4746,7 +4746,7 @@
       "status": "native",
       "native": "placeholder",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "popup",
@@ -4776,7 +4776,7 @@
       "status": "native",
       "native": "rounded",
       "why": "Control corner radius variant.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "size",
@@ -4786,7 +4786,7 @@
       "status": "native",
       "native": "size",
       "why": "Widget size small/medium/large, responsive CSS.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "separator",
@@ -4826,7 +4826,7 @@
       "status": "partial",
       "native": "headerTemplate",
       "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "template",
@@ -4836,7 +4836,7 @@
       "status": "partial",
       "native": "template / itemTemplate",
       "why": "Original safe Node/text per projected Choice, not raw record.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "value",
@@ -4846,7 +4846,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Kiểu khác tùy widget.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "valuePrimitive",
@@ -4866,7 +4866,7 @@
       "status": "partial",
       "native": "virtual / paged.scroll",
       "why": "Local and remote logical scroll; text modes use labels rather than typed Kendo value mapping.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "close",
@@ -4876,7 +4876,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataItem",
@@ -4884,9 +4884,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/dataitem",
       "component": "autocomplete",
       "status": "partial",
-      "native": "dataItem(index?)",
-      "why": "Choice typed, loaded list.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "native": "dataItem(index?) / getRecord",
+      "why": "Projected Choice, optional retained raw local record via getRecord; no remote raw model.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "destroy",
@@ -4896,7 +4896,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enable",
@@ -4906,7 +4906,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "focus",
@@ -4916,7 +4916,7 @@
       "status": "native",
       "native": "focus",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "items",
@@ -4926,7 +4926,7 @@
       "status": "partial",
       "native": "getItems",
       "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "readonly",
@@ -4936,7 +4936,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "refresh",
@@ -4946,7 +4946,7 @@
       "status": "partial",
       "native": "refresh()",
       "why": "Reload current accepted term/page then resolve missing selected labels.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "search",
@@ -4956,7 +4956,7 @@
       "status": "native",
       "native": "search",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "select",
@@ -4966,7 +4966,7 @@
       "status": "partial",
       "native": "select(index,emit)",
       "why": "Chỉ index loaded, setter không phát change mặc định.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "setDataSource",
@@ -4976,7 +4976,7 @@
       "status": "native",
       "native": "setDataSource",
       "why": "Atomic source switch local records/choices/lookup/paged, abort stale reads and selection resolves.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "suggest",
@@ -4996,7 +4996,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "change",
@@ -5006,7 +5006,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native typed value.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "close",
@@ -5016,7 +5016,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataBound",
@@ -5026,7 +5026,7 @@
       "status": "partial",
       "native": "onDataBound",
       "why": "Verified current page/list sau lookup.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "filtering",
@@ -5036,7 +5036,7 @@
       "status": "native",
       "native": "onFiltering",
       "why": "Cancellable query before new search/debounce, no request on veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "open",
@@ -5046,7 +5046,7 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "select",
@@ -5056,7 +5056,7 @@
       "status": "partial",
       "native": "onSelect",
       "why": "Choice callback có thể veto UI bằng false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "kendoKeydown",
@@ -5086,7 +5086,7 @@
       "status": "native",
       "native": "input",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "options",
@@ -5166,7 +5166,7 @@
       "status": "partial",
       "native": "autoBind",
       "why": "Explicit eager binding; open refreshes, native default false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "autoWidth",
@@ -5183,40 +5183,40 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadefrom",
       "component": "combobox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "cascadeFrom",
+      "why": "Native parent widget link; typed parent key, programmatic changes, cancellation, clear/disable.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "cascadeFromField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadefromfield",
       "component": "combobox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "cascadeFromField",
+      "why": "Own-property local relationship or explicit remote cascade descriptor.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "cascadeFromParentField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadefromparentfield",
       "component": "combobox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "cascadeFromParentField",
+      "why": "Retained raw local parent field path; typed relation.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "cascadeOnCustomValue",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadeoncustomvalue",
       "component": "combobox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "cascadeOnCustomValue",
+      "why": "Explicit custom text parent acceptance, default blocks unmatched.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "clearButton",
@@ -5226,7 +5226,7 @@
       "status": "native",
       "native": "clearButton",
       "why": "Native clear button, change event and readonly guard.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataSource",
@@ -5236,7 +5236,7 @@
       "status": "partial",
       "native": "items / dataSource / read / paged",
       "why": "Native mapped records, lookup callback hoặc bounded page provider; chưa native DataSource instance/observable.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataTextField",
@@ -5246,7 +5246,7 @@
       "status": "native",
       "native": "dataTextField",
       "why": "Own-property path cho native record source hoặc mapChoices().",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataValueField",
@@ -5256,7 +5256,7 @@
       "status": "native",
       "native": "dataValueField",
       "why": "Own-property path với stable typed IDs.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "delay",
@@ -5266,7 +5266,7 @@
       "status": "partial",
       "native": "debounceMs",
       "why": "Delay gõ text.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enable",
@@ -5276,7 +5276,7 @@
       "status": "partial",
       "native": "disabled / enable()",
       "why": "Native option tên khác.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enforceMinLength",
@@ -5296,7 +5296,7 @@
       "status": "native",
       "native": "fillMode",
       "why": "Solid/outline/flat appearance.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "filter",
@@ -5306,7 +5306,7 @@
       "status": "partial",
       "native": "filter + ignoreCase",
       "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "fixedGroupTemplate",
@@ -5326,7 +5326,7 @@
       "status": "partial",
       "native": "footerTemplate",
       "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "inputMode",
@@ -5336,7 +5336,7 @@
       "status": "native",
       "native": "inputMode",
       "why": "Native inputmode attribute.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "label",
@@ -5346,7 +5346,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "groupTemplate",
@@ -5366,7 +5366,7 @@
       "status": "partial",
       "native": "virtual.maxHeight",
       "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "highlightFirst",
@@ -5386,7 +5386,7 @@
       "status": "native",
       "native": "ignoreCase",
       "why": "Native local matching và explicit paged query flag.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "index",
@@ -5406,7 +5406,7 @@
       "status": "partial",
       "native": "messages",
       "why": "Custom Vietnamese/other labels for current native states; not all Kendo keys.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "minLength",
@@ -5416,7 +5416,7 @@
       "status": "native",
       "native": "minLength",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "noDataTemplate",
@@ -5426,7 +5426,7 @@
       "status": "native",
       "native": "noDataTemplate",
       "why": "Safe Node/text custom empty content.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "placeholder",
@@ -5436,7 +5436,7 @@
       "status": "native",
       "native": "placeholder",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "popup",
@@ -5466,7 +5466,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "rounded",
@@ -5476,7 +5476,7 @@
       "status": "native",
       "native": "rounded",
       "why": "Control corner radius variant.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "size",
@@ -5486,7 +5486,7 @@
       "status": "native",
       "native": "size",
       "why": "Widget size small/medium/large, responsive CSS.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "suffixOptions",
@@ -5526,7 +5526,7 @@
       "status": "partial",
       "native": "headerTemplate",
       "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "template",
@@ -5536,7 +5536,7 @@
       "status": "partial",
       "native": "template / itemTemplate",
       "why": "Original safe Node/text per projected Choice, not raw record.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "text",
@@ -5556,7 +5556,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Kiểu khác tùy widget.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "valuePrimitive",
@@ -5576,7 +5576,7 @@
       "status": "partial",
       "native": "virtual / paged.scroll",
       "why": "Local and remote logical scroll; text modes use labels rather than typed Kendo value mapping.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "close",
@@ -5586,7 +5586,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataItem",
@@ -5594,9 +5594,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/dataitem",
       "component": "combobox",
       "status": "partial",
-      "native": "dataItem(index?)",
-      "why": "Choice typed, loaded list.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "native": "dataItem(index?) / getRecord",
+      "why": "Projected Choice, optional retained raw local record via getRecord; no remote raw model.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "destroy",
@@ -5606,7 +5606,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enable",
@@ -5616,7 +5616,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "focus",
@@ -5626,7 +5626,7 @@
       "status": "native",
       "native": "focus",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "items",
@@ -5636,7 +5636,7 @@
       "status": "partial",
       "native": "getItems",
       "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "open",
@@ -5646,7 +5646,7 @@
       "status": "native",
       "native": "open",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "readonly",
@@ -5656,7 +5656,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "refresh",
@@ -5666,7 +5666,7 @@
       "status": "partial",
       "native": "refresh()",
       "why": "Reload current accepted term/page then resolve missing selected labels.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "search",
@@ -5676,7 +5676,7 @@
       "status": "native",
       "native": "search",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "select",
@@ -5686,7 +5686,7 @@
       "status": "partial",
       "native": "select(index,emit)",
       "why": "Chỉ index loaded, setter không phát change mặc định.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "setDataSource",
@@ -5696,7 +5696,7 @@
       "status": "native",
       "native": "setDataSource",
       "why": "Atomic source switch local records/choices/lookup/paged, abort stale reads and selection resolves.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "suggest",
@@ -5716,7 +5716,7 @@
       "status": "partial",
       "native": "text()",
       "why": "Getter label, không setter.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "toggle",
@@ -5726,7 +5726,7 @@
       "status": "native",
       "native": "toggle",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "value",
@@ -5736,7 +5736,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "change",
@@ -5746,7 +5746,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native typed value.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "close",
@@ -5756,7 +5756,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "dataBound",
@@ -5766,7 +5766,7 @@
       "status": "partial",
       "native": "onDataBound",
       "why": "Verified current page/list sau lookup.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "filtering",
@@ -5776,7 +5776,7 @@
       "status": "native",
       "native": "onFiltering",
       "why": "Cancellable query before new search/debounce, no request on veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "open",
@@ -5786,7 +5786,7 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "select",
@@ -5796,17 +5796,17 @@
       "status": "partial",
       "native": "onSelect",
       "why": "Choice callback có thể veto UI bằng false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "cascade",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/cascade",
       "component": "combobox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onCascade",
+      "why": "Typed event on bind/change/source/destroy; no fake change event.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "kendoKeydown",
@@ -5846,7 +5846,7 @@
       "status": "native",
       "native": "culture",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "decimals",
@@ -5856,7 +5856,7 @@
       "status": "native",
       "native": "decimals",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "downArrowText",
@@ -5916,7 +5916,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "max",
@@ -5926,7 +5926,7 @@
       "status": "native",
       "native": "max",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "min",
@@ -5936,7 +5936,7 @@
       "status": "native",
       "native": "min",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "placeholder",
@@ -5946,7 +5946,7 @@
       "status": "native",
       "native": "placeholder",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "prefixOptions",
@@ -5966,7 +5966,7 @@
       "status": "partial",
       "native": "strict parser",
       "why": "Reject phần thập phân không hợp lệ, không mô phỏng Kendo input restrictions.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "round",
@@ -5976,7 +5976,7 @@
       "status": "partial",
       "native": "rounding half-away-from-zero",
       "why": "Luôn normalize theo decimals.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "rounded",
@@ -6006,7 +6006,7 @@
       "status": "partial",
       "native": "theme density",
       "why": "Compact/normal.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "spinners",
@@ -6026,7 +6026,7 @@
       "status": "native",
       "native": "step",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "suffixOptions",
@@ -6056,7 +6056,7 @@
       "status": "native",
       "native": "value",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "destroy",
@@ -6066,7 +6066,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "enable",
@@ -6076,7 +6076,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "readonly",
@@ -6086,7 +6086,7 @@
       "status": "partial",
       "native": "setReadonly",
       "why": "Tên native.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "focus",
@@ -6136,7 +6136,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter/setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "change",
@@ -6146,7 +6146,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native number|null.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs"
     },
     {
       "name": "spin",

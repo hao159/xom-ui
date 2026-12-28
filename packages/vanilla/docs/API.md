@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.14
+# Xóm UI Vanilla · API 0.3.0-alpha.15
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -228,3 +228,7 @@ if (source.hasChanges()) await source.sync(); // local only
 ## Index value mapper và UI controls (Alpha.14)
 
 `paged.locateValue`, `autoLocate`, `locateSelected()` verify selected index/revision and typed ID; customized native choice control options, templates, multi deselect/loaded bulk. See [CHOICE-CUSTOM.md](CHOICE-CUSTOM.md).
+
+## Cascade (Alpha.15)
+
+`cascadeFrom`, `cascadeFromField`, `cascadeFromParentField`, `cascadeOnCustomValue`, `onCascade`; typed provider context `ChoiceQuery.cascade`, `subscribeValue`, `getCascadeFilter`, retained local `getRecord`. Xem [CHOICE-CASCADE.md](CHOICE-CASCADE.md).

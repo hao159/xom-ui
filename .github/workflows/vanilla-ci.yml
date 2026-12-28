@@ -43,6 +43,7 @@ jobs:
       - run: npm run test:choice-paging
       - run: npm run test:choice-range
       - run: npm run test:choice-mapper
+      - run: npm run test:choice-cascade
       - run: npm run test:cdn
       - run: npm run test:package
       - run: npm audit --omit=dev --audit-level=high

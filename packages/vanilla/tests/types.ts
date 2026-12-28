@@ -65,3 +65,9 @@ const located=createDropDownList('#located',{size:'large',rounded:'medium',fillM
 void located.locateSelected();located.clear();
 const bulkChoice=createMultiSelect('#bulk',{checkboxes:true,autoClose:true,selectAll:true,tagTemplate:item=>item.label,onDeselect:i=>i.value!==1,onSelectAllChange:(e:ChoiceBulkEvent)=>{void e.ids}});
 bulkChoice.deselect(1);bulkChoice.selectAllLoaded(false);
+
+import type {ChoiceCascadeFilter,ChoiceCascadeEvent} from '../dist/index.js';
+const parentChoice=createDropDownList('#parent-choice',{dataSource:[{id:0,name:'Zero',region:{key:'region'}}],dataValueField:'id',dataTextField:'name',retainRecords:true});
+const childChoice=createDropDownList('#child-choice',{cascadeFrom:parentChoice,cascadeFromField:'region',cascadeFromParentField:'region.key',dataSource:[{id:1,name:'Child',region:'region'}],dataValueField:'id',dataTextField:'name',onCascade:(e:ChoiceCascadeEvent)=>{void e.parentValue}});
+const cascadeFilter:ChoiceCascadeFilter|null=childChoice.getCascadeFilter();void cascadeFilter;
+const stopChoice=parentChoice.subscribeValue(value=>{const id:number|string|null=value;void id;});stopChoice();

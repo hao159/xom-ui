@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.14 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.15 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.14.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.15.tgz
 ```
 
 ```ts
@@ -81,3 +81,6 @@ Alpha.13 hỗ trợ cuộn thật 100.000 lựa chọn từ server qua bounded v
 
 ### Choice customization and value mapper
 Alpha.14 verifies selected index for remote dropdown/multi, clear and appearance options, safe templates, deselect and loaded selection. [Choice customization](docs/CHOICE-CUSTOM.md).
+
+### Dependent choices
+Alpha.15 adds typed parent/child cascades, chained clearing, scoped remote queries and optional retained raw local records. [Cascade guide](docs/CHOICE-CASCADE.md).
