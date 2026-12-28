@@ -173,3 +173,19 @@ dialog.xv-adaptive .xv-day{height:40px}dialog.xv-adaptive .xv-popup .xv-cal-head
 
 .xv-adaptive-placeholder{border:1px solid var(--xv-border);border-radius:var(--xv-radius);background:var(--xv-surface);color:var(--xv-muted);padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-sizing:border-box}
 dialog.xv-adaptive .xv-time>.xv-btn{min-width:42px;height:44px;padding-inline:8px}dialog.xv-adaptive .xv-time>.xv-input{height:44px;font-size:16px}
+
+/* Native choice adornments and bounded tag summary. */
+.xv-choice-adornment{display:flex;align-items:center;gap:4px;flex:none;align-self:stretch;max-width:27%;min-width:0;padding-inline:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--xv-muted);font-size:12px}.xv-choice-adornment svg{flex:none;width:16px;height:16px}
+.xv-choice-prefix.xv-choice-adornment-separator{border-right:1px solid var(--xv-border)}.xv-choice-suffix.xv-choice-adornment-separator{border-left:1px solid var(--xv-border)}
+.xv-choice .xv-chips{max-width:100%;min-width:0}.xv-choice .xv-chip{min-width:0;max-width:100%}.xv-chip-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.xv-choice .xv-chip .xv-icon-btn{flex:none}
+.xv-choice-summary{min-height:26px;padding:3px 9px;font-weight:650;border-radius:999px;color:var(--xv-accent);border-color:var(--xv-border);background:var(--xv-alt)}
+.xv-chips[data-xv-expanded=true]{flex-basis:100%;max-height:140px;overflow:auto;overscroll-behavior:contain;align-content:flex-start;padding:2px}
+.xv-choice-listbox{min-width:0}.xv-choice-null{margin-bottom:3px;border-bottom:1px solid var(--xv-border);border-radius:4px;color:var(--xv-muted);font-weight:550}
+.xv-choice-value{display:none;min-width:0;flex:1 1 0;align-items:center;gap:6px;padding-inline:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;color:var(--xv-text)}
+.xv-control[data-xv-value-template=true]:not(:focus-within)>.xv-choice-value{display:flex}.xv-control[data-xv-value-template=true]:not(:focus-within)>.xv-input{position:absolute;width:1px;min-width:0;height:1px;opacity:0;padding:0}
+@media(max-width:600px){.xv-choice-adornment{padding-inline:4px;max-width:25%}.xv-choice-summary{min-height:32px}}
+
+.xv-choice-adornment-content{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xv-choice[data-xv-choice-mode=multi] .xv-control[data-xv-adorned=true]>.xv-chips{order:-1;flex-basis:100%;padding:2px 2px 1px}
+.xv-choice[data-xv-choice-mode=multi] .xv-control[data-xv-adorned=true]>.xv-input{flex:1 1 32px}
+.xv-control[data-xv-disabled=true] .xv-choice-value{opacity:.56}

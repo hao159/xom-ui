@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.24'){
+export function nativeCatalog(files,version='0.3.0-alpha.25'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1266,3 +1266,25 @@ onKeyDown¦Native key callback before widget logic; return false or preventDefau
 `);
 add('ChoiceWidget',`suggest¦Preview text; select untyped suffix, no committed value or change event. AutoComplete/ComboBox only.¦¦widget.suggest('Hà Nội');`);
 add('ChoiceMessages',`minLength¦Message when the search term is below configured minimum.`);
+
+// Alpha.25 choice adornments, summary and null/selected templates.
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceAdornment','ChoiceAdornmentIcon');
+specs.find(c=>c.id==='dropdownlist').types.push('ChoiceOptionLabel');
+Object.assign(typeDesc,{ChoiceAdornment:'Original icon subset, text or cloned decorative Node, optional separator.',ChoiceAdornmentIcon:'Native SVG icon names.',ChoiceOptionLabel:'Nonempty label string or {label:string}; value always null.'});
+add('ChoiceOptions',`
+prefixOptions¦Text, native SVG icon or cloned decorative Node before input.¦¦prefixOptions:{icon:'search'}
+suffixOptions¦Text, native SVG icon or cloned decorative Node after input.¦¦suffixOptions:{text:'món',separator:false}
+`);
+add('ChoiceAdornment',`text¦Plain text; no HTML.
+icon¦Original known SVG icon name.
+template¦Text/Node or callback of text/Node. Cloned decorative content.
+separator¦Border between adornment and input.¦true`);
+add('MultiSelectOptions',`
+summarizeAfter¦0–10000 or null; first N chips plus overflow count, expandable.¦null¦summarizeAfter:2
+tagMode¦Single count or multiple individual tags.¦multiple¦tagMode:'single'
+`);
+add('DropDownListOptions',`
+optionLabel¦Fixed null selection; no fake typed ID or remote index.¦¦optionLabel:'Chưa chọn'
+optionLabelTemplate¦Safe text/Node or callback for null row and unfocused empty presentation.¦¦optionLabelTemplate:'— Chọn —'
+valueTemplate¦Selected Choice text/Node callback, displayed when unfocused.¦¦valueTemplate:item=>item.label
+`);

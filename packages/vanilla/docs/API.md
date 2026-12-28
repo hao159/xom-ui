@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.24
+# Xóm UI Vanilla · API 0.3.0-alpha.25
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -256,3 +256,5 @@ Popup: See POPUP-OPTIONS.md for shared date and choice popup options, viewport f
 Adaptive: See ADAPTIVE.md for native mobile modal mode, title/subtitle, real input and focus restoration.
 
 Choice search: See CHOICE-SEARCH.md for enforceMinLength, highlightFirst, suggest preview, filterTitle and cancellable keyboard handling.
+
+Choice adornments: See CHOICE-ADORNMENTS.md for prefix/suffix, tag summary, fixed null option, and value templates.
