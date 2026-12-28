@@ -8,9 +8,9 @@ import sp from '@sparticuz/chromium';
 test('Vanilla alpha: separately labeled API pages and static browser fixture preview from released candidate', {timeout:120000},async()=>{
  const root=resolve('_site'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.json':'application/json'};
  const catalog=JSON.parse(await readFile(resolve(root,'api/catalog.json'),'utf8'));
- const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.4');assert.equal(native.components,11);assert(native.members>500);
+ const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.5');assert.equal(native.components,11);assert(native.members>500);
  // Ensure static preview assets match frozen candidate, not legacy dist.
- for(const f of ['index.js','data.js','grid.js','widgets.js','dom.js','grouped-window.js','numeric.js','reports.js','xom-ui.css','xom-ui.iife.js','xom-ui.reports.iife.js','REPORT_LICENSES.txt']){
+ for(const f of ['index.js','data.js','grid.js','widgets.js','dom.js','grouped-window.js','numeric.js','clipboard.js','reports.js','xom-ui.css','xom-ui.iife.js','xom-ui.reports.iife.js','REPORT_LICENSES.txt']){
   assert.deepEqual(await readFile(resolve(root,'native-preview/dist',f)),await readFile(resolve(process.env.XOM_NATIVE_BUILD_ROOT||'packages/vanilla','dist',f)));
  }
  const cdnPath='cdn/vanilla/'+native.version+'/';
@@ -51,6 +51,7 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
     const multi=createMultiSelect(host,{items:[{value:1,label:'An'},{value:2,label:'Bình'}],maxSelected:1});let limit=false;try{multi.setValue([1,2])}catch{limit=true}multi.destroy();host.remove();
     return settled&&cleared&&rounded&&limit&&parseNumber('900719925474099,91','vi-VN')===null;
   }));
+  const cellPage=await browser.newPage({viewport:{width:1280,height:800}});watch(cellPage);await cellPage.goto(base+'native-preview/cells.html');await cellPage.locator('tbody tr[data-row-id="1"] td[data-field=name]').click();await cellPage.keyboard.press('Shift+ArrowRight');assert.equal(await cellPage.evaluate(()=>cells.grid.getSelectedCells().length),2);await cellPage.close();
   const customer=page.getByRole('textbox',{name:'Lọc Khách hàng'});await customer.fill('Mai');await page.waitForFunction(()=>demo.ds.snapshot.total>0&&demo.ds.snapshot.total<250);assert((await page.locator('tbody tr[data-row-id] td[data-field="customer"]').allTextContents()).every(v=>v.includes('Mai')));await page.getByRole('button',{name:'Xóa lọc',exact:true}).click();await page.waitForFunction(()=>demo.ds.snapshot.total===250);
   await page.click('[data-mode=remote]');await page.waitForFunction(()=>demo.ds.snapshot.total===100000&&!demo.ds.snapshot.loading);await page.getByRole('button',{name:'Trang sau',exact:true}).click();await page.waitForSelector('tbody tr[data-row-id="26"]');await page.getByRole('button',{name:'Menu Khu vực',exact:true}).click();await page.getByRole('button',{name:'Nhóm theo cột',exact:true}).click();await page.waitForSelector('tbody .xv-group-row');
   await page.click('[data-mode=virtual]');await page.waitForFunction(()=>demo.grid.virtualState().total===100000);await page.waitForSelector('tbody tr[data-row-id="1"]');await page.evaluate(()=>demo.grid.scrollToIndex(50000));await page.waitForSelector('tbody tr[data-row-id="50001"]');assert((await page.evaluate(()=>demo.grid.virtualState().cachedPages))<=5);assert((await page.locator('tbody tr[data-row-id]').count())<80);

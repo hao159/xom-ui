@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const inv=JSON.parse(await readFile(root+'docs/KENDO-API-INVENTORY.json','utf8'));
-const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs',numeric:'tests/widgets3.test.mjs'};
+const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs',numeric:'tests/widgets3.test.mjs'};
 const C=(native,why='Đã có hành vi native; không cam kết kiểu tham số jQuery.')=>({status:'native',native,why});
 const P=(native,why)=>({status:'partial',native,why});
 const N=(why)=>({status:'not-applicable',native:'',why});
@@ -12,7 +12,7 @@ const rules={};
 function put(component,kind,status,list,why){for(const name of list.split(/\s+/).filter(Boolean))rules[[component,kind,name].join('.')]=status(name,why)}
 function map(component,kind,entries){for(const [key,value] of Object.entries(entries))rules[[component,kind,key].join('.')]=value}
 put('grid','configuration',C,'height persistSelection search sortable');
-map('grid','configuration',{columns:P('columns','Cột đơn và template callback; nested header chưa.'),groupable:P('groupable','Nhóm từ menu; chưa kéo vào group panel.'),reorderable:P('reorderColumn/menu','Chưa kéo đổi cột bằng pointer.'),resizable:P('resizable','Resize cột/hàng nonvirtual, chưa mọi nested options.'),pageable:P('pageable','Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn.'),selectable:P('selectable','Chọn hàng theo ID; chưa cell-range.')});
+map('grid','configuration',{columns:P('columns','Cột đơn và template callback; nested header chưa.'),groupable:P('groupable','Nhóm từ menu; chưa kéo vào group panel.'),reorderable:P('reorderColumn/menu','Chưa kéo đổi cột bằng pointer.'),resizable:P('resizable','Resize cột/hàng nonvirtual, chưa mọi nested options.'),pageable:P('pageable','Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn.'),selectable:P('selectable','Chọn hàng theo ID hoặc vùng ô; phạm vi cell là page phẳng settled, chưa virtual/grouped.')});
 map('grid','configuration',{
  dataSource:P('dataSource','DataSource native hoặc mảng; không nhận Kendo DataSource/observable.'),
  filterable:P('filterMode / setColumnFilter','Menu, row, debounce và nhiều operator; không tương thích mọi nested options.'),
@@ -24,7 +24,7 @@ map('grid','configuration',{
  pdf:P('reports.exportGridPdf','Reports tải riêng; chưa mọi tùy chọn PDF.'),
  toolbar:P('toolbar / addToolbarAction','Toolbar có nút mặc định và custom action, không dùng template jQuery.'),
  noRecords:P('emptyText','Thông báo empty/error/loading; không có toàn bộ template.'),
- navigatable:P('keyboard navigation','Điều hướng hàng và edit, chưa cell-range đầy đủ.'),
+ navigatable:P('keyboard navigation','Điều hướng hàng, ô, Shift+mũi tên và edit; chưa toàn bộ phím.'),
  size:P('setTheme density','Compact/normal, không cùng tên và mọi kích thước.'),
  width:P('CSS host','Kích thước qua DOM host, chưa option width.'),
  mobile:P('responsive CSS','Viewport responsive, chưa chế độ mobile chuyên biệt.')
@@ -34,7 +34,7 @@ map('grid','methods',{
  items:P('items()','Trả DOM rows đã render, không jQuery.'),autoFitColumn:P('autoFit(field)','Đo cột đang render.'),autoFitColumns:P('autoFit(field)','Lặp theo cột; chưa method hàng loạt.'),
  dataItem:P('dataItem(id)','Theo ID ổn định / record đang tải, thay vì DOM/jQuery row.'),
  editCell:P('editCell(id, field)','ID + field, nonvirtual, không DOM jQuery.'),editRow:P('editRow(id)','ID ổn định, row đã tải.'),
- reorderColumn:P('reorderColumn(field,index)','Trật tự tham số native.'),select:P('getSelection / setSelection','Selection theo ID, chưa cell-range.'),
+ reorderColumn:P('reorderColumn(field,index)','Trật tự tham số native.'),select:P('getSelection / setSelection / selectCells','Chọn hàng hoặc ô theo ID + field, page phẳng.'),
  selectedKeyNames:P('getSelection','Trả ID native.'),getOptions:P('getLayout','Chỉ layout cột JSON-safe, không full options.'),
  setOptions:P('restoreLayout','Chỉ layout cột, không thay đổi mọi option lúc chạy.'),
  cancelChanges:C('cancelChanges()','Hủy lô local/remote có kết quả rõ; không bỏ giao dịch chưa xác nhận.'),saveChanges:C('saveChanges()','Commit lô local hoặc remote callback transaction; editor đang mở phải hoàn tất.'),
@@ -43,6 +43,8 @@ map('grid','methods',{
  scrollToItem:P('scrollToIndex','Chỉ index virtual.'),expandGroup:P('setGroupExpanded','Remote grouped virtual theo path; local UI toggle.'),collapseGroup:P('setGroupExpanded','Remote grouped virtual theo path; local UI toggle.'),
  addRow:P('Toolbar thêm bản ghi','UI create/validate; chưa public method.'),removeRow:P('Toolbar xóa bản ghi','UI delete theo ID; chưa public method.')
 });
+map('grid','configuration',{allowCopy:P('allowCopy','Sao chép TSV một vùng liên tục đã tải, bảo vệ formula strings; chưa tất cả option Kendo.'),allowPaste:P('allowPaste','Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual.')});
+map('grid','methods',{cellIndex:C('cellIndex(cell)','Index cột hiển thị theo ID + field; DOM/jQuery không cần thiết.'),current:P('currentCell()','Getter ô hiện hành; setter qua selectCells, chưa full keyboard navigation.'),getSelectedData:P('getSelectedCellData()','Giá trị typed theo ô hiện tại; chưa row projection Kendo.'),copySelectionToClipboard:P('copySelectionToClipboard()','Ghi TSV vùng liên tục, từ thao tác rõ ràng; chưa copy header/row modes.')});
 map('grid','fields',{columns:P('getColumns','Bản sao metadata.'),dataSource:C('dataSource'),table:N('DOM internal; không expose jQuery private wrappers.'),tbody:N('Dùng items() hoặc DOM được render.'),thead:N('DOM internal.'),lockedHeader:N('Native sticky columns, không có bảng locked riêng.'),lockedTable:N('Native sticky columns, không có bảng locked riêng.'),lockedContent:N('Native sticky columns, không có bảng locked riêng.')});
 map('grid','events',{change:P('onSelectionChange','IDs, không event object Kendo.')});
 put('datasource','configuration',C,'data aggregate filter group pageSize sort');

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.4
+# Feature matrix — 0.3.0-alpha.5
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -55,3 +55,8 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 
 - Remote paged Grid với contract revision + commitBatch, staged records xuyên trang, committed totals riêng, UI retry/cancel theo receipt. HTTP fixture xác minh all-or-nothing, mất phản hồi, requestId reuse, conflict 2 clients, reject và khôi phục request sau dispose. [Contract](REMOTE-BATCH.md).
 - Chưa hỗ trợ virtual batch; không gọi riêng từng HTTP mutation rồi tuyên bố atomic. Backend production phải có giao dịch DB và receipt bền vững.
+
+## Alpha.5
+- Cell selection page phẳng: stable IDs/fields, rectangle, pointer drag, Shift+keyboard, append.
+- Clipboard: contiguous TSV, typed validation, atomic local/remote batch, error no partial write (không hỗ trợ virtual/grouped/cross-page).
+- Test Chromium desktop/mobile emulation, Ctrl+C/V thật trên Chromium localhost với quyền clipboard và simulated ClipboardEvent bổ sung; chưa xác minh clipboard trên điện thoại.

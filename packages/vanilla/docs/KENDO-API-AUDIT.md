@@ -6,7 +6,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 15 | 43 | 83 | 6 | 147 |
+| grid | 16 | 48 | 77 | 6 | 147 |
 | datasource | 18 | 25 | 17 | 0 | 60 |
 | datepicker | 12 | 8 | 24 | 1 | 45 |
 | datetimepicker | 13 | 9 | 26 | 1 | 49 |
@@ -15,7 +15,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 9 | 20 | 29 | 3 | 61 |
 | combobox | 13 | 22 | 37 | 3 | 75 |
 | numerictextbox | 10 | 6 | 19 | 0 | 35 |
-| **Tổng** | 114 | 176 | 303 | 23 | 616 |
+| **Tổng** | 115 | 181 | 297 | 23 | 616 |
 
 ## grid
 
@@ -36,8 +36,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | fields | [lockedContent](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/lockedcontent) | Không áp dụng | Native sticky columns, không có bảng locked riêng. |
 | configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [ai](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/ai) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [allowCopy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowcopy) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [allowPaste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowpaste) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [allowCopy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowcopy) | Một phần / chuyển đổi | allowCopy · Sao chép TSV một vùng liên tục đã tải, bảo vệ formula strings; chưa tất cả option Kendo. |
+| configuration | [allowPaste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowpaste) | Một phần / chuyển đổi | allowPaste · Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual. |
 | configuration | [altRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/autobind) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [columnResizeHandleWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnresizehandlewidth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -56,7 +56,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [loaderType](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/loadertype) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/messages) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [mobile](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/mobile) | Một phần / chuyển đổi | responsive CSS · Viewport responsive, chưa chế độ mobile chuyên biệt. |
-| configuration | [navigatable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/navigatable) | Một phần / chuyển đổi | keyboard navigation · Điều hướng hàng và edit, chưa cell-range đầy đủ. |
+| configuration | [navigatable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/navigatable) | Một phần / chuyển đổi | keyboard navigation · Điều hướng hàng, ô, Shift+mũi tên và edit; chưa toàn bộ phím. |
 | configuration | [noRecords](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/norecords) | Một phần / chuyển đổi | emptyText · Thông báo empty/error/loading; không có toàn bộ template. |
 | configuration | [pageable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pageable) | Một phần / chuyển đổi | pageable · Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn. |
 | configuration | [pdf](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pdf) | Một phần / chuyển đổi | reports.exportGridPdf · Reports tải riêng; chưa mọi tùy chọn PDF. |
@@ -68,7 +68,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [rowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/rowtemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [scrollable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/scrollable) | Một phần / chuyển đổi | virtual · Cuộn local/remote flat/grouped; chưa mọi hành vi scrollable của Kendo. |
 | configuration | [search](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/search) | Có (native) | search · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [selectable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/selectable) | Một phần / chuyển đổi | selectable · Chọn hàng theo ID; chưa cell-range. |
+| configuration | [selectable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/selectable) | Một phần / chuyển đổi | selectable · Chọn hàng theo ID hoặc vùng ô; phạm vi cell là page phẳng settled, chưa virtual/grouped. |
 | configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/size) | Một phần / chuyển đổi | setTheme density · Compact/normal, không cùng tên và mọi kích thước. |
 | configuration | [smartBox](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/smartbox) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [sortable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/sortable) | Có (native) | sortable · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -82,13 +82,13 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [autoFitColumns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/autofitcolumns) | Một phần / chuyển đổi | autoFit(field) · Lặp theo cột; chưa method hàng loạt. |
 | methods | [cancelChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cancelchanges) | Có (native) | cancelChanges() · Hủy lô local/remote có kết quả rõ; không bỏ giao dịch chưa xác nhận. |
 | methods | [cancelRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cancelrow) | Một phần / chuyển đổi | cancelEdit · Hủy editor đang hoạt động. |
-| methods | [cellIndex](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cellindex) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| methods | [cellIndex](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cellindex) | Có (native) | cellIndex(cell) · Index cột hiển thị theo ID + field; DOM/jQuery không cần thiết. |
 | methods | [clearSelection](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/clearselection) | Có (native) | clearSelection · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [closeCell](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/closecell) | Một phần / chuyển đổi | cancelEdit · Hủy editor, chưa tương đương toàn bộ commit semantics. |
 | methods | [collapseGroup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapsegroup) | Một phần / chuyển đổi | setGroupExpanded · Remote grouped virtual theo path; local UI toggle. |
 | methods | [collapseRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapserow) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [copySelectionToClipboard](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/copyselectiontoclipboard) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [current](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/current) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| methods | [copySelectionToClipboard](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/copyselectiontoclipboard) | Một phần / chuyển đổi | copySelectionToClipboard() · Ghi TSV vùng liên tục, từ thao tác rõ ràng; chưa copy header/row modes. |
+| methods | [current](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/current) | Một phần / chuyển đổi | currentCell() · Getter ô hiện hành; setter qua selectCells, chưa full keyboard navigation. |
 | methods | [dataItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/dataitem) | Một phần / chuyển đổi | dataItem(id) · Theo ID ổn định / record đang tải, thay vì DOM/jQuery row. |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [disableEditing](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/disableediting) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -100,7 +100,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [exportSelectedToCSV](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/exportselectedtocsv) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [exportSelectedToExcel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/exportselectedtoexcel) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [getOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getoptions) | Một phần / chuyển đổi | getLayout · Chỉ layout cột JSON-safe, không full options. |
-| methods | [getSelectedData](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getselecteddata) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| methods | [getSelectedData](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getselecteddata) | Một phần / chuyển đổi | getSelectedCellData() · Giá trị typed theo ô hiện tại; chưa row projection Kendo. |
 | methods | [handleAIResponse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/handleairesponse) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [getAIRequest](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getairequest) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [hideColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/hidecolumn) | Có (native) | hideColumn · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -117,7 +117,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [saveChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/savechanges) | Có (native) | saveChanges() · Commit lô local hoặc remote callback transaction; editor đang mở phải hoàn tất. |
 | methods | [saveRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saverow) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [scrollToItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/scrolltoitem) | Một phần / chuyển đổi | scrollToIndex · Chỉ index virtual. |
-| methods | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/select) | Một phần / chuyển đổi | getSelection / setSelection · Selection theo ID, chưa cell-range. |
+| methods | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/select) | Một phần / chuyển đổi | getSelection / setSelection / selectCells · Chọn hàng hoặc ô theo ID + field, page phẳng. |
 | methods | [selectedKeyNames](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/selectedkeynames) | Một phần / chuyển đổi | getSelection · Trả ID native. |
 | methods | [setDataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setdatasource) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [highlight](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/highlight) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |

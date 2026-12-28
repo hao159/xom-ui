@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.4'){
+export function nativeCatalog(files,version='0.3.0-alpha.5'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -737,3 +737,21 @@ requestId¦ID được freeze trước commit đầu tiên.
 message¦Thông báo lỗi hoặc rejection (nếu có).`);
 add('BatchDraft',`kind¦create, update hoặc delete.
 row¦Bản sao draft, null nếu delete hoặc chưa có đủ data để phục hồi overlay.`);
+// Alpha.5 cell mode; separate from row selection.
+specs.find(c=>c.id==='grid').types.push('GridCell','GridCellRange');
+add('GridOptions',`cellSelection¦Bật single hoặc multiple cell mode; khác row selectable, chỉ grid nonvirtual page phẳng settled.¦false¦cellSelection:'multiple'
+allowCopy¦Cho phép Ctrl/Cmd+C và API copy từ vùng liên tục.¦false¦allowCopy:true
+allowPaste¦Cho phép Ctrl/Cmd+V và pasteSelection; editable, local hoặc remote batch atomic.¦false¦allowPaste:true
+onCellSelectionChange¦Callback nhận bản sao IDs và fields được chọn.¦¦onCellSelectionChange:cells=>console.log(cells.length)`);
+add('GridCell',`id¦Stable row ID.
+field¦Field path của cột hiện hành.`);
+add('GridCellRange',`start¦Cell bắt đầu vùng.
+end¦Cell cuối vùng.`);
+add('Grid',`selectCells¦Chọn vùng hình chữ nhật theo stable ID và field; append cho nhiều vùng.¦¦grid.selectCells([{start:{id:1,field:'name'},end:{id:2,field:'amount'}}]);
+getSelectedCells¦Bản sao danh sách ô đã chọn.¦¦console.log(grid.getSelectedCells());
+currentCell¦Bản sao ô đang focus hoặc undefined.¦¦console.log(grid.currentCell());
+cellIndex¦Index hiển thị của cột (0-based).¦¦console.log(grid.cellIndex({id:1,field:'name'}));
+getSelectedCellData¦Giá trị gốc typed, gồm remote draft overlay.¦¦console.log(grid.getSelectedCellData());
+selectionText¦TSV cho một vùng chữ nhật liên tục, quote tab/newline và bảo vệ công thức.¦¦console.log(grid.selectionText());
+copySelectionToClipboard¦Clipboard write từ thao tác người dùng; yêu cầu browser permission.¦¦await grid.copySelectionToClipboard();
+pasteSelection¦Dán TSV từ ô active, validate toàn lô trước applyBatch.¦¦await grid.pasteSelection('An\\t100');`);
