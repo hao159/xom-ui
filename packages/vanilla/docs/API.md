@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.60
+# Xóm UI Vanilla · API 0.3.0-alpha.61
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -346,3 +346,33 @@ See [Row templates](GRID-ROW-TEMPLATES.md): `rowTemplate`, `altRowTemplate`, `pi
 - Alpha.57: `DataTransport.parameterMap(data, operation)` is a shared mapper with per-operation override; `HttpReadOptions.url` and `HttpMutationOptions.url` accept a synchronous typed factory. Mutation target and payload are prepared once and frozen for retry. See [HTTP-CRUD.md](HTTP-CRUD.md).
 
 - Alpha.58: `transport.create.serverGeneratedId:true`, `DataSource.generatedIdentityCreate`, `getLastMutationReceipt()` and `RecordSchema.createDraft()`. ID is assigned by server, validated against schema/loaded identities, and a verified receipt remains final even if the page refresh fails. [HTTP CRUD guide](HTTP-CRUD.md).
+
+### Native record handle (Alpha.61)
+
+```js
+const row = source.record(1);
+if (row) {
+  const unsubscribe = row.subscribe((state, action) => {
+    console.log(state.available, state.dirty, state.row, action);
+  });
+  await row.set('amount', 123);
+  console.log(row.get('amount'), row.touchedFields);
+  await row.cancel(); // only when a batch is enabled and not submitted
+  unsubscribe();
+}
+```
+
+The handle is an explicit native API, not a Kendo Observable Model replacement.
+Existing `get(id)`, `data()` and `getByUid(uid)` stay detached. Only a unique
+stable typed ID currently present in the local source or a verified remote
+collection/page gets a handle. `get() / toJSON()` return detached values.
+Reads support safe own-property paths; writes use top-level non-identity fields
+and the existing schema, validation, batch or explicit HTTP receipt contract.
+A remote staged edit is visible through the handle without changing the
+committed page/count. A removed, replaced, duplicate or off-page record retires
+its UID; reacquire a new handle after reloading. During unsettled remote reads
+values are unavailable. No hidden read-all, stale writes or auto resend.
+`dirty` and `isNew()` describe pending batch operations; `touchedFields` lists
+keys in those operations, not a net-difference calculation. Subscriptions fire
+initially and on DataSource changes (including page/loading), returning an
+unsubscribe function. Raw object assignments do not mutate the source.

@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.60",
+  "version": "0.3.0-alpha.61",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -1864,7 +1864,7 @@
       "component": "datasource",
       "status": "partial",
       "native": "DataSchema + RecordSchema",
-      "why": "Response parse/selectors, typed scalar model, defaults/required/nullable/readonly/validation/ID; chưa observable model và logical groups schema.",
+      "why": "Response parse/selectors, typed scalar model, defaults/required/nullable/readonly/validation/ID; native explicit record(id) handle with validated set/patch, detached snapshots and dirty/touched fields; not legacy Observable Model or logical groups schema.",
       "evidenceLevel": "component-suite-only",
       "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
@@ -2073,7 +2073,7 @@
       "component": "datasource",
       "status": "partial",
       "native": "get(id)",
-      "why": "Local source hoặc remote page đã tải, không fetch toàn DB.",
+      "why": "Local source hoặc remote page đã tải, không fetch toàn DB. Explicit record(id) handle supports validated get/set, batch state and source subscriptions; get(id) remains detached.",
       "evidenceLevel": "named-test",
       "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
       "assertion": "get(12) resolves amount12 before paging, but server-paged source get(12) returns undefined.",

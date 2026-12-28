@@ -34,6 +34,15 @@ export interface OfflineStorageAdapter{getItem():string|null;setItem(value:strin
 export type DataSourceType='odata'|'odata-v4';
 export interface DataSourceOptions<T extends object>{serverPaging?:boolean;serverSorting?:boolean;serverFiltering?:boolean;serverGrouping?:boolean;serverAggregates?:boolean;clientReadLimit?:number;type?:DataSourceType;accentFoldingFiltering?:string;inPlaceSort?:boolean;autoSync?:boolean;groupPaging?:boolean;offlineStorage?:string|OfflineStorageAdapter;offlineEdits?:boolean;offlineJournal?:string|OfflineStorageAdapter;schema?:DataSchema<T>;transport?:DataTransport<T>;page?:number;events?:{[K in keyof DataSourceEventMap<T>]?: (event:DataSourceEventMap<T>[K])=>void|boolean};onListenerError?:(error:Error)=>void;batch?:boolean;commitBatch?:(request:RemoteBatchRequest<T>,signal:AbortSignal)=>Promise<RemoteBatchResult>;data?:readonly T[];read?:(query:Query<T>,signal:AbortSignal)=>Promise<ReadResult<T>|Record<string,unknown>|readonly unknown[]>;pageSize?:number;idField?:Path<T>;sort?:Sort<T>[];filter?:Filter<T>|null;group?:Group<T>[];aggregate?:Aggregate<T>[];}
 export interface DataSnapshot<T>{data:readonly T[];total:number;groupPage?:readonly GroupPageEntry<T>[];recordTotal?:number;offline?:boolean;cachedAt?:number;offlineStorageError?:string;groups?:readonly GroupResult<T>[];aggregates?:AggregateValues;query:Query<T>;loading:boolean;settled:boolean;error:Error|null;revision?:string;}
+export interface RecordHandleState<T extends object>{id:RowId;uid:string;available:boolean;row:T|null;dirty:boolean;isNew:boolean;touchedFields:string[];pendingCount:number}
+export interface RecordHandle<T extends object>{
+ readonly id:RowId;readonly uid:string;readonly available:boolean;readonly dirty:boolean;readonly touchedFields:readonly string[];
+ snapshot():RecordHandleState<T>;isNew():boolean;
+ get<K extends Extract<keyof T,string>>(field:K):T[K];get(field:Path<T>):unknown;
+ toJSON():T;set(field:Path<T>,value:unknown):Promise<DataSnapshot<T>>;
+ patch(values:Partial<T>):Promise<DataSnapshot<T>>;cancel():Promise<DataSnapshot<T>>;
+ subscribe(listener:(state:RecordHandleState<T>,action:DataSourceChangeAction|'initial')=>void):()=>void;
+}
 const forbidden=new Set(['__proto__','constructor','prototype']);
 const clone=<V>(x:V):V=>structuredClone(x);
 /** Reads own properties only; no expressions or prototype traversal. */
@@ -683,6 +692,30 @@ export class DataSource<T extends object>{
  /** Detached record for an issued UID; no server request and no off-page remote records. */
  getByUid(uid:string):T|undefined{
   this.check();if(typeof uid!=='string'||this.remote&&!this.state.settled||!this.idByUid.has(uid))return undefined;this.refreshUidIndex();const id=this.idByUid.get(uid);if(id===undefined)return undefined;const row=this.uidRecords!.get(id);return row===undefined?undefined:clone(row)
+ }
+ /** Explicit native record handle; existing detached getters are unchanged.
+  * The issued UID prevents a stale handle from targeting a replacement row.
+  */
+ record(id:RowId):RecordHandle<T>|undefined{
+  this.check();const uid=this.uidFor(id);if(uid===undefined)return undefined;
+  const state=():RecordHandleState<T>=>{
+   const base=this.getByUid(uid),draft=base&&this.remote?this.remoteDrafts.get(id):undefined;
+   const row=base?(draft?draft.row:base):null;
+   const ops=base?this.batchLog.filter(op=>this.operationId(op)===id):[];
+   const touched=new Set<string>();
+   for(const op of ops)if(op.kind!=='delete')for(const key of Object.keys(op.kind==='create'?op.row:op.patch))if(!forbidden.has(key))touched.add(key);
+   return {id,uid,available:row!==null,row:row===null?null:clone(row),dirty:ops.length>0,isNew:ops.some(op=>op.kind==='create'),touchedFields:[...touched],pendingCount:ops.length}
+  };
+  const current=()=>{const row=state().row;if(row===null)throw Error('Record handle unavailable or retired');return row};
+  const patch=(values:Partial<T>)=>{current();if(!recordObject(values))throw Error('Invalid record patch');const keys=Object.keys(values);for(const key of keys){safeKey(key);if(key.includes('.')||key===this.idField)throw Error('Record handle writes require non-identity top-level fields')}if(!keys.length)return Promise.resolve(this.snapshot);return this.update(id,values)};
+  const handle:RecordHandle<T>={
+   id,uid,get available(){return state().available},get dirty(){return state().dirty},get touchedFields(){return state().touchedFields},
+   snapshot:state,isNew:()=>state().isNew,get:(field:Path<T>)=>{safeKey(field);return getField(current(),field) as any},
+   toJSON:current,set:(field,value)=>{safeKey(field);if(field.includes('.')||field===this.idField)throw Error('Record handle writes require non-identity top-level fields');return patch({[field]:value} as Partial<T>)},
+   patch,cancel:()=>{current();return this.cancelChanges(id)},
+   subscribe:listener=>{if(typeof listener!=='function')throw Error('Invalid record listener');this.check();const off=this.on('change',event=>listener(state(),event.action));try{listener(state(),'initial')}catch(e){this.listenerFailure(e)}return off}
+  };
+  return Object.freeze(handle)
  }
  private retireUid(id:RowId){const uid=this.uidById.get(id);if(uid!==undefined)this.idByUid.delete(uid);this.uidById.delete(id)}
  private clearUidIndex(){this.uidRecords=undefined;this.uidRows=undefined;this.uidById.clear();this.idByUid.clear()}

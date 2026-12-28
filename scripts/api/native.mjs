@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.60'){
+export function nativeCatalog(files,version='0.3.0-alpha.61'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1592,3 +1592,20 @@ add('HttpMutationOptions',`serverGeneratedId¦Opt-in create-only server allocati
 add('DataSource',`generatedIdentityCreate¦True when native HTTP create delegates identity allocation to the server.¦false¦console.log(ds.generatedIdentityCreate);
 getLastMutationReceipt¦Last verified final receipt, cloned; uncertainty leaves prior verified receipt unchanged.¦undefined¦console.log(ds.getLastMutationReceipt()?.id);`);
 add('RecordSchema',`createDraft¦Validate and default non-ID fields; omit generated top-level identity (validated at receipt).¦¦const draft=schema.createDraft({name:'Order'});`);
+
+// Alpha.61 explicit native record handle.
+specs.find(c=>c.id==='datasource').types.push('RecordHandle','RecordHandleState');
+add('DataSource',`record¦Create a native handle for a unique typed ID in the verified source. UID retires on replacement, removal or leaving the verified remote page; get(id) remains detached.¦¦const row=ds.record(1);if(row) console.log(row.toJSON());`);
+add('RecordHandle',`snapshot¦Detached state of a record with available/dirty/new/touched fields; no remote fetch.
+get¦Read safe own-property path from current row/draft; unavailable handle throws.
+toJSON¦Return detached row or fail if inaccessible or retired.
+set¦Validated asynchronous update of a non-identity top-level field.
+patch¦Validated asynchronous partial update; identity and nested writes denied.
+cancel¦Cancel this record's unsubmitted batch draft.
+subscribe¦Initial state and source change snapshots; return unsubscribe.
+isNew¦True if a currently accessible record has a staged create.
+dirty¦True when this record has pending batch operations.
+touchedFields¦Top-level fields present in pending operations, not a net-value diff.
+available¦True while the exact UID can access a current verified row/draft.
+uid¦Opaque retired-on-replacement runtime identity.
+id¦Typed stable row identity.`);
