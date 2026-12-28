@@ -2,6 +2,7 @@
 // No automatic name-matching is used to award coverage.
 import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const inv=JSON.parse(await readFile(root+'docs/KENDO-API-INVENTORY.json','utf8'));
 const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs',numeric:'tests/widgets3.test.mjs, tests/numeric-options.test.mjs'};
@@ -106,27 +107,53 @@ for(const n of ['dropdownlist','multiselect','autocomplete','combobox']){
  for(const name of ['options','list','ul','tagList','span','filterInput'])map(n,'fields',{[name]:N('DOM native, không expose jQuery internals.')});
  map(n,'fields',{input:C('input'),dataSource:C('getDataSource','Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined.')});
 }
+for(const n of ['dropdownlist','combobox'])map(n,'configuration',{index:P('index / whenInitialSelection','Explicit initial data index, bounded one-page resolution, cancel on interaction, excludes null label; default unchanged.')});
+map('dropdownlist','configuration',{text:C('text','Initial display fallback for known typed ID while unresolved, then verified label; no fake object.')});
+map('combobox','configuration',{text:P('text','Initial native text fallback when no explicit value; value() remains independent text contract.'),syncValueAndText:P('syncValueAndText / bindingValue','True custom text primitive; false clears binding selection while keeping text; legacy value() remains text.')});
+for(const n of ['dropdownlist','multiselect','autocomplete','combobox'])map(n,'configuration',{valuePrimitive:P('valuePrimitive / bindingValue / subscribeBinding','Native explicit typed primitive or verified projected Choice; unresolved object undefined, no Kendo MVVM.')});
 put('numerictextbox','configuration',C,'culture decimals label max min placeholder step value autoAdjust downArrowText upArrowText fillMode inputMode round rounded selectOnFocus size spinners');
 map('numerictextbox','configuration',{restrictDecimals:P('restrictDecimals','Reject fraction length at commit including paste; does not suppress keyboard entry.'),format:P('format','Intl n/f/c/p with digits 0–12; explicit currency. No arbitrary Kendo custom patterns.'),factor:P('factor','Power-of-ten scaling from 1 to 10^12, exact safe-number guard.'),prefixOptions:P('prefixOptions','Original safe text/Node and separator, not full Kendo icon/button templates.'),suffixOptions:P('suffixOptions','Original safe text/Node and separator, not full Kendo icon/button templates.')});
 put('numerictextbox','methods',C,'destroy enable readonly focus max min step');
 map('numerictextbox','methods',{value:P('value()/setValue()','Getter/setter riêng.')});
 map('numerictextbox','fields',{options:P('getOptions()','Copied configuration including cloned affixes; not mutable private object.')});
 map('numerictextbox','events',{change:P('onChange','Native number|null.'),spin:C('onSpin','Actual changed user value on button/keyboard; typed direction and previous value.'),kendoKeydown:C('onKeyDown','Native cancellable key before internal handlers, skips IME.')});
+// Frozen Alpha.26 status baseline ensures future promotions have named evidence.
+const packageInfo=JSON.parse(await readFile(root+'package.json','utf8'));
+const baselineRaw=await readFile(root+'docs/KENDO-API-EVIDENCE-BASELINE.json','utf8');
+if(createHash('sha256').update(baselineRaw).digest('hex')!=='4af286f0aab93e9fc2a0b887abc1304e4d7b11833285100a7262a0bb47420a8c')throw Error('Frozen evidence baseline changed');
+const baseline=JSON.parse(baselineRaw),ledger=JSON.parse(await readFile(root+'docs/KENDO-API-EVIDENCE.json','utf8'));
+if(ledger.schema!==1||!ledger.rows||typeof ledger.rows!=='object')throw Error('Invalid API evidence ledger');
+const workflow=await readFile(root+'../../.github/workflows/vanilla-ci.yml','utf8'),sources=new Map();
+async function namedEvidence(key,status){
+ const entry=ledger.rows[key];if(!entry)return undefined;
+ if(entry.status!==status||!/^tests\/[a-z0-9.-]+\.mjs$/.test(entry.file)||typeof entry.test!=='string'||!entry.test||typeof entry.assertion!=='string'||entry.assertion.length<15||typeof entry.limits!=='string'||entry.limits.length<10)throw Error('Invalid named evidence for '+key);
+ if(!sources.has(entry.file))sources.set(entry.file,await readFile(root+entry.file,'utf8'));
+ const declarations=[JSON.stringify(entry.test),"'"+entry.test.replaceAll("'","\\'")+"'"];
+ if(!declarations.some(literal=>sources.get(entry.file).includes('test('+literal+',')))throw Error('Named test missing: '+key+' '+entry.test);
+ const commands=Object.entries(packageInfo.scripts).filter(([,command])=>command.split(/\s+/).includes(entry.file)).map(([name])=>name);
+ if(!commands.some(name=>workflow.includes('npm run '+name+'\n')||name==='test'&&workflow.includes('npm test')))throw Error('Named test not in CI: '+key);
+ return entry
+}
+const rank={gap:0,'not-applicable':0,partial:1,native:2};
+const usedEvidence=new Set(),frozenIds=new Set();
 const labels={native:'Có (native)',partial:'Một phần / chuyển đổi',gap:'Chưa có', 'not-applicable':'Không áp dụng'};
 const rows=[];for(const [component,{source,members}] of Object.entries(inv.components)){
  const ids=new Set();for(const m of members){const key=component+'.'+m.kind+'.'+m.name;if(ids.has(key))throw Error('Duplicate API '+key);ids.add(key);
- const r=rules[key]??{status:'gap',native:'',why:'Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.'};rows.push({...m,component,...r,evidence:r.status==='native'||r.status==='partial'?evidence[component]??(component.includes('date')?evidence.date:evidence.choice):''});}
+ const r=rules[key]??{status:'gap',native:'',why:'Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.'};frozenIds.add(key);if(!(key in baseline.status))throw Error('Frozen API absent from evidence baseline: '+key);const named=await namedEvidence(key,r.status);if(named)usedEvidence.add(key);if(rank[r.status]>rank[baseline.status[key]]&&!named)throw Error('New promotion lacks named evidence: '+key);const supported=r.status==='native'||r.status==='partial';rows.push({...m,component,...r,evidenceLevel:named?'named-test':supported?'component-suite-only':'none',evidence:named?named.file+' :: '+named.test:supported?evidence[component]??(component.includes('date')?evidence.date:evidence.choice):'',...(named?{assertion:named.assertion,limits:named.limits}:{})});}
 }
+if(frozenIds.size!==Object.keys(baseline.status).length||Object.keys(ledger.rows).some(key=>!usedEvidence.has(key)))throw Error('Evidence ledger or baseline contains unknown API IDs');
+const namedCount=usedEvidence.size,componentOnly=rows.filter(x=>x.evidenceLevel==='component-suite-only').length;
 const counts=Object.fromEntries(Object.keys(labels).map(k=>[k,rows.filter(x=>x.status===k).length]));
 const esc=v=>String(v).replaceAll('|','\\|').replaceAll('\n',' ');
-let md='# Ma trận API Kendo → Xóm UI Vanilla (Alpha.21)\n\nĐối chiếu **'+rows.length+' mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày '+inv.retrieved+'. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.\n\n';
+let md='# Ma trận API Kendo → Xóm UI Vanilla ('+packageInfo.version+')\n\nĐối chiếu **'+rows.length+' mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày '+inv.retrieved+'. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.\n\n';
 md+='Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.\n\n';
+md+='**Bằng chứng cấp API:** '+namedCount+' mục có test được chỉ rõ theo tên và assertion đã đối chiếu; '+componentOnly+' mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.\n\n';
 md+='| Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |\n|---|---:|---:|---:|---:|---:|\n';
 for(const c of Object.keys(inv.components)){const rr=rows.filter(r=>r.component===c);md+='| '+c+' | '+Object.keys(labels).map(k=>rr.filter(x=>x.status===k).length).join(' | ')+' | '+rr.length+' |\n'}
 md+='| **Tổng** | '+Object.keys(labels).map(k=>counts[k]).join(' | ')+' | '+rows.length+' |\n\n';
-for(const [component,info] of Object.entries(inv.components)){md+='## '+component+'\n\n[Nguồn API index chính thức]('+info.source+').\n\n| Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |\n|---|---|---|---|\n';for(const row of rows.filter(r=>r.component===component))md+='| '+esc(row.kind)+' | ['+esc(row.name)+']('+row.source+') | '+labels[row.status]+' | '+esc((row.native?row.native+' · ':'')+row.why)+' |\n';md+='\n'}
+for(const [component,info] of Object.entries(inv.components)){md+='## '+component+'\n\n[Nguồn API index chính thức]('+info.source+').\n\n| Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn | Bằng chứng |\n|---|---|---|---|---|\n';for(const row of rows.filter(r=>r.component===component))md+='| '+esc(row.kind)+' | ['+esc(row.name)+']('+row.source+') | '+labels[row.status]+' | '+esc((row.native?row.native+' · ':'')+row.why)+' | '+esc(row.evidenceLevel==='named-test'?row.evidence+' · '+row.assertion+' · '+row.limits:row.evidenceLevel==='component-suite-only'?'Chỉ suite component, chưa có assertion riêng':'—')+' |\n';md+='\n'}
 md+='## Các đợt triển khai tiếp theo\n\n1. Remote batch transaction đã có pha Alpha.4 cho paged Grid; còn virtual batch, nested transport/model contract và production integration.\n2. Advanced Grid: cell range/copy/paste/drag-fill, detail/hierarchy, row pin/reorder, drag column group, events cancellable, menu checkbox distinct.\n3. Widgets: Alpha.12 bounded remote option pages/value resolver, mapping/source reset; Alpha.13 logical remote choice scroll with revisions. Alpha.14 selected index mapper and native widget UX options; Alpha.15 typed cascade and optional raw record retention; tiếp theo native DataSource adapter, remaining templates/masks/locale/accessibility.\n4. DataSource schema/HTTP read đã có Alpha.11; mở rộng model lifecycle/CRUD, offline, state query lưu có version và validation; không tự tạo SQL từ field client.\n5. Firefox/WebKit, bàn phím, screen reader và thiết bị thật. Phải có test hồi quy trước khi đánh dấu hỗ trợ.\n';
-const output=JSON.stringify({retrieved:inv.retrieved,scope:inv.scope,counts,rows},null,2)+'\n';
+const output=JSON.stringify({version:packageInfo.version,retrieved:inv.retrieved,scope:inv.scope,counts,evidenceCounts:{namedTest:namedCount,componentSuiteOnly:componentOnly},rows},null,2)+'\n';
 if(process.argv.includes('--check')){if(await readFile(root+'docs/KENDO-API-AUDIT.json','utf8')!==output||await readFile(root+'docs/KENDO-API-AUDIT.md','utf8')!==md)throw Error('Kendo parity catalogue stale');}
 else{await writeFile(root+'docs/KENDO-API-AUDIT.json',output);await writeFile(root+'docs/KENDO-API-AUDIT.md',md)}
 console.log('Kendo top-level audit:',rows.length,counts);

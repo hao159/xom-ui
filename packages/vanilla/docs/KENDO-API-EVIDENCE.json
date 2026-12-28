@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "rows": {
+    "dropdownlist.configuration.groupTemplate": {
+      "status": "partial",
+      "file": "tests/choice-group.test.mjs",
+      "test": "local and 100k remote virtual group geometry, stale header suppression and mobile adaptive",
+      "assertion": "Remote 100k row index 90000 renders inline marker, fixed header and exactly 4,000,000 logical pixels.",
+      "limits": "Flat typed group metadata, not nested Kendo DataSource groups or proprietary template strings."
+    },
+    "dropdownlist.configuration.fixedGroupTemplate": {
+      "status": "native",
+      "file": "tests/choice-group.test.mjs",
+      "test": "local and 100k remote virtual group geometry, stale header suppression and mobile adaptive",
+      "assertion": "Fixed header follows actual far remote group 90, hides during stale search and updates to group 99.",
+      "limits": "Native text/Node callback; group metadata provider-owned; Chromium, not physical phone or all browsers."
+    },
+    "multiselect.configuration.groupTemplate": {
+      "status": "partial",
+      "file": "tests/choice-group.test.mjs",
+      "test": "stable groups, typed zero/null, fixed header scroll, shared local source and paged group boundary",
+      "assertion": "Shared local DataSource creates five groups, real selection preserves typed IDs and record update creates sixth group.",
+      "limits": "Flat typed group metadata, not nested Kendo DataSource groups or proprietary template strings."
+    },
+    "multiselect.configuration.fixedGroupTemplate": {
+      "status": "native",
+      "file": "tests/choice-group.test.mjs",
+      "test": "stable groups, typed zero/null, fixed header scroll, shared local source and paged group boundary",
+      "assertion": "Fixed header explicitly changes from Đồ uống to Món ăn after scrolling shared local DataSource options.",
+      "limits": "Native text/Node callback; group metadata provider-owned; Chromium, not physical phone or all browsers."
+    },
+    "autocomplete.configuration.groupTemplate": {
+      "status": "partial",
+      "file": "tests/choice-group.test.mjs",
+      "test": "local and 100k remote virtual group geometry, stale header suppression and mobile adaptive",
+      "assertion": "Local virtual row 101 carries actual group marker, 32px row and total 32,000px.",
+      "limits": "Flat typed group metadata, not nested Kendo DataSource groups or proprietary template strings."
+    },
+    "autocomplete.configuration.fixedGroupTemplate": {
+      "status": "native",
+      "file": "tests/choice-group.test.mjs",
+      "test": "local and 100k remote virtual group geometry, stale header suppression and mobile adaptive",
+      "assertion": "After scrollTop=3200, fixed header explicitly becomes group 1 with unchanged geometry.",
+      "limits": "Native text/Node callback; group metadata provider-owned; Chromium, not physical phone or all browsers."
+    },
+    "combobox.configuration.groupTemplate": {
+      "status": "partial",
+      "file": "tests/choice-group.test.mjs",
+      "test": "stable groups, typed zero/null, fixed header scroll, shared local source and paged group boundary",
+      "assertion": "Actual paged transition to offset 25 preserves 26th logical position and displays correct group.",
+      "limits": "Flat typed group metadata, not nested Kendo DataSource groups or proprietary template strings."
+    },
+    "combobox.configuration.fixedGroupTemplate": {
+      "status": "native",
+      "file": "tests/choice-group.test.mjs",
+      "test": "stable groups, typed zero/null, fixed header scroll, shared local source and paged group boundary",
+      "assertion": "Fixed header changes from Đồ uống to Chuỗi 0 on actual next-page request.",
+      "limits": "Native text/Node callback; group metadata provider-owned; Chromium, not physical phone or all browsers."
+    },
+    "dropdownlist.configuration.index": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "remote initial index one bounded page, text fallback not a fake object, cancellation, disabled, invalid and timeout",
+      "assertion": "Initial index 90000 reads exactly offset 90000/take 40 and selects ID 90001; cancel/disabled/out of range fail closed.",
+      "limits": "Explicit native data index excludes null option; default no index; legacy full-list provider not prefetched."
+    },
+    "combobox.configuration.index": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "remote initial index one bounded page, text fallback not a fake object, cancellation, disabled, invalid and timeout",
+      "assertion": "Initial index 12345 reads one bounded page and resolves text Item 12346 plus verified binding record.",
+      "limits": "Native text value remains separate; default no index, no fetch-all for legacy provider."
+    },
+    "dropdownlist.configuration.text": {
+      "status": "native",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "remote initial index one bounded page, text fallback not a fake object, cancellation, disabled, invalid and timeout",
+      "assertion": "Unresolved typed ID 77 displays supplied text, returns no fabricated item, and resolver replaces it with verified label without change.",
+      "limits": "Caller supplies actual ID; text alone is placeholder, no unbounded lookup."
+    },
+    "combobox.configuration.text": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "initial local index and object/primitive binding preserve duplicate labels and typed identity",
+      "assertion": "Initial text Tự nhập is the native value and binding projection, then actual custom entry replaces it.",
+      "limits": "Native text value contract differs from separate Kendo value/text; initial fallback exercised in fixture."
+    },
+    "dropdownlist.configuration.valuePrimitive": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "remote initial index one bounded page, text fallback not a fake object, cancellation, disabled, invalid and timeout",
+      "assertion": "Object binding undefined until selected ID resolved, then returns verified Choice and emits binding subscription once.",
+      "limits": "Explicit native bindingValue/subscribeBinding, not Kendo MVVM or arbitrary raw models."
+    },
+    "multiselect.configuration.valuePrimitive": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "remote initial index one bounded page, text fallback not a fake object, cancellation, disabled, invalid and timeout",
+      "assertion": "Object resolution returns typed 0 and string 0 in selected ID order from reversed resolver response.",
+      "limits": "Projected Choice records; raw record via getRecord, no MVVM."
+    },
+    "autocomplete.configuration.valuePrimitive": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "initial local index and object/primitive binding preserve duplicate labels and typed identity",
+      "assertion": "Object binding for actual choice returns verified typed ID; clones cannot mutate stored label.",
+      "limits": "Explicit native binding projection, not Kendo MVVM; custom text has no object."
+    },
+    "combobox.configuration.valuePrimitive": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "initial local index and object/primitive binding preserve duplicate labels and typed identity",
+      "assertion": "Two identical labels with numeric/string 0 resolved by actual selected ID, binding event detects identity change.",
+      "limits": "Native bindingValue separate from legacy text value(), no Kendo MVVM."
+    },
+    "combobox.configuration.syncValueAndText": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "initial local index and object/primitive binding preserve duplicate labels and typed identity",
+      "assertion": "False keeps custom typed text but bindingValue null; true keeps custom typed text as primitive.",
+      "limits": "Applied to bindingValue(), not existing text value() contract; no Kendo MVVM."
+    }
+  }
+}

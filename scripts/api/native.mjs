@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.26'){
+export function nativeCatalog(files,version='0.3.0-alpha.27'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1298,3 +1298,23 @@ groupTemplate¦Group header, or inline boundary marker in fixed-height virtual l
 fixedGroupTemplate¦Fixed header updates to first visible loaded data item group, no stale header.¦group value¦fixedGroupTemplate:g=>'Đang xem: '+g
 `);
 add('Choice',`group¦Optional typed string, finite number, or null; undefined has no group.`);
+
+// Alpha.27 initial index/text and separate native model projection.
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceBindingValue');
+specs.find(c=>c.id==='combobox').option.push('ComboBoxOptions');
+typeDesc.ChoiceBindingValue='Typed primitive(s), verified projected Choice(s), null, or undefined until verified; not Kendo MVVM.';
+add('ChoiceOptions',`valuePrimitive¦Explicit native model projection via bindingValue: primitive IDs or verified Choice records.¦true¦valuePrimitive:false`);
+add('DropDownListOptions',`
+index¦Explicit initial data index, local grouped order or one bounded remote page; optionLabel not counted.¦none¦index:1
+text¦Temporary display fallback for unresolved typed value; replaced by verified label.¦¦text:'Đang xác minh'
+`);
+add('ComboBoxOptions',`
+index¦Explicit data index, local or one bounded remote page.¦none¦index:1
+text¦Initial text if no explicit value.¦¦text:'Món tự nhập'
+syncValueAndText¦True custom text is primitive binding; false binding null, text value unchanged.¦true¦syncValueAndText:false
+`);
+add('ChoiceWidget',`
+whenInitialSelection¦Promise<boolean> for explicit initial index outcome; false if absent/stale/invalid.¦¦await widget.whenInitialSelection();
+bindingValue¦Explicit native model projection independent of existing value() contract.¦¦console.log(widget.bindingValue());
+subscribeBinding¦Subscribe to actual binding projection change, returns unsubscribe.¦¦const stop=widget.subscribeBinding(v=>console.log(v));stop();
+`);

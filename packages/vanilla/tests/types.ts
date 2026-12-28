@@ -92,3 +92,15 @@ const rowSaved:boolean=await eventsGrid.saveRow();void rowSaved;
 import type {GridChangingEvent,GridNavigateEvent,GridBindingEvent,GridKeyEvent} from '../dist/index.js';
 const eventView=createGrid('#nav',{dataSource:source,columns:['id','name'],autoBind:false,selectable:'multiple',onChanging:(e:GridChangingEvent<Order>)=>{if(e.kind==='row'&&e.selection.includes(1))e.preventDefault()},onNavigate:(e:GridNavigateEvent<Order>)=>{void e.id},onDataBinding:(e:GridBindingEvent<Order>)=>{void e.snapshot},onKeyDown:(e:GridKeyEvent)=>{if(e.key==='ArrowDown')return false}});
 eventView.isBindingDeferred();eventView.resumeBinding();
+
+import {createComboBox,type ChoiceBindingValue,type ComboBoxOptions} from '../dist/index.js';
+const bindingOptions:ComboBoxOptions={items:[{value:0,label:'Zero',group:0},{value:'0',label:'Zero',group:'0'}],index:1,valuePrimitive:false,syncValueAndText:false};
+const bindingCombo=createComboBox('#binding',bindingOptions);
+const comboText:string=bindingCombo.value();
+const projected:ChoiceBindingValue=bindingCombo.bindingValue();
+const initialSelected:boolean=await bindingCombo.whenInitialSelection();
+const stopBinding=bindingCombo.subscribeBinding((value:ChoiceBindingValue)=>{void value});stopBinding();
+const initialChoice=createDropDownList('#initial',{value:0,text:'Pending label',index:1,valuePrimitive:true});void initialChoice.bindingValue();
+void comboText;void projected;void initialSelected;
+// @ts-expect-error sync option belongs to ComboBox, not AutoComplete
+createAutoComplete('#auto',{syncValueAndText:false});

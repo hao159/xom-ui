@@ -31,6 +31,7 @@ jobs:
       - run: npm run test:widgets
       - run: npm run test:reports
       - run: node scripts/kendo-audit.mjs --check
+      - run: npm run test:audit-evidence
       - run: npm run test:parity
       - run: npm run test:remote-batch
       - run: npm run test:cells
@@ -55,6 +56,7 @@ jobs:
       - run: npm run test:choice-search
       - run: npm run test:choice-adornments
       - run: npm run test:choice-group
+      - run: npm run test:choice-binding
       - run: npm run test:cdn
       - run: npm run test:package
       - run: npm audit --omit=dev --audit-level=high
