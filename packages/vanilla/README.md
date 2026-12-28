@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.19 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.20 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.19.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.20.tgz
 ```
 
 ```ts
@@ -92,3 +92,5 @@ Alpha.17 adds versioned Grid view-state persistence, safe restore, and cancellab
 Alpha.18 adds cancellable Grid editing intents, mounted editor and cell-close notifications, and validated saveRow(). See [editing lifecycle](docs/EDIT-EVENTS.md).
 
 Alpha.19 adds deferred autoBind, cancellable selection/key events, actual focus navigation and safe page binding pause/resume. See [Grid events](docs/GRID-EVENTS.md).
+
+Alpha.20: lịch nâng cao, tuần ISO, period selection, strict parseFormats, giới hạn giờ trong ngày, AM/PM. Xem docs/DATE-OPTIONS.md và demo/date-options.html.

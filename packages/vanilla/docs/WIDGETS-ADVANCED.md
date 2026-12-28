@@ -16,7 +16,7 @@ const time = createDateTimePicker('#time', {
 });
 ```
 
-Các ngày bị khóa không chấp nhận chọn hay nhập tay; hàm disableDates nhận Date tại đầu ngày địa phương, nên giữ hàm không tác dụng phụ. culture tùy chỉnh tên tháng/thứ lịch theo Intl; định dạng nhập vẫn phải chọn một trong ba format đã công bố. firstDayOfWeek là 0 (Chủ nhật) đến 6 (Thứ bảy). Chạm hàng tên tháng để chọn tháng, chạm tên năm để chọn năm, chọn năm rồi tháng quay lại ngày. timeInterval là số phút mỗi lần bấm +/− hoặc phím mũi tên trong ô giờ, không bắt nhập tay bội số đó. Chọn ngày tự giữ giờ hiện tại nếu hợp lệ hoặc chọn phút hợp lệ gần nhất trong khoảng. Ngày giờ vẫn là địa phương, chính xác tới phút; DST không tự làm tròn thời điểm không tồn tại.
+Các ngày bị khóa không chấp nhận chọn hay nhập tay; hàm disableDates nhận Date tại đầu ngày địa phương, nên giữ hàm không tác dụng phụ. culture tùy chỉnh tên tháng/thứ lịch theo Intl; định dạng nhập vẫn phải chọn một trong sáu format đã công bố. firstDayOfWeek là 0 (Chủ nhật) đến 6 (Thứ bảy). Chạm hàng tên tháng để chọn tháng, chạm tên năm để chọn năm, chọn năm rồi tháng quay lại ngày. timeInterval là số phút mỗi lần bấm +/− hoặc phím mũi tên trong ô giờ, không bắt nhập tay bội số đó. Xem DATE-OPTIONS.md về parseFormats, weekNumber, start/depth và timeFormat. Chọn ngày tự giữ giờ hiện tại nếu hợp lệ hoặc chọn phút hợp lệ gần nhất trong khoảng. Ngày giờ vẫn là địa phương, chính xác tới phút; DST không tự làm tròn thời điểm không tồn tại.
 
 ## DropDownList / MultiSelect / AutoComplete / ComboBox
 

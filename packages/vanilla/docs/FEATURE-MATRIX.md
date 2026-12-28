@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.19
+# Feature matrix — 0.3.0-alpha.20
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -17,7 +17,7 @@
 | CSV export | Có, local full/page; remote viewport/page | browser download; Unicode/quotes/formula unit |
 | Optional XLSX/PDF export | Có, module /reports nạp riêng; local all/page, remote viewport/page | Kiểm thử XLSX/PDF thật, Unicode, tải file Chromium và giới hạn tải remote |
 | NumericTextBox | Có, locale strict/precision/min/max/spinner/readonly | Đã kiểm thử parser và browser; JavaScript Number không phải decimal kế toán |
-| DatePicker/DateTimePicker | Có, local calendar + strict parse | unit leap/rollover/time; browser calendar chọn ngày |
+| DatePicker/DateTimePicker | Có, local calendar + strict parse; ca làm việc, 4 mức chọn, templates, tuần ISO, 12h/24h | unit và test:date-options desktop/mobile/DST; còn mask, adaptive/time-list |
 | DropDownList/MultiSelect/AutoComplete/ComboBox | Có, local/remote suggestions + debounce | browser dropdown/chip/free entry; remote callback API |
 | Themes xom, shadcn-inspired, HeroUI-inspired, Ant-inspired, Material-inspired, Fluent-inspired, Bootstrap-inspired, daisyUI-inspired | Có, độc lập palette, mode/density/tokens | Chromium screenshots light/dark; chưa audit toàn color combinations & accessibility |
 | Mobile responsive & horizontal grid scroll | Có | 390×844 Chromium emulation; không claim thiết bị thật |

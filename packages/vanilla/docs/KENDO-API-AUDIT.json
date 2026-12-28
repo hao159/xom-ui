@@ -2,9 +2,9 @@
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 235,
-    "partial": 186,
-    "gap": 172,
+    "native": 255,
+    "partial": 197,
+    "gap": 141,
     "not-applicable": 23
   },
   "rows": [
@@ -2126,7 +2126,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "animation",
@@ -2143,10 +2143,10 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/ariatemplate",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "ARIATemplate",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "autoAdjust",
@@ -2196,7 +2196,7 @@
       "status": "partial",
       "native": "culture",
       "why": "Locale calendar; chưa full locale parse.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "dateInput",
@@ -2213,20 +2213,20 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dates",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "dates",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "depth",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/depth",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "depth",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "disableDates",
@@ -2236,27 +2236,27 @@
       "status": "native",
       "native": "disableDates",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "footer",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/footer",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "footer",
+      "why": "Hide or customize Today button in day view; no arbitrary calendar footer action.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "fillMode",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/fillmode",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "fillMode",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "format",
@@ -2265,18 +2265,18 @@
       "component": "datepicker",
       "status": "partial",
       "native": "format",
-      "why": "3 pattern ngày; datetime HH:mm.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "why": "6 fixed numeric patterns, DateTime 12h/24h; not arbitrary locale formats.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "inputMode",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/inputmode",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "inputMode",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "label",
@@ -2286,7 +2286,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "max",
@@ -2296,17 +2296,17 @@
       "status": "native",
       "native": "max",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "messages",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/messages",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "messages",
+      "why": "Localized native labels; not all Telerik message keys.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "min",
@@ -2316,17 +2316,17 @@
       "status": "native",
       "native": "min",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "month",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/month",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "month.content / empty / weekNumber",
+      "why": "Native cloned Node or text typed context; not proprietary template strings.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "popup",
@@ -2343,50 +2343,50 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/weeknumber",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "weekNumber",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "parseFormats",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/parseformats",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "parseFormats",
+      "why": "Strict fixed whitelist, primary wins, conflicting alternative results rejected; not every Kendo date format.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "rounded",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/rounded",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "rounded",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "size",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/size",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "size",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "start",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/start",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "start",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "value",
@@ -2396,7 +2396,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Date|null typed.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "close",
@@ -2406,7 +2406,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "destroy",
@@ -2416,7 +2416,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "enable",
@@ -2426,7 +2426,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "readonly",
@@ -2436,7 +2436,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "max",
@@ -2446,7 +2446,7 @@
       "status": "native",
       "native": "max",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "min",
@@ -2456,7 +2456,7 @@
       "status": "native",
       "native": "min",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "open",
@@ -2466,7 +2466,7 @@
       "status": "native",
       "native": "open",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "setOptions",
@@ -2476,7 +2476,7 @@
       "status": "partial",
       "native": "setBounds / enable / setReadonly",
       "why": "Chưa dynamic mọi option.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "value",
@@ -2486,7 +2486,7 @@
       "status": "partial",
       "native": "value() / setValue(value)",
       "why": "Getter và setter tách riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "change",
@@ -2496,7 +2496,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Date|null payload.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "close",
@@ -2506,7 +2506,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "open",
@@ -2516,17 +2516,17 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "kendoKeydown",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/kendokeydown",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "onKeyDown",
+      "why": "Cancellable text/date/time control key, IME ignored; not all keys in calendar views.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "options",
@@ -2576,7 +2576,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "animation",
@@ -2593,10 +2593,10 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/ariatemplate",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "ARIATemplate",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "autoAdjust",
@@ -2636,7 +2636,7 @@
       "status": "partial",
       "native": "culture",
       "why": "Locale calendar; chưa full locale parse.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "dateInput",
@@ -2653,20 +2653,20 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dates",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "dates",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "depth",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/depth",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "depth",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "disableDates",
@@ -2676,37 +2676,37 @@
       "status": "native",
       "native": "disableDates",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "endTime",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/endtime",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "endTime",
+      "why": "Daily inclusive local minute, interactions with absolute bounds.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "fillMode",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/fillmode",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "fillMode",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "footer",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/footer",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "footer",
+      "why": "Hide or customize Today button in day view; no arbitrary calendar footer action.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "format",
@@ -2715,18 +2715,18 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "format",
-      "why": "3 pattern ngày; datetime HH:mm.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "why": "6 fixed numeric patterns, DateTime 12h/24h; not arbitrary locale formats.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "inputMode",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/inputmode",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "inputMode",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "label",
@@ -2736,7 +2736,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "interval",
@@ -2746,7 +2746,7 @@
       "status": "partial",
       "native": "timeInterval",
       "why": "Bước điều chỉnh phút; chưa time-list API đầy đủ.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "max",
@@ -2756,17 +2756,17 @@
       "status": "native",
       "native": "max",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "messages",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/messages",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "messages",
+      "why": "Localized native labels; not all Telerik message keys.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "min",
@@ -2776,17 +2776,17 @@
       "status": "native",
       "native": "min",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "month",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/month",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "month.content / empty / weekNumber",
+      "why": "Native cloned Node or text typed context; not proprietary template strings.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "popup",
@@ -2803,70 +2803,70 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/weeknumber",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "weekNumber",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "parseFormats",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/parseformats",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "parseFormats",
+      "why": "Strict fixed whitelist, primary wins, conflicting alternative results rejected; not every Kendo date format.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "rounded",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/rounded",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "rounded",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "size",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/size",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "size",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "start",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/start",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "start",
+      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "startTime",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/starttime",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "startTime",
+      "why": "Daily inclusive local minute, interactions with absolute bounds; overnight rejected.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "timeFormat",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/timeformat",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "timeFormat",
+      "why": "Strict HH:mm / hh:mm tt / h:mm tt, main input and time editor; no seconds or arbitrary locale.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "value",
@@ -2876,7 +2876,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Date|null typed.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "close",
@@ -2886,7 +2886,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "destroy",
@@ -2896,7 +2896,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "enable",
@@ -2906,7 +2906,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "readonly",
@@ -2916,7 +2916,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "max",
@@ -2926,7 +2926,7 @@
       "status": "native",
       "native": "max",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "min",
@@ -2936,7 +2936,7 @@
       "status": "native",
       "native": "min",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "open",
@@ -2946,7 +2946,7 @@
       "status": "native",
       "native": "open",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "setOptions",
@@ -2956,7 +2956,7 @@
       "status": "partial",
       "native": "setBounds / enable / setReadonly",
       "why": "Chưa dynamic mọi option.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "toggle",
@@ -2966,7 +2966,7 @@
       "status": "native",
       "native": "toggle",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "value",
@@ -2976,7 +2976,7 @@
       "status": "partial",
       "native": "value() / setValue(value)",
       "why": "Getter và setter tách riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "change",
@@ -2986,7 +2986,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Date|null payload.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "close",
@@ -2996,7 +2996,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "open",
@@ -3006,17 +3006,17 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "kendoKeydown",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/kendokeydown",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "onKeyDown",
+      "why": "Cancellable text/date/time control key, IME ignored; not all keys in calendar views.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs"
     },
     {
       "name": "dataSource",

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.19
+# Xóm UI Vanilla · API 0.3.0-alpha.20
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -157,7 +157,9 @@ const date = createDatePicker('#date', {format:'dd/MM/yyyy',min:new Date(2026,0,
 const datetime = createDateTimePicker('#datetime',{value:new Date(2026,11,27,12,30)});
 ```
 
-Cả hai có `value?: Date|null`, `min?:Date`, `max?:Date`, `format?: 'dd/MM/yyyy' | 'yyyy-MM-dd' | 'MM/dd/yyyy'`, `placeholder?:string`, `label?:string`, `disabled?:boolean`, `onChange(value)`, `allowEmpty?:boolean` (true). DateTime thêm hậu tố ` HH:mm` bắt buộc. Nhập thông thường rồi blur/change/Enter sẽ kiểm tra strict, không làm tròn ngày sai hoặc giờ sai. Khi sai, `aria-invalid` + thông báo và giữ giá trị hợp lệ trước; kiểm tra `valid()` trước submit. Calendar là DOM riêng, không dùng native datepicker. `value()` trả Date clone, `setValue(date|null, emit=false)`, `valid()`, `open()`, `close()`, `enable(value=true)`, `destroy()`, `element`, `input`. `new DatePicker/DateTimePicker` cũng được hỗ trợ. Dùng `parseDate(raw,format,withTime=false)` trả Date|null, `formatDate(date,format,withTime=false)` trả string. Giờ địa phương, độ chính xác phút; không phải timezone / calendar lịch âm / localization toàn cầu. Điều hướng lịch bằng nút tháng và Tab/Enter; Alt+Down mở, Esc đóng.
+Cả hai có `value?: Date|null`, `min?:Date`, `max?:Date`, `format?: DateFormat` (6 pattern), `placeholder?:string`, `label?:string`, `disabled?:boolean`, `onChange(value)`, `allowEmpty?:boolean` (true). DateTime mặc định hậu tố ` HH:mm`, có tùy chọn 12 giờ. Nhập thông thường rồi blur/change/Enter sẽ kiểm tra strict, không làm tròn ngày sai hoặc giờ sai. Khi sai, `aria-invalid` + thông báo và giữ giá trị hợp lệ trước; kiểm tra `valid()` trước submit. Calendar là DOM riêng, không dùng native datepicker. `value()` trả Date clone, `setValue(date|null, emit=false)`, `valid()`, `open()`, `close()`, `enable(value=true)`, `destroy()`, `element`, `input`. `new DatePicker/DateTimePicker` cũng được hỗ trợ. Dùng `parseDate(raw,format,withTime=false)` trả Date|null, `formatDate(date,format,withTime=false)` trả string. Giờ địa phương, độ chính xác phút; không phải timezone / calendar lịch âm / localization toàn cầu. Điều hướng lịch bằng nút tháng và Tab/Enter; Alt+Down mở, Esc đóng.
+
+Xem lịch nâng cao (DATE-OPTIONS.md): typed templates, ngày đặc biệt, tuần ISO, start/depth, giới hạn ca mỗi ngày, parseFormats và appearance.
 
 ## DropDownList / MultiSelect / AutoComplete / ComboBox
 

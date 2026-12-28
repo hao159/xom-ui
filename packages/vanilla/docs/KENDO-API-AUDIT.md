@@ -1,4 +1,4 @@
-# Ma trận API Kendo → Xóm UI Vanilla (Alpha.15)
+# Ma trận API Kendo → Xóm UI Vanilla (Alpha.20)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
@@ -8,14 +8,14 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 |---|---:|---:|---:|---:|---:|
 | grid | 61 | 55 | 25 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
-| datepicker | 12 | 8 | 24 | 1 | 45 |
-| datetimepicker | 13 | 9 | 26 | 1 | 49 |
+| datepicker | 21 | 13 | 10 | 1 | 45 |
+| datetimepicker | 24 | 15 | 9 | 1 | 49 |
 | dropdownlist | 27 | 21 | 17 | 5 | 70 |
 | multiselect | 31 | 23 | 16 | 4 | 74 |
 | autocomplete | 21 | 20 | 17 | 3 | 61 |
 | combobox | 31 | 22 | 19 | 3 | 75 |
 | numerictextbox | 10 | 6 | 19 | 0 | 35 |
-| **Tổng** | 235 | 186 | 172 | 23 | 616 |
+| **Tổng** | 255 | 197 | 141 | 23 | 616 |
 
 ## grid
 
@@ -250,31 +250,31 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/animation) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/ariatemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/ariatemplate) | Có (native) | ARIATemplate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autoadjust) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [autoCorrectParts](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autocorrectparts) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [autoFill](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autofill) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [componentType](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/componenttype) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [culture](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/culture) | Một phần / chuyển đổi | culture · Locale calendar; chưa full locale parse. |
 | configuration | [dateInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dateinput) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [dates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dates) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [depth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/depth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [dates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dates) | Có (native) | dates · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [depth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/depth) | Có (native) | depth · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [disableDates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/disabledates) | Có (native) | disableDates · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [footer](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/footer) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/fillmode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [format](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/format) | Một phần / chuyển đổi | format · 3 pattern ngày; datetime HH:mm. |
-| configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/inputmode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [footer](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/footer) | Một phần / chuyển đổi | footer · Hide or customize Today button in day view; no arbitrary calendar footer action. |
+| configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/fillmode) | Có (native) | fillMode · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [format](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/format) | Một phần / chuyển đổi | format · 6 fixed numeric patterns, DateTime 12h/24h; not arbitrary locale formats. |
+| configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/inputmode) | Có (native) | inputMode · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [label](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/label) | Có (native) | label · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [max](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/max) | Có (native) | max · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/messages) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/messages) | Một phần / chuyển đổi | messages · Localized native labels; not all Telerik message keys. |
 | configuration | [min](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/min) | Có (native) | min · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [month](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/month) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [month](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/month) | Một phần / chuyển đổi | month.content / empty / weekNumber · Native cloned Node or text typed context; not proprietary template strings. |
 | configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/popup) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [weekNumber](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/weeknumber) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/parseformats) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/rounded) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/size) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [start](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/start) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [weekNumber](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/weeknumber) | Có (native) | weekNumber · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/parseformats) | Một phần / chuyển đổi | parseFormats · Strict fixed whitelist, primary wins, conflicting alternative results rejected; not every Kendo date format. |
+| configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/rounded) | Có (native) | rounded · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/size) | Có (native) | size · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [start](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/start) | Có (native) | start · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/value) | Một phần / chuyển đổi | value / setValue · Date\|null typed. |
 | methods | [close](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/close) | Có (native) | close · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -288,7 +288,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/change) | Một phần / chuyển đổi | onChange · Date\|null payload. |
 | events | [close](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/close) | Một phần / chuyển đổi | onClose · Callback native không có event veto. |
 | events | [open](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/open) | Một phần / chuyển đổi | onOpen · Callback native không có event veto. |
-| events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/kendokeydown) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/kendokeydown) | Một phần / chuyển đổi | onKeyDown · Cancellable text/date/time control key, IME ignored; not all keys in calendar views. |
 
 ## datetimepicker
 
@@ -302,34 +302,34 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/animation) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/ariatemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/ariatemplate) | Có (native) | ARIATemplate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autoadjust) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [autoCorrectParts](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autocorrectparts) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [componentType](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/componenttype) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [culture](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/culture) | Một phần / chuyển đổi | culture · Locale calendar; chưa full locale parse. |
 | configuration | [dateInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dateinput) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [dates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dates) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [depth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/depth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [dates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dates) | Có (native) | dates · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [depth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/depth) | Có (native) | depth · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [disableDates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/disabledates) | Có (native) | disableDates · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [endTime](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/endtime) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/fillmode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [footer](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/footer) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [format](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/format) | Một phần / chuyển đổi | format · 3 pattern ngày; datetime HH:mm. |
-| configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/inputmode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [endTime](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/endtime) | Có (native) | endTime · Daily inclusive local minute, interactions with absolute bounds. |
+| configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/fillmode) | Có (native) | fillMode · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [footer](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/footer) | Một phần / chuyển đổi | footer · Hide or customize Today button in day view; no arbitrary calendar footer action. |
+| configuration | [format](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/format) | Một phần / chuyển đổi | format · 6 fixed numeric patterns, DateTime 12h/24h; not arbitrary locale formats. |
+| configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/inputmode) | Có (native) | inputMode · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [label](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/label) | Có (native) | label · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [interval](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/interval) | Một phần / chuyển đổi | timeInterval · Bước điều chỉnh phút; chưa time-list API đầy đủ. |
 | configuration | [max](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/max) | Có (native) | max · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/messages) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/messages) | Một phần / chuyển đổi | messages · Localized native labels; not all Telerik message keys. |
 | configuration | [min](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/min) | Có (native) | min · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [month](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/month) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [month](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/month) | Một phần / chuyển đổi | month.content / empty / weekNumber · Native cloned Node or text typed context; not proprietary template strings. |
 | configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/popup) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [weekNumber](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/weeknumber) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/parseformats) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/rounded) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/size) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [start](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/start) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [startTime](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/starttime) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [timeFormat](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/timeformat) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [weekNumber](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/weeknumber) | Có (native) | weekNumber · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/parseformats) | Một phần / chuyển đổi | parseFormats · Strict fixed whitelist, primary wins, conflicting alternative results rejected; not every Kendo date format. |
+| configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/rounded) | Có (native) | rounded · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/size) | Có (native) | size · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [start](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/start) | Có (native) | start · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
+| configuration | [startTime](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/starttime) | Có (native) | startTime · Daily inclusive local minute, interactions with absolute bounds; overnight rejected. |
+| configuration | [timeFormat](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/timeformat) | Một phần / chuyển đổi | timeFormat · Strict HH:mm / hh:mm tt / h:mm tt, main input and time editor; no seconds or arbitrary locale. |
 | configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/value) | Một phần / chuyển đổi | value / setValue · Date\|null typed. |
 | methods | [close](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/close) | Có (native) | close · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -344,7 +344,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/change) | Một phần / chuyển đổi | onChange · Date\|null payload. |
 | events | [close](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close) | Một phần / chuyển đổi | onClose · Callback native không có event veto. |
 | events | [open](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/open) | Một phần / chuyển đổi | onOpen · Callback native không có event veto. |
-| events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/kendokeydown) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/kendokeydown) | Một phần / chuyển đổi | onKeyDown · Cancellable text/date/time control key, IME ignored; not all keys in calendar views. |
 
 ## dropdownlist
 
