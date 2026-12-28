@@ -37,6 +37,7 @@ jobs:
       - run: npm run test:fill
       - run: npm run test:detail
       - run: npm run test:layout
+      - run: npm run test:distinct
       - run: npm run test:cdn
       - run: npm run test:package
       - run: npm audit --omit=dev --audit-level=high

@@ -2,7 +2,7 @@
 export type Path<T> = Extract<keyof T,string> | (string & {});
 export type Primitive = string | number | boolean | Date | null | undefined;
 export type FilterOperator = 'eq'|'neq'|'lt'|'lte'|'gt'|'gte'|'contains'|'doesnotcontain'|'startswith'|'endswith'|'isnull'|'isnotnull'|'isempty'|'isnotempty';
-export interface FilterLeaf<T> {field:Path<T>;operator:FilterOperator;value?:Primitive;ignoreCase?:boolean}
+export interface FilterLeaf<T> {field:Path<T>;operator:FilterOperator;value?:Primitive;ignoreCase?:boolean;strictType?:boolean}
 export interface FilterGroup<T>{logic:'and'|'or';filters:Filter<T>[]}
 export type Filter<T> = FilterLeaf<T>|FilterGroup<T>;
 export interface Sort<T>{field:Path<T>;dir:'asc'|'desc'}
@@ -35,7 +35,7 @@ export function compare(a:unknown,b:unknown):number {
 }
 export function matches<T>(row:T,f:Filter<T>|null):boolean {
  if(!f)return true;if('filters' in f)return f.logic==='and'?f.filters.every(a=>matches(row,a)):f.filters.some(a=>matches(row,a));
- const x=comparable(getField(row,f.field),f.ignoreCase!==false),y=comparable(f.value,f.ignoreCase!==false);const c=compare(x,y);
+ const raw=getField(row,f.field);if(f.strictType&&(f.operator==='eq'||f.operator==='neq')){const type=(v:unknown)=>v instanceof Date?'date':v===null?'null':typeof v;if(type(raw)!==type(f.value))return f.operator==='neq'}const x=comparable(raw,f.ignoreCase!==false),y=comparable(f.value,f.ignoreCase!==false);const c=compare(x,y);
  switch(f.operator){case 'eq':return x===y;case 'neq':return x!==y;case 'lt':return x!=null&&y!=null&&c<0;case 'lte':return x!=null&&y!=null&&c<=0;case 'gt':return x!=null&&y!=null&&c>0;case 'gte':return x!=null&&y!=null&&c>=0;case 'contains':return x!=null&&String(x).includes(String(y??''));case 'doesnotcontain':return x!=null&&!String(x).includes(String(y??''));case 'startswith':return x!=null&&String(x).startsWith(String(y??''));case 'endswith':return x!=null&&String(x).endsWith(String(y??''));case 'isnull':return x==null;case 'isnotnull':return x!=null;case 'isempty':return x==='';case 'isnotempty':return x!=null&&x!=='';}
 }
 export function summarize<T>(rows:readonly T[],specs:readonly Aggregate<T>[]):AggregateValues {

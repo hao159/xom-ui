@@ -6,7 +6,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 41 | 53 | 47 | 6 | 147 |
+| grid | 46 | 53 | 42 | 6 | 147 |
 | datasource | 18 | 25 | 17 | 0 | 60 |
 | datepicker | 12 | 8 | 24 | 1 | 45 |
 | datetimepicker | 13 | 9 | 26 | 1 | 49 |
@@ -15,7 +15,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 9 | 20 | 29 | 3 | 61 |
 | combobox | 13 | 22 | 37 | 3 | 75 |
 | numerictextbox | 10 | 6 | 19 | 0 | 35 |
-| **Tổng** | 140 | 186 | 267 | 23 | 616 |
+| **Tổng** | 145 | 186 | 262 | 23 | 616 |
 
 ## grid
 
@@ -42,7 +42,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/autobind) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [columnResizeHandleWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnresizehandlewidth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns) | Một phần / chuyển đổi | columns · Cột đơn và template callback; nested header chưa. |
-| configuration | [columnMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu) | Một phần / chuyển đổi | Menu native · Sort, filter, columns, group, pin, auto-fit; chưa đủ submenus/events. |
+| configuration | [columnMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu) | Một phần / chuyển đổi | Menu native · Sort, condition/checkbox filter, columns, group, pin, auto-fit; chưa toàn bộ nested options. |
 | configuration | [csv](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/csv) | Một phần / chuyển đổi | exportCsv · Xuất page/all local, remote window/page; chưa tùy chọn đầy đủ. |
 | configuration | [contextMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/contextmenu) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datasource) | Một phần / chuyển đổi | dataSource · DataSource native hoặc mảng; không nhận Kendo DataSource/observable. |
@@ -50,7 +50,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [editable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/editable) | Một phần / chuyển đổi | editable · Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu. |
 | configuration | [encodeTitles](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/encodetitles) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [excel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/excel) | Một phần / chuyển đổi | reports.exportGridExcel · Reports tải riêng; chưa mọi tùy chọn workbook. |
-| configuration | [filterable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/filterable) | Một phần / chuyển đổi | filterMode / setColumnFilter · Menu, row, debounce và nhiều operator; không tương thích mọi nested options. |
+| configuration | [filterable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/filterable) | Một phần / chuyển đổi | filterMode / setColumnFilter · Menu, row, debounce và checkbox distinct local/server provider; chưa mọi nested options. |
 | configuration | [groupable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/groupable) | Một phần / chuyển đổi | groupable · Nhóm từ menu; chưa kéo vào group panel. |
 | configuration | [height](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/height) | Có (native) | height · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [loaderType](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/loadertype) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -135,8 +135,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [changing](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/changing) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [columnHide](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnhide) | Có (native) | onColumnHide · Field khi explicit hide. |
 | events | [columnLock](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnlock) | Một phần / chuyển đổi | onColumnLock · Explicit lockColumn, native pin left. |
-| events | [columnMenuInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnmenuinit) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [columnMenuOpen](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnmenuopen) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [columnMenuInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnmenuinit) | Có (native) | onColumnMenuInit · Callback first menu render sau tạo host. |
+| events | [columnMenuOpen](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnmenuopen) | Có (native) | onColumnMenuOpen · Callback khi menu mở. |
 | events | [columnReorder](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnreorder) | Có (native) | onColumnReorder · Field + old/new canonical indexes. |
 | events | [columnResize](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnresize) | Một phần / chuyển đổi | onColumnResize · Field + old/new widths sau thay đổi, pointer move có thể nhiều callbacks. |
 | events | [columnShow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnshow) | Có (native) | onColumnShow · Field khi explicit show. |
@@ -151,9 +151,9 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [detailInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailinit) | Có (native) | onDetailInit · Callback khi content current đã được render, gồm ID/row/host. |
 | events | [edit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/edit) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [excelExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/excelexport) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filter) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [filterMenuInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuinit) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [filterMenuOpen](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuopen) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filter) | Có (native) | onFilter · Typed field/filter callback, false veto trước apply. |
+| events | [filterMenuInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuinit) | Có (native) | onFilterMenuInit · Callback sau xây controls mỗi submenu mount. |
+| events | [filterMenuOpen](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuopen) | Có (native) | onFilterMenuOpen · Callback sau mở condition/distinct panel. |
 | events | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/group) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [groupCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse) | Một phần / chuyển đổi | onGroupCollapse · Typed path sau đổi expansion; không event veto. |
 | events | [groupExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand) | Một phần / chuyển đổi | onGroupExpand · Typed path sau đổi expansion; không event veto. |

@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.8'){
+export function nativeCatalog(files,version='0.3.0-alpha.9'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -822,3 +822,26 @@ autoFitColumn¦Đo cột đang render.¦¦grid.autoFitColumn('name');
 autoFitColumns¦Đo danh sách cột hoặc tất cả visible.¦¦grid.autoFitColumns(['name','amount']);
 stickColumn¦Native sticky pin trái/phải.¦¦grid.stickColumn('name','left');
 unstickColumn¦Bỏ sticky pin.¦¦grid.unstickColumn('name');`);
+// Alpha.9 distinct typed facet filter.
+specs.find(c=>c.id==='grid').types.push('DistinctValue','DistinctItem','DistinctQuery','DistinctResult','DistinctRead');
+add('GridOptions',`distinctFilters¦Bật checkbox value menu cho local columns; remote chỉ khi column.distinct provider.¦false¦distinctFilters:true
+onFilter¦Callback field/filter trước apply, false veto.¦¦onFilter:e=>e.field!=='readonly'
+onColumnMenuInit¦Một lần khi mỗi menu host render lần đầu.¦¦onColumnMenuInit:e=>console.log(e.field)
+onColumnMenuOpen¦Callback mỗi lúc menu mở.¦¦onColumnMenuOpen:e=>console.log(e.field)
+onFilterMenuInit¦Callback sau dựng control của condition/distinct panel.¦¦onFilterMenuInit:e=>console.log(e.mode)
+onFilterMenuOpen¦Callback mỗi lần vào submenu.¦¦onFilterMenuOpen:e=>console.log(e.mode)`);
+add('GridColumn',`distinct¦true bật local value list, false tắt, remote DistinctRead provider.¦false¦distinct:true`);
+add('Grid',`getDistinctValues¦Đọc typed values/count theo full filtered local hoặc remote provider, loại riêng filter do cột này quản lý.¦¦console.log(await grid.getDistinctValues('city',{term:'Hà',offset:0,take:50}));
+getDistinctSelection¦Clone values đã chọn riêng của cột.¦¦console.log(grid.getDistinctSelection('city'));
+setDistinctFilter¦Áp OR exact typed values, tối đa 100; [] xóa filter cột.¦¦grid.setDistinctFilter('city',['Hà Nội','Đà Nẵng']);`);
+add('DistinctItem',`value¦Typed scalar (null gồm missing).
+count¦Số records match trong filter scope.
+label¦Optional display label; không dùng làm identity.`);
+add('DistinctQuery',`field¦Field cần distinct.
+filter¦Các filter còn lại, giữ base/search.
+term¦Search text.
+offset¦Offset vào distinct values.
+take¦Tối đa 100 distinct values mỗi request.`);
+add('DistinctResult',`items¦Distinct typed page.
+total¦Tổng unique values khớp term, không phải record total.`);
+add('FilterLeaf',`strictType¦Chỉ eq/neq: Date không đồng nhất number, number không đồng nhất string; dùng false/absent để giữ behavior cũ.¦false¦strictType:true`);

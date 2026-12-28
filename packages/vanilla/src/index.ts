@@ -4,3 +4,5 @@ export * from './grid.js';
 export * from './widgets.js';
 export * from './numeric.js';
 export {setTheme,getTheme,resetTheme,type Theme,type ThemeOptions,type ThemeState,type Host} from './dom.js';
+
+export * from './distinct.js';

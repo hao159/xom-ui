@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.8
+# Feature matrix — 0.3.0-alpha.9
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -73,3 +73,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 ## Alpha.8
 - Sticky row top/bottom, current flat nonvirtual page, stable IDs, viewport suspension; totals không đổi.
 - Column pointer/keyboard reorder trong cùng pin region, local row reorder guard, layout callbacks, autofit nhiều cột.
+
+## Alpha.9
+- Checkbox value filter local toàn source + remote distinct provider, typed equality/count, OR tree, debounce/abort/retry và chọn xuyên trang.
+- Menu init/open callbacks, filter veto. Fix hit area resize header (CI parity race).
