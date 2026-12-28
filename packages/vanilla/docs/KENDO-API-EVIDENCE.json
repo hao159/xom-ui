@@ -518,6 +518,27 @@
       "test": "Excel and PDF export events customize typed reports, prevent real downloads and preserve Grid data",
       "assertion": "Actual PDF with landscape MediaBox and custom filename; canceled explicit calls return bytes without download.",
       "limits": "No Drawing Group or rendering progress promise; native report payload."
+    },
+    "grid.methods.highlight": {
+      "status": "native",
+      "file": "tests/grid-highlights.test.mjs",
+      "test": "native highlight row and cell replaces and clears independently, rejects foreign DOM, survives virtualization and source switch",
+      "assertion": "Actual row/cell marks replace atomically, foreign DOM rejected, selection unchanged, sorted row and 100k virtual far index preserved; new source clears.",
+      "limits": "Native DOM elements, current rendered getter, stable row/field marks."
+    },
+    "grid.methods.clearHighlight": {
+      "status": "native",
+      "file": "tests/grid-highlights.test.mjs",
+      "test": "native highlight row and cell replaces and clears independently, rejects foreign DOM, survives virtualization and source switch",
+      "assertion": "Explicit clear removes actual mark; clear selection remains independent.",
+      "limits": "Not Kendo jQuery collection."
+    },
+    "grid.configuration.statusBarTemplate": {
+      "status": "native",
+      "file": "tests/grid-highlights.test.mjs",
+      "test": "selection status bar actual typed aggregates, safe custom template, keyboard selection and responsive mobile",
+      "assertion": "Real 390px dark status bar custom Node; finite number-only sum/average/min/max, date/boolean/count, safely literal XSS-shaped string, keyboard selection.",
+      "limits": "Nonvirtual loaded selection; partial page warning tested separately. No proprietary HTML templates."
     }
   }
 }

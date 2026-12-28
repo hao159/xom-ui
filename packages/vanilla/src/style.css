@@ -222,3 +222,18 @@ dialog.xv-adaptive .xv-calendar-modern{min-width:0!important}
 dialog.xv-adaptive .xv-date-time-slot,dialog.xv-adaptive .xv-date-tabs>.xv-btn{min-height:44px}
 dialog.xv-adaptive .xv-date-time-list{max-height:min(36dvh,238px)}
 @media(max-width:768px){.xv-calendar-modern{min-width:0!important}.xv-calendar-modern .xv-date-banner{padding:10px 12px}.xv-date-time-slot{min-height:40px}}
+
+/* Highlight is an independent annotation, not selection or editing state. */
+.xv-table > tbody > tr[data-xv-highlight] > td[data-field],
+.xv-table > tbody > tr > td[data-xv-highlight] {
+  outline: 2px solid color-mix(in srgb, #d28b26 86%, var(--xv-text));
+  outline-offset: -2px;
+  background: color-mix(in srgb, #e9a33b 19%, var(--xv-surface));
+}
+.xv-table > tbody > tr[aria-selected=true][data-xv-highlight] > td[data-field],
+.xv-table > tbody > tr[data-xv-highlight] > td[data-xv-cell-selected],
+.xv-table > tbody > tr > td[data-xv-highlight][data-xv-cell-selected] {
+  background:color-mix(in srgb,var(--xv-accent) 18%,var(--xv-surface));
+}
+.xv-selection-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;padding:7px 12px;border-top:1px solid var(--xv-border);font-size:12px;min-height:32px;background:var(--xv-alt);border-radius:0 0 var(--xv-radius) var(--xv-radius)}
+.xv-selection-bar[hidden]{display:none}.xv-selection-metric{white-space:nowrap}.xv-selection-incomplete{font-size:11px;color:var(--xv-muted);flex-basis:100%}

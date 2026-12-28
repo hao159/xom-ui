@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.34)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.35)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 74 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 77 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 67 | 57 | 17 | 6 | 147 |
+| grid | 70 | 57 | 14 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 320 | 247 | 26 | 23 | 616 |
+| **Tổng** | 323 | 247 | 23 | 23 | 616 |
 
 ## grid
 
@@ -76,7 +76,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [sortable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/sortable) | Có (native) | sortable · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [dataLayoutMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datalayoutmode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [stackedLayoutSettings](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/stackedlayoutsettings) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| configuration | [statusBarTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/statusbartemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [statusBarTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/statusbartemplate) | Có (native) | statusBarTemplate / cellAggregates · Actual typed selection aggregate status bar, native text/Node callback, nonvirtual loaded records only. | tests/grid-highlights.test.mjs :: selection status bar actual typed aggregates, safe custom template, keyboard selection and responsive mobile · Real 390px dark status bar custom Node; finite number-only sum/average/min/max, date/boolean/count, safely literal XSS-shaped string, keyboard selection. · Nonvirtual loaded selection; partial page warning tested separately. No proprietary HTML templates. |
 | configuration | [toolbar](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/toolbar) | Một phần / chuyển đổi | toolbar / addToolbarAction · Toolbar có nút mặc định và custom action, không dùng template jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [width](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/width) | Một phần / chuyển đổi | CSS host · Kích thước qua DOM host, chưa option width. | Chỉ suite component, chưa có assertion riêng |
 | methods | [addRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/addrow) | Có (native) | addRow() · Mở editor create nếu cấu hình hợp lệ. | Chỉ suite component, chưa có assertion riêng |
@@ -122,8 +122,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/select) | Một phần / chuyển đổi | getSelection / setSelection / selectCells · Chọn hàng hoặc ô theo ID + field, page phẳng. | Chỉ suite component, chưa có assertion riêng |
 | methods | [selectedKeyNames](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/selectedkeynames) | Có (native) | selectedKeyNames() · Stable ID của selection, typed native; cell mode trả unique row IDs. | Chỉ suite component, chưa có assertion riêng |
 | methods | [setDataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setdatasource) | Có (native) | setDataSource · Native DataSource/array/config replacement, incoming query authoritative, ownership and stale-load guard; virtual grouped reader explicit. | tests/grid-source.test.mjs :: actual Grid source switching preserves layout, shared source ownership, query, deferred binding and edit guards · Local source swap preserves customer width270, clears selection, row height/pin, uses new page size/sort, shared second grid retains A; real HTTP first query filter50; old owned source disposed; autoBind false waits; disposed/draft/edit rejection. · Native source only; additional tests verify external/owned stale requests, grouped provider replacement, 100k virtual; no Kendo observable object. |
-| methods | [highlight](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/highlight) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| methods | [clearHighlight](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/clearhighlight) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| methods | [highlight](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/highlight) | Có (native) | highlight(elements?) · Native rendered row/cell elements, independent annotation, stable identity across page/window; getter returns rendered elements. | tests/grid-highlights.test.mjs :: native highlight row and cell replaces and clears independently, rejects foreign DOM, survives virtualization and source switch · Actual row/cell marks replace atomically, foreign DOM rejected, selection unchanged, sorted row and 100k virtual far index preserved; new source clears. · Native DOM elements, current rendered getter, stable row/field marks. |
+| methods | [clearHighlight](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/clearhighlight) | Có (native) | clearHighlight() · Clears all annotations without changing selection. | tests/grid-highlights.test.mjs :: native highlight row and cell replaces and clears independently, rejects foreign DOM, survives virtualization and source switch · Explicit clear removes actual mark; clear selection remains independent. · Not Kendo jQuery collection. |
 | methods | [setOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setoptions) | Một phần / chuyển đổi | setOptions / restoreState · Validated view restore with one query, explicit shared source opt-in; not arbitrary runtime reconfiguration. | Chỉ suite component, chưa có assertion riêng |
 | methods | [showColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/showcolumn) | Có (native) | showColumn · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [stickColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/stickcolumn) | Một phần / chuyển đổi | stickColumn(field,side) · Native sticky pin dùng chung pin model; không phân biệt Telerik locked/sticky internals. | Chỉ suite component, chưa có assertion riêng |

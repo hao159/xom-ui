@@ -5,6 +5,8 @@ export function matching(text, start, open='{', close='}') {
   for(let i=start;i<text.length;i++) {
     const c=text[i];
     if(quote){if(c==='\\')i++;else if(c===quote)quote='';continue}
+    if(c==='/'&&text[i+1]==='*'){const end=text.indexOf('*/',i+2);if(end<0)return -1;i=end+1;continue}
+    if(c==='/'&&text[i+1]==='/'){const end=text.indexOf('\n',i+2);if(end<0)return -1;i=end;continue}
     if(c==='"'||c==="'"||c==='\x60'){quote=c;continue}
     if(c===open)depth++;else if(c===close&&--depth===0)return i;
   }

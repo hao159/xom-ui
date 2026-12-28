@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.34
+# Feature matrix — 0.3.0-alpha.35
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -112,3 +112,4 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 
 - Alpha.33: actual Grid source replacement, guarded edit/draft, external ownership, deferred/remote/virtual/grouped provider, supersede cancellation.
 - Alpha.34: actual CSV save/export lifecycle callback + optional XLSX/PDF native report callbacks, detached payload, veto, real binary/download checks. Excel/PDF proprietary workbook/drawing progress contracts remain partial.
+- Alpha.35: independent highlight/clearHighlight with native DOM, stable typed row/cell identity and virtual far-index preservation; typed selection metrics/statusBarTemplate, current verified page only, incomplete warning and no fetch-all.

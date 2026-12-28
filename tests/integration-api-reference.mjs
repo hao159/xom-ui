@@ -1,3 +1,4 @@
+import {parseDeclarations} from '../scripts/api/declarations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -86,3 +87,6 @@ test('API Reference: unique static routes, complete local links and actual brows
   console.log('Chromium: entry via homepage, component nested option page, deep link, exact search, keyboard navigation, dark mode, actual server contract page, mobile portrait/landscape, no unhandled errors or external requests.');
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+// JSDoc punctuation must not make the declaration scanner skip a closing brace.
+test('declaration parser ignores braces and apostrophes inside comments',()=>{const {declarations}=parseDeclarations("export class Review {\n/** user's } mark { */\nhighlight(): HTMLElement[];\nclearHighlight(): void;\n}\nexport interface Config { value: string; }");assert.deepEqual(declarations.get('Review').members.map(m=>m.name),['highlight','clearHighlight']);assert.equal(declarations.get('Config').members[0].name,'value')});

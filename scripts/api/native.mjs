@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.34'){
+export function nativeCatalog(files,version='0.3.0-alpha.35'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1379,3 +1379,17 @@ delimiter¦Comma, semicolon or tab.¦comma¦delimiter:';'
 sanitizeFormulas¦Escape formula-shaped strings.¦true¦sanitizeFormulas:true
 fileName¦Valid basename, .csv added if absent.¦xom-ui.csv¦fileName:'orders.csv'
 download¦False returns customized string without download.¦true¦download:false`);
+
+// Alpha.35 selection aggregates and independent highlight.
+specs.find(c=>c.id==='grid').types.push('GridSelectionAggregateName','GridSelectionAggregateValues','GridSelectionSummary');
+typeDesc.GridSelectionSummary='Detached typed current-page aggregate summary with explicit incomplete selection warning.';
+typeDesc.GridSelectionAggregateName='Eight supported numeric, boolean, date and cell-count metrics.';
+typeDesc.GridSelectionAggregateValues='Optional metric subset; null means no matching data type or overflow.';
+add('Grid',`highlight¦Get current rendered highlighted rows/cells or replace annotations with native owned DOM elements. Independent from selection.¦¦grid.highlight(grid.items()[0]);
+clearHighlight¦Clear all row/cell annotations including off-screen marks.¦¦grid.clearHighlight();
+getSelectionAggregates¦Detached aggregate values and explicit completeness/unloaded rows; only verified loaded page.¦¦console.log(grid.getSelectionAggregates());`);
+add('GridOptions',`cellAggregates¦Enable all eight selection metrics or an explicit subset for nonvirtual row/cell selection.¦false¦cellAggregates:['count','sum','average']
+statusBarTemplate¦Render native literal text or detached Node from typed selection summary.¦Default metrics if enabled¦statusBarTemplate:e=>'Tổng: '+e.aggregates.sum`);
+add('GridSelectionSummary',`aggregates¦Typed requested metric results.¦¦
+complete¦False if selection includes unloaded IDs or unverified page.¦¦
+unloadedRows¦Number of selected IDs not present in verified current page.¦¦`);
