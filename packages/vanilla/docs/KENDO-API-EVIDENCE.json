@@ -599,9 +599,9 @@
     "datasource.methods.offlineData": {
       "status": "partial",
       "file": "tests/remote-batch.test.mjs",
-      "test": "offline journal persists before mutation, restores without HTTP, retries byte-identical request after lost reply",
-      "assertion": "Getter returns stale exact overlay reflecting queued update/create/delete while authoritative total unavailable; quota failure atomic, reload preserves commands. A42 detached copy/clear tests retained.",
-      "limits": "Getter plus explicit durable command mutations and clear after resolve; setter and Kendo __state__ format not yet implemented."
+      "test": "offlineData complete marked snapshot setter is atomic, validated and survives reload to real HTTP",
+      "assertion": "Real HTTP: getter create/update/destroy tombstones, atomic setter replacing prior draft, exact baseline rows and markers, schema readOnly/validation/omission/duplicate/unknown rejection, quota no partial change, reload preserves markers, reconnect one commit with only changed fields and no marker transmitted. Typed Date/undefined and actual Grid marker import desktop/mobile tested separately.",
+      "limits": "Explicit offlineEdits, exact complete cached flat page only, unattempted draft replacement; no implicit deletion or arbitrary offline full-dataset replacement, no proprietary Kendo transport."
     }
   }
 }

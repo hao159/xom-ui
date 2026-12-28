@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.43'){
+export function nativeCatalog(files,version='0.3.0-alpha.44'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1446,7 +1446,7 @@ typeDesc.OfflineStorageAdapter='Synchronous string cache adapter; explicit calle
 add('DataSourceOptions',`offlineStorage¦Opt-in remote exact-page storage key or synchronous adapter; optional separate durable journal.¦undefined¦offlineStorage:'orders:tenant:user:v1'`);
 add('DataSource',`offlineStorageEnabled¦Read-only opt-in status.¦false¦console.log(ds.offlineStorageEnabled);
 online¦Get or set explicit online state; default cache read-only, offlineEdits queues durable changes and reconnect syncs then verifies.¦true¦ds.online(false);console.log(ds.online());ds.online(true);
-offlineData¦Detached stale exact cache, or merged pending offline command overlay; no setter yet.¦¦console.log(ds.offlineData());
+offlineData¦Get marked offline snapshot (create/update/destroy) or atomically replace an unattempted offline draft; exact cached page only.¦¦const rows=ds.offlineData();console.log(rows);
 clearOfflineData¦Explicitly clear persisted and in-memory cache; unresolved journal cannot be discarded.¦¦ds.clearOfflineData();`);
 add('DataSnapshot',`offline¦Explicit offline read-only state.¦undefined
 cachedAt¦Timestamp of stale exact-page cache when present.¦undefined
@@ -1458,3 +1458,8 @@ offlineJournal¦Separate synchronous journal key/adapter; string offlineStorage 
 add('DataSource',`offlineEdits¦Read-only opt-in for durable offline command staging.¦false¦console.log(ds.offlineEdits);
 hasOfflineChanges¦Whether unresolved durable offline journal exists.¦¦console.log(ds.hasOfflineChanges());
 canEditOffline¦Whether exact cached baseline is valid and offline edits can be queued.¦¦console.log(ds.canEditOffline());`);
+
+// Alpha.44 offline data compatibility snapshot and marker types.
+typeDesc.OfflineDataState='Native compatibility state marker: create, update, or destroy.';
+typeDesc.OfflineDataRecord='Detached offline record with optional __state__ marker; no marker is sent to server.';
+add('DataSource',`offlineView¦Detached merged stale view; excludes deletions and includes created rows, without compatibility tombstones.¦¦console.log(ds.offlineView());`);

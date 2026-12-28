@@ -135,3 +135,17 @@ await grid.setDataSource(source,sourceOpts);
 await grid.setDataSource([{id:1,name:'Mới',amount:14,created:new Date(),status:'Pending'}]);
 // @ts-expect-error autoBind must be boolean
 await grid.setDataSource(source,{autoBind:'no'});
+
+import type {OfflineDataRecord,OfflineDataState,OfflineStorageAdapter,DataSnapshot} from '../dist/index.js';
+let cacheBlob:string|null=null,journalBlob:string|null=null;
+const cacheAdapter:OfflineStorageAdapter={getItem:()=>cacheBlob,setItem:value=>{cacheBlob=value}};
+const journalAdapter:OfflineStorageAdapter={getItem:()=>journalBlob,setItem:value=>{journalBlob=value},removeItem:()=>{journalBlob=null}};
+const offline=new DataSource<Order>({read:async()=>({data:[],total:0,revision:'1'}),batch:true,commitBatch:async ({requestId})=>({requestId,status:'committed',revision:'2'}),offlineStorage:cacheAdapter,offlineEdits:true,offlineJournal:journalAdapter});
+const marked:OfflineDataRecord<Order>[]=offline.offlineData();
+const marker:OfflineDataState='update';
+if(marked[0]){marked[0].__state__=marker;marked[0].amount=25;marked[0].created=new Date()}
+const replaced:Promise<DataSnapshot<Order>>=offline.offlineData(marked);
+const display:Order[]=offline.offlineView();
+void replaced;void display;
+// @ts-expect-error unsupported marker
+offline.offlineData([{id:1,name:'A',amount:1,created:new Date(),status:'Mới',__state__:'delete'}]);

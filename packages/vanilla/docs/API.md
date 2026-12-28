@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.43
+# Xóm UI Vanilla · API 0.3.0-alpha.44
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -294,3 +294,5 @@ DataSource `groupPaging`: logical local group pagination; [guide and demo](GROUP
 DataSource `offlineStorage`, `online()`, `offlineData()`, `clearOfflineData()`: [read-only remote offline cache](OFFLINE.md), stale data explicitly unverified.
 
 DataSource `offlineEdits`, `offlineJournal`, `hasOfflineChanges()`, `canEditOffline()`: [optional durable atomic offline commands](OFFLINE.md).
+
+DataSource `offlineData(rows)` replaces the complete unattempted marked offline snapshot; `offlineView()` returns only the visible merged stale records. [Marker and journal contract](OFFLINE.md).

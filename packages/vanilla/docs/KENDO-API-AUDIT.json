@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.43",
+  "version": "0.3.0-alpha.44",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -2110,11 +2110,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "offlineData / clearOfflineData",
-      "why": "Detached stale cached rows plus pending overlay, durable mutation journal, explicit clear after resolve; setter and Kendo __state__ format not yet supported.",
+      "why": "Marked snapshot getter/setter with create/update/destroy, detached view and durable atomic replacement of unattempted offline draft; complete exact cached page, explicit markers/no implicit deletes.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/remote-batch.test.mjs :: offline journal persists before mutation, restores without HTTP, retries byte-identical request after lost reply",
-      "assertion": "Getter returns stale exact overlay reflecting queued update/create/delete while authoritative total unavailable; quota failure atomic, reload preserves commands. A42 detached copy/clear tests retained.",
-      "limits": "Getter plus explicit durable command mutations and clear after resolve; setter and Kendo __state__ format not yet implemented."
+      "evidence": "tests/remote-batch.test.mjs :: offlineData complete marked snapshot setter is atomic, validated and survives reload to real HTTP",
+      "assertion": "Real HTTP: getter create/update/destroy tombstones, atomic setter replacing prior draft, exact baseline rows and markers, schema readOnly/validation/omission/duplicate/unknown rejection, quota no partial change, reload preserves markers, reconnect one commit with only changed fields and no marker transmitted. Typed Date/undefined and actual Grid marker import desktop/mobile tested separately.",
+      "limits": "Explicit offlineEdits, exact complete cached flat page only, unattempted draft replacement; no implicit deletion or arbitrary offline full-dataset replacement, no proprietary Kendo transport."
     },
     {
       "name": "page",

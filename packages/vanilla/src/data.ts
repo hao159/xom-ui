@@ -28,6 +28,8 @@ export interface DataSourceRequestEnd<T>{requestId:number;kind:DataSourceRequest
 export interface DataSourceEventMap<T extends object>{change:{action:DataSourceChangeAction;snapshot:DataSnapshot<T>};error:{kind:DataSourceRequestKind;requestId:number;error:Error};requestStart:DataSourceRequestStart<T>;requestEnd:DataSourceRequestEnd<T>;sync:{remote:boolean;operations:number;requestId?:string};push:{kind:'create'|'update'|'destroy'|'insert'|'move';ids:RowId[]}}
 type SourceEventType=keyof DataSourceEventMap<object>;
 type RequestToken<T>={requestId:number;kind:DataSourceRequestKind;query:Query<T>;signal:AbortSignal;abort:()=>void;ended:boolean;sent?:boolean;cancelTransport?:()=>void};
+export type OfflineDataState='create'|'update'|'destroy';
+export type OfflineDataRecord<T extends object>=T&{__state__?:OfflineDataState};
 export interface OfflineStorageAdapter{getItem():string|null;setItem(value:string):void;removeItem?():void}
 export interface DataSourceOptions<T extends object>{accentFoldingFiltering?:string;inPlaceSort?:boolean;autoSync?:boolean;groupPaging?:boolean;offlineStorage?:string|OfflineStorageAdapter;offlineEdits?:boolean;offlineJournal?:string|OfflineStorageAdapter;schema?:DataSchema<T>;transport?:DataTransport<T>;page?:number;events?:{[K in keyof DataSourceEventMap<T>]?: (event:DataSourceEventMap<T>[K])=>void|boolean};onListenerError?:(error:Error)=>void;batch?:boolean;commitBatch?:(request:RemoteBatchRequest<T>,signal:AbortSignal)=>Promise<RemoteBatchResult>;data?:readonly T[];read?:(query:Query<T>,signal:AbortSignal)=>Promise<ReadResult<T>|Record<string,unknown>|readonly unknown[]>;pageSize?:number;idField?:Path<T>;sort?:Sort<T>[];filter?:Filter<T>|null;group?:Group<T>[];aggregate?:Aggregate<T>[];}
 export interface DataSnapshot<T>{data:readonly T[];total:number;groupPage?:readonly GroupPageEntry<T>[];recordTotal?:number;offline?:boolean;cachedAt?:number;offlineStorageError?:string;groups?:readonly GroupResult<T>[];aggregates?:AggregateValues;query:Query<T>;loading:boolean;settled:boolean;error:Error|null;revision?:string;}
@@ -256,7 +258,7 @@ export class DataSource<T extends object>{
    if(journal.attempt){const a=journal.attempt;if(!recordObject(a)||typeof a.requestId!=='string'||!/^[a-f0-9]{32}$/.test(a.requestId)||a.baseRevision!==journal.page.revision||offlineEncode(a.operations)!==offlineEncode(journal.operations)||journal.phase==='staged')throw Error('Invalid journal attempt')}
    else if(journal.phase!=='staged')throw Error('Missing journal attempt');
    const {drafts}=this.buildRemoteDrafts(journal.operations,journal.page.data,new Map(),false);
-   this.journalRaw=raw;this.journal=clone(journal);this.offlineMemory=clone(journal.page);this.remoteDrafts=drafts;this.batchLog=clone(journal.operations);this.remoteAttempt=journal.attempt&&clone(journal.attempt);this.batchState={phase:journal.phase,baseRevision:journal.page.revision,requestId:journal.attempt?.requestId,message:journal.message};this.onlineState=false;this.editableOfflineBase=true;this.q=clone(journal.page.query);this.state={data:clone(journal.page.data),total:journal.page.total,query:clone(this.q),offline:true,cachedAt:journal.page.cachedAt,loading:false,settled:false,error:null}
+   this.journalRaw=raw;this.journal=clone(journal);this.offlineMemory=clone(journal.page);this.remoteDrafts=drafts;this.batchLog=clone(journal.operations);this.remoteAttempt=journal.attempt&&clone(journal.attempt);this.batchState={phase:journal.phase,baseRevision:journal.page.revision,requestId:journal.attempt?.requestId,message:journal.message};this.onlineState=false;this.editableOfflineBase=this.offlineMarkerSafe(journal.page.data,drafts);this.q=clone(journal.page.query);this.state={data:clone(journal.page.data),total:journal.page.total,query:clone(this.q),offline:true,cachedAt:journal.page.cachedAt,loading:false,settled:false,error:null}
   }catch{throw Error('Offline journal invalid; preserve storage for manual recovery')}
  }
  hasOfflineChanges():boolean{return !!this.journal}
@@ -264,10 +266,17 @@ export class DataSource<T extends object>{
   if(this.disposed||this.onlineState||!this.offlineEdits||this.syncing||this.journalBusy||!['idle','staged'].includes(this.batchState.phase))return false;
   const page=this.journal?.page??this.offlineMemory;return !!page&&this.editableOfflineBase&&this.state.offline===true&&this.state.cachedAt===page.cachedAt&&Date.now()-page.cachedAt<=offlineMaxAge
  }
+ /** __state__ is a compatibility marker, never a business field in editable offline records. */
+ private offlineMarkerSafe(rows:readonly T[],drafts:Map<RowId,BatchDraft<T>>=new Map()):boolean{return !rows.some(row=>own(row,'__state__'))&&![...drafts.values()].some(d=>d.row&&own(d.row,'__state__'))}
+ private guardOfflineOperations(ops:readonly BatchOperation<T>[],drafts:Map<RowId,BatchDraft<T>>){if(ops.some(op=>op.kind==='create'?own(op.row,'__state__'):op.kind==='update'?own(op.patch,'__state__'):false)||!this.offlineMarkerSafe([],drafts))throw Error('Reserved offline marker __state__ cannot be a business field')}
+ private acceptOfflineDraft(page:OfflinePage<T>,ops:BatchOperation<T>[],drafts:Map<RowId,BatchDraft<T>>):Promise<DataSnapshot<T>>{
+  if(!ops.length){if(this.journal)this.persistJournal(undefined);this.clearRemoteBatch();this.emit('cancel');return Promise.resolve(this.snapshot)}
+  const next:OfflineJournal<T>={version:1,page:clone(page),operations:ops,phase:'staged'};this.persistJournal(next);this.remoteDrafts=drafts;this.batchLog=clone(next.operations);this.batchState={phase:'staged',baseRevision:page.revision};this.emit('stage');return Promise.resolve(this.snapshot)
+ }
  private stageOffline(operations:readonly BatchOperation<T>[]):Promise<DataSnapshot<T>>{
   if(!this.canEditOffline())throw Error('No editable exact offline page or unresolved journal');if(!Array.isArray(operations)||operations.length>10000||this.batchLog.length+operations.length>10000)throw RangeError('Too many batch operations');if(!operations.length)return Promise.resolve(this.snapshot);
-  const page=this.journal?.page??this.offlineMemory!;const {ops,drafts}=this.buildRemoteDrafts(operations,page.data,this.remoteDrafts);
-  const next:OfflineJournal<T>={version:1,page:clone(page),operations:[...this.batchLog,...ops],phase:'staged'};this.persistJournal(next);this.remoteDrafts=drafts;this.batchLog=clone(next.operations);this.batchState={phase:'staged',baseRevision:page.revision};this.emit('stage');return Promise.resolve(this.snapshot)
+  const page=this.journal?.page??this.offlineMemory!;if(operations.some(op=>op?.kind==='create'&&recordObject(op.row)&&own(op.row,'__state__')||op?.kind==='update'&&recordObject(op.patch)&&own(op.patch,'__state__')))throw Error('Reserved offline marker __state__ cannot be a business field');const {ops,drafts}=this.buildRemoteDrafts(operations,page.data,this.remoteDrafts);
+  this.guardOfflineOperations(ops,drafts);return this.acceptOfflineDraft(page,[...this.batchLog,...ops],drafts)
  }
  private journalOutcome(phase:OfflineJournal<T>['phase'],attempt?:RemoteBatchRequest<T>,message?:string){
   if(this.journal)this.persistJournal({...this.journal,phase,attempt,message})
@@ -303,10 +312,40 @@ export class DataSource<T extends object>{
   }catch{this.offlineIssue='Offline storage unreadable or expired';return undefined}
  }
  private showOffline(action:DataSourceChangeAction){
-  const page=this.journal?.page??this.matchingOfflinePage();this.editableOfflineBase=false;if(this.offlineEdits&&page)try{this.editableOfflineBase=this.validOfflineBase(page)}catch{}this.set({data:page?.data??[],total:page?.total??0,groups:undefined,aggregates:undefined,revision:undefined,offline:true,cachedAt:page?.cachedAt,offlineStorageError:this.offlineIssue,settled:false,loading:false,error:null},action)
+  const page=this.journal?.page??this.matchingOfflinePage();this.editableOfflineBase=false;if(this.offlineEdits&&page)try{this.editableOfflineBase=this.validOfflineBase(page)&&this.offlineMarkerSafe(page.data,this.remoteDrafts)}catch{}this.set({data:page?.data??[],total:page?.total??0,groups:undefined,aggregates:undefined,revision:undefined,offline:true,cachedAt:page?.cachedAt,offlineStorageError:this.offlineIssue,settled:false,loading:false,error:null},action)
  }
- /** Detached stale exact cache, never a settled server result or a write journal. */
- offlineData():T[]{this.check();if(this.journal){const rows=new Map(this.journal.page.data.map(row=>[this.id(row)!,row]));for(const [id,draft] of this.remoteDrafts){if(draft.kind==='delete')rows.delete(id);else if(draft.row)rows.set(id,draft.row)}return clone([...rows.values()])}return this.matchingOfflinePage()?.data??[]}
+ /** Detached view of the stale cached page with creations/updates applied and deletions omitted. */
+ offlineView():T[]{this.check();if(this.journal){const rows=new Map(this.journal.page.data.map(row=>[this.id(row)!,row]));for(const [id,draft] of this.remoteDrafts){if(draft.kind==='delete')rows.delete(id);else if(draft.row)rows.set(id,draft.row)}return clone([...rows.values()])}return this.matchingOfflinePage()?.data??[]}
+ /** Get or replace the complete marked offline record snapshot. No server write occurs offline. */
+ offlineData():OfflineDataRecord<T>[];
+ offlineData(rows:readonly OfflineDataRecord<T>[]):Promise<DataSnapshot<T>>;
+ offlineData(rows?:readonly OfflineDataRecord<T>[]):OfflineDataRecord<T>[]|Promise<DataSnapshot<T>>{
+  this.check();if(arguments.length!==0)return this.replaceOfflineData(rows!);
+  if(!this.offlineEdits)return this.offlineView() as OfflineDataRecord<T>[];
+  const base=this.journal?.page.data??this.matchingOfflinePage()?.data??[],drafts=this.journal?this.remoteDrafts:new Map<RowId,BatchDraft<T>>();
+  if(!this.offlineMarkerSafe(base,drafts))throw Error('Reserved offline marker __state__ conflicts with business data; use offlineView');
+  const result:OfflineDataRecord<T>[]=[],known=new Set<RowId>();
+  for(const row of base){const id=this.id(row)!;known.add(id);const draft=drafts.get(id);if(draft?.kind==='delete')result.push({...row,__state__:'destroy'});else if(draft?.row)result.push({...draft.row,__state__:'update'});else result.push(row)}
+  for(const [id,draft] of drafts)if(!known.has(id)&&draft.kind==='create'&&draft.row)result.push({...draft.row,__state__:'create'});
+  return clone(result)
+ }
+ private replaceOfflineData(input:readonly OfflineDataRecord<T>[]):Promise<DataSnapshot<T>>{
+  if(!this.canEditOffline()||this.remoteAttempt)throw Error('Offline data replacement requires an editable exact page and no attempted transaction');
+  if(!Array.isArray(input)||input.length>20000)throw Error('Invalid offline data array');offlineEncode(input);
+  const page=this.journal?.page??this.offlineMemory!,base=new Map(page.data.map(row=>[this.id(row)!,row])),seen=new Set<RowId>(),ops:BatchOperation<T>[]=[];
+  for(const item of input){if(!recordObject(item))throw Error('Invalid offline record');const row=clone(item) as OfflineDataRecord<T>,hasMarker=own(row,'__state__'),marker=row.__state__;if(hasMarker&&marker!=='create'&&marker!=='update'&&marker!=='destroy')throw Error('Invalid offline __state__ marker');delete row.__state__;
+   const id=this.id(row);if(id===undefined||seen.has(id))throw Error('Duplicate or missing offline row identity');seen.add(id);const original=base.get(id);
+   if(marker==='create'){if(original)throw Error('Offline create identity already exists');ops.push({kind:'create',row});continue}
+   if(!original)throw Error('Unknown offline row requires create marker');
+   if(marker==='destroy'){if(offlineEncode(row)!==offlineEncode(original))throw Error('Offline destroy must retain baseline record');ops.push({kind:'delete',id});continue}
+   if(!hasMarker){if(offlineEncode(row)!==offlineEncode(original))throw Error('Changed offline row requires update marker');continue}
+   const patch=Object.create(null) as Record<string,unknown>;for(const key of Object.keys(original))if(!own(row,key))throw Error('Offline update omitted field '+key+'; use explicit undefined');
+   for(const key of Object.keys(row)){const value=(row as Record<string,unknown>)[key];if(!own(original,key)||offlineEncode(value)!==offlineEncode((original as Record<string,unknown>)[key]))patch[key]=value}
+   if(Object.keys(patch).length)ops.push({kind:'update',id,patch:patch as Partial<T>})
+  }
+  for(const id of base.keys())if(!seen.has(id))throw Error('Offline baseline row omitted; use destroy marker');
+  if(ops.length>10000)throw Error('Too many batch operations');const built=this.buildRemoteDrafts(ops,page.data,new Map());this.guardOfflineOperations(built.ops,built.drafts);return this.acceptOfflineDraft(page,built.ops,built.drafts)
+ }
  clearOfflineData():void{this.check();if(this.journalBusy)throw Error('Offline journal write in progress');if(this.journal)throw Error('Resolve offline changes before clearing cache');this.offlineMemory=undefined;this.offlineIssue=undefined;if(this.offlineAdapter){try{if(this.offlineAdapter.removeItem)this.offlineAdapter.removeItem();else this.offlineAdapter.setItem('')}catch{this.offlineIssue='Offline storage clear failed';throw Error(this.offlineIssue)}}if(!this.onlineState)this.showOffline('read')}
  /** Compute the logical stream without materializing off-page records. */
  private projectGroupPage(q:Query<T>,tree:readonly GroupResult<T>[],recordTotal:number,aggregates:AggregateValues|undefined){
