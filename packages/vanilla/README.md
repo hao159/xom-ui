@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.12 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.13 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.12.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.13.tgz
 ```
 
 ```ts
@@ -75,3 +75,6 @@ Alpha.11 bổ sung model metadata, strict fields, response mapping và HTTP GET/
 
 ### Remote choices
 Alpha.12 thêm provider phân trang thật, bộ phân giải selected IDs, map native records, đổi source, filter case/operation và sự kiện filtering veto. Xem [Choice paging](docs/CHOICE-PAGING.md).
+
+### Remote logical choice scroll
+Alpha.13 hỗ trợ cuộn thật 100.000 lựa chọn từ server qua bounded versioned ranges. Xem [Choice range](docs/CHOICE-RANGE.md). Không fetch-all; index valueMapper còn thiếu.

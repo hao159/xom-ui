@@ -53,3 +53,8 @@ const state:ChoicePageState=pagedChoice.getPageState();void state;
 void pagedChoice.goToPage(2);void pagedChoice.refresh();void pagedChoice.resolveSelection();
 pagedChoice.setDataSource({dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'});
 pagedChoice.setDataSource(choiceRows);
+
+import type {ChoiceRangeOptions,ChoiceRangeState} from '../dist/index.js';
+const choiceRangeOptions:ChoiceRangeOptions={itemHeight:40,maxHeight:240,overscan:4,maxPages:4,maxInFlight:2,requestTimeout:2000,maxRows:100000};
+const rangeChoice=createDropDownList('#range-choice',{paged:{pageSize:20,scroll:choiceRangeOptions,read:async(q,s)=>{s.throwIfAborted();return {items:[],total:0,revision:q.revision??'r1'}}}});
+const rangeState:ChoiceRangeState=rangeChoice.getRangeState();void rangeState;rangeChoice.scrollToIndex(0);

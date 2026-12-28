@@ -1,4 +1,4 @@
-# Ma trận API Kendo → Xóm UI Vanilla (Alpha.12)
+# Ma trận API Kendo → Xóm UI Vanilla (Alpha.13)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
@@ -398,7 +398,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [text](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/text) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/value) | Một phần / chuyển đổi | value / setValue · Kiểu khác tùy widget. |
 | configuration | [valuePrimitive](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/valueprimitive) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [virtual](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/virtual) | Một phần / chuyển đổi | virtual / paged · DOM windowing list đã tải hoặc page có verified total; off-page resolveValues; chưa logical server scroll. |
+| configuration | [virtual](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/virtual) | Một phần / chuyển đổi | virtual / paged.scroll · Local DOM windowing, revision-checked remote logical scroll, bounded range cache + selected label resolver. Kendo index valueMapper/reposition selected value chưa tương đương. |
 | methods | [close](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/close) | Có (native) | close · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [dataItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/dataitem) | Một phần / chuyển đổi | dataItem(index?) · Choice typed, loaded list. |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -476,7 +476,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [tagMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/tagmode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/value) | Một phần / chuyển đổi | value / setValue · Kiểu khác tùy widget. |
 | configuration | [valuePrimitive](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/valueprimitive) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [virtual](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/virtual) | Một phần / chuyển đổi | virtual / paged · DOM windowing list đã tải hoặc page có verified total; off-page resolveValues; chưa logical server scroll. |
+| configuration | [virtual](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/virtual) | Một phần / chuyển đổi | virtual / paged.scroll · Local DOM windowing, revision-checked remote logical scroll, bounded range cache + selected label resolver. Kendo index valueMapper/reposition selected value chưa tương đương. |
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/rounded) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [selectAll](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/selectall) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -550,7 +550,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [template](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/template) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/value) | Một phần / chuyển đổi | value / setValue · Kiểu khác tùy widget. |
 | configuration | [valuePrimitive](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/valueprimitive) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [virtual](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/virtual) | Một phần / chuyển đổi | virtual / paged · DOM windowing list đã tải hoặc page có verified total; off-page resolveValues; chưa logical server scroll. |
+| configuration | [virtual](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/virtual) | Một phần / chuyển đổi | virtual / paged.scroll · Local DOM windowing, revision-checked remote logical scroll, bounded range cache + selected label resolver. Kendo index valueMapper/reposition selected value chưa tương đương. |
 | methods | [close](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/close) | Có (native) | close · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [dataItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/dataitem) | Một phần / chuyển đổi | dataItem(index?) · Choice typed, loaded list. |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -628,7 +628,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [text](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/text) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/value) | Một phần / chuyển đổi | value / setValue · Kiểu khác tùy widget. |
 | configuration | [valuePrimitive](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/valueprimitive) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [virtual](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/virtual) | Một phần / chuyển đổi | virtual / paged · DOM windowing list đã tải hoặc page có verified total; off-page resolveValues; chưa logical server scroll. |
+| configuration | [virtual](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/virtual) | Một phần / chuyển đổi | virtual / paged.scroll · Local DOM windowing, revision-checked remote logical scroll, bounded range cache + selected label resolver. Kendo index valueMapper/reposition selected value chưa tương đương. |
 | methods | [close](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/close) | Có (native) | close · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [dataItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/dataitem) | Một phần / chuyển đổi | dataItem(index?) · Choice typed, loaded list. |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -700,6 +700,6 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 1. Remote batch transaction đã có pha Alpha.4 cho paged Grid; còn virtual batch, nested transport/model contract và production integration.
 2. Advanced Grid: cell range/copy/paste/drag-fill, detail/hierarchy, row pin/reorder, drag column group, events cancellable, menu checkbox distinct.
-3. Widgets: Alpha.12 bounded remote option pages/value resolver, mapping/source reset; tiếp theo logical remote virtualization, cascading, templates, masks/locale/accessibility.
+3. Widgets: Alpha.12 bounded remote option pages/value resolver, mapping/source reset; Alpha.13 logical remote choice scroll with revisions. Tiếp theo index value mapper/cascading/templates/masks/locale/accessibility.
 4. DataSource schema/HTTP read đã có Alpha.11; mở rộng model lifecycle/CRUD, offline, state query lưu có version và validation; không tự tạo SQL từ field client.
 5. Firefox/WebKit, bàn phím, screen reader và thiết bị thật. Phải có test hồi quy trước khi đánh dấu hỗ trợ.

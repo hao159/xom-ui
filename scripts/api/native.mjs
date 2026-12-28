@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.12'){
+export function nativeCatalog(files,version='0.3.0-alpha.13'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -961,3 +961,28 @@ setDataSource¦Atomically replace native choices/records/read/paged and cancel s
 refresh¦Reload current term/page, then resolve missing IDs.¦¦await widget.refresh();`);
 add('Functions',`mapChoices¦Map records via own-property paths to typed choices.¦¦const choices=mapChoices([{id:1,title:'An'}],'title','id');
 validateChoicePage¦Validate exact page length and typed unique choices; return clones.¦¦const page=validateChoicePage({items:[],total:0},{term:'',offset:0,take:20,filter:'contains',ignoreCase:true});`);
+
+// Alpha.13 revision-checked remote choice range.
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceRangeOptions','ChoiceRangeState');
+add('ChoiceQuery',`revision¦Optional snapshot token, supplied on subsequent logical scroll requests.`);
+add('ChoicePageResult',`revision¦Required for paged.scroll, must match established snapshot.`);
+add('ChoicePageOptions',`scroll¦Enable continuous remote logical scrolling; boolean or range config.¦false¦scroll:{itemHeight:40,maxPages:6,maxInFlight:2}`);
+add('ChoiceRangeOptions',`itemHeight¦Fixed logical row height 24–120.¦40¦itemHeight:40
+maxHeight¦List viewport cap 80–640.¦280¦maxHeight:240
+overscan¦Extra rows before/after viewport 0–20.¦4¦overscan:4
+maxPages¦Cache page limit 2–12.¦6¦maxPages:6
+maxInFlight¦Concurrent request limit 1–4.¦2¦maxInFlight:2
+maxRows¦Logical height bound at 16m pixels.¦floor(16000000/itemHeight)¦maxRows:100000
+requestTimeout¦Timeout milliseconds 100–120000.¦15000¦requestTimeout:5000`);
+add('ChoiceRangeState',`term¦Accepted query.
+total¦Verified total or null.
+revision¦Verified snapshot or null.
+first¦Overscan start, zero-based.
+end¦Overscan end exclusive.
+cachedPages¦Pages currently cached.
+inFlight¦Active logical range requests.
+loading¦Missing or pending range.
+settled¦Current visible/overscan range verified.
+error¦Failure message or null.`);
+add('ChoiceWidget',`getRangeState¦Verified logical scroll state; only with paged.scroll.¦¦console.log(widget.getRangeState());
+scrollToIndex¦Request logical zero-based position in an open settled baseline.¦¦widget.scrollToIndex(50000);`);

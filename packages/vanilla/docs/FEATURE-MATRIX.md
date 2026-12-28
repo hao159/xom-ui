@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.12
+# Feature matrix — 0.3.0-alpha.13
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -85,3 +85,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | Native schema + HTTP GET/POST read | Có một phần migration | Strict typed model/data selectors, defaults/readonly/validation, atomic local/remote staging, loopback 100k và Chromium; chưa Observable Model/CRUD transport toàn bộ |
 
 | Remote choice pages + resolver | Có (partial server virtual) | 100.000 fixture options, bounded page max 200, selected ID resolution, no fetch-all, keyboard/touch, source reset; chưa logical scroll toàn tập |
+
+| Remote logical choice virtual | Có, partial migration virtual | Revision + total validation, cache/in-flight caps, 100k HTTP jump/keyboard/mobile and timeout; chưa selected-index valueMapper |

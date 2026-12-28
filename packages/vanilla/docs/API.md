@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.12
+# Xóm UI Vanilla · API 0.3.0-alpha.13
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -220,3 +220,7 @@ if (source.hasChanges()) await source.sync(); // local only
 ## Remote choice pages (Alpha.12)
 
 `paged` cho DropdownList/MultiSelect/AutoComplete/ComboBox: bounded read(query,signal), pageSize, optional resolveValues. `getPageState`, `goToPage`, `refresh`, `resolveSelection`, `setDataSource`, `mapChoices` và filtering veto. Xem [CHOICE-PAGING.md](CHOICE-PAGING.md).
+
+## Remote logical choice scroll (Alpha.13)
+
+`paged.scroll` enables revision-checked logical range cache, bounded requests and fixed-height viewport; `getRangeState()` and `scrollToIndex(index)`. Xem [CHOICE-RANGE.md](CHOICE-RANGE.md).
