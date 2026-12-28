@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.33'){
+export function nativeCatalog(files,version='0.3.0-alpha.34'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1364,3 +1364,18 @@ typeDesc.GridSourceOptions='Source-switch policy: autoBind and explicit grouped 
 add('Grid',`setDataSource¦Replace native DataSource / local array / config, preserve columns, reset row identity state, reject unsaved editor/draft. Returns false if superseded/destroyed or initial paged remote read fails.¦¦await grid.setDataSource([{id:1,name:'Nguồn mới'}]);`);
 add('GridSourceOptions',`autoBind¦Override initial autoBind behavior for the replacement.¦Grid initial autoBind¦autoBind:false
 groupedRead¦Explicit new grouped virtual provider; old provider not carried over automatically.¦undefined`);
+
+// Alpha.34 native export lifecycle.
+specs.find(c=>c.id==='grid').types.push('GridCsvOptions','GridCsvExportEvent','GridReportExportEvent');
+typeDesc.GridCsvOptions='Native CSV download options; local all or bounded page/selection.';
+typeDesc.GridCsvExportEvent='Synchronous mutable CSV payload and cancellable download.';
+typeDesc.GridReportExportEvent='Optional Reports event payload; native typed model, not Kendo workbook/drawing.';
+add('Grid',`saveAsCSV¦Download customized CSV, or return string when download:false; null on veto.¦¦await grid.saveAsCSV({fileName:'orders.csv',download:false});`);
+add('GridOptions',`onCsvExport¦Synchronous mutable csv/fileName and cancel via preventDefault or false.¦¦onCsvExport:e=>{e.fileName='orders.csv'}
+onExcelExport¦Optional report event with detached rows/columns/options, veto download only.¦¦onExcelExport:e=>{e.options.sheetName='Orders'}
+onPdfExport¦Optional report event with detached rows/columns/options; no Drawing Group progress.¦¦onPdfExport:e=>{e.options.orientation='landscape'}`);
+add('GridCsvOptions',`scope¦page, all local, or loaded selection.¦all local/page remote¦scope:'page'
+delimiter¦Comma, semicolon or tab.¦comma¦delimiter:';'
+sanitizeFormulas¦Escape formula-shaped strings.¦true¦sanitizeFormulas:true
+fileName¦Valid basename, .csv added if absent.¦xom-ui.csv¦fileName:'orders.csv'
+download¦False returns customized string without download.¦true¦download:false`);

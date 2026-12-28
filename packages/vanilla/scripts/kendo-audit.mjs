@@ -12,6 +12,7 @@ const N=(why)=>({status:'not-applicable',native:'',why});
 const rules={};
 function put(component,kind,status,list,why){for(const name of list.split(/\s+/).filter(Boolean))rules[[component,kind,name].join('.')]=status(name,why)}
 function map(component,kind,entries){for(const [key,value] of Object.entries(entries))rules[[component,kind,key].join('.')]=value}
+map('grid','events',{csvExport:C('onCsvExport','Actual CSV save/toolbar callback: sender, mutable CSV and filename, synchronous preventDefault suppresses download.'),excelExport:P('onExcelExport','Optional Reports, mutable typed rows/columns/options and cancellable download; not Kendo OOXML Workbook object.'),pdfExport:P('onPdfExport','Optional Reports, mutable typed rows/columns/options and cancellable download; no Kendo Drawing Group or page-progress promise.')});
 map('grid','methods',{setDataSource:C('setDataSource','Native DataSource/array/config replacement, incoming query authoritative, ownership and stale-load guard; virtual grouped reader explicit.')});
 map('grid','configuration',{columnResizeHandleWidth:C('columnResizeHandleWidth','Actual 2–32px pointer/keyboard handle width; native default 9px.')});
 put('grid','configuration',C,'height persistSelection search sortable');
@@ -42,7 +43,7 @@ map('grid','methods',{
  setOptions:P('setOptions / restoreState','Validated view restore with one query, explicit shared source opt-in; not arbitrary runtime reconfiguration.'),
  cancelChanges:C('cancelChanges()','Hủy lô local/remote có kết quả rõ; không bỏ giao dịch chưa xác nhận.'),saveChanges:C('saveChanges()','Commit lô local hoặc remote callback transaction; editor đang mở phải hoàn tất.'),
  cancelRow:P('cancelEdit','Hủy editor đang hoạt động.'),closeCell:P('cancelEdit','Hủy editor, chưa tương đương toàn bộ commit semantics.'),
- saveAsCSV:P('exportCsv','Trả CSV; toolbar tải xuống.'),saveAsExcel:P('reports.exportGridExcel','Module riêng.'),saveAsPDF:P('reports.exportGridPdf','Module riêng.'),
+ saveAsCSV:C('saveAsCSV(options?)','Actual download with cancellable event; download:false returns customized CSV, null on veto.'),saveAsExcel:P('reports.exportGridExcel','Module riêng.'),saveAsPDF:P('reports.exportGridPdf','Module riêng.'),
  scrollToItem:P('scrollToIndex','Chỉ index virtual.'),expandGroup:C('expandGroup(path)','Typed group path conventional local/paged remote hoặc logical grouping.'),collapseGroup:C('collapseGroup(path)','Typed group path conventional local/paged remote hoặc logical grouping.'),
  addRow:C('addRow()','Mở editor create nếu cấu hình hợp lệ.'),removeRow:C('removeRow(id)','Xác nhận xóa bản ghi đã tải theo stable ID.')
 });

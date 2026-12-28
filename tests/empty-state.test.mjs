@@ -13,7 +13,7 @@ const bundle=await build({absWorkingDir:root,stdin:{contents:"import './src/core
 const jquery=await readFile(path.join(root,'node_modules/jquery/dist/jquery.min.js'));
 const css=await readFile(path.join(root,'node_modules/@progress/kendo-theme-default/dist/default-main.css'),'utf8')+await readFile(path.join(root,'src/grid.css'),'utf8')+buildThemeVariablesCSS()+await readFile(path.join(root,'src/theme.css'),'utf8');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const requests=[];let mode='empty',latency=0;
+const requests=[];let mode='empty',latency=0,readGate=null;
 const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/'){res.writeHead(200,{'content-type':'text/html'});res.end('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/grid.css"><script src="/jquery.js"></script><script src="/bundle.js"></script><main style="width:100%;padding:16px;box-sizing:border-box"><div id="g"></div><div id="fixture"></div><input id="dd"><input id="combo"><input id="auto"><select id="multi" multiple></select></main></html>');return}
@@ -22,6 +22,7 @@ const server=createServer(async(req,res)=>{
   if(url.pathname==='/grid.css'){res.writeHead(200,{'content-type':'text/css'});res.end(css);return}
   const q=url.pathname==='/grouped'?JSON.parse(await Array.fromAsync(req).then(x=>Buffer.concat(x).toString())):JSON.parse(url.searchParams.get('q')??'{}');
   const current=mode;requests.push({kind:url.pathname,q,current});
+  if(readGate)await readGate;
   if(latency||current==='delayed')await wait(latency||300);
   if(current==='denied'||current==='error'){res.writeHead(current==='denied'?403:500,{'content-type':'application/json'});res.end(JSON.stringify({message:'Synthetic unavailable'}));return}
   const filtered=q.filter?.filters?.length>0,total=current==='partial'?100:current==='rows'&&!filtered?100000:0;
@@ -63,9 +64,10 @@ try{
  await test('Remote record page idle/loading/confirmed zero/error/permission/partial remain distinct',async()=>{
   await reset();await page.evaluate(()=>makeGrid({dataSource:dsConfig,autoBind:false}));
   await kind('idle');assert.equal(requests.length,0);
-  latency=280;await page.evaluate(()=>{grid.dataSource.fetch()});await kind('loading');assert.equal(await page.locator('#g [data-xom-empty-kind=empty]').count(),0);
+  let release;readGate=new Promise(r=>release=r);
+  try{await page.evaluate(()=>{grid.dataSource.fetch()});await kind('loading');assert.equal(await page.locator('#g [data-xom-empty-kind=empty]').count(),0);assert.equal(await page.locator('#g[aria-busy=true]').count(),1)}finally{readGate=null;release()}
   await kind('empty');assert.equal(await page.locator('#g[aria-busy=true]').count(),0);
-  mode='denied';await page.evaluate(()=>{grid.dataSource.read()});await kind('loading');await kind('no-permission');assert.match(await page.locator('#g .xom-grid-error').textContent(),/Synthetic|Forbidden|Error/);
+  mode='denied';readGate=new Promise(r=>release=r);try{await page.evaluate(()=>{grid.dataSource.read()});await kind('loading')}finally{readGate=null;release()}await kind('no-permission');assert.match(await page.locator('#g .xom-grid-error').textContent(),/Synthetic|Forbidden|Error/);
   mode='error';await page.locator('#g button[data-action=retry]').click();await kind('error');assert.equal(await page.locator('#g .xom-grid-data-row').count(),0);
   mode='partial';await page.locator('#g button[data-action=retry]').click();await kind('unavailable');assert.equal(await page.locator('#g table').getAttribute('aria-rowcount'),'-1');
   mode='empty';await page.evaluate(()=>{grid.dataSource.filter({field:'name',operator:'eq',value:'missing'})});await kind('no-results');

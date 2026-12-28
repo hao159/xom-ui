@@ -31,7 +31,10 @@ export interface PdfOptions extends CommonReportOptions {
   font?:{regular:string|Uint8Array|ArrayBuffer;bold?:string|Uint8Array|ArrayBuffer};
 }
 export interface DataReport<T extends object> { rows:readonly T[]; columns:readonly (ReportColumn<T>|string)[]; }
+export interface ReportExportPayload<T extends object,O>{readonly scope:ReportScope;rows:T[];columns:ReportColumn<T>[];options:O}
 export interface ExportGrid<T extends object> {
+  prepareReportExport?(kind:'excel',payload:ReportExportPayload<T,ExcelOptions>):boolean;
+  prepareReportExport?(kind:'pdf',payload:ReportExportPayload<T,PdfOptions>):boolean;
   getExportData(options?:{scope?:ReportScope}):Promise<{rows:T[];columns:GridColumn<T>[]}>;
   addToolbarAction?(label:string,handler:()=>void|Promise<void>):()=>void;
 }
@@ -47,13 +50,17 @@ export async function exportGridExcel<T extends object>(grid:ExportGrid<T>, opti
   const {scope='page',columns:override,...rest}=options;
   const data=await grid.getExportData({scope});
   if(scope==='selection'&&override?.some(c=>!data.columns.some(s=>s.field===c.field)))throw Error('Selected report columns must be selected');
-  return saveExcel({...rest,rows:data.rows,columns:override??reportColumns(data.columns)});
+  const payload:ReportExportPayload<T,ExcelOptions>={scope,rows:structuredClone(data.rows),columns:(override??reportColumns(data.columns)).map(c=>({...c,exportable:typeof c.exportable==='object'?{...c.exportable}:c.exportable})),options:structuredClone(rest)};
+  const allowed=grid.prepareReportExport?.('excel',payload)!==false;
+  return saveExcel({...payload.options,rows:payload.rows,columns:payload.columns,download:allowed&&rest.download!==false&&payload.options.download!==false});
 }
 export async function exportGridPdf<T extends object>(grid:ExportGrid<T>, options:PdfOptions&{scope?:ReportScope;columns?:ReportColumn<T>[]}={}):Promise<Uint8Array>{
   const {scope='page',columns:override,...rest}=options;
   const data=await grid.getExportData({scope});
   if(scope==='selection'&&override?.some(c=>!data.columns.some(s=>s.field===c.field)))throw Error('Selected report columns must be selected');
-  return savePdf({...rest,rows:data.rows,columns:override??reportColumns(data.columns)});
+  const payload:ReportExportPayload<T,PdfOptions>={scope,rows:structuredClone(data.rows),columns:(override??reportColumns(data.columns)).map(c=>({...c,exportable:typeof c.exportable==='object'?{...c.exportable}:c.exportable})),options:structuredClone(rest)};
+  const allowed=grid.prepareReportExport?.('pdf',payload)!==false;
+  return savePdf({...payload.options,rows:payload.rows,columns:payload.columns,download:allowed&&rest.download!==false&&payload.options.download!==false});
 }
 /** Register optional report actions with a grid that supports custom toolbar actions. */
 export function attachGridReports<T extends object>(grid:ExportGrid<T>,opts:{excel?:false|ExcelOptions&{scope?:ReportScope};pdf?:false|PdfOptions&{scope?:ReportScope};onError?:(error:Error)=>void}={}):()=>void{

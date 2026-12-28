@@ -57,6 +57,7 @@ jobs:
       - run: npm run test:choice-adornments
       - run: npm run test:choice-group
       - run: npm run test:grid-source
+      - run: npm run test:grid-export-events
       - run: npm run test:grid-numeric
       - run: npm run test:date-modern
       - run: npm run test:date-segments

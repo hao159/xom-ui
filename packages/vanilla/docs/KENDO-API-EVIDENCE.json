@@ -490,6 +490,34 @@
       "test": "actual Grid source switching preserves layout, shared source ownership, query, deferred binding and edit guards",
       "assertion": "Local source swap preserves customer width270, clears selection, row height/pin, uses new page size/sort, shared second grid retains A; real HTTP first query filter50; old owned source disposed; autoBind false waits; disposed/draft/edit rejection.",
       "limits": "Native source only; additional tests verify external/owned stale requests, grouped provider replacement, 100k virtual; no Kendo observable object."
+    },
+    "grid.events.csvExport": {
+      "status": "native",
+      "file": "tests/grid-export-events.test.mjs",
+      "test": "CSV export event customizes actual toolbar file, vetoes download and protects raw data",
+      "assertion": "Actual toolbar download matches exact BOM, title, sanitized formula cell and filename. Veto no download; invalid and async callback rejects.",
+      "limits": "Native sender and mutable CSV; raw exportCsv/selected export does not emit."
+    },
+    "grid.methods.saveAsCSV": {
+      "status": "native",
+      "file": "tests/grid-export-events.test.mjs",
+      "test": "CSV export event customizes actual toolbar file, vetoes download and protects raw data",
+      "assertion": "Programmatic veto returns null, toolbar file is downloaded and callback is fired exactly once; invalid replacement filename rejects.",
+      "limits": "Native options, local all or settled bounded remote only."
+    },
+    "grid.events.excelExport": {
+      "status": "partial",
+      "file": "tests/grid-export-events.test.mjs",
+      "test": "Excel and PDF export events customize typed reports, prevent real downloads and preserve Grid data",
+      "assertion": "Actual downloadable ZIP worksheet has typed changed amount, inert formula string, selected columns, renamed workbook sheet; cancellation suppresses download and preserves original row.",
+      "limits": "Native report payload, not Kendo Workbook; veto retains bytes for caller."
+    },
+    "grid.events.pdfExport": {
+      "status": "partial",
+      "file": "tests/grid-export-events.test.mjs",
+      "test": "Excel and PDF export events customize typed reports, prevent real downloads and preserve Grid data",
+      "assertion": "Actual PDF with landscape MediaBox and custom filename; canceled explicit calls return bytes without download.",
+      "limits": "No Drawing Group or rendering progress promise; native report payload."
     }
   }
 }

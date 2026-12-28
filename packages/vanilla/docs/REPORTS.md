@@ -26,3 +26,31 @@ For non-Grid data, use `createExcel({ rows, columns, ...options })` and `createP
 Official Core/Kendo and jQuery are not imported. The report implementation reuses Xóm UI's independently authored OOXML and PDF routines with permissive fflate, jsPDF, AutoTable dependencies prebundled in a separate artifact. Font license and actual bundled dependency notices: `dist/REPORT_LICENSES.txt`, `dist/report-licenses/`, `docs/export-font-OFL.txt`. The classic browser optional file is `dist/xom-ui.reports.iife.js`, global `XomUIVanillaReports`; load after the core script. The lightweight core is not enlarged by the optional report bundle. No external font/network requests.
 
 Test `npm run test:reports` for real ZIP/OOXML, PDF text, browser downloads and no jQuery/Kendo globals.
+
+## Export lifecycle events (alpha.34)
+
+Use Grid callbacks to customize a detached export snapshot before generating the file.
+
+```ts
+const grid = createGrid('#orders', {
+  dataSource: orders,
+  columns: ['id', 'customer', 'amount'],
+  onCsvExport(e) { e.fileName = 'orders.csv'; },
+  onExcelExport(e) {
+    e.options.sheetName = 'Orders';
+    e.options.fileName = 'orders.xlsx';
+    e.columns = e.columns.filter(c => c.field !== 'id');
+  },
+  onPdfExport(e) {
+    e.options.orientation = 'landscape';
+    e.options.title = 'Báo cáo đơn hàng';
+  }
+});
+attachGridReports(grid);
+await grid.saveAsCSV({scope:'page', download:false});
+```
+
+- CSV toolbar and `saveAsCSV` use the same synchronous event. Mutate `csv` or `fileName`; `preventDefault()` / returning false prevents download and returns null. `exportCsv` and `exportSelectedToCSV` remain raw, side-effect-free helpers. Custom CSV strings are trusted application output; retain formula escaping when modifying them.
+- Optional Reports events receive `sender`, `scope`, detached `rows`, `columns`, and `options`. Changes affect the file, not Grid records. Direct adapter calls and attached toolbar invoke exactly once; veto suppresses download but preserves the existing Uint8Array return contract. Explicit download:false cannot be overridden by event. Callbacks are synchronous; thrown/rejected callbacks do not download.
+- No full remote database reads. Scope 'all' remains local-only, server export must be a separately authorized app operation. Active editing and unsynced remote batch block export.
+- Excel event uses native typed report model, not Kendo Workbook. PDF event does not offer Kendo Drawing Group or page progress promise. Those two are partial compatibility, not full parity.

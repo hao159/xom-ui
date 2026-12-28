@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.33
+# Xóm UI Vanilla · API 0.3.0-alpha.34
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -274,3 +274,5 @@ DatePicker/DateTimePicker `componentType:'classic'|'modern'`, DateTime `interval
 Grid `numericEditor` opt-in cho number column, giá trị gốc không bị làm tròn âm thầm. `columnResizeHandleWidth` điều chỉnh vùng kéo thực. Xem [Grid numeric](GRID-NUMERIC.md).
 
 Grid `setDataSource(source,options?)`: thay binding thực, reset row state nhưng giữ layout, quản lý ownership/remote stale; xem [Grid source](GRID-SOURCE.md).
+
+Grid `saveAsCSV(options?)`, `onCsvExport`, `onExcelExport`, `onPdfExport`: synchronous customizable file export and cancellation; optional Reports remains separately bundled. See [Reports lifecycle](REPORTS.md).

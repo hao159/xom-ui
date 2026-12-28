@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.33)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.34)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 70 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 494 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 74 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 65 | 56 | 20 | 6 | 147 |
+| grid | 67 | 57 | 17 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 318 | 246 | 29 | 23 | 616 |
+| **Tổng** | 320 | 247 | 26 | 23 | 616 |
 
 ## grid
 
@@ -113,7 +113,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [removeRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/removerow) | Có (native) | removeRow(id) · Xác nhận xóa bản ghi đã tải theo stable ID. | Chỉ suite component, chưa có assertion riêng |
 | methods | [reorderColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/reordercolumn) | Một phần / chuyển đổi | reorderColumn(field,index) · Trật tự tham số native. | Chỉ suite component, chưa có assertion riêng |
 | methods | [resizeColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/resizecolumn) | Có (native) | resizeColumn · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
-| methods | [saveAsCSV](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveascsv) | Một phần / chuyển đổi | exportCsv · Trả CSV; toolbar tải xuống. | Chỉ suite component, chưa có assertion riêng |
+| methods | [saveAsCSV](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveascsv) | Có (native) | saveAsCSV(options?) · Actual download with cancellable event; download:false returns customized CSV, null on veto. | tests/grid-export-events.test.mjs :: CSV export event customizes actual toolbar file, vetoes download and protects raw data · Programmatic veto returns null, toolbar file is downloaded and callback is fired exactly once; invalid replacement filename rejects. · Native options, local all or settled bounded remote only. |
 | methods | [saveAsExcel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveasexcel) | Một phần / chuyển đổi | reports.exportGridExcel · Module riêng. | Chỉ suite component, chưa có assertion riêng |
 | methods | [saveAsPDF](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveaspdf) | Một phần / chuyển đổi | reports.exportGridPdf · Module riêng. | Chỉ suite component, chưa có assertion riêng |
 | methods | [saveChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/savechanges) | Có (native) | saveChanges() · Commit lô local hoặc remote callback transaction; editor đang mở phải hoàn tất. | Chỉ suite component, chưa có assertion riêng |
@@ -145,14 +145,14 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [columnStick](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnstick) | Một phần / chuyển đổi | onColumnStick · Explicit stickColumn/menu sticky pin. | Chỉ suite component, chưa có assertion riêng |
 | events | [columnUnlock](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunlock) | Một phần / chuyển đổi | onColumnUnlock · Explicit unlockColumn. | Chỉ suite component, chưa có assertion riêng |
 | events | [columnUnstick](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunstick) | Một phần / chuyển đổi | onColumnUnstick · Explicit unstickColumn/menu. | Chỉ suite component, chưa có assertion riêng |
-| events | [csvExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/csvexport) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| events | [csvExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/csvexport) | Có (native) | onCsvExport · Actual CSV save/toolbar callback: sender, mutable CSV and filename, synchronous preventDefault suppresses download. | tests/grid-export-events.test.mjs :: CSV export event customizes actual toolbar file, vetoes download and protects raw data · Actual toolbar download matches exact BOM, title, sanitized formula cell and filename. Veto no download; invalid and async callback rejects. · Native sender and mutable CSV; raw exportCsv/selected export does not emit. |
 | events | [dataBinding](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databinding) | Một phần / chuyển đổi | onDataBinding · Verified ordinary/local virtual page before render; veto safely suspends display (not stale interactive rows); remote window lifecycle not yet exposed. | Chỉ suite component, chưa có assertion riêng |
 | events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databound) | Một phần / chuyển đổi | onDataBound · After actual ordinary/local virtual accepted render; empty handled, no placeholder/resize/scroll churn, remote window lifecycle not yet exposed. | Chỉ suite component, chưa có assertion riêng |
 | events | [detailCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailcollapse) | Có (native) | onDetailCollapse · Callback sau explicit collapse. | Chỉ suite component, chưa có assertion riêng |
 | events | [detailExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailexpand) | Có (native) | onDetailExpand · Callback khi state mở theo ID thay đổi. | Chỉ suite component, chưa có assertion riêng |
 | events | [detailInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailinit) | Có (native) | onDetailInit · Callback khi content current đã được render, gồm ID/row/host. | Chỉ suite component, chưa có assertion riêng |
 | events | [edit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/edit) | Có (native) | onEdit · Actual native mounted container and cloned row. | Chỉ suite component, chưa có assertion riêng |
-| events | [excelExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/excelexport) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| events | [excelExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/excelexport) | Một phần / chuyển đổi | onExcelExport · Optional Reports, mutable typed rows/columns/options and cancellable download; not Kendo OOXML Workbook object. | tests/grid-export-events.test.mjs :: Excel and PDF export events customize typed reports, prevent real downloads and preserve Grid data · Actual downloadable ZIP worksheet has typed changed amount, inert formula string, selected columns, renamed workbook sheet; cancellation suppresses download and preserves original row. · Native report payload, not Kendo Workbook; veto retains bytes for caller. |
 | events | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filter) | Có (native) | onFilter · Typed field/filter callback, false veto trước apply. | Chỉ suite component, chưa có assertion riêng |
 | events | [filterMenuInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuinit) | Có (native) | onFilterMenuInit · Callback sau xây controls mỗi submenu mount. | Chỉ suite component, chưa có assertion riêng |
 | events | [filterMenuOpen](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuopen) | Có (native) | onFilterMenuOpen · Callback sau mở condition/distinct panel. | Chỉ suite component, chưa có assertion riêng |
@@ -162,7 +162,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [navigate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/navigate) | Có (native) | onNavigate · Actual focus movement of rendered stable record row/cell, pointer and keyboard. | Chỉ suite component, chưa có assertion riêng |
 | events | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/page) | Có (native) | onPage · Cancellable before pager index/size change, no remote request on veto. | Chỉ suite component, chưa có assertion riêng |
 | events | [paste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/paste) | Một phần / chuyển đổi | onPaste · Callback nhận IDs/fields đã validate và có thể veto trước atomic stage. | Chỉ suite component, chưa có assertion riêng |
-| events | [pdfExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/pdfexport) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| events | [pdfExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/pdfexport) | Một phần / chuyển đổi | onPdfExport · Optional Reports, mutable typed rows/columns/options and cancellable download; no Kendo Drawing Group or page-progress promise. | tests/grid-export-events.test.mjs :: Excel and PDF export events customize typed reports, prevent real downloads and preserve Grid data · Actual PDF with landscape MediaBox and custom filename; canceled explicit calls return bytes without download. · No Drawing Group or rendering progress promise; native report payload. |
 | events | [remove](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/remove) | Có (native) | onRemove · Confirmed removal only, cancellable before mutation. | Chỉ suite component, chưa có assertion riêng |
 | events | [rowReorder](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowreorder) | Một phần / chuyển đổi | onRowReorder · Actual local source row order change, flat unsorted/unfiltered nonbatch. | Chỉ suite component, chưa có assertion riêng |
 | events | [rowResize](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowresize) | Có (native) | onRowResize · Height và stable row ID sau resize. | Chỉ suite component, chưa có assertion riêng |
