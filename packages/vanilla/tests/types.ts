@@ -88,3 +88,7 @@ void restored;eventGrid.getOptions();
 import type {GridEditorIntent,GridCellCloseEvent,GridRemoveEvent,GridSaveChangesEvent} from '../dist/index.js';
 const eventsGrid=createGrid('#edit-events',{dataSource:source,columns:['id','name'],editable:{mode:'incell'},onBeforeEdit:(e:GridEditorIntent<Order>)=>{if(e.row.id===1)e.preventDefault()},onCellClose:(e:GridCellCloseEvent<Order>)=>{void e.phase},onRemove:(e:GridRemoveEvent<Order>)=>{void e.id},onSaveChanges:(e:GridSaveChangesEvent)=>{if(e.retry)return false}});
 const rowSaved:boolean=await eventsGrid.saveRow();void rowSaved;
+
+import type {GridChangingEvent,GridNavigateEvent,GridBindingEvent,GridKeyEvent} from '../dist/index.js';
+const eventView=createGrid('#nav',{dataSource:source,columns:['id','name'],autoBind:false,selectable:'multiple',onChanging:(e:GridChangingEvent<Order>)=>{if(e.kind==='row'&&e.selection.includes(1))e.preventDefault()},onNavigate:(e:GridNavigateEvent<Order>)=>{void e.id},onDataBinding:(e:GridBindingEvent<Order>)=>{void e.snapshot},onKeyDown:(e:GridKeyEvent)=>{if(e.key==='ArrowDown')return false}});
+eventView.isBindingDeferred();eventView.resumeBinding();

@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.18'){
+export function nativeCatalog(files,version='0.3.0-alpha.19'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1125,3 +1125,34 @@ preventDefault¦Cancel confirmed removal before mutation.`);
 add('GridSaveChangesEvent',`dirtyIds¦Cloned unique pending batch IDs.
 retry¦True for uncertain transaction replay.
 preventDefault¦Veto sync without discarding pending drafts.`);
+
+// Alpha.19: interaction and verified binding lifecycle.
+specs.find(c=>c.id==='grid').types.push('GridInteractionSource','GridChangingEvent','GridNavigateEvent','GridKeyEvent','GridBindingEvent','GridBoundEvent');
+add('GridOptions',`autoBind¦Default true; false defers local/remote/virtual binding until explicit read or refresh.¦true¦autoBind:false
+onChanging¦Cancellable user row/cell selection, prior and proposed typed values; pointer/keyboard/drag.¦¦onChanging:e=>{if(e.kind==='row'&&e.selection.includes(1))e.preventDefault()}
+onNavigate¦Actual user focus movement to rendered row/cell; native element and typed ID.¦¦onNavigate:e=>console.log(e.id,e.field)
+onKeyDown¦Cancellable native key before internal body navigation or F2; ignores editors/nested controls.¦¦onKeyDown:e=>{if(e.key==='ArrowDown')return false}
+onDataBinding¦Before actual ordinary settled page/local virtual render; veto safely suspends display, not source mutation.¦¦onDataBinding:e=>{if(e.snapshot.total===0)return false}
+onDataBound¦After verified accepted page/local virtual render, no extra scroll/resize events.¦¦onDataBound:e=>console.log(e.renderedRows)`);
+add('Grid',`isBindingDeferred¦Whether autoBind:false is waiting for first explicit load.¦¦console.log(grid.isBindingDeferred());
+isBindingPaused¦Whether latest accepted source is hidden by binding veto.¦¦console.log(grid.isBindingPaused());
+resumeBinding¦Re-evaluate latest accepted snapshot without new network request.¦¦grid.resumeBinding();`);
+add('GridNavigateEvent',`id¦Stable typed record ID.
+field¦Rendered cell field or null for row focus.
+index¦Current rendered logical row index.
+source¦pointer, keyboard, or drag.
+element¦Actual current native DOM row/cell.`);
+add('GridKeyEvent',`key¦Native key value.
+code¦Physical keyboard code.
+shiftKey¦Shift modifier.
+ctrlKey¦Ctrl modifier.
+altKey¦Alt modifier.
+metaKey¦Meta modifier.
+repeat¦Native keyboard repeat flag.
+originalEvent¦Native KeyboardEvent.
+preventDefault¦Synchronous veto before Grid handles key.`);
+add('GridBindingEvent',`snapshot¦Cloned verified source snapshot.
+preventDefault¦Suspend presentation without rolling back source.`);
+add('GridBoundEvent',`snapshot¦Cloned accepted snapshot.
+renderedRows¦Rendered record row count, not total.
+empty¦Verified total equals zero.`);

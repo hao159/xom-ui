@@ -6,7 +6,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 57 | 53 | 31 | 6 | 147 |
+| grid | 61 | 55 | 25 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
 | datepicker | 12 | 8 | 24 | 1 | 45 |
 | datetimepicker | 13 | 9 | 26 | 1 | 49 |
@@ -15,7 +15,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 21 | 20 | 17 | 3 | 61 |
 | combobox | 31 | 22 | 19 | 3 | 75 |
 | numerictextbox | 10 | 6 | 19 | 0 | 35 |
-| **Tổng** | 231 | 184 | 178 | 23 | 616 |
+| **Tổng** | 235 | 186 | 172 | 23 | 616 |
 
 ## grid
 
@@ -39,7 +39,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [allowCopy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowcopy) | Một phần / chuyển đổi | allowCopy · Sao chép TSV một vùng liên tục đã tải, bảo vệ formula strings; chưa tất cả option Kendo. |
 | configuration | [allowPaste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowpaste) | Một phần / chuyển đổi | allowPaste · Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual. |
 | configuration | [altRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/autobind) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/autobind) | Có (native) | autoBind · Explicit deferred local/remote/virtual initial binding; read/refresh starts it. |
 | configuration | [columnResizeHandleWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnresizehandlewidth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns) | Một phần / chuyển đổi | columns · Cột đơn và template callback; nested header chưa. |
 | configuration | [columnMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu) | Một phần / chuyển đổi | Menu native · Sort, condition/checkbox filter, columns, group, pin, auto-fit; chưa toàn bộ nested options. |
@@ -132,7 +132,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [cancel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/cancel) | Có (native) | onCancel · Explicit cancellable button, Escape or API; no fake destruction event. |
 | events | [cellClose](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/cellclose) | Có (native) | onCellClose · Actual incell exit before teardown, staged/committed/discarded. |
 | events | [change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/change) | Một phần / chuyển đổi | onSelectionChange · IDs, không event object Kendo. |
-| events | [changing](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/changing) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [changing](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/changing) | Có (native) | onChanging · Cancellable actual row/cell pointer, keyboard or drag selection, no synthetic programmatic veto events. |
 | events | [columnHide](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnhide) | Có (native) | onColumnHide · Field khi explicit hide. |
 | events | [columnLock](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnlock) | Một phần / chuyển đổi | onColumnLock · Explicit lockColumn, native pin left. |
 | events | [columnMenuInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnmenuinit) | Có (native) | onColumnMenuInit · Callback first menu render sau tạo host. |
@@ -144,8 +144,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [columnUnlock](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunlock) | Một phần / chuyển đổi | onColumnUnlock · Explicit unlockColumn. |
 | events | [columnUnstick](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunstick) | Một phần / chuyển đổi | onColumnUnstick · Explicit unstickColumn/menu. |
 | events | [csvExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/csvexport) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [dataBinding](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databinding) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databound) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [dataBinding](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databinding) | Một phần / chuyển đổi | onDataBinding · Verified ordinary/local virtual page before render; veto safely suspends display (not stale interactive rows); remote window lifecycle not yet exposed. |
+| events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databound) | Một phần / chuyển đổi | onDataBound · After actual ordinary/local virtual accepted render; empty handled, no placeholder/resize/scroll churn, remote window lifecycle not yet exposed. |
 | events | [detailCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailcollapse) | Có (native) | onDetailCollapse · Callback sau explicit collapse. |
 | events | [detailExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailexpand) | Có (native) | onDetailExpand · Callback khi state mở theo ID thay đổi. |
 | events | [detailInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailinit) | Có (native) | onDetailInit · Callback khi content current đã được render, gồm ID/row/host. |
@@ -157,7 +157,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/group) | Có (native) | onGroup · Cancellable before Grid UI group add/remove, cloned descriptors. |
 | events | [groupCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse) | Một phần / chuyển đổi | onGroupCollapse · Typed path sau đổi expansion; không event veto. |
 | events | [groupExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand) | Một phần / chuyển đổi | onGroupExpand · Typed path sau đổi expansion; không event veto. |
-| events | [navigate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/navigate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [navigate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/navigate) | Có (native) | onNavigate · Actual focus movement of rendered stable record row/cell, pointer and keyboard. |
 | events | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/page) | Có (native) | onPage · Cancellable before pager index/size change, no remote request on veto. |
 | events | [paste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/paste) | Một phần / chuyển đổi | onPaste · Callback nhận IDs/fields đã validate và có thể veto trước atomic stage. |
 | events | [pdfExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/pdfexport) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -169,7 +169,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [save](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/save) | Có (native) | onSave · User save intent after field/UI validation, veto keeps editor; never claims committed. |
 | events | [saveChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/savechanges) | Có (native) | onSaveChanges · Batch sync intent, veto and exact retry state. |
 | events | [sort](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/sort) | Có (native) | onSort · Cancellable before Grid user sort, cloned descriptors; no synthetic external source events. |
-| events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/kendokeydown) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/kendokeydown) | Có (native) | onKeyDown · Native synchronous keyboard veto before Grid body navigation/F2, skips editors and nested controls. |
 
 ## datasource
 

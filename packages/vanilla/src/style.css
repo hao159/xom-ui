@@ -135,3 +135,6 @@
 
 /* Single-value controls keep text, clear and arrow on one line in narrow Grid cells. */
 .xv-choice:not([data-xv-choice-mode=multi])>.xv-control{flex-wrap:nowrap}.xv-choice:not([data-xv-choice-mode=multi])>.xv-control>.xv-input{flex:1 1 0;min-width:0}
+
+/* Deferred/paused Grid chrome is visibly inactive as well as inert. */
+.xv-grid[data-xv-binding-paused=true]>.xv-toolbar,.xv-grid[data-xv-binding-deferred=true]>.xv-toolbar{opacity:.52}

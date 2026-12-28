@@ -157,9 +157,9 @@ test('Actual Grid and six official Core controls: SVG, pointer, keyboard, theme,
       assert.match((await inspect('.k-calendar .k-svg-i-chevron-left')).mask,/data:image\/svg\+xml/);
       await page.locator('.k-calendar .k-svg-i-chevron-right').click();await wait();
       await page.evaluate(()=>$('#icon-date').data('kendoDatePicker').close());
-      await page.locator('.k-dropdownlist .k-input-button').click();await wait();
+      const branch=page.locator('.k-dropdownlist .k-input-button');await branch.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await branch.click();await wait();
       assert.match((await inspect('.k-list-container .k-svg-i-search')).mask,/data:image\/svg\+xml/);
-      await page.getByRole('option',{name:'Hà Nội',exact:true}).click();assert.equal(await page.evaluate(()=>$('#icon-branch').data('kendoDropDownList').value()),'Hà Nội');
+      const choice=page.getByRole('option',{name:'Hà Nội',exact:true});await choice.waitFor({state:'visible'});await choice.click();assert.equal(await page.evaluate(()=>$('#icon-branch').data('kendoDropDownList').value()),'Hà Nội');
       await page.locator('.k-multiselect .k-svg-i-x-circle').first().click();assert.deepEqual(await page.evaluate(()=>$('#icon-multi').data('kendoMultiSelect').value()),['VIP']);
       await page.evaluate(()=>{const w=$('#icon-date').data('kendoDatePicker');w.setOptions({format:'dd-MM-yyyy'});});
       assert.match((await inspect('.k-datepicker .k-svg-i-calendar')).mask,/data:image\/svg\+xml/);

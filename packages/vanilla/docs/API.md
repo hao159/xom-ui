@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.18
+# Xóm UI Vanilla · API 0.3.0-alpha.19
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -244,3 +244,7 @@ if (source.hasChanges()) await source.sync(); // local only
 ## Grid editing lifecycle
 
 `onBeforeEdit/onEdit/onSave/onCancel/onCellClose/onRemove/onSaveChanges`, `saveRow()` dùng chung mutation path. Veto trước mutation; cellClose phân biệt stage/commit/discard; [EDIT-EVENTS.md](EDIT-EVENTS.md).
+
+## Grid interaction & binding
+
+`autoBind`, `onChanging/onNavigate/onKeyDown/onDataBinding/onDataBound`, `isBindingDeferred/isBindingPaused/resumeBinding`. Bind veto safely hides stale rows; ordinary/local virtual verified render only. [GRID-EVENTS.md](GRID-EVENTS.md).
