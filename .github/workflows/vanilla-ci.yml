@@ -56,6 +56,7 @@ jobs:
       - run: npm run test:choice-search
       - run: npm run test:choice-adornments
       - run: npm run test:choice-group
+      - run: npm run test:date-modern
       - run: npm run test:date-segments
       - run: npm run test:approval-migration
       - run: npm run test:choice-separator

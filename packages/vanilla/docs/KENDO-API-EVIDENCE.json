@@ -427,6 +427,27 @@
       "test": "mobile adaptive 12h segments, min/max clamp and daily time rejection",
       "assertion": "Jan31 clamps to Feb1 08:30, March1 clamps to Feb28 17:00; in-range day at 20:00 rejects daily bound.",
       "limits": "Absolute min/max only; daily bounds still validated."
+    },
+    "datepicker.configuration.componentType": {
+      "status": "native",
+      "file": "tests/date-modern.test.mjs",
+      "test": "classic versus modern calendar, real month navigation, dates, depth and dark theme",
+      "assertion": "Classic no modern banner, modern actual date banner and week numbers, March navigation preserves committed Feb, disabled day, month selection depth, dark theme and valid dates.",
+      "limits": "Original Xóm rendering, not Kendo layout clone or all localized styles."
+    },
+    "datetimepicker.configuration.componentType": {
+      "status": "native",
+      "file": "tests/date-modern.test.mjs",
+      "test": "mobile adaptive modern tabs, bounded minute slots and nonexistent DST wall time",
+      "assertion": "Mobile actual adaptive dialog with date/time tabs and time slot list, touch commits minute, closes and no horizontal overflow.",
+      "limits": "Original native modern minute precision, no Kendo wheel selector or seconds."
+    },
+    "datetimepicker.configuration.interval": {
+      "status": "partial",
+      "file": "tests/date-modern.test.mjs",
+      "test": "classic numeric interval and modern hour/minute slots with real keyboard and off-grid entry",
+      "assertion": "Classic numeric15 lists bounded exact 525..660 slots, keyboard select; date changes max list. Modern hour2/minute20 has exact [520,600,620,640,720,740]; last day excludes >12:10, valid manual 12:10 accepted.",
+      "limits": "Minute precision only; nonzero seconds rejected. Numeric anchored midnight, object hour/minute cadence. Native list, not wheel."
     }
   }
 }

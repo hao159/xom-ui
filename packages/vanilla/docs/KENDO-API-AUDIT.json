@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.30",
+  "version": "0.3.0-alpha.31",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 314,
+    "native": 316,
     "partial": 246,
-    "gap": 33,
+    "gap": 31,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 61,
-    "componentSuiteOnly": 499
+    "namedTest": 64,
+    "componentSuiteOnly": 498
   },
   "rows": [
     {
@@ -2441,11 +2441,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/componenttype",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "componentType",
+      "why": "Explicit classic or original modern calendar summary and controls; same date/depth/range state. Modern DateTime has date/time tabs.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-modern.test.mjs :: classic versus modern calendar, real month navigation, dates, depth and dark theme",
+      "assertion": "Classic no modern banner, modern actual date banner and week numbers, March navigation preserves committed Feb, disabled day, month selection depth, dark theme and valid dates.",
+      "limits": "Original Xóm rendering, not Kendo layout clone or all localized styles."
     },
     {
       "name": "culture",
@@ -2931,11 +2933,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/componenttype",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "componentType",
+      "why": "Explicit classic or original modern calendar summary and controls; same date/depth/range state. Modern DateTime has date/time tabs.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-modern.test.mjs :: mobile adaptive modern tabs, bounded minute slots and nonexistent DST wall time",
+      "assertion": "Mobile actual adaptive dialog with date/time tabs and time slot list, touch commits minute, closes and no horizontal overflow.",
+      "limits": "Original native modern minute precision, no Kendo wheel selector or seconds."
     },
     {
       "name": "culture",
@@ -3066,10 +3070,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/interval",
       "component": "datetimepicker",
       "status": "partial",
-      "native": "timeInterval",
-      "why": "Bước điều chỉnh phút; chưa time-list API đầy đủ.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "interval / timeInterval",
+      "why": "Actual selectable minute slots, classic numeric step and modern hour/minute object subset; no nonzero seconds or standalone time-wheel parity.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-modern.test.mjs :: classic numeric interval and modern hour/minute slots with real keyboard and off-grid entry",
+      "assertion": "Classic numeric15 lists bounded exact 525..660 slots, keyboard select; date changes max list. Modern hour2/minute20 has exact [520,600,620,640,720,740]; last day excludes >12:10, valid manual 12:10 accepted.",
+      "limits": "Minute precision only; nonzero seconds rejected. Numeric anchored midnight, object hour/minute cadence. Native list, not wheel."
     },
     {
       "name": "max",

@@ -197,3 +197,28 @@ dialog.xv-adaptive .xv-time>.xv-btn{min-width:42px;height:44px;padding-inline:8p
 .xv-option.xv-choice-group-boundary{display:flex;align-items:center;gap:5px}.xv-choice-group-boundary>.xv-choice-option-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 .xv-choice-virtual .xv-option.xv-choice-group-boundary{padding-block:2px}
+
+/* Native classic/modern date presentation: independent Xóm UI design. */
+.xv-calendar-modern{padding:10px;min-width:300px!important;overflow:auto}
+.xv-date-banner{padding:12px 14px 10px;background:var(--xv-alt);border-radius:10px;margin-bottom:9px;display:grid;gap:4px}
+.xv-date-banner small{color:var(--xv-muted);font-size:11px;font-weight:600;letter-spacing:.025em}
+.xv-date-banner strong{font-size:16px;line-height:1.4;text-transform:capitalize;font-weight:750}
+.xv-date-tabs{display:flex;gap:5px;margin-top:6px;padding:3px;background:var(--xv-surface);border:1px solid var(--xv-border);border-radius:9px}
+.xv-date-tabs>.xv-btn{flex:1;min-width:0;border:0;white-space:nowrap;font-size:12px;font-weight:650}
+.xv-date-tabs>.xv-btn[aria-pressed=true]{background:var(--xv-accent);color:var(--xv-on-accent)}
+.xv-calendar-modern .xv-cal-header{padding:4px 2px;gap:7px}
+.xv-calendar-modern .xv-day{height:34px;border-radius:50%;font-variant-numeric:tabular-nums}
+.xv-calendar-modern .xv-cal-choice{border:1px solid var(--xv-border);border-radius:8px;height:40px}
+.xv-calendar-modern .xv-today-action{border-top:0;background:var(--xv-alt);border-radius:9px}
+.xv-date-time-open,.xv-date-back{width:calc(100% - 10px);margin:0 5px 5px}
+.xv-date-time-title{font-size:12px;color:var(--xv-muted);font-weight:650;padding:7px 6px}
+.xv-date-time-list{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:172px;overflow:auto;overscroll-behavior:contain;padding:5px;border:1px solid var(--xv-border);border-radius:9px;margin:0 5px 5px;scrollbar-width:thin}
+.xv-date-time-slot{font:inherit;color:var(--xv-text);background:var(--xv-surface);border:1px solid var(--xv-border);border-radius:7px;min-height:32px;padding:6px 10px;cursor:pointer;text-align:center;font-variant-numeric:tabular-nums}
+.xv-date-time-slot:hover{background:var(--xv-alt)}
+.xv-date-time-slot[aria-selected=true]{background:var(--xv-accent);color:var(--xv-on-accent);border-color:var(--xv-accent)}
+.xv-date-time-slot:focus-visible{outline:2px solid var(--xv-accent);outline-offset:1px}
+.xv-date-time-empty{padding:10px 8px;color:var(--xv-muted);font-size:12px}
+dialog.xv-adaptive .xv-calendar-modern{min-width:0!important}
+dialog.xv-adaptive .xv-date-time-slot,dialog.xv-adaptive .xv-date-tabs>.xv-btn{min-height:44px}
+dialog.xv-adaptive .xv-date-time-list{max-height:min(36dvh,238px)}
+@media(max-width:768px){.xv-calendar-modern{min-width:0!important}.xv-calendar-modern .xv-date-banner{padding:10px 12px}.xv-date-time-slot{min-height:40px}}

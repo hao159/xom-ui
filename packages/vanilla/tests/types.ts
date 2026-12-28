@@ -119,3 +119,8 @@ const footer:HTMLTableSectionElement=grid.footer;
 createDatePicker('#date',{dateInput:true,autoCorrectParts:false,autoAdjust:false,autoFill:true});
 // @ts-expect-error dateInput only accepts boolean
 createDatePicker('#date',{dateInput:'yes'});
+import type {DateInterval,DateComponentType} from '../dist/index.js';
+const modernType:DateComponentType='modern', minuteCadence:DateInterval={hour:2,minute:20,second:0};
+createDateTimePicker('#time',{componentType:modernType,interval:minuteCadence});
+// @ts-expect-error nonzero seconds are not supported
+createDateTimePicker('#time',{componentType:'modern',interval:{second:1}});
