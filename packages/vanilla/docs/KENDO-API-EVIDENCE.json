@@ -672,6 +672,20 @@
       "test": "Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging",
       "assertion": "Actual computed track count 3 desktop and 2 mobile, 1 and weighted array 120px plus 2fr; width/no overflow; invalid config and inline edit in second suite.",
       "limits": "1–8 bounded tracks; px/fr/% or width objects, measured available width and responsive shrink; other arbitrary CSS units unsupported."
+    },
+    "grid.methods.getAIRequest": {
+      "status": "partial",
+      "file": "tests/grid-ai.test.mjs",
+      "test": "Grid public AI helpers metadata-only request, validated additive query, explicit apply and rejection in Chromium",
+      "assertion": "Real Chromium returns trimmed prompt and visible typed fields, excludes hidden field and all record values.",
+      "limits": "Metadata-only native shape, not complete Kendo schema; no provider or network."
+    },
+    "grid.methods.handleAIResponse": {
+      "status": "partial",
+      "file": "tests/grid-ai.test.mjs",
+      "test": "Grid public AI helpers metadata-only request, validated additive query, explicit apply and rejection in Chromium",
+      "assertion": "Real Chromium local additive filter, sorted IDs, aggregate, explicit single apply, invalid/hidden/wrong-type/duplicate rejection and stale/veto/destroy guard; separate HTTP test checks one actual request.",
+      "limits": "Native closed read-only query command protocol; preview explicit apply, nonvirtual, no automatic model actions, export, selection or column mutations."
     }
   }
 }

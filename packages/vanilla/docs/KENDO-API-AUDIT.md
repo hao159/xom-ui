@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.49)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.50)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 96 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 98 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 71 | 66 | 4 | 6 | 147 |
+| grid | 71 | 68 | 2 | 6 | 147 |
 | datasource | 30 | 30 | 0 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 325 | 264 | 4 | 23 | 616 |
+| **Tổng** | 325 | 266 | 2 | 23 | 616 |
 
 ## grid
 
@@ -103,8 +103,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [exportSelectedToExcel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/exportselectedtoexcel) | Có (native) | reports.exportGridExcel({scope:selection}) · XLSX qua optional Reports với cột chọn, không fetch dữ liệu chưa tải. | Chỉ suite component, chưa có assertion riêng |
 | methods | [getOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getoptions) | Một phần / chuyển đổi | getOptions / getState · Versioned safe view state incl. typed filters, layout, query and selection; no executable or all runtime options. | Chỉ suite component, chưa có assertion riêng |
 | methods | [getSelectedData](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getselecteddata) | Một phần / chuyển đổi | getSelectedData() / getSelectedCellData() · Trả full records + selected column metadata, typed cells riêng; khác signature Kendo, không fetch bản ghi chưa tải. | Chỉ suite component, chưa có assertion riêng |
-| methods | [handleAIResponse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/handleairesponse) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| methods | [getAIRequest](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getairequest) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| methods | [handleAIResponse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/handleairesponse) | Một phần / chuyển đổi | handleAIResponse(response) · Closed native read-query commands, validate all, preview and explicitly apply once. Existing filters additive, stale source/query and disabled fields fenced; no AI export/selection/highlighting/column mutations or proprietary command protocol. | tests/grid-ai.test.mjs :: Grid public AI helpers metadata-only request, validated additive query, explicit apply and rejection in Chromium · Real Chromium local additive filter, sorted IDs, aggregate, explicit single apply, invalid/hidden/wrong-type/duplicate rejection and stale/veto/destroy guard; separate HTTP test checks one actual request. · Native closed read-only query command protocol; preview explicit apply, nonvirtual, no automatic model actions, export, selection or column mutations. |
+| methods | [getAIRequest](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getairequest) | Một phần / chuyển đổi | getAIRequest(prompt) · Metadata-only native request: prompt and visible field capabilities, no records or network. No proprietary AI service schema or implicit endpoint. | tests/grid-ai.test.mjs :: Grid public AI helpers metadata-only request, validated additive query, explicit apply and rejection in Chromium · Real Chromium returns trimmed prompt and visible typed fields, excludes hidden field and all record values. · Metadata-only native shape, not complete Kendo schema; no provider or network. |
 | methods | [hideColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/hidecolumn) | Có (native) | hideColumn · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [items](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/items) | Một phần / chuyển đổi | items() · Trả DOM rows đã render, không jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [lockColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/lockcolumn) | Có (native) | lockColumn · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |

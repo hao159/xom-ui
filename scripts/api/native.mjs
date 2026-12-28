@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.49'){
+export function nativeCatalog(files,version='0.3.0-alpha.50'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1519,3 +1519,13 @@ stackedLayoutSettings¦Validated number of tracks or array of widths, responsive
 add('GridStackedLayoutSettings',`cols¦1–8 equal tracks or widths number(px), px/fr/% string, or {width}. Responsive count and proportional reduction when constrained.¦2¦cols:[120,{width:'2fr'}]`);
 add('Grid',`getDataLayoutMode¦Get current native layout mode.¦¦console.log(grid.getDataLayoutMode());
 setDataLayoutMode¦Switch existing surface without replacing source or requesting data; rejects incompatible layout and active editor/mutation.¦¦grid.setDataLayoutMode('stacked',{cols:2});`);
+
+// Alpha.50 metadata-only AI request and explicit validated query preview.
+specs.find(c=>c.id==='grid').types.push('GridAIColumn','GridAIRequest','GridAICommand','GridAIResponse','GridAIPreview');
+typeDesc.GridAIColumn='Visible field metadata and available native query capabilities, never record data.';
+typeDesc.GridAIRequest='Prompt and field metadata only; caller chooses whether to send it anywhere.';
+typeDesc.GridAICommand='Closed native query command union: filter, sort, group, aggregate, page.';
+typeDesc.GridAIResponse='Structured commands and optional literal message; never executed as code.';
+typeDesc.GridAIPreview='Detached query preview and single-use explicitly confirmed apply function.';
+add('Grid',`getAIRequest¦Build metadata-only request; no network; caller owns provider.¦¦console.log(grid.getAIRequest('Sort by amount'));
+handleAIResponse¦Validate native read-only commands and return a preview. Apply only after user reviews.¦¦const preview = grid.handleAIResponse({commands:[{kind:'sort',sort:[{field:'id',dir:'asc'}]}]}); console.log(preview.query);`);

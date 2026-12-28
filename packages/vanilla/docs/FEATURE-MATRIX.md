@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.49
+# Feature matrix — 0.3.0-alpha.50
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -132,3 +132,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Grid adaptiveMode (partial): native modal mobile column menu, existing sort/filter/group/column actions and picker/editor sheets, desktop anchored fallback, responsive lifecycle. Independent toolbar tools and stacked display still pending.
 
 - Grid stacked data layout and settings (partial): original owned row/card surface, safe responsive width tracks, view switch preserves data/UID/pager/filter/edit/group/detail, local and HTTP browser tests. Virtual, pin, cell range, row reorder and manual row resizing in stacked remain unsupported.
+
+- AI helper methods: partial; native read-only query preview, explicit apply, no provider UI or proprietary command protocol.

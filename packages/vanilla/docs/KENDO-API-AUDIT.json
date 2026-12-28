@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.49",
+  "version": "0.3.0-alpha.50",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 325,
-    "partial": 264,
-    "gap": 4,
+    "partial": 266,
+    "gap": 2,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 96,
+    "namedTest": 98,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -918,22 +918,26 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/handleairesponse",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "handleAIResponse(response)",
+      "why": "Closed native read-query commands, validate all, preview and explicitly apply once. Existing filters additive, stale source/query and disabled fields fenced; no AI export/selection/highlighting/column mutations or proprietary command protocol.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-ai.test.mjs :: Grid public AI helpers metadata-only request, validated additive query, explicit apply and rejection in Chromium",
+      "assertion": "Real Chromium local additive filter, sorted IDs, aggregate, explicit single apply, invalid/hidden/wrong-type/duplicate rejection and stale/veto/destroy guard; separate HTTP test checks one actual request.",
+      "limits": "Native closed read-only query command protocol; preview explicit apply, nonvirtual, no automatic model actions, export, selection or column mutations."
     },
     {
       "name": "getAIRequest",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getairequest",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "getAIRequest(prompt)",
+      "why": "Metadata-only native request: prompt and visible field capabilities, no records or network. No proprietary AI service schema or implicit endpoint.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-ai.test.mjs :: Grid public AI helpers metadata-only request, validated additive query, explicit apply and rejection in Chromium",
+      "assertion": "Real Chromium returns trimmed prompt and visible typed fields, excludes hidden field and all record values.",
+      "limits": "Metadata-only native shape, not complete Kendo schema; no provider or network."
     },
     {
       "name": "hideColumn",

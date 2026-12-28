@@ -1,3 +1,5 @@
+import {planGridAI,type GridAIColumn,type GridAIRequest,type GridAIPreview} from './grid-ai.js';
+export type {GridAIColumn,GridAIRequest,GridAICommand,GridAIResponse,GridAIPreview} from './grid-ai.js';
 import type {ExcelOptions,PdfOptions,ReportExportPayload} from './reports.js';
 import {collectDistinct,distinctFilter,distinctKey,distinctLabel,distinctType,validateDistinct,type DistinctValue,type DistinctRead,type DistinctResult,type DistinctQuery} from './distinct.js';
 import {parseTsv,spreadsheetCell} from './clipboard.js';
@@ -520,6 +522,24 @@ export class Grid<T extends object>{
  clearFilters(){if(this.blockDraft())return;this.filterMap.clear();this.distinctSelections.clear();this.baseFilter=null;this.searchTerm='';if(this.searchInput)this.searchInput.value='';void this.applyGridFilters();this.buildHeader()}
  search(term:string):Promise<DataSnapshot<T>>{if(this.blockDraft())return Promise.resolve(this.snapshot);if(typeof term!=='string'||term.length>1000)throw Error('Invalid search term');this.searchTerm=term.trim();if(this.searchInput&&this.searchInput.value!==term)this.searchInput.value=term;return this.applyGridFilters()}
  getSearch():string{return this.searchTerm}
+ private aiColumns():GridAIColumn<T>[]{return this.columns.filter(c=>!c.hidden&&statePath(c.field)).map(c=>({field:c.field,title:c.title,type:c.type,sortable:this.opts.sortable!==false&&c.sortable!==false,filterable:this.filterMode!=='none'&&c.filterable!==false,groupable:this.opts.groupable!==false&&c.groupable!==false}))}
+ /** Metadata-only request. Never sends data or initiates a network request. */
+ getAIRequest(prompt:string):GridAIRequest<T>{if(this.destroyed)throw Error('Grid disposed');if(typeof prompt!=='string'||!prompt.trim()||prompt.length>2000)throw Error('Invalid AI prompt');return {role:'user',contents:[{$type:'text',text:prompt.trim()}],columns:this.aiColumns()}}
+ /** Validate all commands before an explicit, single-use apply. Existing filters are never removed by AI. */
+ handleAIResponse(response:unknown):GridAIPreview<T>{
+  if(this.destroyed||this.isVirtual||this.editing||this.mutationPending||this.blockDraft()||this.dataSource.hasChanges()||!this.dataSource.online()||!this.snapshot.settled||this.snapshot.loading||this.snapshot.error)throw Error('AI query unavailable while Grid is busy or virtual');
+  const source=this.dataSource,epoch=this.sourceEpoch,before=source.query,columns=this.aiColumns(),key=fingerprint(before),columnKey=fingerprint(columns),plan=planGridAI(response,columns,before,this.opts.pageable!==false,typeof this.opts.sortable==='object'&&this.opts.sortable.mode==='multiple');
+  validateIndependentQuery(plan.query);
+  const same=()=>!this.destroyed&&this.sourceEpoch===epoch&&this.dataSource===source&&fingerprint(source.query)===key&&fingerprint(this.aiColumns())===columnKey&&!this.editing&&!this.mutationPending&&!this.blockDraft()&&!source.hasChanges()&&source.online()&&this.snapshot.settled&&!this.snapshot.loading&&!this.snapshot.error;
+  let used=false;
+  return {message:plan.message,query:structuredClone(plan.query),apply:async()=>{
+   if(used||!same())return false;used=true;
+   for(const field of plan.fields){if(this.opts.onFilter?.({field,filter:structuredClone(plan.patch.filter??null)})===false||!same())return false}
+   const result=await this.applyQuery(plan.patch);
+   return !this.destroyed&&this.sourceEpoch===epoch&&this.dataSource===source&&result.settled&&!result.error&&fingerprint(result.query)===fingerprint(plan.query);
+  }};
+ }
+
  private sortColumn(field:Path<T>,dir:'asc'|'desc'|null){const config=typeof this.opts.sortable==='object'?this.opts.sortable:{},current=this.snapshot.query.sort;
   const sort=config.mode==='multiple'?current.filter(s=>s.field!==field):[];if(dir){const old=current.findIndex(s=>s.field===field);sort.splice(config.mode==='multiple'&&old>=0?old:sort.length,0,{field,dir})}if(dir===null&&config.mode!=='multiple'&&current[0]?.field!==field)return Promise.resolve(this.snapshot);return this.applyQuery({sort})}
  private toggleSort(field:Path<T>){const existing=this.snapshot.query.sort.find(s=>s.field===field),allow=typeof this.opts.sortable!=='object'||this.opts.sortable.allowUnsort!==false;void this.sortColumn(field,existing?.dir==='asc'?'desc':existing?.dir==='desc'&&allow?null:'asc')}

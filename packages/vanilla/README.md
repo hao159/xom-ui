@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.49 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.50 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.49.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.50.tgz
 ```
 
 ```ts
@@ -117,3 +117,5 @@ Alpha.21: NumericTextBox format, scale, precision, affixes, spin events và type
 - Phân trang nhóm theo dòng logic: [Group paging](docs/GROUP-PAGING.md).
 
 - Xem dữ liệu đã lưu ngoại tuyến: [Offline cache](docs/OFFLINE.md).
+
+Alpha.50: [Grid AI query helpers](docs/GRID-AI.md), metadata-only request và explicit query preview, không tự gọi provider.

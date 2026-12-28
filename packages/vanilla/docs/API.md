@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.49
+# Xóm UI Vanilla · API 0.3.0-alpha.50
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -328,3 +328,5 @@ See [Row templates](GRID-ROW-TEMPLATES.md): `rowTemplate`, `altRowTemplate`, `pi
 ### Stacked data layout
 
 `dataLayoutMode:'columns'|'stacked'` and `stackedLayoutSettings:{cols:2}`; runtime `getDataLayoutMode()` / `setDataLayoutMode(mode,settings?)`. Same managed rows/identity and source; responsive tracks; nonvirtual only with explicit incompatibility guards. See [Grid stacked](GRID-STACKED.md).
+
+- [Grid AI query helpers](GRID-AI.md): metadata-only request and explicit validated query preview.
