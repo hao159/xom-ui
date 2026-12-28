@@ -31,7 +31,7 @@ await source.filter({field:'status',operator:'eq',value:'Active'});
 await source.page(2); // no HTTP read; full collection already verified
 ```
 
-- Local array mặc định tất cả false. Remote provider mặc định true tất cả. Khi đặt serverPaging, các flag khác mặc định theo nó. Các flag phải boolean. Chế độ mixed bị từ chối rõ: tránh lọc một trang và báo tổng sai.
+- Local array mặc định tất cả false. Remote provider mặc định true tất cả. Khi đặt serverPaging, các flag khác mặc định theo nó. Các flag phải boolean. Alpha.52 chỉ hỗ trợ all-client/all-server; mixed bounded được mở rộng theo từng mốc dưới đây.
 - Client remote yêu cầu cap nguyên 1–9999. Wire read duy nhất `{offset:0,take:clientReadLimit+1,sort:[],filter:null,group:[],aggregate:[]}`. Server phải trả đủ count và đúng số rows, ID ổn định duy nhất; từ chối quá cap/truncated/duplicate. Không fetch toàn tập không giới hạn. Chỉ khi response được xác minh mới có dữ liệu/total chính thức. Schema có thể chuyển kiểu ở bước load.
 - `read()` tải lại, hủy request cũ; thao tác client trên collection đã tải không gửi request, không phát requestStart/End giả. Các event mạng thực dùng wire query. Filter, sort, aggregate áp dụng toàn tập, paging đúng. Group count/subtotal tính toàn nhóm đã lọc; projection chỉ chứa bản ghi của trang. Independent readQuery từ collection settled không thay đổi query/state.
 - data(), rows, at/get/indexOf/getByUid dùng toàn collection verified, bản sao; UID giữ qua các trang. view()/snapshot.data là projection trang; grouped view trả nhóm có lá trong trang. Refresh lỗi không giữ số liệu chính thức; retry rõ. RequestStart veto giữ tập đã xác minh nếu truy vấn không đổi.
@@ -57,3 +57,20 @@ const source = DataSource.create({
 - Global serverAggregates:true yêu cầu serverFiltering:true để đúng tập lọc. Kiểm tra đủ metadata requested, count hợp lệ trong tổng, finite numeric sum/average, min/max scalar; dùng giá trị provider, không tự sửa sai số/locale. Group subtotal là client trên tập đầy đủ. Server grouping trong bounded complete mode chưa hỗ trợ.
 - Independent readQuery với wire giống cache sử dụng local, khác wire thực hiện bounded independent request không thay state/cache. Lỗi, abort và requestStart veto không được xác nhận dữ liệu thuộc query sai.
 - Cấm serverPaging:true với server operation false, vì thao tác trên một trang không thể cho toàn bộ tổng đúng. Không hỗ trợ client mixed write, offline, OData, virtual Grid hay serverGrouping cho bounded mode. Xem [lưu ý mixed operations chính thức](https://www.telerik.com/kendo-jquery-ui/documentation/framework/datasource/datasource-operations).
+
+## Alpha.54: nhóm server với phân trang local
+
+```js
+const source = DataSource.create({
+  transport:{read:{url:'/api/catalog',method:'POST'}},
+  serverPaging:false,clientReadLimit:500,
+  serverFiltering:true,serverSorting:true,serverGrouping:true,
+  serverAggregates:true,pageSize:25
+});
+await source.group([{field:'category',dir:'asc',aggregates:[{field:'amount',aggregate:'sum'}]}]);
+await source.page(2); // full verified tree is cached, no new request
+```
+
+- Requires serverFiltering/serverSorting so the entire filtered and sorted collection is represented by the grouped response. At most 32 grouping levels; cap still 1–9999. Server returns all rows and full group tree with the requested descriptors, exact complete group counts, node aggregates and leaves matching canonical IDs/records and path. Missing, duplicate, wrong field/path/count/subtotal metadata or changed record fails closed. Schema-normalized group leaves use the canonical verified data row. Empty full result may have an empty group tree.
+- Group order follows the provider's tree, not local re-sort. Snapshot/view shows only groups intersecting the selected page but preserves full group counts and validated subtotals. Global aggregates are server-owned when enabled; otherwise calculated over the complete verified collection.
+- Group changes trigger one bounded read (wire key includes groups). Local page changes and equivalent independent reads reuse the verified tree. Independent different query does not commit. No server-paged mixed mode, write, offline, OData or virtual/logical grouping claim. Five server APIs remain partial relative to full Kendo support.

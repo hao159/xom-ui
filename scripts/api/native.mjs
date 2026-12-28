@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.53'){
+export function nativeCatalog(files,version='0.3.0-alpha.54'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1553,7 +1553,7 @@ typeDesc.DataSourceServerOperations='Readonly effective server/client flags; ser
 add('DataSourceOptions',`serverPaging¦Remote page requests by default; false requires a bounded complete remote collection and local projections.¦remote:true / local:false¦serverPaging:false
 serverFiltering¦Bounded complete mode can independently choose server filtering; server authority preserved.¦serverPaging¦serverFiltering:true
 serverSorting¦Bounded complete mode can independently choose server sorting; provider order preserved.¦serverPaging¦serverSorting:true
-serverGrouping¦All-server group provider or bounded local full counts and page leaves.¦serverPaging¦serverGrouping:true
+serverGrouping¦All-server provider or bounded verified server group tree (requires server filter/sort) or local full counts and page leaves.¦serverPaging¦serverGrouping:true
 serverAggregates¦Server aggregate contract when serverFiltering true, otherwise local calculation over verified full filtered set.¦serverPaging¦serverAggregates:true
 clientReadLimit¦Required on remote serverPaging:false; integer 1–9999, request limit+1 and verify full count.¦undefined¦clientReadLimit:1000`);
 add('DataSource',`serverOperations¦Readonly effective execution flags.¦¦console.log(ds.serverOperations);

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.53
+# Feature matrix — 0.3.0-alpha.54
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -140,3 +140,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Five server flags: native all-server or bounded complete client collection, partial mixed mode.
 
 - Alpha.53 mixed flags: bounded server filtering/sorting and global server aggregates (requires server filtering), local page/group. Server-paged partial unsupported.
+
+- Alpha.54 bounded complete server grouping with required server filtering/sorting, verified full tree, authoritative order, local pagination. Kendo parity remains partial.

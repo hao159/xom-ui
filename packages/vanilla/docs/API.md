@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.53
+# Xóm UI Vanilla · API 0.3.0-alpha.54
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -336,3 +336,5 @@ See [Row templates](GRID-ROW-TEMPLATES.md): `rowTemplate`, `altRowTemplate`, `pi
 - [Server/client flags và complete collection](SERVER-OPERATIONS.md).
 
 - Alpha.53: [Mixed server operations](SERVER-OPERATIONS.md), wire cache đúng descriptor và projection.
+
+- Alpha.54: [Bounded complete server grouping](SERVER-OPERATIONS.md), validates full tree and page-only projection.

@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.53",
+  "version": "0.3.0-alpha.54",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -1901,7 +1901,7 @@
       "component": "datasource",
       "status": "partial",
       "native": "serverGrouping / groupedRead",
-      "why": "Server group contract or client grouping full counts/subtotals and page leaves in bounded mixed collection. Server-grouped complete collection and client virtual not supported.",
+      "why": "Server group contract or bounded complete server grouping with required server filtering/sorting, validated full tree and provider order, full counts/subtotals and page-only leaves. Client virtual and server-paged partial modes unsupported.",
       "evidenceLevel": "named-test",
       "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
       "assertion": "Client grouping after server-shaped rows keeps provider order inside group, subtotal 50 and page leaves only, no HTTP; browser groups mixed rows.",
