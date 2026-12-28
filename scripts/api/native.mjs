@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.23'){
+export function nativeCatalog(files,version='0.3.0-alpha.24'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1255,3 +1255,14 @@ adaptiveMode¦Auto native bottom sheet on viewport <=768 CSS px; none keeps anch
 adaptiveTitle¦Plain text title and accessible name in adaptive dialog.¦input accessible name¦adaptiveTitle:'Chọn giá trị'
 adaptiveSubtitle¦Plain text subtitle and accessible description.¦¦adaptiveSubtitle:'Chọn một mục'
 `);
+
+// Alpha.24 verified choice search behavior.
+add('ChoiceOptions',`
+enforceMinLength¦Explicit false allows empty term despite minLength; short nonempty terms are blocked; omitted preserves strict behavior.¦strict¦enforceMinLength:false
+filterTitle¦Title and fallback accessible label on the real input.¦¦filterTitle:'Tìm sản phẩm'
+highlightFirst¦First enabled loaded row receives keyboard highlight without selection.¦false¦highlightFirst:true
+suggest¦Text choice only, visual prefix completion and selected suffix; actual committed value remains unchanged until confirmation.¦false¦suggest:true
+onKeyDown¦Native key callback before widget logic; return false or preventDefault. Skips IME.¦¦onKeyDown:e=>{if(e.key==='ArrowDown')return false}
+`);
+add('ChoiceWidget',`suggest¦Preview text; select untyped suffix, no committed value or change event. AutoComplete/ComboBox only.¦¦widget.suggest('Hà Nội');`);
+add('ChoiceMessages',`minLength¦Message when the search term is below configured minimum.`);
