@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.7'){
+export function nativeCatalog(files,version='0.3.0-alpha.8'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -786,3 +786,39 @@ collapseRow¦Thu gọn, abort async và cleanup detail.¦¦grid.collapseRow(1);
 getExpandedRows¦Stable IDs đang mở trong page hiện tại.¦¦console.log(grid.getExpandedRows());
 expandGroup¦Expand typed path conventional group hoặc remote grouped logical path.¦¦grid.expandGroup([{field:'city',value:'Hà Nội'}]);
 collapseGroup¦Collapse typed path; không thay đổi totals.¦¦grid.collapseGroup([{field:'city',value:'Hà Nội'}]);`);
+// Alpha.8 row pinning and pointer reorder.
+specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridRowChange');
+add('GridOptions',`pinnable¦Bật row pin top/bottom trong flat nonvirtual page; tối đa 20.¦false¦pinnable:true
+rowReorderable¦Tay nắm đổi source order local, flat unsorted/unfiltered nonbatch, không pin.¦false¦rowReorderable:true
+reorderable¦Bật column drag handle, keyboard/touch support trong cùng pin region.¦false¦reorderable:true
+onRowPin¦Callback khi explicit pin.¦¦onRowPin:e=>console.log(e.ids)
+onRowUnpin¦Callback khi explicit unpin.¦¦onRowUnpin:e=>console.log(e.ids)
+onRowReorder¦Callback khi source order thay đổi.¦¦onRowReorder:e=>console.log(e.newIndex)
+onRowResize¦Callback height sau resize.¦¦onRowResize:e=>console.log(e.height)
+onColumnReorder¦Callback field và canonical old/new index.¦¦onColumnReorder:e=>console.log(e.field)
+onColumnResize¦Callback field và width đã đổi.¦¦onColumnResize:e=>console.log(e.width)
+onColumnHide¦Callback field explicit hide.¦¦onColumnHide:e=>console.log(e.field)
+onColumnShow¦Callback field explicit show.¦¦onColumnShow:e=>console.log(e.field)
+onColumnLock¦Callback khi gọi lockColumn, native left pin.¦¦onColumnLock:e=>console.log(e.field)
+onColumnUnlock¦Callback khi gọi unlockColumn.¦¦onColumnUnlock:e=>console.log(e.field)
+onColumnStick¦Callback khi explicit stickColumn/menu.¦¦onColumnStick:e=>console.log(e.side)
+onColumnUnstick¦Callback khi explicit unstickColumn/menu.¦¦onColumnUnstick:e=>console.log(e.field)`);
+add('GridRowChange',`ids¦Stable row IDs.
+side¦Pin top hoặc bottom, nếu có.
+oldIndex¦Source index trước reorder.
+newIndex¦Source index sau reorder.
+height¦Height sau manual resize.`);
+add('GridColumnChange',`field¦Column field.
+oldIndex¦Canonical index trước reorder.
+newIndex¦Canonical index sau reorder.
+oldWidth¦Width trước resize.
+width¦Width sau resize.
+side¦Native pin side.`);
+add('Grid',`pinRows¦Ghim IDs đang tải, flat page, không đổi totals hay source; detail phải đóng.¦¦grid.pinRows([1,2],'top');
+unpinRows¦Bỏ ghim IDs.¦¦grid.unpinRows([1]);
+getPinnedRows¦Requested và effective side khi viewport đủ.¦¦console.log(grid.getPinnedRows());
+reorderRow¦Đổi thứ tự row trước/sau target cùng trang local, không group/sort/filter/batch/pin.¦¦await grid.reorderRow(1,2,'after');
+autoFitColumn¦Đo cột đang render.¦¦grid.autoFitColumn('name');
+autoFitColumns¦Đo danh sách cột hoặc tất cả visible.¦¦grid.autoFitColumns(['name','amount']);
+stickColumn¦Native sticky pin trái/phải.¦¦grid.stickColumn('name','left');
+unstickColumn¦Bỏ sticky pin.¦¦grid.unstickColumn('name');`);

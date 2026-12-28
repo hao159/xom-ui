@@ -2,9 +2,9 @@
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 130,
-    "partial": 179,
-    "gap": 284,
+    "native": 140,
+    "partial": 186,
+    "gap": 267,
     "not-applicable": 23
   },
   "rows": [
@@ -16,7 +16,7 @@
       "status": "partial",
       "native": "getColumns",
       "why": "Bản sao metadata.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "dataSource",
@@ -26,7 +26,7 @@
       "status": "native",
       "native": "dataSource",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "footer",
@@ -146,7 +146,7 @@
       "status": "partial",
       "native": "allowCopy",
       "why": "Sao chép TSV một vùng liên tục đã tải, bảo vệ formula strings; chưa tất cả option Kendo.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "allowPaste",
@@ -156,7 +156,7 @@
       "status": "partial",
       "native": "allowPaste",
       "why": "Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "altRowTemplate",
@@ -196,7 +196,7 @@
       "status": "partial",
       "native": "columns",
       "why": "Cột đơn và template callback; nested header chưa.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "columnMenu",
@@ -206,7 +206,7 @@
       "status": "partial",
       "native": "Menu native",
       "why": "Sort, filter, columns, group, pin, auto-fit; chưa đủ submenus/events.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "csv",
@@ -216,7 +216,7 @@
       "status": "partial",
       "native": "exportCsv",
       "why": "Xuất page/all local, remote window/page; chưa tùy chọn đầy đủ.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "contextMenu",
@@ -236,7 +236,7 @@
       "status": "partial",
       "native": "dataSource",
       "why": "DataSource native hoặc mảng; không nhận Kendo DataSource/observable.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "detailTemplate",
@@ -246,7 +246,7 @@
       "status": "native",
       "native": "detailTemplate",
       "why": "Nonvirtual detail callback trả text/Node hoặc async disposable content, nested Grid được hỗ trợ.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "editable",
@@ -256,7 +256,7 @@
       "status": "partial",
       "native": "editable",
       "why": "Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "encodeTitles",
@@ -276,7 +276,7 @@
       "status": "partial",
       "native": "reports.exportGridExcel",
       "why": "Reports tải riêng; chưa mọi tùy chọn workbook.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "filterable",
@@ -286,7 +286,7 @@
       "status": "partial",
       "native": "filterMode / setColumnFilter",
       "why": "Menu, row, debounce và nhiều operator; không tương thích mọi nested options.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "groupable",
@@ -296,7 +296,7 @@
       "status": "partial",
       "native": "groupable",
       "why": "Nhóm từ menu; chưa kéo vào group panel.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "height",
@@ -306,7 +306,7 @@
       "status": "native",
       "native": "height",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "loaderType",
@@ -336,7 +336,7 @@
       "status": "partial",
       "native": "responsive CSS",
       "why": "Viewport responsive, chưa chế độ mobile chuyên biệt.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "navigatable",
@@ -346,7 +346,7 @@
       "status": "partial",
       "native": "keyboard navigation",
       "why": "Điều hướng hàng, ô, Shift+mũi tên và edit; chưa toàn bộ phím.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "noRecords",
@@ -356,7 +356,7 @@
       "status": "partial",
       "native": "emptyText",
       "why": "Thông báo empty/error/loading; không có toàn bộ template.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "pageable",
@@ -366,7 +366,7 @@
       "status": "partial",
       "native": "pageable",
       "why": "Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "pdf",
@@ -376,17 +376,17 @@
       "status": "partial",
       "native": "reports.exportGridPdf",
       "why": "Reports tải riêng; chưa mọi tùy chọn PDF.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "pinnable",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnable",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "pinnable",
+      "why": "Ghim top/bottom hàng đã tải ở page phẳng nonvirtual, không nhân bản; pinned row template và virtual còn thiếu.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "pinnedRowTemplate",
@@ -406,7 +406,7 @@
       "status": "native",
       "native": "persistSelection",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "reorderable",
@@ -414,9 +414,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/reorderable",
       "component": "grid",
       "status": "partial",
-      "native": "reorderColumn/menu",
-      "why": "Chưa kéo đổi cột bằng pointer.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "native": "reorderable / rowReorderable",
+      "why": "Pointer và keyboard cột/hàng local; remote row order và nested config còn thiếu.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "resizable",
@@ -426,7 +426,7 @@
       "status": "partial",
       "native": "resizable",
       "why": "Resize cột/hàng nonvirtual, chưa mọi nested options.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "rowTemplate",
@@ -446,7 +446,7 @@
       "status": "partial",
       "native": "virtual",
       "why": "Cuộn local/remote flat/grouped; chưa mọi hành vi scrollable của Kendo.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "search",
@@ -456,7 +456,7 @@
       "status": "native",
       "native": "search",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "selectable",
@@ -466,7 +466,7 @@
       "status": "partial",
       "native": "selectable",
       "why": "Chọn hàng theo ID hoặc vùng ô; phạm vi cell là page phẳng settled, chưa virtual/grouped.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "size",
@@ -476,7 +476,7 @@
       "status": "partial",
       "native": "setTheme density",
       "why": "Compact/normal, không cùng tên và mọi kích thước.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "smartBox",
@@ -496,7 +496,7 @@
       "status": "native",
       "native": "sortable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "dataLayoutMode",
@@ -536,7 +536,7 @@
       "status": "partial",
       "native": "toolbar / addToolbarAction",
       "why": "Toolbar có nút mặc định và custom action, không dùng template jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "width",
@@ -546,7 +546,7 @@
       "status": "partial",
       "native": "CSS host",
       "why": "Kích thước qua DOM host, chưa option width.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "addRow",
@@ -556,27 +556,27 @@
       "status": "native",
       "native": "addRow()",
       "why": "Mở editor create nếu cấu hình hợp lệ.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "autoFitColumn",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/autofitcolumn",
       "component": "grid",
-      "status": "partial",
-      "native": "autoFit(field)",
+      "status": "native",
+      "native": "autoFitColumn(field)",
       "why": "Đo cột đang render.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "autoFitColumns",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/autofitcolumns",
       "component": "grid",
-      "status": "partial",
-      "native": "autoFit(field)",
-      "why": "Lặp theo cột; chưa method hàng loạt.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "status": "native",
+      "native": "autoFitColumns(fields?)",
+      "why": "Batch autofit các cột chỉ định hoặc visible.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "cancelChanges",
@@ -586,7 +586,7 @@
       "status": "native",
       "native": "cancelChanges()",
       "why": "Hủy lô local/remote có kết quả rõ; không bỏ giao dịch chưa xác nhận.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "cancelRow",
@@ -596,7 +596,7 @@
       "status": "partial",
       "native": "cancelEdit",
       "why": "Hủy editor đang hoạt động.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "cellIndex",
@@ -606,7 +606,7 @@
       "status": "native",
       "native": "cellIndex(cell)",
       "why": "Index cột hiển thị theo ID + field; DOM/jQuery không cần thiết.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "clearSelection",
@@ -616,7 +616,7 @@
       "status": "native",
       "native": "clearSelection",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "closeCell",
@@ -626,7 +626,7 @@
       "status": "partial",
       "native": "cancelEdit",
       "why": "Hủy editor, chưa tương đương toàn bộ commit semantics.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "collapseGroup",
@@ -636,7 +636,7 @@
       "status": "native",
       "native": "collapseGroup(path)",
       "why": "Typed group path conventional local/paged remote hoặc logical grouping.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "collapseRow",
@@ -646,7 +646,7 @@
       "status": "native",
       "native": "collapseRow(id)",
       "why": "Collapse và hủy/release child detail.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "copySelectionToClipboard",
@@ -656,7 +656,7 @@
       "status": "partial",
       "native": "copySelectionToClipboard()",
       "why": "Ghi TSV vùng liên tục, từ thao tác rõ ràng; chưa copy header/row modes.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "current",
@@ -666,7 +666,7 @@
       "status": "partial",
       "native": "currentCell()",
       "why": "Getter ô hiện hành; setter qua selectCells, chưa full keyboard navigation.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "dataItem",
@@ -676,7 +676,7 @@
       "status": "partial",
       "native": "dataItem(id)",
       "why": "Theo ID ổn định / record đang tải, thay vì DOM/jQuery row.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "destroy",
@@ -686,7 +686,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "disableEditing",
@@ -696,7 +696,7 @@
       "status": "native",
       "native": "disableEditing()",
       "why": "Tắt editor đã cấu hình; giữ staged drafts.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "editCell",
@@ -706,7 +706,7 @@
       "status": "partial",
       "native": "editCell(id, field)",
       "why": "ID + field, nonvirtual, không DOM jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "editRow",
@@ -716,7 +716,7 @@
       "status": "partial",
       "native": "editRow(id)",
       "why": "ID ổn định, row đã tải.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "enableEditing",
@@ -726,7 +726,7 @@
       "status": "native",
       "native": "enableEditing()",
       "why": "Mở lại editor đã cấu hình, không bỏ validation.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "expandGroup",
@@ -736,7 +736,7 @@
       "status": "native",
       "native": "expandGroup(path)",
       "why": "Typed group path conventional local/paged remote hoặc logical grouping.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "expandRow",
@@ -746,7 +746,7 @@
       "status": "native",
       "native": "expandRow(id)",
       "why": "Expand detail stable ID đã tải/hiển thị.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "exportSelectedToCSV",
@@ -756,7 +756,7 @@
       "status": "native",
       "native": "exportSelectedToCSV()",
       "why": "CSV vùng liên tục hoặc rows đã chọn, chỉ cột được chọn, reject dữ liệu remote chưa tải.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "exportSelectedToExcel",
@@ -766,7 +766,7 @@
       "status": "native",
       "native": "reports.exportGridExcel({scope:selection})",
       "why": "XLSX qua optional Reports với cột chọn, không fetch dữ liệu chưa tải.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "getOptions",
@@ -776,7 +776,7 @@
       "status": "partial",
       "native": "getLayout",
       "why": "Chỉ layout cột JSON-safe, không full options.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "getSelectedData",
@@ -786,7 +786,7 @@
       "status": "partial",
       "native": "getSelectedData() / getSelectedCellData()",
       "why": "Trả full records + selected column metadata, typed cells riêng; khác signature Kendo, không fetch bản ghi chưa tải.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "handleAIResponse",
@@ -816,7 +816,7 @@
       "status": "native",
       "native": "hideColumn",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "items",
@@ -826,7 +826,7 @@
       "status": "partial",
       "native": "items()",
       "why": "Trả DOM rows đã render, không jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "lockColumn",
@@ -836,17 +836,17 @@
       "status": "native",
       "native": "lockColumn",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "pinRows",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/pinrows",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "pinRows(ids,side)",
+      "why": "Ghim theo stable IDs top/bottom tại current page.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "refresh",
@@ -856,7 +856,7 @@
       "status": "native",
       "native": "refresh",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "removeRow",
@@ -866,7 +866,7 @@
       "status": "native",
       "native": "removeRow(id)",
       "why": "Xác nhận xóa bản ghi đã tải theo stable ID.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "reorderColumn",
@@ -876,7 +876,7 @@
       "status": "partial",
       "native": "reorderColumn(field,index)",
       "why": "Trật tự tham số native.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "resizeColumn",
@@ -886,7 +886,7 @@
       "status": "native",
       "native": "resizeColumn",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "saveAsCSV",
@@ -896,7 +896,7 @@
       "status": "partial",
       "native": "exportCsv",
       "why": "Trả CSV; toolbar tải xuống.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "saveAsExcel",
@@ -906,7 +906,7 @@
       "status": "partial",
       "native": "reports.exportGridExcel",
       "why": "Module riêng.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "saveAsPDF",
@@ -916,7 +916,7 @@
       "status": "partial",
       "native": "reports.exportGridPdf",
       "why": "Module riêng.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "saveChanges",
@@ -926,7 +926,7 @@
       "status": "native",
       "native": "saveChanges()",
       "why": "Commit lô local hoặc remote callback transaction; editor đang mở phải hoàn tất.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "saveRow",
@@ -946,7 +946,7 @@
       "status": "partial",
       "native": "scrollToIndex",
       "why": "Chỉ index virtual.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "select",
@@ -956,7 +956,7 @@
       "status": "partial",
       "native": "getSelection / setSelection / selectCells",
       "why": "Chọn hàng hoặc ô theo ID + field, page phẳng.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "selectedKeyNames",
@@ -966,7 +966,7 @@
       "status": "native",
       "native": "selectedKeyNames()",
       "why": "Stable ID của selection, typed native; cell mode trả unique row IDs.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "setDataSource",
@@ -1006,7 +1006,7 @@
       "status": "partial",
       "native": "restoreLayout",
       "why": "Chỉ layout cột, không thay đổi mọi option lúc chạy.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "showColumn",
@@ -1016,17 +1016,17 @@
       "status": "native",
       "native": "showColumn",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "stickColumn",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/stickcolumn",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "stickColumn(field,side)",
+      "why": "Native sticky pin dùng chung pin model; không phân biệt Telerik locked/sticky internals.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "unlockColumn",
@@ -1036,27 +1036,27 @@
       "status": "native",
       "native": "unlockColumn",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "unpinRows",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/unpinrows",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "unpinRows(ids)",
+      "why": "Bỏ ghim stable IDs.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "unstickColumn",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/unstickcolumn",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "unstickColumn(field)",
+      "why": "Bỏ sticky pin, model native thống nhất.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "beforeEdit",
@@ -1096,7 +1096,7 @@
       "status": "partial",
       "native": "onSelectionChange",
       "why": "IDs, không event object Kendo.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "changing",
@@ -1113,20 +1113,20 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnhide",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onColumnHide",
+      "why": "Field khi explicit hide.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "columnLock",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnlock",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "onColumnLock",
+      "why": "Explicit lockColumn, native pin left.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "columnMenuInit",
@@ -1153,60 +1153,60 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnreorder",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onColumnReorder",
+      "why": "Field + old/new canonical indexes.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "columnResize",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnresize",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "onColumnResize",
+      "why": "Field + old/new widths sau thay đổi, pointer move có thể nhiều callbacks.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "columnShow",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnshow",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onColumnShow",
+      "why": "Field khi explicit show.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "columnStick",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnstick",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "onColumnStick",
+      "why": "Explicit stickColumn/menu sticky pin.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "columnUnlock",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunlock",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "onColumnUnlock",
+      "why": "Explicit unlockColumn.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "columnUnstick",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunstick",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "onColumnUnstick",
+      "why": "Explicit unstickColumn/menu.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "csvExport",
@@ -1246,7 +1246,7 @@
       "status": "native",
       "native": "onDetailCollapse",
       "why": "Callback sau explicit collapse.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "detailExpand",
@@ -1256,7 +1256,7 @@
       "status": "native",
       "native": "onDetailExpand",
       "why": "Callback khi state mở theo ID thay đổi.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "detailInit",
@@ -1266,7 +1266,7 @@
       "status": "native",
       "native": "onDetailInit",
       "why": "Callback khi content current đã được render, gồm ID/row/host.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "edit",
@@ -1336,7 +1336,7 @@
       "status": "partial",
       "native": "onGroupCollapse",
       "why": "Typed path sau đổi expansion; không event veto.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "groupExpand",
@@ -1346,7 +1346,7 @@
       "status": "partial",
       "native": "onGroupExpand",
       "why": "Typed path sau đổi expansion; không event veto.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "navigate",
@@ -1376,7 +1376,7 @@
       "status": "partial",
       "native": "onPaste",
       "why": "Callback nhận IDs/fields đã validate và có thể veto trước atomic stage.",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs"
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "pdfExport",
@@ -1403,40 +1403,40 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowreorder",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "onRowReorder",
+      "why": "Actual local source row order change, flat unsorted/unfiltered nonbatch.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "rowResize",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowresize",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onRowResize",
+      "why": "Height và stable row ID sau resize.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "rowPin",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowpin",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onRowPin",
+      "why": "Callback IDs và side khi explicit pin.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "rowUnpin",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowunpin",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onRowUnpin",
+      "why": "Callback IDs khi explicit unpin.",
+      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs"
     },
     {
       "name": "save",

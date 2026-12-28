@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const inv=JSON.parse(await readFile(root+'docs/KENDO-API-INVENTORY.json','utf8'));
-const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs',numeric:'tests/widgets3.test.mjs'};
+const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs',numeric:'tests/widgets3.test.mjs'};
 const C=(native,why='Đã có hành vi native; không cam kết kiểu tham số jQuery.')=>({status:'native',native,why});
 const P=(native,why)=>({status:'partial',native,why});
 const N=(why)=>({status:'not-applicable',native:'',why});
@@ -12,7 +12,7 @@ const rules={};
 function put(component,kind,status,list,why){for(const name of list.split(/\s+/).filter(Boolean))rules[[component,kind,name].join('.')]=status(name,why)}
 function map(component,kind,entries){for(const [key,value] of Object.entries(entries))rules[[component,kind,key].join('.')]=value}
 put('grid','configuration',C,'height persistSelection search sortable');
-map('grid','configuration',{columns:P('columns','Cột đơn và template callback; nested header chưa.'),groupable:P('groupable','Nhóm từ menu; chưa kéo vào group panel.'),reorderable:P('reorderColumn/menu','Chưa kéo đổi cột bằng pointer.'),resizable:P('resizable','Resize cột/hàng nonvirtual, chưa mọi nested options.'),pageable:P('pageable','Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn.'),selectable:P('selectable','Chọn hàng theo ID hoặc vùng ô; phạm vi cell là page phẳng settled, chưa virtual/grouped.')});
+map('grid','configuration',{columns:P('columns','Cột đơn và template callback; nested header chưa.'),groupable:P('groupable','Nhóm từ menu; chưa kéo vào group panel.'),reorderable:P('reorderable / rowReorderable','Pointer và keyboard cột/hàng local; remote row order và nested config còn thiếu.'),resizable:P('resizable','Resize cột/hàng nonvirtual, chưa mọi nested options.'),pageable:P('pageable','Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn.'),selectable:P('selectable','Chọn hàng theo ID hoặc vùng ô; phạm vi cell là page phẳng settled, chưa virtual/grouped.')});
 map('grid','configuration',{
  dataSource:P('dataSource','DataSource native hoặc mảng; không nhận Kendo DataSource/observable.'),
  filterable:P('filterMode / setColumnFilter','Menu, row, debounce và nhiều operator; không tương thích mọi nested options.'),
@@ -31,7 +31,7 @@ map('grid','configuration',{
 });
 put('grid','methods',C,'clearSelection destroy hideColumn lockColumn refresh resizeColumn showColumn unlockColumn');
 map('grid','methods',{
- items:P('items()','Trả DOM rows đã render, không jQuery.'),autoFitColumn:P('autoFit(field)','Đo cột đang render.'),autoFitColumns:P('autoFit(field)','Lặp theo cột; chưa method hàng loạt.'),
+ items:P('items()','Trả DOM rows đã render, không jQuery.'),autoFitColumn:C('autoFitColumn(field)','Đo cột đang render.'),autoFitColumns:C('autoFitColumns(fields?)','Batch autofit các cột chỉ định hoặc visible.'),
  dataItem:P('dataItem(id)','Theo ID ổn định / record đang tải, thay vì DOM/jQuery row.'),
  editCell:P('editCell(id, field)','ID + field, nonvirtual, không DOM jQuery.'),editRow:P('editRow(id)','ID ổn định, row đã tải.'),
  reorderColumn:P('reorderColumn(field,index)','Trật tự tham số native.'),select:P('getSelection / setSelection / selectCells','Chọn hàng hoặc ô theo ID + field, page phẳng.'),
@@ -50,6 +50,9 @@ map('grid','events',{paste:P('onPaste','Callback nhận IDs/fields đã validate
 map('grid','configuration',{detailTemplate:C('detailTemplate','Nonvirtual detail callback trả text/Node hoặc async disposable content, nested Grid được hỗ trợ.')});
 map('grid','methods',{expandRow:C('expandRow(id)','Expand detail stable ID đã tải/hiển thị.'),collapseRow:C('collapseRow(id)','Collapse và hủy/release child detail.')});
 map('grid','events',{detailInit:C('onDetailInit','Callback khi content current đã được render, gồm ID/row/host.'),detailExpand:C('onDetailExpand','Callback khi state mở theo ID thay đổi.'),detailCollapse:C('onDetailCollapse','Callback sau explicit collapse.'),groupExpand:P('onGroupExpand','Typed path sau đổi expansion; không event veto.'),groupCollapse:P('onGroupCollapse','Typed path sau đổi expansion; không event veto.')});
+map('grid','configuration',{pinnable:P('pinnable','Ghim top/bottom hàng đã tải ở page phẳng nonvirtual, không nhân bản; pinned row template và virtual còn thiếu.')});
+map('grid','methods',{pinRows:C('pinRows(ids,side)','Ghim theo stable IDs top/bottom tại current page.'),unpinRows:C('unpinRows(ids)','Bỏ ghim stable IDs.'),stickColumn:P('stickColumn(field,side)','Native sticky pin dùng chung pin model; không phân biệt Telerik locked/sticky internals.'),unstickColumn:P('unstickColumn(field)','Bỏ sticky pin, model native thống nhất.')});
+map('grid','events',{rowPin:C('onRowPin','Callback IDs và side khi explicit pin.'),rowUnpin:C('onRowUnpin','Callback IDs khi explicit unpin.'),rowReorder:P('onRowReorder','Actual local source row order change, flat unsorted/unfiltered nonbatch.'),rowResize:C('onRowResize','Height và stable row ID sau resize.'),columnReorder:C('onColumnReorder','Field + old/new canonical indexes.'),columnResize:P('onColumnResize','Field + old/new widths sau thay đổi, pointer move có thể nhiều callbacks.'),columnHide:C('onColumnHide','Field khi explicit hide.'),columnShow:C('onColumnShow','Field khi explicit show.'),columnLock:P('onColumnLock','Explicit lockColumn, native pin left.'),columnUnlock:P('onColumnUnlock','Explicit unlockColumn.'),columnStick:P('onColumnStick','Explicit stickColumn/menu sticky pin.'),columnUnstick:P('onColumnUnstick','Explicit unstickColumn/menu.')});
 map('grid','fields',{columns:P('getColumns','Bản sao metadata.'),dataSource:C('dataSource'),table:N('DOM internal; không expose jQuery private wrappers.'),tbody:N('Dùng items() hoặc DOM được render.'),thead:N('DOM internal.'),lockedHeader:N('Native sticky columns, không có bảng locked riêng.'),lockedTable:N('Native sticky columns, không có bảng locked riêng.'),lockedContent:N('Native sticky columns, không có bảng locked riêng.')});
 map('grid','events',{change:P('onSelectionChange','IDs, không event object Kendo.')});
 put('datasource','configuration',C,'data aggregate filter group pageSize sort');

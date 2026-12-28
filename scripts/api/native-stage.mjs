@@ -3,7 +3,7 @@
 import {stat,readFile,readdir} from 'node:fs/promises';
 import {join,resolve,relative} from 'node:path';
 import {createHash} from 'node:crypto';
-export const nativeDocFiles={'native-api':'API.md','native-cdn':'CDN.md','native-kendo-audit':'KENDO-API-AUDIT.md','native-remote':'REMOTE.md','native-remote-batch':'REMOTE-BATCH.md','native-cells':'CELL-SELECTION.md','native-detail':'DETAIL-ROWS.md','native-feature-matrix':'FEATURE-MATRIX.md','native-reports':'REPORTS.md','native-widgets':'WIDGETS-ADVANCED.md'};
+export const nativeDocFiles={'native-api':'API.md','native-cdn':'CDN.md','native-kendo-audit':'KENDO-API-AUDIT.md','native-remote':'REMOTE.md','native-remote-batch':'REMOTE-BATCH.md','native-cells':'CELL-SELECTION.md','native-detail':'DETAIL-ROWS.md','native-layout':'GRID-LAYOUT.md','native-feature-matrix':'FEATURE-MATRIX.md','native-reports':'REPORTS.md','native-widgets':'WIDGETS-ADVANCED.md'};
 export const declarationFiles=['data','grid','widgets','dom','grouped-window','numeric','reports'];
 export const runtimeFiles=['index.js','data.js','grid.js','dom.js','widgets.js','grouped-window.js','numeric.js','clipboard.js','reports.js','xom-ui.css','xom-ui.iife.js','xom-ui.esm.js','cdn-manifest.json','xom-ui.reports.iife.js','REPORT_LICENSES.txt'];
 export async function loadNativeBuild(root){
@@ -11,8 +11,8 @@ export async function loadNativeBuild(root){
  const nativeRoot=resolve(override||join(root,'packages','vanilla'));
  try{await stat(join(nativeRoot,'package.json'))}catch(error){if(!override&&error.code==='ENOENT')return null;throw error}
  const pkg=JSON.parse(await readFile(join(nativeRoot,'package.json'),'utf8'));
- if(pkg.name!=='@hao159/xom-ui-vanilla'||pkg.version!=='0.3.0-alpha.7')throw Error('Unexpected native preview version; update and verify API catalogue before publishing');
- const required=[...runtimeFiles.map(f=>'dist/'+f),...declarationFiles.map(f=>'dist/'+f+'.d.ts'),'dist/index.d.ts','demo/index.html','demo/app.js','demo/fixture.mjs','demo/classic.html','demo/parity.html','demo/parity.js','demo/cells.html','demo/detail.html','demo/server.mjs','LICENSE','NOTICE',...Object.values(nativeDocFiles).map(f=>'docs/'+f)];
+ if(pkg.name!=='@hao159/xom-ui-vanilla'||pkg.version!=='0.3.0-alpha.8')throw Error('Unexpected native preview version; update and verify API catalogue before publishing');
+ const required=[...runtimeFiles.map(f=>'dist/'+f),...declarationFiles.map(f=>'dist/'+f+'.d.ts'),'dist/index.d.ts','demo/index.html','demo/app.js','demo/fixture.mjs','demo/classic.html','demo/parity.html','demo/parity.js','demo/cells.html','demo/detail.html','demo/layout.html','demo/server.mjs','LICENSE','NOTICE',...Object.values(nativeDocFiles).map(f=>'docs/'+f)];
  async function gather(dir){const result=[];for(const ent of await readdir(join(nativeRoot,dir),{withFileTypes:true}))ent.isDirectory()?result.push(...await gather(dir+'/'+ent.name)):result.push(dir+'/'+ent.name);return result}
  required.push(...await gather('dist/report-licenses'));
  const manifest=[];

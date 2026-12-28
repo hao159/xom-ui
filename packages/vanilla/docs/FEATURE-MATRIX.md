@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.7
+# Feature matrix — 0.3.0-alpha.8
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -69,3 +69,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 ## Alpha.7
 - Nonvirtual master/detail, safe Node/text async template + AbortSignal/dispose, child Grid độc lập, retry lỗi, ID expansion và page lifecycle.
 - Typed local/paged remote group expand/collapse; giữ revision contract virtual; callback lifecycle theo path.
+
+## Alpha.8
+- Sticky row top/bottom, current flat nonvirtual page, stable IDs, viewport suspension; totals không đổi.
+- Column pointer/keyboard reorder trong cùng pin region, local row reorder guard, layout callbacks, autofit nhiều cột.
