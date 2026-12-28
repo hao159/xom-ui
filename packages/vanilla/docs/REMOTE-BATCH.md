@@ -126,3 +126,29 @@ const result = await ds.update(42, { amount: 150000 });
 - Bản demo HTTP thật: chạy `npm run demo:remote-batch`, mở địa chỉ máy chủ fixture với `/?auto=1` (hoặc `/?auto=1&mode=popup`). Thử sửa, thêm, xóa và mô phỏng mất phản hồi. Dữ liệu giả lập, không truy cập server nghiệp vụ thật.
 
 Phạm vi native một phần so với Kendo: không có model observable dùng setter hay transport CRUD riêng; không tương thích cơ chế commit tự động của Kendo.
+
+## Hủy riêng một bản ghi (Alpha.60)
+
+```js
+await source.update(1, { name: 'Đơn 1' });
+await source.update(2, { name: 'Đơn 2' });
+if (source.hasChanges(1)) await source.cancelChanges(1);
+console.log(source.pendingCount(2)); // 1
+await source.sync(); // chỉ gửi thay đổi ID 2
+```
+
+`source.cancelChanges()` vẫn hủy toàn bộ lô như trước. Tham số ID là string
+hoặc number phân biệt kiểu; không truyền tham chiếu Observable Model. Tùy chọn
+`hasChanges(id)` và `pendingCount(id)` chỉ kiểm tra operation của ID.
+Local batch khôi phục giá trị baseline và đặt row đã xóa cạnh các row baseline
+còn tồn tại, không đổi thứ tự tương đối của các row khác. Row mới chưa lưu bị
+loại. Remote draft ở trang khác vẫn hủy được trước khi gửi; snapshot đã xác
+minh và tổng/aggregate không đổi. Offline journal đang staged lưu lại các
+operation còn lại trước khi cập nhật memory; mở lại không phục hồi draft đã hủy.
+
+Grid có danh sách “Xem bản nháp” và nút “Hủy bản ghi” cho mỗi draft đang hiển thị;
+`grid.cancelChanges(id)` cũng hỗ trợ các ID không nằm trong 15 hàng xem nhanh.
+Hủy riêng bị khóa nếu đang sync, đã gửi, uncertain, conflict/rejected hoặc
+autoSync đang chạy. Không chỉnh sửa request ID hay payload đã đưa vào mạng;
+chỉ retry giao dịch uncertain đúng request cũ, hoặc hủy cả lô khi có kết quả
+từ chối xác định. Không có network write khi hủy một draft chưa gửi.

@@ -769,10 +769,11 @@ export class DataSource<T extends object>{
  pushDestroy(ids:RowId|readonly RowId[]){this.pushGuard();const list=Array.isArray(ids)?[...ids]:[ids as RowId];if(!list.length)return Promise.resolve(this.snapshot);if(new Set(list).size!==list.length)throw Error('Duplicate push IDs');return this.applyLocal(list.map(id=>({kind:'delete',id})),false,'push').then(result=>{this.fire('push',{kind:'destroy',ids:list});return result})}
  pushInsert(index:number,row:T){this.pushGuard();return this.insertLocal(index,row,false,'push').then(result=>{this.fire('push',{kind:'insert',ids:[this.id(row)!]});return result})}
  pushMove(id:RowId,index:number){this.pushGuard();const old=this.indexOf(id);if(old<0||!Number.isSafeInteger(index)||index<0||index>=this.source.length)throw Error('Invalid push move');if(old===index)return Promise.resolve(this.snapshot);const next=[...this.source],[row]=next.splice(old,1);next.splice(index,0,row);this.source=next;return this.performRead('push').then(result=>{this.fire('push',{kind:'move',ids:[id]});return result})}
- hasChanges():boolean{return this.batchLog.length>0}
- pendingCount():number{return this.batchLog.length}
+ private operationId(op:BatchOperation<T>):RowId|undefined{return op.kind==='create'?this.id(op.row):op.id}
+ hasChanges(id?:RowId):boolean{return id===undefined?this.batchLog.length>0:this.batchLog.some(op=>this.operationId(op)===id)}
+ pendingCount(id?:RowId):number{return id===undefined?this.batchLog.length:this.batchLog.filter(op=>this.operationId(op)===id).length}
  getChanges():BatchOperation<T>[]{return clone(this.batchLog)}
- getDirtyIds():RowId[]{return [...new Set(this.batchLog.map(op=>op.kind==='create'?this.id(op.row)!:op.id))]}
+ getDirtyIds():RowId[]{return [...new Set(this.batchLog.map(op=>this.operationId(op)!))]}
  /** Stage complete remote operations without altering committed pages, counts or aggregates. */
  private stageRemote(operations:readonly BatchOperation<T>[]):Promise<DataSnapshot<T>>{
    if(this.syncing||!['idle','staged'].includes(this.batchState.phase))throw Error('Pending batch is locked; retry or cancel a definitive rejection');
@@ -869,13 +870,50 @@ export class DataSource<T extends object>{
    }).finally(()=>{this.syncing=undefined;if(this.syncController===ctl)this.syncController=undefined});
    this.syncing=task;this.emit('sync');return task;
  }
- cancelChanges():Promise<DataSnapshot<T>>{
-   this.check();if(this.journalBusy)throw Error('Offline journal write in progress');if(this.automaticTask)throw Error('Automatic sync in progress');if(this.remote){
+ /** Roll back all draft operations or only the operations for one typed stable ID.
+  * Selective cancellation is available only before any remote submission.
+  */
+ cancelChanges(id?:RowId):Promise<DataSnapshot<T>>{
+   this.check();if(this.journalBusy)throw Error('Offline journal write in progress');if(this.automaticTask)throw Error('Automatic sync in progress');
+   if(id!==undefined)return this.cancelRecordChanges(id);
+   if(this.remote){
      if(!this.remoteBatchEnabled)throw Error('cancelChanges is local-only unless commitBatch is configured');
      if(this.syncing||this.batchState.phase==='uncertain')throw Error('Cannot discard an unconfirmed transaction; retry first');
      if(this.journal)this.persistJournal(undefined);this.clearRemoteBatch();this.emit('cancel');return this.performRead('cancel');
    }
    if(this.batchBaseline)this.source=this.batchBaseline;this.batchBaseline=undefined;this.batchLog=[];return this.performRead('cancel');
+ }
+ private cancelRecordChanges(id:RowId):Promise<DataSnapshot<T>>{
+   if(!(typeof id==='string'||typeof id==='number'&&Number.isFinite(id)))throw Error('Invalid row identity');
+   if(!this.batchEnabled)throw Error('Selective cancellation requires batch editing');
+   if(this.remote&&(this.syncing||this.remoteAttempt||!['idle','staged'].includes(this.batchState.phase)))throw Error('Cannot partially discard a submitted or unconfirmed transaction');
+   if(!this.hasChanges(id))return Promise.resolve(this.snapshot);
+   const remaining=this.batchLog.filter(op=>this.operationId(op)!==id);
+   if(this.remote){
+     const drafts=new Map(this.remoteDrafts);drafts.delete(id);
+     if(this.journal){if(this.journal.phase!=='staged')throw Error('Cannot partially discard a submitted offline journal');return this.acceptOfflineDraft(this.journal.page,remaining,drafts)}
+     if(!remaining.length)this.clearRemoteBatch();else{this.remoteDrafts=drafts;this.batchLog=remaining}
+     this.emit('cancel');return Promise.resolve(this.snapshot)
+   }
+   const baseline=this.batchBaseline;if(!baseline)throw Error('Missing rollback baseline');
+   const index=baseline.findIndex(row=>this.id(row)===id),currentIndex=this.source.findIndex(row=>this.id(row)===id);
+   const deleted=this.batchLog.some(op=>op.kind==='delete'&&op.id===id);
+   const next=[...this.source];
+   if(index<0){if(currentIndex>=0)next.splice(currentIndex,1);this.retireUid(id)}
+   else if(currentIndex>=0&&!deleted){next[currentIndex]=baseline[index]}
+   else{
+     if(currentIndex>=0)next.splice(currentIndex,1);
+     // Restore a deleted baseline row between its nearest surviving baseline
+     // neighbours, without reordering any unaffected (including inserted) rows.
+     const positions=new Map<RowId,number>();next.forEach((row,i)=>{const key=this.id(row);if(key!==undefined&&!positions.has(key))positions.set(key,i)});
+     let position=-1;
+     for(let i=index+1;i<baseline.length;i++){const neighbour=this.id(baseline[i]);if(neighbour===undefined)continue;position=positions.get(neighbour)??-1;if(position>=0)break}
+     if(position<0){for(let i=index-1;i>=0;i--){const neighbour=this.id(baseline[i]);if(neighbour===undefined)continue;const at=positions.get(neighbour)??-1;if(at>=0){position=at+1;break}}}
+     next.splice(position<0?Math.min(index,next.length):position,0,baseline[index]);this.retireUid(id)
+   }
+   this.source=remaining.length?next:baseline;this.batchLog=remaining;
+   if(!remaining.length)this.batchBaseline=undefined;
+   return this.performRead('cancel')
  }
  dispose(){if(this.disposed)return;this.completeRows=undefined;this.completeRevision=undefined;this.completeWireKey=undefined;this.completeAggregates=undefined;this.completeGroups=undefined;this.clearUidIndex();this.offlineMemory=undefined;this.groupTree=[];this.groupExpansion.clear();this.sortTarget=undefined;this.pendingSortWriteback=false;this.disposed=true;this.revision++;this.request?.abort();this.syncController?.abort();this.mutationController?.abort();for(const token of [...this.activeRequests.values()]){token.cancelTransport?.();this.endRequest(token,'aborted')}this.listeners.clear();this.eventListeners.clear()}
 }

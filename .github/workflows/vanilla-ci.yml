@@ -33,6 +33,7 @@ jobs:
       - run: node scripts/kendo-audit.mjs --check
       - run: npm run test:audit-evidence
       - run: npm run test:parity
+      - run: npm run test:partial-cancel
       - run: npm run test:remote-batch
       - run: npm run test:cells
       - run: npm run test:fill

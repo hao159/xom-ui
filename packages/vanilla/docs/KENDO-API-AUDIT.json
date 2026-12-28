@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.59",
+  "version": "0.3.0-alpha.60",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -2025,7 +2025,7 @@
       "component": "datasource",
       "status": "native",
       "native": "cancelChanges",
-      "why": "Hủy lô local/remote có kết quả rõ; chặn khi uncertain.",
+      "why": "Hủy lô local/remote có kết quả rõ; hủy riêng một typed stable ID trước khi gửi, gồm journal offline staged; chặn khi uncertain. Does not accept legacy observable Model refs.",
       "evidenceLevel": "component-suite-only",
       "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
@@ -2112,7 +2112,7 @@
       "component": "datasource",
       "status": "native",
       "native": "hasChanges",
-      "why": "Kiểm tra cả lô local hoặc remote staged.",
+      "why": "Kiểm tra cả lô local hoặc remote staged; optional typed stable ID for an individual draft.",
       "evidenceLevel": "component-suite-only",
       "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },

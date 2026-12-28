@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.59'){
+export function nativeCatalog(files,version='0.3.0-alpha.60'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -643,9 +643,9 @@ pageSize¦Getter/Setter số bản ghi mỗi trang; setter reset offset.¦¦awai
 applyBatch¦Kiểm tra toàn lô create/update/delete rồi mới đổi local source; không mutation nếu một operation sai.¦¦await ds.applyBatch([{kind:'update',id:1,patch:{amount:300}},{kind:'delete',id:2}]);¦Local-only; remote cần atomic transaction riêng.
 getChanges¦Bản sao danh sách operation local chưa commit theo thứ tự.¦¦console.log(ds.getChanges());
 getDirtyIds¦Các stable ID đã thay đổi trong lô local.¦¦console.log(ds.getDirtyIds());
-hasChanges¦True khi local batch có operation chưa sync/cancel.¦¦console.log(ds.hasChanges());
+hasChanges¦True khi batch có operation chưa sync/cancel; optional ID only checks that record.¦¦console.log(ds.hasChanges());
 sync¦Commit baseline local và tính lại query; không gửi server.¦¦await ds.sync();
-cancelChanges¦Khôi phục baseline local trước operation đầu và tính lại query hiện tại.¦¦await ds.cancelChanges();
+cancelChanges¦Khôi phục baseline local hoặc chỉ một typed ID; giữ nguyên những draft khác và tính lại query.¦¦await ds.cancelChanges();
 `);
 add('GridOptions',`
 pageable¦Bật pager nâng cao, hoặc false ẩn; object cấu hình numeric pages, jump, page size và refresh.¦Pager trước/sau khi omitted¦pageable:{pageSizes:[10,20,50],buttonCount:5,input:true,refresh:true}
@@ -721,7 +721,7 @@ add('DataSource',`
 remoteBatchEnabled¦true nếu dùng remote read + batch:true + commitBatch.¦false¦console.log(ds.remoteBatchEnabled);
 applyBatch¦Validate và stage local/remote operations nguyên tử trên client. Remote giữ committed totals, stage theo revision và loaded rows.¦¦await ds.applyBatch([{kind:'update',id:1,patch:{amount:300}}]);
 sync¦Local commit hoặc gửi một immutable remote batch request. Đồng thời share Promise; timeout/receipt sai giữ nguyên request để retry.¦¦await ds.sync();
-cancelChanges¦Bỏ draft local hoặc remote có trạng thái rõ; chặn nếu đang sync/uncertain.¦¦await ds.cancelChanges();
+cancelChanges¦Bỏ draft local hoặc remote có trạng thái rõ; optional ID cancels only that record before any remote submission; chặn nếu đang sync/uncertain.¦¦await ds.cancelChanges();
 getBatchState¦Trạng thái transaction idle, staged, syncing, uncertain, conflict, rejected.¦¦console.log(ds.getBatchState());
 pendingCount¦Số operation đã stage, không phải số row duy nhất.¦0¦console.log(ds.pendingCount());
 getDraft¦Bản sao draft remote theo ID, row:null khi delete hoặc chưa materialize.¦¦console.log(ds.getDraft(1));
@@ -729,7 +729,7 @@ getPendingTransaction¦Frozen request đã gửi, phục vụ lưu an toàn do a
 recoverRemoteTransaction¦Khôi phục request chưa xác nhận vào source rỗng; không gửi mạng tự động. Giữ ID/payload.¦¦const saved=ds.getPendingTransaction(); if(saved)otherDs.recoverRemoteTransaction(saved);
 `);
 add('Grid',`saveChanges¦Sync cả batch, yêu cầu editor đang mở hoàn tất và batch enabled.¦¦await grid.saveChanges();
-cancelChanges¦Hủy staged batch khi có kết quả rõ. Không bỏ giao dịch uncertain.¦¦await grid.cancelChanges();`);
+cancelChanges¦Hủy staged batch hoặc một bản ghi bằng typed ID; không hủy riêng sau khi gửi, không bỏ giao dịch uncertain.¦¦await grid.cancelChanges();`);
 add('RemoteBatchRequest',`requestId¦ID bất biến cho idempotency replay.
 baseRevision¦Revision server tại lúc stage đầu tiên.
 operations¦Danh sách ordered batch operations, backend validate all-or-nothing.`);
