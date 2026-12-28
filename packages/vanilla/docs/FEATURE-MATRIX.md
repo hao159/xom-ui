@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.46
+# Feature matrix — 0.3.0-alpha.47
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -126,3 +126,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - **OData type — partial:** native v2/v4 counted, paged GET, sort and filter, typed model; actual HTTP and Chromium interaction tests. No writes, server-driven continuation, grouping/aggregates, metadata-driven literal mapping or SignalR. See API reference.
 
 - Grid loading panel/skeleton (native), messages subset and attribute-free encodeTitles=false (partial). Actual HTTP request lifecycle, virtual window, responsive Chromium and safe literal fallback.
+
+- Native managed row, alternate and pinned template callbacks (partial migration): per-field literal/Node, safe custom classes, detached model and cleanup, identity/edit/selection/virtual geometry preserved. Not arbitrary full-row HTML.

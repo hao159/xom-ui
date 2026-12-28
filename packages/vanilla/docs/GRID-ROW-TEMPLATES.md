@@ -1,0 +1,35 @@
+# Grid: mẫu hàng, dòng xen kẽ và hàng ghim (Alpha.47)
+
+[Demo thực thi](../native-preview/grid-row-templates.html). Bản `npm run demo` đọc HTTP loopback, preview Pages chạy fixture nội bộ.
+
+```js
+createGrid('#orders', {
+  dataSource: source,
+  columns: ['id','customer','amount','status'],
+  pinnable: true,
+  rowTemplate: ({dataItem,signal}) => {
+    const name = document.createElement('strong');
+    name.textContent = dataItem.customer;
+    const action = document.createElement('button');
+    action.textContent = 'Xem đơn';
+    action.addEventListener('click', () => showOrder(dataItem.id), {signal});
+    return {cells:{customer:name,status:action}};
+  },
+  altRowTemplate: ({dataItem}) => ({
+    className:'my-alternate-row',
+    cells:{customer:dataItem.customer}
+  }),
+  pinnedRowTemplate: ({pinned}) => ({
+    className:'my-pinned-row',
+    cells:{status:pinned==='top'?'Ghim trên':'Ghim dưới'}
+  })
+});
+```
+
+- Mẫu hàng ghim ưu tiên, sau đó mẫu dòng lẻ (index logic 0-based), sau đó mẫu thường. Nếu không có mẫu riêng, dùng mẫu tương ứng còn lại; nếu callback đã chọn trả undefined thì dùng cell mặc định. Index của trang thường cộng offset; group header/footers chiếm vị trí logic; pin thay thứ tự hiển thị. Context gồm detached dataItem (kể cả draft), id, index, alternate, requested pin, visible columns và signal. Không sửa trạng thái nguồn qua context.
+- Trả `cells` theo tên field đã cấu hình; key không có dùng render/format mặc định, null là trống, số/boolean hiển thị literal. Field ẩn bỏ qua; không mất mẫu khi đổi thứ tự hoặc bật cột. Node phải mới, rời DOM, cùng document, không dùng chung hai cell; chỉ Element/Text/DocumentFragment hợp lệ. Không thay TR/TD/Table, không chèn script hoặc active document/iframe. Chuỗi HTML luôn là text. Đây là API cho callback của ứng dụng tin cậy, không phải HTML sanitizer.
+- `className` tối đa 8 token hợp lệ, không dùng prefix xv-. Có thể trả `dispose`, gọi đúng một lần khi hàng được vẽ lại, thay nguồn, mở inline editor hoặc hủy Grid. Signal abort cùng lúc. Không gọi API đột biến đồng bộ trong callback/disposer, không trả Promise. Invalid result dùng toàn bộ row mặc định, báo onError và status; không phá identity hoặc các cell hợp lệ khác.
+- Grid giữ TR/TD, typed ID, UID (ở mode hỗ trợ), pin/selection/focus/editor/detail, row height/window; export vẫn lấy raw data. Pinned callback dùng pin được yêu cầu kể cả khi sticky tạm ngưng do thiếu chiều cao. Row pinning vẫn nonvirtual, loaded flat page. Với virtual, cell content bị giới hạn chiều cao như hàng mặc định.
+- Phạm vi partial: không nhận Kendo template string, HTML TR tùy ý, colspans, sửa DOM cấu trúc hoặc Kendo pinned HTML input. Callback độc lập, không sao chép mã thương mại.
+
+Tham chiếu công khai: [rowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/rowtemplate), [altRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate), [pinnedRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnedrowtemplate).

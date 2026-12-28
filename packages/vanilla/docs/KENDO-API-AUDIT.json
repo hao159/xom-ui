@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.46",
+  "version": "0.3.0-alpha.47",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 325,
-    "partial": 258,
-    "gap": 10,
+    "partial": 261,
+    "gap": 7,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 90,
+    "namedTest": 93,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -191,11 +191,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "altRowTemplate",
+      "why": "Alternate logical display index callback, actual page/virtual rows, native keyed cells rather than complete HTML.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-row-templates.test.mjs :: Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
+      "assertion": "Actual alternate class/content on index 1, page 2 starting logical index 5, far remote virtual rows 700/701; pin overrides then reverts.",
+      "limits": "Zero-based logical display index; includes group headers and follows pinned order, not Kendo HTML templates."
     },
     {
       "name": "autoBind",
@@ -462,11 +464,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnedrowtemplate",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "pinnedRowTemplate",
+      "why": "Top/bottom requested pin callback overrides alternate/regular with native keyed cells; keeps identity and native pin UI, no default HTML string.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-row-templates.test.mjs :: Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
+      "assertion": "Actual native pin buttons move row to top/bottom and render pin-specific badge; unchanged UID/selection, unpin restores alternate template.",
+      "limits": "Requested pin in loaded flat nonvirtual page, may suspend sticky positioning in short viewport. No arbitrary HTML row replacement."
     },
     {
       "name": "persistSelection",
@@ -506,11 +510,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/rowtemplate",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "rowTemplate",
+      "why": "Native row callback with keyed text/Node cells and validated class; Grid owns row structure, ID, editors, data/exports, disposal.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-row-templates.test.mjs :: Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
+      "assertion": "Actual custom Node/text cells, retained ID and UID, row selection, inline edit and export raw numeric data, hidden/reordered columns, lifecycle disposal.",
+      "limits": "Native keyed cell content + class callback, no complete TR HTML or arbitrary colspans."
     },
     {
       "name": "scrollable",

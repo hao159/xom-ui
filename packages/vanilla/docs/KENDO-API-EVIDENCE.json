@@ -630,6 +630,27 @@
       "test": "Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles",
       "assertion": "Default literal <b>, false allows b/em tags, sort preserves styled header, malicious img remains literal and no image node exists.",
       "limits": "Bounded paired inline tags only, no attributes, links, arbitrary HTML, scripts, external content. Native plain text metadata."
+    },
+    "grid.configuration.rowTemplate": {
+      "status": "partial",
+      "file": "tests/grid-row-templates.test.mjs",
+      "test": "Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
+      "assertion": "Actual custom Node/text cells, retained ID and UID, row selection, inline edit and export raw numeric data, hidden/reordered columns, lifecycle disposal.",
+      "limits": "Native keyed cell content + class callback, no complete TR HTML or arbitrary colspans."
+    },
+    "grid.configuration.altRowTemplate": {
+      "status": "partial",
+      "file": "tests/grid-row-templates.test.mjs",
+      "test": "Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
+      "assertion": "Actual alternate class/content on index 1, page 2 starting logical index 5, far remote virtual rows 700/701; pin overrides then reverts.",
+      "limits": "Zero-based logical display index; includes group headers and follows pinned order, not Kendo HTML templates."
+    },
+    "grid.configuration.pinnedRowTemplate": {
+      "status": "partial",
+      "file": "tests/grid-row-templates.test.mjs",
+      "test": "Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
+      "assertion": "Actual native pin buttons move row to top/bottom and render pin-specific badge; unchanged UID/selection, unpin restores alternate template.",
+      "limits": "Requested pin in loaded flat nonvirtual page, may suspend sticky positioning in short viewport. No arbitrary HTML row replacement."
     }
   }
 }

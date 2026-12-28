@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.46
+# Xóm UI Vanilla · API 0.3.0-alpha.47
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -316,3 +316,7 @@ Protocol references: [OData v2 URI conventions](https://www.odata.org/documentat
 ### Grid loading, localization and safe title formatting
 
 See [Grid loaders and labels](GRID-LOADERS.md) for `loaderType:'loadingPanel'|'skeleton'`, `messages:GridMessages` and `encodeTitles:boolean`. Bounded loading placeholders, actual request lifecycle, custom supported labels and a safe attribute-free formatting subset. Not all Kendo message keys or arbitrary title HTML.
+
+### Managed row templates
+
+See [Row templates](GRID-ROW-TEMPLATES.md): `rowTemplate`, `altRowTemplate`, `pinnedRowTemplate` accept synchronous native callbacks with detached record and keyed cell results. Native TR/TD identity and interactions remain owned by Grid. No proprietary template strings or arbitrary HTML row replacement.

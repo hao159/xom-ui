@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.46)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.47)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 90 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 93 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 71 | 60 | 10 | 6 | 147 |
+| grid | 71 | 63 | 7 | 6 | 147 |
 | datasource | 30 | 30 | 0 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 325 | 258 | 10 | 23 | 616 |
+| **Tổng** | 325 | 261 | 7 | 23 | 616 |
 
 ## grid
 
@@ -40,7 +40,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [ai](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/ai) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [allowCopy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowcopy) | Một phần / chuyển đổi | allowCopy · Sao chép TSV một vùng liên tục đã tải, bảo vệ formula strings; chưa tất cả option Kendo. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [allowPaste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowpaste) | Một phần / chuyển đổi | allowPaste · Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [altRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [altRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate) | Một phần / chuyển đổi | altRowTemplate · Alternate logical display index callback, actual page/virtual rows, native keyed cells rather than complete HTML. | tests/grid-row-templates.test.mjs :: Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP · Actual alternate class/content on index 1, page 2 starting logical index 5, far remote virtual rows 700/701; pin overrides then reverts. · Zero-based logical display index; includes group headers and follows pinned order, not Kendo HTML templates. |
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/autobind) | Có (native) | autoBind · Explicit deferred local/remote/virtual initial binding; read/refresh starts it. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [columnResizeHandleWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnresizehandlewidth) | Có (native) | columnResizeHandleWidth · Actual 2–32px pointer/keyboard handle width; native default 9px. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Actual handle width measured 18px; pointer drag +36px changes column width and ArrowLeft subtracts 10px; invalid zero rejected. · Native 2–32px integer, default9; Chromium pointer/keyboard. |
 | configuration | [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns) | Một phần / chuyển đổi | columns · Cột đơn và template callback; nested header chưa. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Opt-in numericEditor column uses own numeric spinbutton text; raw column still uses native raw input and original exact 1.234567. · Partial nested column editor configuration; no arbitrary Kendo template API. |
@@ -63,11 +63,11 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [pageable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pageable) | Một phần / chuyển đổi | pageable · Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · Visible page button and controller navigate page 2 and change pageSize10; bounded HTTP offsets. · Only tested subset of pageable nested settings. |
 | configuration | [pdf](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pdf) | Một phần / chuyển đổi | reports.exportGridPdf · Reports tải riêng; chưa mọi tùy chọn PDF. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [pinnable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnable) | Một phần / chuyển đổi | pinnable · Ghim top/bottom hàng đã tải ở page phẳng nonvirtual, không nhân bản; pinned row template và virtual còn thiếu. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [pinnedRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnedrowtemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [pinnedRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnedrowtemplate) | Một phần / chuyển đổi | pinnedRowTemplate · Top/bottom requested pin callback overrides alternate/regular with native keyed cells; keeps identity and native pin UI, no default HTML string. | tests/grid-row-templates.test.mjs :: Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP · Actual native pin buttons move row to top/bottom and render pin-specific badge; unchanged UID/selection, unpin restores alternate template. · Requested pin in loaded flat nonvirtual page, may suspend sticky positioning in short viewport. No arbitrary HTML row replacement. |
 | configuration | [persistSelection](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/persistselection) | Có (native) | persistSelection · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [reorderable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/reorderable) | Một phần / chuyển đổi | reorderable / rowReorderable · Pointer và keyboard cột/hàng local; remote row order và nested config còn thiếu. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [resizable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/resizable) | Một phần / chuyển đổi | resizable · Resize cột/hàng nonvirtual, chưa mọi nested options. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [rowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/rowtemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [rowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/rowtemplate) | Một phần / chuyển đổi | rowTemplate · Native row callback with keyed text/Node cells and validated class; Grid owns row structure, ID, editors, data/exports, disposal. | tests/grid-row-templates.test.mjs :: Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP · Actual custom Node/text cells, retained ID and UID, row selection, inline edit and export raw numeric data, hidden/reordered columns, lifecycle disposal. · Native keyed cell content + class callback, no complete TR HTML or arbitrary colspans. |
 | configuration | [scrollable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/scrollable) | Một phần / chuyển đổi | virtual · Cuộn local/remote flat/grouped; chưa mọi hành vi scrollable của Kendo. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [search](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/search) | Có (native) | search · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [selectable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/selectable) | Một phần / chuyển đổi | selectable · Chọn hàng theo ID hoặc vùng ô; phạm vi cell là page phẳng settled, chưa virtual/grouped. | Chỉ suite component, chưa có assertion riêng |

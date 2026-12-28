@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.46'){
+export function nativeCatalog(files,version='0.3.0-alpha.47'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1485,3 +1485,23 @@ loadError¦Error panel title and status.¦undefined¦loadError:'Unable to load'
 retry¦Error panel retry button label.¦Thử lại¦retry:'Retry'
 commands¦Supported create/edit/destroy/save/cancel/canceledit/update/search labels.¦undefined¦commands:{create:'New order',edit:'Edit order'}
 details¦Accessible detail expand/collapse labels before record ID.¦undefined¦details:{expand:'Open',collapse:'Close'}`);
+
+// Alpha.47 managed row templates.
+specs.find(c=>c.id==='grid').types.push('GridRowTemplate','GridRowTemplateContent','GridRowTemplateContext','GridRowTemplateResult');
+typeDesc.GridRowTemplate='Synchronous native callback returns optional keyed cell and class result; Grid owns TR and cells.';
+typeDesc.GridRowTemplateContent='Literal string, finite number, boolean, null (blank), or a fresh detached DOM Node.';
+typeDesc.GridRowTemplateContext='Detached data item and logical display index, typed ID, pin state, visible columns and lifetime AbortSignal.';
+typeDesc.GridRowTemplateResult='Keyed native cell overrides, optional safe CSS class names and disposer.';
+add('GridOptions',`rowTemplate¦Native callback for regular data rows. Return keyed cells, not TR HTML.¦undefined¦rowTemplate:({dataItem})=>({cells:{name:dataItem.name}})
+altRowTemplate¦Override regular template for odd logical indexes.¦undefined¦altRowTemplate:({dataItem})=>({className:'alternate',cells:{name:dataItem.name}})
+pinnedRowTemplate¦Override regular/alternate template for requested pinned row.¦undefined¦pinnedRowTemplate:({pinned})=>({className:'pinned-row',cells:{name:String(pinned)}})`);
+add('GridRowTemplateContext',`dataItem¦Detached snapshot of displayed record including pending draft values.¦¦
+id¦Native row ID or null when unavailable.¦¦
+index¦Zero-based logical display index, ordinary pages include offset.¦¦
+alternate¦True for odd logical index.¦¦
+pinned¦Requested top/bottom pin or false.¦false
+columns¦Detached descriptors of visible columns.¦¦
+signal¦Abort when the rendered row is retired.¦¦`);
+add('GridRowTemplateResult',`cells¦Map known field to literal or fresh detached Node; missing key keeps native cell renderer.¦undefined
+className¦Up to eight custom class tokens; reserved xv- prefix rejected.¦undefined
+dispose¦Optional synchronous cleanup called once when row render retires.¦undefined`);

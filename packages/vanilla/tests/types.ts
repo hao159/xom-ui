@@ -160,3 +160,7 @@ const loaderKind:import('../dist/index.js').GridLoaderType='skeleton';
 const gridMessages:import('../dist/index.js').GridMessages={noRecords:'Nothing',commands:{create:'Add',update:'Update'},details:{expand:'Open'}};
 const loaderOptions:import('../dist/index.js').GridOptions<Order>={dataSource:[],columns:['id'],loaderType:loaderKind,messages:gridMessages,encodeTitles:false};
 void loaderOptions;
+
+const rowRenderer:import('../dist/index.js').GridRowTemplate<Order>=ctx=>({cells:{id:ctx.id,name:document.createTextNode(String(ctx.index))},className:'custom-row',dispose:()=>void ctx.signal.aborted});
+const rowOptions:import('../dist/index.js').GridOptions<Order>={dataSource:[],columns:['id'],rowTemplate:rowRenderer,altRowTemplate:rowRenderer,pinnedRowTemplate:rowRenderer};
+void rowOptions;
