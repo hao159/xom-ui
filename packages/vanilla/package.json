@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.1",
+  "version": "0.3.0-alpha.2",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -27,7 +27,9 @@
       "types": "./dist/reports.d.ts",
       "import": "./dist/reports.js"
     },
-    "./reports-classic.js": "./dist/xom-ui.reports.iife.js"
+    "./reports-classic.js": "./dist/xom-ui.reports.iife.js",
+    "./browser.js": "./dist/xom-ui.esm.js",
+    "./cdn-manifest.json": "./dist/cdn-manifest.json"
   },
   "sideEffects": [
     "**/*.css"
@@ -41,7 +43,9 @@
     "prepack": "npm run build",
     "test:package": "node scripts/test-package.mjs",
     "test:reports": "node --test tests/reports.test.mjs",
-    "test:widgets": "node --test tests/widgets3.test.mjs"
+    "test:widgets": "node --test tests/widgets3.test.mjs",
+    "test:cdn": "node --test tests/cdn.test.mjs",
+    "build:cdn": "node scripts/cdn.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -59,5 +63,7 @@
     "type": "git",
     "url": "git+https://github.com/hao159/xom-ui.git"
   },
-  "homepage": "https://hao159.github.io/xom-ui/"
+  "homepage": "https://hao159.github.io/xom-ui/",
+  "unpkg": "dist/xom-ui.iife.js",
+  "jsdelivr": "dist/xom-ui.iife.js"
 }

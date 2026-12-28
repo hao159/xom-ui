@@ -30,6 +30,7 @@ jobs:
       - run: npm run test:browser
       - run: npm run test:widgets
       - run: npm run test:reports
+      - run: npm run test:cdn
       - run: npm run test:package
       - run: npm audit --omit=dev --audit-level=high
       - run: npm pack --ignore-scripts

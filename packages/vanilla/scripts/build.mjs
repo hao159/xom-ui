@@ -5,7 +5,10 @@ import { resolve, join, sep } from 'node:path';
 await rm(new URL('../dist', import.meta.url),{force:true,recursive:true});
 await mkdir(new URL('../dist', import.meta.url),{recursive:true});
 execFileSync('node_modules/.bin/tsc',['-p','tsconfig.json'],{stdio:'inherit'});
-await build({entryPoints:['src/index.ts'],bundle:true,target:'es2022',format:'iife',globalName:'XomUIVanilla',minify:true,outfile:'dist/xom-ui.iife.js',legalComments:'eof'});
+for(const entry of [{format:'iife',globalName:'XomUIVanilla',outfile:'dist/xom-ui.iife.js'},{format:'esm',outfile:'dist/xom-ui.esm.js'}]){
+ const built=await build({entryPoints:['src/index.ts'],bundle:true,target:'es2022',platform:'browser',...entry,minify:true,legalComments:'eof',metafile:true});
+ if(Object.keys(built.metafile.inputs).some(p=>!p.startsWith('src/'))||Object.values(built.metafile.outputs).some(o=>o.imports.length))throw Error('Core CDN must be self-contained, using first-party code only');
+}
 await copyFile('src/style.css','dist/xom-ui.css');
 // Reports are opt-in split distribution; they never inflate the core IIFE.
 const reports = await build({entryPoints:['src/reports.ts'],bundle:true,target:'es2022',format:'esm',platform:'browser',minify:true,outfile:'dist/reports.js',legalComments:'eof',metafile:true});
@@ -36,3 +39,5 @@ const fontLicense=await readFile('docs/export-font-OFL.txt','utf8');
 await writeFile('dist/report-licenses/export-font-OFL.txt',fontLicense);
 await writeFile('dist/REPORT_LICENSES.txt',notices+'\n=== Original embedded font subset (SIL OFL 1.1) ===\n'+fontLicense);
 console.log('Optional report bundles built with',packageRoots.size,'dependency notices.');
+
+await execFileSync(process.execPath,['scripts/cdn.mjs'],{stdio:'inherit'});

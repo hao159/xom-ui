@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.1
+# Feature matrix — 0.3.0-alpha.2
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -41,3 +41,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | Navigation/focus/selection | Keyboard row ↑/↓ và Enter/Space, column/row resize arrows, incell F2/Enter/Esc and focus restore, choice listbox Arrow/Enter/Esc, date calendar tab/Enter và Alt+Down; không có full spreadsheet range navigation, tab order/focus advanced hoặc audit screen reader. |
 | Widget Core date formats/cultures/localization, detailed options; item templates/list virtualization | Strict date 3 format + minute precision, local calendar; choice text/local+remote search, chips. Bổ sung culture cho tên tháng/thứ, ngày không cho phép, chọn tháng/năm, bước thời gian; choice virtual DOM cho danh sách đã nạp. Chưa có format tùy ý, toàn bộ bản dịch UI, server-paged choice window, nhóm/template option hay full Kendo mapping. |
 | Theme 0.5.0 tám preset Xóm, Shadcn, HeroUI, Material, Ant, Fluent, Bootstrap, daisyUI; mode/system, theme tokens, contrast, get/resetTheme | Tám palette độc lập tương ứng có mode light/dark, compact/normal và CSS custom tokens; Có system auto mode, getTheme/resetTheme; chưa có custom contrast validation và đầy đủ fidelity của bản cũ. Aliases không tính thành thêm theme riêng. |
+
+- CDN alpha.2: build standalone IIFE/ESM từ cùng core; manifest SHA-384, Pages demo và kiểm thử hai origin cùng nguồn file. Reports tùy chọn tải riêng.

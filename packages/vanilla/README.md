@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.1 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.2 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.1.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.2.tgz
 ```
 
 ```ts
@@ -42,6 +42,7 @@ const date = createDatePicker('#date', { value: new Date(), format: 'dd/MM/yyyy'
 
 HTML classic không cần bundler: copy `dist/xom-ui.css` và `dist/xom-ui.iife.js` vào máy chủ web, dùng `<link rel="stylesheet" href="xom-ui.css">` và `<script src="xom-ui.iife.js"></script>`; gọi `XomUIVanilla.createGrid(...)`. Global này không thay đổi `$`, `jQuery`, `kendo` hoặc `XomUI` của phiên bản cũ.
 
+- [Nhúng CDN trực tiếp (Classic và ESM, không npm/bundler)](docs/CDN.md)
 - [API theo từng component](docs/API.md)
 - [Hợp đồng dữ liệu remote](docs/REMOTE.md)
 - [Xuất Excel/PDF tùy chọn](docs/REPORTS.md)
@@ -58,6 +59,7 @@ npm run test:browser
 npm run test:package
 npm run test:reports
 npm run test:widgets
+npm run test:cdn
 ```
 
 `test:browser` dùng Chromium headless với viewport desktop và mobile mô phỏng. `test:package` đóng gói/cài ở thư mục mới, không dựa vào jQuery/Kendo, thử import ESM và TypeScript. Browser physical iOS/Safari/Firefox chưa được kiểm thử. Giấy phép Apache-2.0, xem LICENSE/NOTICE. Các preset là bảng màu độc lập lấy cảm hứng, không kèm CSS/theme thương mại của bên khác.

@@ -8,10 +8,17 @@ import sp from '@sparticuz/chromium';
 test('Vanilla alpha: separately labeled API pages and static browser fixture preview from released candidate', {timeout:120000},async()=>{
  const root=resolve('_site'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.json':'application/json'};
  const catalog=JSON.parse(await readFile(resolve(root,'api/catalog.json'),'utf8'));
- const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.1');assert.equal(native.components,11);assert(native.members>500);
+ const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.2');assert.equal(native.components,11);assert(native.members>500);
  // Ensure static preview assets match frozen candidate, not legacy dist.
  for(const f of ['index.js','data.js','grid.js','widgets.js','dom.js','grouped-window.js','numeric.js','reports.js','xom-ui.css','xom-ui.iife.js','xom-ui.reports.iife.js','REPORT_LICENSES.txt']){
   assert.deepEqual(await readFile(resolve(root,'native-preview/dist',f)),await readFile(resolve(process.env.XOM_NATIVE_BUILD_ROOT||'packages/vanilla','dist',f)));
+ }
+ const cdnPath='cdn/vanilla/'+native.version+'/';
+ const cdnManifest=JSON.parse(await readFile(resolve(root,cdnPath,'manifest.json'),'utf8'));
+ assert.equal(cdnManifest.version,native.version);
+ assert.deepEqual(cdnManifest.coreDependencies,[]);
+ for(const item of Object.values(cdnManifest.assets)){
+  assert.deepEqual(await readFile(resolve(root,cdnPath,item.file)),await readFile(resolve(process.env.XOM_NATIVE_BUILD_ROOT||'packages/vanilla','dist',item.file)));
  }
  const server=createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost');if(!url.pathname.startsWith('/xom-ui/')||req.method!=='GET')return res.writeHead(404).end();let file=resolve(root,decodeURIComponent(url.pathname.slice('/xom-ui/'.length)));if(file!==root&&!file.startsWith(root+sep))return res.writeHead(403).end();if((await stat(file)).isDirectory())file=resolve(file,'index.html');res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'}).end(await readFile(file));}catch{res.writeHead(404).end()}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/xom-ui/';
@@ -101,6 +108,12 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
   await mobile.goto(base+'native-preview/index.html');await mobile.waitForSelector('tbody tr[data-row-id="1"]');assert(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await mobile.locator('#dropdown').scrollIntoViewIfNeeded();await mobile.waitForTimeout(180);await mobile.locator('#dropdown button').tap();await mobile.locator('#dropdown [role=option]').filter({hasText:'Hoàn tất'}).tap({timeout:5000});assert.equal(await mobile.evaluate(()=>demo.dropdown.value()),'Hoàn tất');
   if(process.env.API_NATIVE_SHOTS)await mobile.screenshot({path:process.env.API_NATIVE_SHOTS+'/native-preview-mobile.png',fullPage:true});
   const classic=await browser.newPage();watch(classic);await classic.goto(base+'native-preview/classic.html');await classic.getByText('Bản ghi không jQuery',{exact:true}).waitFor();assert.equal(await classic.evaluate(()=>typeof XomUIVanilla.createGrid+' '+typeof jQuery+' '+typeof kendo),'function undefined undefined');
+  const cdnDemo=await browser.newPage();watch(cdnDemo);
+  await cdnDemo.goto(base+'docs/native-cdn.html');
+  await cdnDemo.getByRole('link',{name:'bản chạy và đoạn code CDN kèm SRI'}).click();
+  await cdnDemo.waitForSelector('tbody tr[data-row-id="1"]');
+  assert(await cdnDemo.evaluate(()=>typeof XomUIVanilla.createGrid==='function'&&typeof jQuery==='undefined'));
+  assert((await cdnDemo.locator('#classicSnippet').innerText()).includes(cdnManifest.assets.core.integrity));
   assert.deepEqual(errors,[]);assert(!network.some(url=>!url.startsWith(base)||/\/api\/(orders|suggestions)/.test(url)||/jquery|kendo/i.test(url)));
   console.log('Native 0.3 preview: '+native.members+' member/type pages, search/deep links; 100k fixture record/grouped logical range, bounded cache, strict numeric & 100k choice, pin/resize/incell, mutation retry/delete, real XLSX/PDF downloads, mobile choice, classic IIFE; no jQuery/Kendo or HTTP API calls.');
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
