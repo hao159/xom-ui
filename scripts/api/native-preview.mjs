@@ -14,9 +14,9 @@ export async function buildNativePreview(nativeBuild,out){
  await writeFile(join(dest,'MANIFEST.sha256'),nativeBuild.manifest);
  await writeFile(join(dest,'SOURCE.md'),`# Xóm UI Vanilla ${nativeBuild.version} preview\nRuntime copied from built packages/vanilla/dist. Manifest hashes input runtime, declarations, original demo and guides; generated static adapter fixture-only. Browser mutations are ephemeral, no HTTP API/production DB. Optional report licenses accompany module.\n`);
  const nav='<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:9px 16px;background:#e5f5f0;color:#17594e;font:13px/1.5 system-ui"><a href="../api/native-alpha/index.html" style="color:inherit;font-weight:700">← API Vanilla 0.3 alpha</a><span>Static preview · 100.000 fixture records · browser only · thay đổi chỉ trong tab này</span></div>';
- for(const f of ['index.html','classic.html']){
+ for(const f of ['index.html','classic.html','parity.html']){
   let html=await readFile(join(source,'demo',f),'utf8');
-  html=html.replaceAll('href="/dist/','href="dist/').replaceAll('src="/dist/','src="dist/').replaceAll('src="/demo/app.js"','src="app.js"').replace('<body>','<body>'+nav);
+  html=html.replaceAll('href="/dist/','href="dist/').replaceAll('src="/dist/','src="dist/').replaceAll('src="/demo/app.js"','src="app.js"').replaceAll('src="/demo/parity.js"','src="parity.js"').replace('<body>','<body>'+nav);
   html=html.replace('Server mock chạy loopback, không gửi dữ liệu ra ngoài. CSV phía máy chủ chỉ xuất cửa sổ hiện tại.','Provider mock chạy trong bộ nhớ của tab; không gọi HTTP API, không lưu dữ liệu thật. Bản local npm run demo chạy HTTP loopback. CSV/XLSX/PDF từ Grid remote chỉ xuất trang/view đang có.');
   html=html.replaceAll('Server 100.000','Fixture 100.000').replaceAll('Server · nhóm cuộn ảo','Fixture · nhóm cuộn ảo');
   if(f==='index.html'&&!html.includes('id="numeric"')){
@@ -24,6 +24,7 @@ export async function buildNativePreview(nativeBuild,out){
   }
   await writeFile(join(dest,f),html);
  }
+ await writeFile(join(dest,'parity.js'),(await readFile(join(source,'demo','parity.js'),'utf8')).replaceAll("'/dist/","'./dist/"));
  const server=await readFile(join(source,'demo','server.mjs'),'utf8');
  const fieldStart=server.indexOf('const fields='),fieldEnd=server.indexOf('\nconst hash=',fieldStart);
  const validStart=server.indexOf('function validateQuery('),validEnd=server.indexOf('\nexport function startServer',validStart);

@@ -1,0 +1,95 @@
+// Maps published API identifiers to independent native behavior, not proprietary code.
+// No automatic name-matching is used to award coverage.
+import {readFile,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const inv=JSON.parse(await readFile(root+'docs/KENDO-API-INVENTORY.json','utf8'));
+const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs',numeric:'tests/widgets3.test.mjs'};
+const C=(native,why='Đã có hành vi native; không cam kết kiểu tham số jQuery.')=>({status:'native',native,why});
+const P=(native,why)=>({status:'partial',native,why});
+const N=(why)=>({status:'not-applicable',native:'',why});
+const rules={};
+function put(component,kind,status,list,why){for(const name of list.split(/\s+/).filter(Boolean))rules[[component,kind,name].join('.')]=status(name,why)}
+function map(component,kind,entries){for(const [key,value] of Object.entries(entries))rules[[component,kind,key].join('.')]=value}
+put('grid','configuration',C,'height persistSelection search sortable');
+map('grid','configuration',{columns:P('columns','Cột đơn và template callback; nested header chưa.'),groupable:P('groupable','Nhóm từ menu; chưa kéo vào group panel.'),reorderable:P('reorderColumn/menu','Chưa kéo đổi cột bằng pointer.'),resizable:P('resizable','Resize cột/hàng nonvirtual, chưa mọi nested options.'),pageable:P('pageable','Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn.'),selectable:P('selectable','Chọn hàng theo ID; chưa cell-range.')});
+map('grid','configuration',{
+ dataSource:P('dataSource','DataSource native hoặc mảng; không nhận Kendo DataSource/observable.'),
+ filterable:P('filterMode / setColumnFilter','Menu, row, debounce và nhiều operator; không tương thích mọi nested options.'),
+ columnMenu:P('Menu native','Sort, filter, columns, group, pin, auto-fit; chưa đủ submenus/events.'),
+ editable:P('editable','Popup/inline/incell, batch local; remote batch và tất cả tùy chọn còn thiếu.'),
+ scrollable:P('virtual','Cuộn local/remote flat/grouped; chưa mọi hành vi scrollable của Kendo.'),
+ csv:P('exportCsv','Xuất page/all local, remote window/page; chưa tùy chọn đầy đủ.'),
+ excel:P('reports.exportGridExcel','Reports tải riêng; chưa mọi tùy chọn workbook.'),
+ pdf:P('reports.exportGridPdf','Reports tải riêng; chưa mọi tùy chọn PDF.'),
+ toolbar:P('toolbar / addToolbarAction','Toolbar có nút mặc định và custom action, không dùng template jQuery.'),
+ noRecords:P('emptyText','Thông báo empty/error/loading; không có toàn bộ template.'),
+ navigatable:P('keyboard navigation','Điều hướng hàng và edit, chưa cell-range đầy đủ.'),
+ size:P('setTheme density','Compact/normal, không cùng tên và mọi kích thước.'),
+ width:P('CSS host','Kích thước qua DOM host, chưa option width.'),
+ mobile:P('responsive CSS','Viewport responsive, chưa chế độ mobile chuyên biệt.')
+});
+put('grid','methods',C,'clearSelection destroy hideColumn lockColumn refresh resizeColumn showColumn unlockColumn');
+map('grid','methods',{
+ items:P('items()','Trả DOM rows đã render, không jQuery.'),autoFitColumn:P('autoFit(field)','Đo cột đang render.'),autoFitColumns:P('autoFit(field)','Lặp theo cột; chưa method hàng loạt.'),
+ dataItem:P('dataItem(id)','Theo ID ổn định / record đang tải, thay vì DOM/jQuery row.'),
+ editCell:P('editCell(id, field)','ID + field, nonvirtual, không DOM jQuery.'),editRow:P('editRow(id)','ID ổn định, row đã tải.'),
+ reorderColumn:P('reorderColumn(field,index)','Trật tự tham số native.'),select:P('getSelection / setSelection','Selection theo ID, chưa cell-range.'),
+ selectedKeyNames:P('getSelection','Trả ID native.'),getOptions:P('getLayout','Chỉ layout cột JSON-safe, không full options.'),
+ setOptions:P('restoreLayout','Chỉ layout cột, không thay đổi mọi option lúc chạy.'),
+ cancelChanges:P('dataSource.cancelChanges','Hủy pending local batch.'),saveChanges:P('dataSource.sync','Commit local batch; server atomic batch chưa.'),
+ cancelRow:P('cancelEdit','Hủy editor đang hoạt động.'),closeCell:P('cancelEdit','Hủy editor, chưa tương đương toàn bộ commit semantics.'),
+ saveAsCSV:P('exportCsv','Trả CSV; toolbar tải xuống.'),saveAsExcel:P('reports.exportGridExcel','Module riêng.'),saveAsPDF:P('reports.exportGridPdf','Module riêng.'),
+ scrollToItem:P('scrollToIndex','Chỉ index virtual.'),expandGroup:P('setGroupExpanded','Remote grouped virtual theo path; local UI toggle.'),collapseGroup:P('setGroupExpanded','Remote grouped virtual theo path; local UI toggle.'),
+ addRow:P('Toolbar thêm bản ghi','UI create/validate; chưa public method.'),removeRow:P('Toolbar xóa bản ghi','UI delete theo ID; chưa public method.')
+});
+map('grid','fields',{columns:P('getColumns','Bản sao metadata.'),dataSource:C('dataSource'),table:N('DOM internal; không expose jQuery private wrappers.'),tbody:N('Dùng items() hoặc DOM được render.'),thead:N('DOM internal.'),lockedHeader:N('Native sticky columns, không có bảng locked riêng.'),lockedTable:N('Native sticky columns, không có bảng locked riêng.'),lockedContent:N('Native sticky columns, không có bảng locked riêng.')});
+map('grid','events',{change:P('onSelectionChange','IDs, không event object Kendo.')});
+put('datasource','configuration',C,'data aggregate filter group pageSize sort');
+map('datasource','configuration',{batch:P('batch:true','Local staged/commit/cancel; remote batch chưa.'),transport:P('read callback','HTTP provider, chưa transport schema/mutation config.'),serverPaging:P('read callback + Query','Server tự xử lý offset/take.'),serverSorting:P('read callback + Query','Server tự sort.'),serverFiltering:P('read callback + Query','Server tự filter.'),serverGrouping:P('read + groupedRead','Contract typed, logical range riêng.'),serverAggregates:P('read response aggregates','Server tính toàn tập đã lọc.'),schema:P('idField + read contract','Chưa model observable và schema parser.'),page:P('page(n)','Set sau khi khởi tạo.')});
+put('datasource','methods',C,'aggregate filter group page pageSize read sort total totalPages');
+map('datasource','methods',{at:P('at(index)','Local source hoặc remote page đã tải.'),get:P('get(id)','Local source hoặc remote page đã tải, không fetch toàn DB.'),indexOf:P('indexOf(id)','Theo stable ID thay vì observable Model.'),view:P('view()','Snapshot page hoặc group tree; scope group local khác Kendo.')});
+map('datasource','methods',{add:P('insert(row)','Stable ID; local.'),insert:P('insert(row)','Thêm cuối; local.'),remove:P('remove(id)','Stable ID; local.'),data:P('rows / replace','Local only, snapshots copy.'),fetch:P('read','Typed read; không fetch jQuery callback.'),query:P('query getter / setQuery','Typed descriptor, không method Kendo.'),aggregates:P('snapshot.aggregates','Dùng settled snapshot.'),hasChanges:P('hasChanges','Local batch.'),cancelChanges:P('cancelChanges','Local batch toàn lô.'),sync:P('sync','Local commit; remote server contract chưa.'),skip:P('query.offset','Read-only từ descriptor.')});
+map('datasource','events',{change:P('subscribe','State snapshot; chưa event action object.'),error:P('snapshot.error / subscribe','Provider lỗi vào snapshot.'),requestStart:P('snapshot.loading','Quan sát loading, chưa event cancellable.'),requestEnd:P('snapshot.settled/error','Quan sát state; chưa event payload kiểu Kendo.')});
+for(const n of ['datepicker','datetimepicker']){
+ put(n,'configuration',C,'readonly disableDates min max label');map(n,'configuration',{culture:P('culture','Locale calendar; chưa full locale parse.'),format:P('format','3 pattern ngày; datetime HH:mm.'),value:P('value / setValue','Date|null typed.')});
+ if(n==='datetimepicker')map(n,'configuration',{interval:P('timeInterval','Bước điều chỉnh phút; chưa time-list API đầy đủ.')});
+ put(n,'methods',C,'close destroy enable readonly min max open');
+ map(n,'methods',{value:P('value() / setValue(value)','Getter và setter tách riêng.'),setOptions:P('setBounds / enable / setReadonly','Chưa dynamic mọi option.')});
+ if(n==='datetimepicker')map(n,'methods',{toggle:C('toggle')});
+ map(n,'events',{change:P('onChange','Date|null payload.'),close:P('onClose','Callback native không có event veto.'),open:P('onOpen','Callback native không có event veto.')});
+ map(n,'fields',{options:N('Không expose option object private.')});
+}
+for(const n of ['dropdownlist','multiselect','autocomplete','combobox']){
+ put(n,'configuration',C,'label placeholder minLength readonly');
+ map(n,'configuration',{dataSource:P('items / read','Typed Choice[] hoặc callback, không dùng observable.'),dataTextField:P('Choice.label','Map dataset khi cung cấp items/read.'),dataValueField:P('Choice.value','Map dataset khi cung cấp items/read.'),delay:P('debounceMs','Delay gõ text.'),enable:P('disabled / enable()','Native option tên khác.'),value:P('value / setValue','Kiểu khác tùy widget.'),virtual:P('virtual','Windowing DOM trên list đã tải; chưa server virtualization/valueMapper.'),filter:P('search/lookup callback','Local contains hoặc remote provider; chưa mọi operator.'),height:P('virtual.maxHeight','Giới hạn list virtual; chưa option height chung.'),size:P('setTheme density','Compact/normal.')});
+ if(n==='multiselect')map(n,'configuration',{maxSelectedItems:P('maxSelected','Giới hạn số IDs native.')});
+ put(n,'methods',C,'close destroy enable focus open readonly search toggle');
+ map(n,'methods',{dataItem:P('dataItem(index?)','Choice typed, loaded list.'),dataItems:P('dataItems','Selected known choices, không tải server.'),items:P('getItems','Rows/choices đã tải, không trả jQuery list nodes.'),select:P('select(index,emit)','Chỉ index loaded, setter không phát change mặc định.'),text:P('text()','Getter label, không setter.'),value:P('value()/setValue()','Getter setter riêng.'),refresh:P('setItems / search','Refresh nguồn/term, chưa Kendo semantics toàn bộ.'),setDataSource:P('setItems','Local array; chưa thay remote provider lúc chạy.')});
+ map(n,'events',{change:P('onChange','Native typed value.'),close:P('onClose','Callback native không có event veto.'),open:P('onOpen','Callback native không có event veto.'),dataBound:P('onDataBound','List hiện tại sau lookup.'),select:P('onSelect','Choice callback có thể veto UI bằng false.')});
+ for(const name of ['options','list','ul','tagList','span','filterInput'])map(n,'fields',{[name]:N('DOM native, không expose jQuery internals.')});
+ map(n,'fields',{input:C('input')});
+}
+put('numerictextbox','configuration',C,'culture decimals label max min placeholder step value');
+map('numerictextbox','configuration',{restrictDecimals:P('strict parser','Reject phần thập phân không hợp lệ, không mô phỏng Kendo input restrictions.'),round:P('rounding half-away-from-zero','Luôn normalize theo decimals.'),size:P('theme density','Compact/normal.')});
+put('numerictextbox','methods',C,'destroy enable');
+map('numerictextbox','methods',{readonly:P('setReadonly','Tên native.'),value:P('value()/setValue()','Getter/setter riêng.')});
+map('numerictextbox','events',{change:P('onChange','Native number|null.')});
+const labels={native:'Có (native)',partial:'Một phần / chuyển đổi',gap:'Chưa có', 'not-applicable':'Không áp dụng'};
+const rows=[];for(const [component,{source,members}] of Object.entries(inv.components)){
+ const ids=new Set();for(const m of members){const key=component+'.'+m.kind+'.'+m.name;if(ids.has(key))throw Error('Duplicate API '+key);ids.add(key);
+ const r=rules[key]??{status:'gap',native:'',why:'Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.'};rows.push({...m,component,...r,evidence:r.status==='native'||r.status==='partial'?evidence[component]??(component.includes('date')?evidence.date:evidence.choice):''});}
+}
+const counts=Object.fromEntries(Object.keys(labels).map(k=>[k,rows.filter(x=>x.status===k).length]));
+const esc=v=>String(v).replaceAll('|','\\|').replaceAll('\n',' ');
+let md='# Ma trận API Kendo → Xóm UI Vanilla (Alpha.3)\n\nĐối chiếu **'+rows.length+' mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày '+inv.retrieved+'. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.\n\n';
+md+='Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.\n\n';
+md+='| Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |\n|---|---:|---:|---:|---:|---:|\n';
+for(const c of Object.keys(inv.components)){const rr=rows.filter(r=>r.component===c);md+='| '+c+' | '+Object.keys(labels).map(k=>rr.filter(x=>x.status===k).length).join(' | ')+' | '+rr.length+' |\n'}
+md+='| **Tổng** | '+Object.keys(labels).map(k=>counts[k]).join(' | ')+' | '+rows.length+' |\n\n';
+for(const [component,info] of Object.entries(inv.components)){md+='## '+component+'\n\n[Nguồn API index chính thức]('+info.source+').\n\n| Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |\n|---|---|---|---|\n';for(const row of rows.filter(r=>r.component===component))md+='| '+esc(row.kind)+' | ['+esc(row.name)+']('+row.source+') | '+labels[row.status]+' | '+esc((row.native?row.native+' · ':'')+row.why)+' |\n';md+='\n'}
+md+='## Các đợt triển khai tiếp theo\n\n1. Remote batch transaction có idempotency, validation toàn lô và xung đột; không phát riêng nhiều request rồi giả atomic.\n2. Advanced Grid: cell range/copy/paste/drag-fill, detail/hierarchy, row pin/reorder, drag column group, events cancellable, menu checkbox distinct.\n3. Widgets: remote-paged option list/value mapping, cascading, template DOM an toàn, input masks/parse formats, locale accessibility.\n4. DataSource schema/model/transport adapters, lifecycle events, state query lưu có version và validation; không tự tạo SQL từ field client.\n5. Firefox/WebKit, bàn phím, screen reader và thiết bị thật. Phải có test hồi quy trước khi đánh dấu hỗ trợ.\n';
+const output=JSON.stringify({retrieved:inv.retrieved,scope:inv.scope,counts,rows},null,2)+'\n';
+if(process.argv.includes('--check')){if(await readFile(root+'docs/KENDO-API-AUDIT.json','utf8')!==output||await readFile(root+'docs/KENDO-API-AUDIT.md','utf8')!==md)throw Error('Kendo parity catalogue stale');}
+else{await writeFile(root+'docs/KENDO-API-AUDIT.json',output);await writeFile(root+'docs/KENDO-API-AUDIT.md',md)}
+console.log('Kendo top-level audit:',rows.length,counts);

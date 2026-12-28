@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.2 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.3 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.2.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.3.tgz
 ```
 
 ```ts
@@ -44,6 +44,7 @@ HTML classic không cần bundler: copy `dist/xom-ui.css` và `dist/xom-ui.iife.
 
 - [Nhúng CDN trực tiếp (Classic và ESM, không npm/bundler)](docs/CDN.md)
 - [API theo từng component](docs/API.md)
+- [Đối chiếu API Kendo cấp đầu và trạng thái](docs/KENDO-API-AUDIT.md)
 - [Hợp đồng dữ liệu remote](docs/REMOTE.md)
 - [Xuất Excel/PDF tùy chọn](docs/REPORTS.md)
 - [Bộ nhập liệu nâng cao](docs/WIDGETS-ADVANCED.md)
@@ -59,6 +60,7 @@ npm run test:browser
 npm run test:package
 npm run test:reports
 npm run test:widgets
+npm run test:parity
 npm run test:cdn
 ```
 

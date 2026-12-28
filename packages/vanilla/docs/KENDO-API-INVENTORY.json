@@ -1,0 +1,3131 @@
+{
+  "retrieved": "2026-12-28",
+  "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
+  "components": {
+    "grid": {
+      "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/grid",
+      "members": [
+        {
+          "name": "columns",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/columns"
+        },
+        {
+          "name": "dataSource",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/datasource"
+        },
+        {
+          "name": "footer",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/footer"
+        },
+        {
+          "name": "pager",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/pager"
+        },
+        {
+          "name": "table",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/table"
+        },
+        {
+          "name": "tbody",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/tbody"
+        },
+        {
+          "name": "thead",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/thead"
+        },
+        {
+          "name": "content",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/content"
+        },
+        {
+          "name": "lockedHeader",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/lockedheader"
+        },
+        {
+          "name": "lockedTable",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/lockedtable"
+        },
+        {
+          "name": "lockedContent",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/lockedcontent"
+        },
+        {
+          "name": "adaptiveMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/adaptivemode"
+        },
+        {
+          "name": "ai",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/ai"
+        },
+        {
+          "name": "allowCopy",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowcopy"
+        },
+        {
+          "name": "allowPaste",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowpaste"
+        },
+        {
+          "name": "altRowTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate"
+        },
+        {
+          "name": "autoBind",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/autobind"
+        },
+        {
+          "name": "columnResizeHandleWidth",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnresizehandlewidth"
+        },
+        {
+          "name": "columns",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns"
+        },
+        {
+          "name": "columnMenu",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu"
+        },
+        {
+          "name": "csv",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/csv"
+        },
+        {
+          "name": "contextMenu",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/contextmenu"
+        },
+        {
+          "name": "dataSource",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datasource"
+        },
+        {
+          "name": "detailTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/detailtemplate"
+        },
+        {
+          "name": "editable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/editable"
+        },
+        {
+          "name": "encodeTitles",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/encodetitles"
+        },
+        {
+          "name": "excel",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/excel"
+        },
+        {
+          "name": "filterable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/filterable"
+        },
+        {
+          "name": "groupable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/groupable"
+        },
+        {
+          "name": "height",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/height"
+        },
+        {
+          "name": "loaderType",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/loadertype"
+        },
+        {
+          "name": "messages",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/messages"
+        },
+        {
+          "name": "mobile",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/mobile"
+        },
+        {
+          "name": "navigatable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/navigatable"
+        },
+        {
+          "name": "noRecords",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/norecords"
+        },
+        {
+          "name": "pageable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pageable"
+        },
+        {
+          "name": "pdf",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pdf"
+        },
+        {
+          "name": "pinnable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnable"
+        },
+        {
+          "name": "pinnedRowTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnedrowtemplate"
+        },
+        {
+          "name": "persistSelection",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/persistselection"
+        },
+        {
+          "name": "reorderable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/reorderable"
+        },
+        {
+          "name": "resizable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/resizable"
+        },
+        {
+          "name": "rowTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/rowtemplate"
+        },
+        {
+          "name": "scrollable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/scrollable"
+        },
+        {
+          "name": "search",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/search"
+        },
+        {
+          "name": "selectable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/selectable"
+        },
+        {
+          "name": "size",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/size"
+        },
+        {
+          "name": "smartBox",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/smartbox"
+        },
+        {
+          "name": "sortable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/sortable"
+        },
+        {
+          "name": "dataLayoutMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datalayoutmode"
+        },
+        {
+          "name": "stackedLayoutSettings",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/stackedlayoutsettings"
+        },
+        {
+          "name": "statusBarTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/statusbartemplate"
+        },
+        {
+          "name": "toolbar",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/toolbar"
+        },
+        {
+          "name": "width",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/width"
+        },
+        {
+          "name": "addRow",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/addrow"
+        },
+        {
+          "name": "autoFitColumn",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/autofitcolumn"
+        },
+        {
+          "name": "autoFitColumns",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/autofitcolumns"
+        },
+        {
+          "name": "cancelChanges",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cancelchanges"
+        },
+        {
+          "name": "cancelRow",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cancelrow"
+        },
+        {
+          "name": "cellIndex",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cellindex"
+        },
+        {
+          "name": "clearSelection",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/clearselection"
+        },
+        {
+          "name": "closeCell",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/closecell"
+        },
+        {
+          "name": "collapseGroup",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapsegroup"
+        },
+        {
+          "name": "collapseRow",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapserow"
+        },
+        {
+          "name": "copySelectionToClipboard",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/copyselectiontoclipboard"
+        },
+        {
+          "name": "current",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/current"
+        },
+        {
+          "name": "dataItem",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/dataitem"
+        },
+        {
+          "name": "destroy",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/destroy"
+        },
+        {
+          "name": "disableEditing",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/disableediting"
+        },
+        {
+          "name": "editCell",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/editcell"
+        },
+        {
+          "name": "editRow",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/editrow"
+        },
+        {
+          "name": "enableEditing",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/enableediting"
+        },
+        {
+          "name": "expandGroup",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/expandgroup"
+        },
+        {
+          "name": "expandRow",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/expandrow"
+        },
+        {
+          "name": "exportSelectedToCSV",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/exportselectedtocsv"
+        },
+        {
+          "name": "exportSelectedToExcel",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/exportselectedtoexcel"
+        },
+        {
+          "name": "getOptions",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getoptions"
+        },
+        {
+          "name": "getSelectedData",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getselecteddata"
+        },
+        {
+          "name": "handleAIResponse",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/handleairesponse"
+        },
+        {
+          "name": "getAIRequest",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getairequest"
+        },
+        {
+          "name": "hideColumn",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/hidecolumn"
+        },
+        {
+          "name": "items",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/items"
+        },
+        {
+          "name": "lockColumn",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/lockcolumn"
+        },
+        {
+          "name": "pinRows",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/pinrows"
+        },
+        {
+          "name": "refresh",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/refresh"
+        },
+        {
+          "name": "removeRow",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/removerow"
+        },
+        {
+          "name": "reorderColumn",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/reordercolumn"
+        },
+        {
+          "name": "resizeColumn",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/resizecolumn"
+        },
+        {
+          "name": "saveAsCSV",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveascsv"
+        },
+        {
+          "name": "saveAsExcel",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveasexcel"
+        },
+        {
+          "name": "saveAsPDF",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveaspdf"
+        },
+        {
+          "name": "saveChanges",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/savechanges"
+        },
+        {
+          "name": "saveRow",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saverow"
+        },
+        {
+          "name": "scrollToItem",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/scrolltoitem"
+        },
+        {
+          "name": "select",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/select"
+        },
+        {
+          "name": "selectedKeyNames",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/selectedkeynames"
+        },
+        {
+          "name": "setDataSource",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setdatasource"
+        },
+        {
+          "name": "highlight",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/highlight"
+        },
+        {
+          "name": "clearHighlight",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/clearhighlight"
+        },
+        {
+          "name": "setOptions",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setoptions"
+        },
+        {
+          "name": "showColumn",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/showcolumn"
+        },
+        {
+          "name": "stickColumn",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/stickcolumn"
+        },
+        {
+          "name": "unlockColumn",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/unlockcolumn"
+        },
+        {
+          "name": "unpinRows",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/unpinrows"
+        },
+        {
+          "name": "unstickColumn",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/unstickcolumn"
+        },
+        {
+          "name": "beforeEdit",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/beforeedit"
+        },
+        {
+          "name": "cancel",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/cancel"
+        },
+        {
+          "name": "cellClose",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/cellclose"
+        },
+        {
+          "name": "change",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/change"
+        },
+        {
+          "name": "changing",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/changing"
+        },
+        {
+          "name": "columnHide",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnhide"
+        },
+        {
+          "name": "columnLock",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnlock"
+        },
+        {
+          "name": "columnMenuInit",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnmenuinit"
+        },
+        {
+          "name": "columnMenuOpen",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnmenuopen"
+        },
+        {
+          "name": "columnReorder",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnreorder"
+        },
+        {
+          "name": "columnResize",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnresize"
+        },
+        {
+          "name": "columnShow",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnshow"
+        },
+        {
+          "name": "columnStick",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnstick"
+        },
+        {
+          "name": "columnUnlock",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunlock"
+        },
+        {
+          "name": "columnUnstick",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunstick"
+        },
+        {
+          "name": "csvExport",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/csvexport"
+        },
+        {
+          "name": "dataBinding",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databinding"
+        },
+        {
+          "name": "dataBound",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databound"
+        },
+        {
+          "name": "detailCollapse",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailcollapse"
+        },
+        {
+          "name": "detailExpand",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailexpand"
+        },
+        {
+          "name": "detailInit",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailinit"
+        },
+        {
+          "name": "edit",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/edit"
+        },
+        {
+          "name": "excelExport",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/excelexport"
+        },
+        {
+          "name": "filter",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filter"
+        },
+        {
+          "name": "filterMenuInit",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuinit"
+        },
+        {
+          "name": "filterMenuOpen",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuopen"
+        },
+        {
+          "name": "group",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/group"
+        },
+        {
+          "name": "groupCollapse",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse"
+        },
+        {
+          "name": "groupExpand",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand"
+        },
+        {
+          "name": "navigate",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/navigate"
+        },
+        {
+          "name": "page",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/page"
+        },
+        {
+          "name": "paste",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/paste"
+        },
+        {
+          "name": "pdfExport",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/pdfexport"
+        },
+        {
+          "name": "remove",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/remove"
+        },
+        {
+          "name": "rowReorder",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowreorder"
+        },
+        {
+          "name": "rowResize",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowresize"
+        },
+        {
+          "name": "rowPin",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowpin"
+        },
+        {
+          "name": "rowUnpin",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowunpin"
+        },
+        {
+          "name": "save",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/save"
+        },
+        {
+          "name": "saveChanges",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/savechanges"
+        },
+        {
+          "name": "sort",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/sort"
+        },
+        {
+          "name": "kendoKeydown",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/kendokeydown"
+        }
+      ]
+    },
+    "datasource": {
+      "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/data/datasource",
+      "members": [
+        {
+          "name": "create",
+          "kind": "class-methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/class-methods/create"
+        },
+        {
+          "name": "accentFoldingFiltering",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/accentfoldingfiltering"
+        },
+        {
+          "name": "aggregate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/aggregate"
+        },
+        {
+          "name": "autoSync",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/autosync"
+        },
+        {
+          "name": "batch",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/batch"
+        },
+        {
+          "name": "data",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/data"
+        },
+        {
+          "name": "filter",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/filter"
+        },
+        {
+          "name": "group",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/group"
+        },
+        {
+          "name": "groupPaging",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/grouppaging"
+        },
+        {
+          "name": "inPlaceSort",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/inplacesort"
+        },
+        {
+          "name": "offlineStorage",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/offlinestorage"
+        },
+        {
+          "name": "page",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/page"
+        },
+        {
+          "name": "pageSize",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/pagesize"
+        },
+        {
+          "name": "schema",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/schema"
+        },
+        {
+          "name": "serverAggregates",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serveraggregates"
+        },
+        {
+          "name": "serverFiltering",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverfiltering"
+        },
+        {
+          "name": "serverGrouping",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/servergrouping"
+        },
+        {
+          "name": "serverPaging",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverpaging"
+        },
+        {
+          "name": "serverSorting",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serversorting"
+        },
+        {
+          "name": "sort",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/sort"
+        },
+        {
+          "name": "transport",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/transport"
+        },
+        {
+          "name": "type",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/type"
+        },
+        {
+          "name": "add",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/add"
+        },
+        {
+          "name": "aggregate",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregate"
+        },
+        {
+          "name": "aggregates",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregates"
+        },
+        {
+          "name": "at",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/at"
+        },
+        {
+          "name": "cancelChanges",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/cancelchanges"
+        },
+        {
+          "name": "data",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/data"
+        },
+        {
+          "name": "fetch",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/fetch"
+        },
+        {
+          "name": "filter",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/filter"
+        },
+        {
+          "name": "get",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/get"
+        },
+        {
+          "name": "getByUid",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/getbyuid"
+        },
+        {
+          "name": "group",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/group"
+        },
+        {
+          "name": "hasChanges",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/haschanges"
+        },
+        {
+          "name": "indexOf",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/indexof"
+        },
+        {
+          "name": "insert",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/insert"
+        },
+        {
+          "name": "online",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/online"
+        },
+        {
+          "name": "offlineData",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/offlinedata"
+        },
+        {
+          "name": "page",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/page"
+        },
+        {
+          "name": "pageSize",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pagesize"
+        },
+        {
+          "name": "pushCreate",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushcreate"
+        },
+        {
+          "name": "pushDestroy",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushdestroy"
+        },
+        {
+          "name": "pushInsert",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushinsert"
+        },
+        {
+          "name": "pushMove",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushmove"
+        },
+        {
+          "name": "pushUpdate",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushupdate"
+        },
+        {
+          "name": "query",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/query"
+        },
+        {
+          "name": "read",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/read"
+        },
+        {
+          "name": "remove",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/remove"
+        },
+        {
+          "name": "skip",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/skip"
+        },
+        {
+          "name": "sort",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/sort"
+        },
+        {
+          "name": "sync",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/sync"
+        },
+        {
+          "name": "total",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/total"
+        },
+        {
+          "name": "totalPages",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/totalpages"
+        },
+        {
+          "name": "view",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/view"
+        },
+        {
+          "name": "change",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/change"
+        },
+        {
+          "name": "error",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/error"
+        },
+        {
+          "name": "push",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/push"
+        },
+        {
+          "name": "requestEnd",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/requestend"
+        },
+        {
+          "name": "requestStart",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/requeststart"
+        },
+        {
+          "name": "sync",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/sync"
+        }
+      ]
+    },
+    "datepicker": {
+      "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/datepicker",
+      "members": [
+        {
+          "name": "options",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/fields/options"
+        },
+        {
+          "name": "adaptiveMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivemode"
+        },
+        {
+          "name": "adaptiveTitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivetitle"
+        },
+        {
+          "name": "adaptiveSubtitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivesubtitle"
+        },
+        {
+          "name": "readonly",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/readonly"
+        },
+        {
+          "name": "animation",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/animation"
+        },
+        {
+          "name": "ARIATemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/ariatemplate"
+        },
+        {
+          "name": "autoAdjust",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autoadjust"
+        },
+        {
+          "name": "autoCorrectParts",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autocorrectparts"
+        },
+        {
+          "name": "autoFill",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autofill"
+        },
+        {
+          "name": "componentType",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/componenttype"
+        },
+        {
+          "name": "culture",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/culture"
+        },
+        {
+          "name": "dateInput",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dateinput"
+        },
+        {
+          "name": "dates",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dates"
+        },
+        {
+          "name": "depth",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/depth"
+        },
+        {
+          "name": "disableDates",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/disabledates"
+        },
+        {
+          "name": "footer",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/footer"
+        },
+        {
+          "name": "fillMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/fillmode"
+        },
+        {
+          "name": "format",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/format"
+        },
+        {
+          "name": "inputMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/inputmode"
+        },
+        {
+          "name": "label",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/label"
+        },
+        {
+          "name": "max",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/max"
+        },
+        {
+          "name": "messages",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/messages"
+        },
+        {
+          "name": "min",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/min"
+        },
+        {
+          "name": "month",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/month"
+        },
+        {
+          "name": "popup",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/popup"
+        },
+        {
+          "name": "weekNumber",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/weeknumber"
+        },
+        {
+          "name": "parseFormats",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/parseformats"
+        },
+        {
+          "name": "rounded",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/rounded"
+        },
+        {
+          "name": "size",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/size"
+        },
+        {
+          "name": "start",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/start"
+        },
+        {
+          "name": "value",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/value"
+        },
+        {
+          "name": "close",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/close"
+        },
+        {
+          "name": "destroy",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/destroy"
+        },
+        {
+          "name": "enable",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/enable"
+        },
+        {
+          "name": "readonly",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/readonly"
+        },
+        {
+          "name": "max",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/max"
+        },
+        {
+          "name": "min",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/min"
+        },
+        {
+          "name": "open",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/open"
+        },
+        {
+          "name": "setOptions",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/setoptions"
+        },
+        {
+          "name": "value",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/value"
+        },
+        {
+          "name": "change",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/change"
+        },
+        {
+          "name": "close",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/close"
+        },
+        {
+          "name": "open",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/open"
+        },
+        {
+          "name": "kendoKeydown",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/kendokeydown"
+        }
+      ]
+    },
+    "datetimepicker": {
+      "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/datetimepicker",
+      "members": [
+        {
+          "name": "options",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/fields/options"
+        },
+        {
+          "name": "adaptiveMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivemode"
+        },
+        {
+          "name": "adaptiveTitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivetitle"
+        },
+        {
+          "name": "adaptiveSubtitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivesubtitle"
+        },
+        {
+          "name": "readonly",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/readonly"
+        },
+        {
+          "name": "animation",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/animation"
+        },
+        {
+          "name": "ARIATemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/ariatemplate"
+        },
+        {
+          "name": "autoAdjust",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autoadjust"
+        },
+        {
+          "name": "autoCorrectParts",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autocorrectparts"
+        },
+        {
+          "name": "componentType",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/componenttype"
+        },
+        {
+          "name": "culture",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/culture"
+        },
+        {
+          "name": "dateInput",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dateinput"
+        },
+        {
+          "name": "dates",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dates"
+        },
+        {
+          "name": "depth",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/depth"
+        },
+        {
+          "name": "disableDates",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/disabledates"
+        },
+        {
+          "name": "endTime",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/endtime"
+        },
+        {
+          "name": "fillMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/fillmode"
+        },
+        {
+          "name": "footer",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/footer"
+        },
+        {
+          "name": "format",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/format"
+        },
+        {
+          "name": "inputMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/inputmode"
+        },
+        {
+          "name": "label",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/label"
+        },
+        {
+          "name": "interval",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/interval"
+        },
+        {
+          "name": "max",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/max"
+        },
+        {
+          "name": "messages",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/messages"
+        },
+        {
+          "name": "min",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/min"
+        },
+        {
+          "name": "month",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/month"
+        },
+        {
+          "name": "popup",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/popup"
+        },
+        {
+          "name": "weekNumber",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/weeknumber"
+        },
+        {
+          "name": "parseFormats",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/parseformats"
+        },
+        {
+          "name": "rounded",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/rounded"
+        },
+        {
+          "name": "size",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/size"
+        },
+        {
+          "name": "start",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/start"
+        },
+        {
+          "name": "startTime",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/starttime"
+        },
+        {
+          "name": "timeFormat",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/timeformat"
+        },
+        {
+          "name": "value",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/value"
+        },
+        {
+          "name": "close",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/close"
+        },
+        {
+          "name": "destroy",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/destroy"
+        },
+        {
+          "name": "enable",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/enable"
+        },
+        {
+          "name": "readonly",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/readonly"
+        },
+        {
+          "name": "max",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/max"
+        },
+        {
+          "name": "min",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/min"
+        },
+        {
+          "name": "open",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/open"
+        },
+        {
+          "name": "setOptions",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/setoptions"
+        },
+        {
+          "name": "toggle",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/toggle"
+        },
+        {
+          "name": "value",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/value"
+        },
+        {
+          "name": "change",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/change"
+        },
+        {
+          "name": "close",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close"
+        },
+        {
+          "name": "open",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/open"
+        },
+        {
+          "name": "kendoKeydown",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/kendokeydown"
+        }
+      ]
+    },
+    "dropdownlist": {
+      "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/dropdownlist",
+      "members": [
+        {
+          "name": "dataSource",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/datasource"
+        },
+        {
+          "name": "span",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/span"
+        },
+        {
+          "name": "filterInput",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/filterinput"
+        },
+        {
+          "name": "options",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/options"
+        },
+        {
+          "name": "list",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/list"
+        },
+        {
+          "name": "ul",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/ul"
+        },
+        {
+          "name": "adaptiveMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivemode"
+        },
+        {
+          "name": "adaptiveTitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivetitle"
+        },
+        {
+          "name": "adaptiveSubtitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivesubtitle"
+        },
+        {
+          "name": "animation",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/animation"
+        },
+        {
+          "name": "autoBind",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/autobind"
+        },
+        {
+          "name": "autoWidth",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/autowidth"
+        },
+        {
+          "name": "cascadeFrom",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/cascadefrom"
+        },
+        {
+          "name": "cascadeFromField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/cascadefromfield"
+        },
+        {
+          "name": "cascadeFromParentField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/cascadefromparentfield"
+        },
+        {
+          "name": "dataSource",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/datasource"
+        },
+        {
+          "name": "dataTextField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/datatextfield"
+        },
+        {
+          "name": "dataValueField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/datavaluefield"
+        },
+        {
+          "name": "delay",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/delay"
+        },
+        {
+          "name": "enable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/enable"
+        },
+        {
+          "name": "enforceMinLength",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/enforceminlength"
+        },
+        {
+          "name": "fillMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/fillmode"
+        },
+        {
+          "name": "filter",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filter"
+        },
+        {
+          "name": "filterTitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filtertitle"
+        },
+        {
+          "name": "fixedGroupTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/fixedgrouptemplate"
+        },
+        {
+          "name": "footerTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/footertemplate"
+        },
+        {
+          "name": "label",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/label"
+        },
+        {
+          "name": "groupTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/grouptemplate"
+        },
+        {
+          "name": "height",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/height"
+        },
+        {
+          "name": "ignoreCase",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/ignorecase"
+        },
+        {
+          "name": "index",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/index"
+        },
+        {
+          "name": "messages",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/messages"
+        },
+        {
+          "name": "minLength",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/minlength"
+        },
+        {
+          "name": "noDataTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/nodatatemplate"
+        },
+        {
+          "name": "popup",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/popup"
+        },
+        {
+          "name": "optionLabel",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/optionlabel"
+        },
+        {
+          "name": "optionLabelTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/optionlabeltemplate"
+        },
+        {
+          "name": "readonly",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/readonly"
+        },
+        {
+          "name": "rounded",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/rounded"
+        },
+        {
+          "name": "size",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/size"
+        },
+        {
+          "name": "headerTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/headertemplate"
+        },
+        {
+          "name": "template",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/template"
+        },
+        {
+          "name": "valueTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/valuetemplate"
+        },
+        {
+          "name": "text",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/text"
+        },
+        {
+          "name": "value",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/value"
+        },
+        {
+          "name": "valuePrimitive",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/valueprimitive"
+        },
+        {
+          "name": "virtual",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/virtual"
+        },
+        {
+          "name": "close",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/close"
+        },
+        {
+          "name": "dataItem",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/dataitem"
+        },
+        {
+          "name": "destroy",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/destroy"
+        },
+        {
+          "name": "focus",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/focus"
+        },
+        {
+          "name": "items",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/items"
+        },
+        {
+          "name": "enable",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/enable"
+        },
+        {
+          "name": "open",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/open"
+        },
+        {
+          "name": "readonly",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/readonly"
+        },
+        {
+          "name": "refresh",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/refresh"
+        },
+        {
+          "name": "search",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/search"
+        },
+        {
+          "name": "select",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/select"
+        },
+        {
+          "name": "setDataSource",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/setdatasource"
+        },
+        {
+          "name": "text",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/text"
+        },
+        {
+          "name": "toggle",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/toggle"
+        },
+        {
+          "name": "value",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/value"
+        },
+        {
+          "name": "change",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/change"
+        },
+        {
+          "name": "close",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/close"
+        },
+        {
+          "name": "dataBound",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/databound"
+        },
+        {
+          "name": "filtering",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/filtering"
+        },
+        {
+          "name": "open",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/open"
+        },
+        {
+          "name": "select",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/select"
+        },
+        {
+          "name": "cascade",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/cascade"
+        },
+        {
+          "name": "kendoKeydown",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/kendokeydown"
+        }
+      ]
+    },
+    "multiselect": {
+      "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/multiselect",
+      "members": [
+        {
+          "name": "dataSource",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/datasource"
+        },
+        {
+          "name": "input",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/input"
+        },
+        {
+          "name": "options",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/options"
+        },
+        {
+          "name": "list",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/list"
+        },
+        {
+          "name": "ul",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/ul"
+        },
+        {
+          "name": "tagList",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/taglist"
+        },
+        {
+          "name": "adaptiveMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivemode"
+        },
+        {
+          "name": "adaptiveTitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivetitle"
+        },
+        {
+          "name": "adaptiveSubtitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivesubtitle"
+        },
+        {
+          "name": "animation",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/animation"
+        },
+        {
+          "name": "autoBind",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autobind"
+        },
+        {
+          "name": "autoClose",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autoclose"
+        },
+        {
+          "name": "autoWidth",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autowidth"
+        },
+        {
+          "name": "clearButton",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/clearbutton"
+        },
+        {
+          "name": "checkboxes",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/checkboxes"
+        },
+        {
+          "name": "dataSource",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/datasource"
+        },
+        {
+          "name": "dataTextField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/datatextfield"
+        },
+        {
+          "name": "dataValueField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/datavaluefield"
+        },
+        {
+          "name": "delay",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/delay"
+        },
+        {
+          "name": "downArrow",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/downarrow"
+        },
+        {
+          "name": "enable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/enable"
+        },
+        {
+          "name": "enforceMinLength",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/enforceminlength"
+        },
+        {
+          "name": "fillMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/fillmode"
+        },
+        {
+          "name": "filter",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/filter"
+        },
+        {
+          "name": "fixedGroupTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/fixedgrouptemplate"
+        },
+        {
+          "name": "footerTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/footertemplate"
+        },
+        {
+          "name": "inputMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/inputmode"
+        },
+        {
+          "name": "label",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/label"
+        },
+        {
+          "name": "groupTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/grouptemplate"
+        },
+        {
+          "name": "height",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/height"
+        },
+        {
+          "name": "highlightFirst",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/highlightfirst"
+        },
+        {
+          "name": "ignoreCase",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/ignorecase"
+        },
+        {
+          "name": "messages",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/messages"
+        },
+        {
+          "name": "minLength",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/minlength"
+        },
+        {
+          "name": "maxSelectedItems",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/maxselecteditems"
+        },
+        {
+          "name": "noDataTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/nodatatemplate"
+        },
+        {
+          "name": "placeholder",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/placeholder"
+        },
+        {
+          "name": "popup",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/popup"
+        },
+        {
+          "name": "headerTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/headertemplate"
+        },
+        {
+          "name": "itemTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/itemtemplate"
+        },
+        {
+          "name": "prefixOptions",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/prefixoptions"
+        },
+        {
+          "name": "suffixOptions",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/suffixoptions"
+        },
+        {
+          "name": "summarizeAfter",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/summarizeafter"
+        },
+        {
+          "name": "tagTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/tagtemplate"
+        },
+        {
+          "name": "tagMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/tagmode"
+        },
+        {
+          "name": "value",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/value"
+        },
+        {
+          "name": "valuePrimitive",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/valueprimitive"
+        },
+        {
+          "name": "virtual",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/virtual"
+        },
+        {
+          "name": "readonly",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/readonly"
+        },
+        {
+          "name": "rounded",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/rounded"
+        },
+        {
+          "name": "selectAll",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/selectall"
+        },
+        {
+          "name": "size",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/size"
+        },
+        {
+          "name": "close",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/close"
+        },
+        {
+          "name": "dataItems",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/dataitems"
+        },
+        {
+          "name": "destroy",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/destroy"
+        },
+        {
+          "name": "enable",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/enable"
+        },
+        {
+          "name": "focus",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/focus"
+        },
+        {
+          "name": "items",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/items"
+        },
+        {
+          "name": "open",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/open"
+        },
+        {
+          "name": "readonly",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/readonly"
+        },
+        {
+          "name": "refresh",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/refresh"
+        },
+        {
+          "name": "search",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/search"
+        },
+        {
+          "name": "setDataSource",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/setdatasource"
+        },
+        {
+          "name": "toggle",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/toggle"
+        },
+        {
+          "name": "value",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/value"
+        },
+        {
+          "name": "change",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/change"
+        },
+        {
+          "name": "close",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/close"
+        },
+        {
+          "name": "dataBound",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/databound"
+        },
+        {
+          "name": "filtering",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/filtering"
+        },
+        {
+          "name": "open",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/open"
+        },
+        {
+          "name": "select",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/select"
+        },
+        {
+          "name": "selectAllChange",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/selectallchange"
+        },
+        {
+          "name": "deselect",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/deselect"
+        },
+        {
+          "name": "kendoKeydown",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/kendokeydown"
+        }
+      ]
+    },
+    "autocomplete": {
+      "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/autocomplete",
+      "members": [
+        {
+          "name": "dataSource",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/datasource"
+        },
+        {
+          "name": "options",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/options"
+        },
+        {
+          "name": "list",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/list"
+        },
+        {
+          "name": "ul",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/ul"
+        },
+        {
+          "name": "adaptiveMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivemode"
+        },
+        {
+          "name": "adaptiveTitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivetitle"
+        },
+        {
+          "name": "adaptiveSubtitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivesubtitle"
+        },
+        {
+          "name": "animation",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/animation"
+        },
+        {
+          "name": "autoWidth",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/autowidth"
+        },
+        {
+          "name": "dataSource",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/datasource"
+        },
+        {
+          "name": "clearButton",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/clearbutton"
+        },
+        {
+          "name": "dataTextField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/datatextfield"
+        },
+        {
+          "name": "delay",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/delay"
+        },
+        {
+          "name": "enable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/enable"
+        },
+        {
+          "name": "enforceMinLength",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/enforceminlength"
+        },
+        {
+          "name": "fillMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/fillmode"
+        },
+        {
+          "name": "filter",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/filter"
+        },
+        {
+          "name": "fixedGroupTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/fixedgrouptemplate"
+        },
+        {
+          "name": "footerTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/footertemplate"
+        },
+        {
+          "name": "inputMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/inputmode"
+        },
+        {
+          "name": "label",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/label"
+        },
+        {
+          "name": "groupTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/grouptemplate"
+        },
+        {
+          "name": "height",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/height"
+        },
+        {
+          "name": "highlightFirst",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/highlightfirst"
+        },
+        {
+          "name": "ignoreCase",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/ignorecase"
+        },
+        {
+          "name": "messages",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/messages"
+        },
+        {
+          "name": "minLength",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/minlength"
+        },
+        {
+          "name": "noDataTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/nodatatemplate"
+        },
+        {
+          "name": "placeholder",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/placeholder"
+        },
+        {
+          "name": "popup",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/popup"
+        },
+        {
+          "name": "prefixOptions",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/prefixoptions"
+        },
+        {
+          "name": "rounded",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/rounded"
+        },
+        {
+          "name": "size",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/size"
+        },
+        {
+          "name": "separator",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/separator"
+        },
+        {
+          "name": "suffixOptions",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/suffixoptions"
+        },
+        {
+          "name": "suggest",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/suggest"
+        },
+        {
+          "name": "headerTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/headertemplate"
+        },
+        {
+          "name": "template",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/template"
+        },
+        {
+          "name": "value",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/value"
+        },
+        {
+          "name": "valuePrimitive",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/valueprimitive"
+        },
+        {
+          "name": "virtual",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/virtual"
+        },
+        {
+          "name": "close",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/close"
+        },
+        {
+          "name": "dataItem",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/dataitem"
+        },
+        {
+          "name": "destroy",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/destroy"
+        },
+        {
+          "name": "enable",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/enable"
+        },
+        {
+          "name": "focus",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/focus"
+        },
+        {
+          "name": "items",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/items"
+        },
+        {
+          "name": "readonly",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/readonly"
+        },
+        {
+          "name": "refresh",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/refresh"
+        },
+        {
+          "name": "search",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/search"
+        },
+        {
+          "name": "select",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/select"
+        },
+        {
+          "name": "setDataSource",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/setdatasource"
+        },
+        {
+          "name": "suggest",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/suggest"
+        },
+        {
+          "name": "value",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/value"
+        },
+        {
+          "name": "change",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/change"
+        },
+        {
+          "name": "close",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/close"
+        },
+        {
+          "name": "dataBound",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/databound"
+        },
+        {
+          "name": "filtering",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/filtering"
+        },
+        {
+          "name": "open",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/open"
+        },
+        {
+          "name": "select",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/select"
+        },
+        {
+          "name": "kendoKeydown",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/kendokeydown"
+        }
+      ]
+    },
+    "combobox": {
+      "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/combobox",
+      "members": [
+        {
+          "name": "dataSource",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/datasource"
+        },
+        {
+          "name": "input",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/input"
+        },
+        {
+          "name": "options",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/options"
+        },
+        {
+          "name": "list",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/list"
+        },
+        {
+          "name": "ul",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/ul"
+        },
+        {
+          "name": "adaptiveMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivemode"
+        },
+        {
+          "name": "adaptiveTitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivetitle"
+        },
+        {
+          "name": "adaptiveSubtitle",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivesubtitle"
+        },
+        {
+          "name": "animation",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/animation"
+        },
+        {
+          "name": "autoBind",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/autobind"
+        },
+        {
+          "name": "autoWidth",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/autowidth"
+        },
+        {
+          "name": "cascadeFrom",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadefrom"
+        },
+        {
+          "name": "cascadeFromField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadefromfield"
+        },
+        {
+          "name": "cascadeFromParentField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadefromparentfield"
+        },
+        {
+          "name": "cascadeOnCustomValue",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadeoncustomvalue"
+        },
+        {
+          "name": "clearButton",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/clearbutton"
+        },
+        {
+          "name": "dataSource",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/datasource"
+        },
+        {
+          "name": "dataTextField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/datatextfield"
+        },
+        {
+          "name": "dataValueField",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/datavaluefield"
+        },
+        {
+          "name": "delay",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/delay"
+        },
+        {
+          "name": "enable",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/enable"
+        },
+        {
+          "name": "enforceMinLength",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/enforceminlength"
+        },
+        {
+          "name": "fillMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/fillmode"
+        },
+        {
+          "name": "filter",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/filter"
+        },
+        {
+          "name": "fixedGroupTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/fixedgrouptemplate"
+        },
+        {
+          "name": "footerTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/footertemplate"
+        },
+        {
+          "name": "inputMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/inputmode"
+        },
+        {
+          "name": "label",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/label"
+        },
+        {
+          "name": "groupTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/grouptemplate"
+        },
+        {
+          "name": "height",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/height"
+        },
+        {
+          "name": "highlightFirst",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/highlightfirst"
+        },
+        {
+          "name": "ignoreCase",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/ignorecase"
+        },
+        {
+          "name": "index",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/index"
+        },
+        {
+          "name": "messages",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/messages"
+        },
+        {
+          "name": "minLength",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/minlength"
+        },
+        {
+          "name": "noDataTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/nodatatemplate"
+        },
+        {
+          "name": "placeholder",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/placeholder"
+        },
+        {
+          "name": "popup",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/popup"
+        },
+        {
+          "name": "prefixOptions",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/prefixoptions"
+        },
+        {
+          "name": "readonly",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/readonly"
+        },
+        {
+          "name": "rounded",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/rounded"
+        },
+        {
+          "name": "size",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/size"
+        },
+        {
+          "name": "suffixOptions",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/suffixoptions"
+        },
+        {
+          "name": "suggest",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/suggest"
+        },
+        {
+          "name": "syncValueAndText",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/syncvalueandtext"
+        },
+        {
+          "name": "headerTemplate",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/headertemplate"
+        },
+        {
+          "name": "template",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/template"
+        },
+        {
+          "name": "text",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/text"
+        },
+        {
+          "name": "value",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/value"
+        },
+        {
+          "name": "valuePrimitive",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/valueprimitive"
+        },
+        {
+          "name": "virtual",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/virtual"
+        },
+        {
+          "name": "close",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/close"
+        },
+        {
+          "name": "dataItem",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/dataitem"
+        },
+        {
+          "name": "destroy",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/destroy"
+        },
+        {
+          "name": "enable",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/enable"
+        },
+        {
+          "name": "focus",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/focus"
+        },
+        {
+          "name": "items",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/items"
+        },
+        {
+          "name": "open",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/open"
+        },
+        {
+          "name": "readonly",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/readonly"
+        },
+        {
+          "name": "refresh",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/refresh"
+        },
+        {
+          "name": "search",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/search"
+        },
+        {
+          "name": "select",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/select"
+        },
+        {
+          "name": "setDataSource",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/setdatasource"
+        },
+        {
+          "name": "suggest",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/suggest"
+        },
+        {
+          "name": "text",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/text"
+        },
+        {
+          "name": "toggle",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/toggle"
+        },
+        {
+          "name": "value",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/value"
+        },
+        {
+          "name": "change",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/change"
+        },
+        {
+          "name": "close",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/close"
+        },
+        {
+          "name": "dataBound",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/databound"
+        },
+        {
+          "name": "filtering",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/filtering"
+        },
+        {
+          "name": "open",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/open"
+        },
+        {
+          "name": "select",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/select"
+        },
+        {
+          "name": "cascade",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/cascade"
+        },
+        {
+          "name": "kendoKeydown",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/kendokeydown"
+        }
+      ]
+    },
+    "numerictextbox": {
+      "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/numerictextbox",
+      "members": [
+        {
+          "name": "options",
+          "kind": "fields",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/fields/options"
+        },
+        {
+          "name": "autoAdjust",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/autoadjust"
+        },
+        {
+          "name": "culture",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/culture"
+        },
+        {
+          "name": "decimals",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/decimals"
+        },
+        {
+          "name": "downArrowText",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/downarrowtext"
+        },
+        {
+          "name": "factor",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/factor"
+        },
+        {
+          "name": "fillMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/fillmode"
+        },
+        {
+          "name": "format",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/format"
+        },
+        {
+          "name": "inputMode",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/inputmode"
+        },
+        {
+          "name": "label",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/label"
+        },
+        {
+          "name": "max",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/max"
+        },
+        {
+          "name": "min",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/min"
+        },
+        {
+          "name": "placeholder",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/placeholder"
+        },
+        {
+          "name": "prefixOptions",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/prefixoptions"
+        },
+        {
+          "name": "restrictDecimals",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/restrictdecimals"
+        },
+        {
+          "name": "round",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/round"
+        },
+        {
+          "name": "rounded",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/rounded"
+        },
+        {
+          "name": "selectOnFocus",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/selectonfocus"
+        },
+        {
+          "name": "size",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/size"
+        },
+        {
+          "name": "spinners",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/spinners"
+        },
+        {
+          "name": "step",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/step"
+        },
+        {
+          "name": "suffixOptions",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/suffixoptions"
+        },
+        {
+          "name": "upArrowText",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/uparrowtext"
+        },
+        {
+          "name": "value",
+          "kind": "configuration",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/value"
+        },
+        {
+          "name": "destroy",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/destroy"
+        },
+        {
+          "name": "enable",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/enable"
+        },
+        {
+          "name": "readonly",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/readonly"
+        },
+        {
+          "name": "focus",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/focus"
+        },
+        {
+          "name": "max",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/max"
+        },
+        {
+          "name": "min",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/min"
+        },
+        {
+          "name": "step",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/step"
+        },
+        {
+          "name": "value",
+          "kind": "methods",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/value"
+        },
+        {
+          "name": "change",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/change"
+        },
+        {
+          "name": "spin",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/spin"
+        },
+        {
+          "name": "kendoKeydown",
+          "kind": "events",
+          "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/kendokeydown"
+        }
+      ]
+    }
+  }
+}

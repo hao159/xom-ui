@@ -8,7 +8,7 @@ import sp from '@sparticuz/chromium';
 test('Vanilla alpha: separately labeled API pages and static browser fixture preview from released candidate', {timeout:120000},async()=>{
  const root=resolve('_site'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.json':'application/json'};
  const catalog=JSON.parse(await readFile(resolve(root,'api/catalog.json'),'utf8'));
- const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.2');assert.equal(native.components,11);assert(native.members>500);
+ const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.3');assert.equal(native.components,11);assert(native.members>500);
  // Ensure static preview assets match frozen candidate, not legacy dist.
  for(const f of ['index.js','data.js','grid.js','widgets.js','dom.js','grouped-window.js','numeric.js','reports.js','xom-ui.css','xom-ui.iife.js','xom-ui.reports.iife.js','REPORT_LICENSES.txt']){
   assert.deepEqual(await readFile(resolve(root,'native-preview/dist',f)),await readFile(resolve(process.env.XOM_NATIVE_BUILD_ROOT||'packages/vanilla','dist',f)));
@@ -114,7 +114,16 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
   await cdnDemo.waitForSelector('tbody tr[data-row-id="1"]');
   assert(await cdnDemo.evaluate(()=>typeof XomUIVanilla.createGrid==='function'&&typeof jQuery==='undefined'));
   assert((await cdnDemo.locator('#classicSnippet').innerText()).includes(cdnManifest.assets.core.integrity));
-  assert.deepEqual(errors,[]);assert(!network.some(url=>!url.startsWith(base)||/\/api\/(orders|suggestions)/.test(url)||/jquery|kendo/i.test(url)));
+  const alpha3=await browser.newPage();watch(alpha3);
+  await alpha3.goto(base+'native-preview/parity.html');
+  await alpha3.waitForSelector('tbody tr[data-row-id="1"]');
+  await alpha3.getByRole('button',{name:'Trang cuối',exact:true}).click();
+  await alpha3.waitForSelector('tbody tr[data-row-id="51"]');
+  await alpha3.getByRole('searchbox',{name:'Tìm kiếm bảng'}).fill('Hà Nội');
+  await alpha3.waitForFunction(()=>parity.ds.total()===20);
+  await alpha3.goto(base+'docs/native-kendo-audit.html');
+  assert.match(await alpha3.locator('article').innerText(),/616 mục API cấp đầu/);
+  assert.deepEqual(errors,[]);assert(!network.some(url=>!url.startsWith(base)||/\/api\/(orders|suggestions)/.test(url)||/\/(?:[^/]*(?:jquery|kendo)[^/]*\.(?:js|mjs|css))(?:\?|$)/i.test(url)));
   console.log('Native 0.3 preview: '+native.members+' member/type pages, search/deep links; 100k fixture record/grouped logical range, bounded cache, strict numeric & 100k choice, pin/resize/incell, mutation retry/delete, real XLSX/PDF downloads, mobile choice, classic IIFE; no jQuery/Kendo or HTTP API calls.');
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });

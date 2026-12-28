@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.2
+# Xóm UI Vanilla · API 0.3.0-alpha.3
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -185,3 +185,26 @@ Preset `xom`/`default`, `shadcn`, `heroui`/`mantine`, `antd`/`ant`, `material`, 
 
 
 Xem [Bộ nhập liệu nâng cao](WIDGETS-ADVANCED.md) cho NumericTextBox, locale/lịch nâng cao, choice virtualization và getTheme/resetTheme.
+
+## Alpha.3: mở rộng API theo nhu cầu Grid nghiệp vụ
+
+```js
+const source = new DataSource({ data: orders, batch: true, pageSize: 20 });
+const grid = createGrid('#orders', {
+  dataSource: source,
+  columns: ['id', 'name', 'amount'],
+  pageable: { pageSizes: [10, 20, 50], buttonCount: 5, input: true, refresh: true },
+  sortable: { mode: 'multiple', allowUnsort: true },
+  search: { fields: ['name'], debounceMs: 300 },
+  editable: { mode: 'incell' }
+});
+grid.saveLayout('orders:layout:v1');
+grid.loadLayout('orders:layout:v1');
+await source.applyBatch([{ kind: 'update', id: 1, patch: { amount: 100 } }]);
+if (source.hasChanges()) await source.sync(); // local only
+```
+
+- Getter `page()`, `pageSize()`, `filter()`, `sort()`, `group()`, `aggregate()` không đối số. Setter như trước. `total()` và `view()` chỉ đọc settled snapshot; `get/at/indexOf` remote chỉ tìm trang đã tải.
+- Layout chỉ gồm cột, không chứa record, auth hoặc query. `restoreLayout` kiểm tra toàn bộ trước khi đổi UI. Storage key do ứng dụng quản lý; không tự ghi localStorage.
+- Batch local: `applyBatch` áp toàn lô hoặc không áp gì; `batch:true` giữ baseline để hoãn commit. `getChanges` trả operation theo thứ tự. Sửa UI hiển thị pending; Lưu/Hủy thay đổi áp dụng cả lô. Không gọi network, không claim dữ liệu thật được lưu DB. Không hỗ trợ provider remote batch trong phiên bản này.
+- [Ma trận Kendo UI](KENDO-API-AUDIT.md) ghi từng mục API cấp đầu và giới hạn. Native API khác signature jQuery.

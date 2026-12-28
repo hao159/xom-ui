@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.2'){
+export function nativeCatalog(files,version='0.3.0-alpha.3'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -362,9 +362,9 @@ export function nativeCatalog(files,version='0.3.0-alpha.2'){
   for(const t of c.types)type(t,'configuration');
   for(const f of c.funcs){const decl=functions.get(f);if(!decl)throw Error('Missing native export '+f);member('Functions',decl,'functions')}
   for(const m of members)if(m.category==='types')m.related=members.filter(n=>n!==m&&n.source===m.name).map(n=>n.url);
-  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix',...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
+  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix','native-kendo-audit',...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
  }
- return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup/inline/incell CRUD, column pin, row resize thường, date/numeric/choice controls và CSV, Reports độc lập. Chưa full Kendo API parity, grouped list paging từ server, tree-grid, batch editing hay spreadsheet fill/copy; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
+ return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup/inline/incell CRUD, column pin, row resize thường, date/numeric/choice controls và CSV, Reports độc lập. Chưa full Kendo API parity, grouped list paging từ server, tree-grid, remote batch editing hay spreadsheet fill/copy; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
 }
 // Phase 2 draft metadata: assembled from current declarations/source, to be
 // revalidated against final integrated build, docs, and browser evidence.
@@ -618,4 +618,94 @@ read¦Tính lại local hoặc đọc provider; hủy request cũ, bỏ stale, t
 `);
 add('Grid',`
 getExportData¦Trả rows/columns. Page thường phải settled; virtual dùng metadata cache riêng, chỉ xuất visible records đã tải, loại header/footer. all chỉ local.¦scope:page¦const {rows,columns}=await grid.getExportData({scope:'page'});¦Page chưa đọc, descriptor-only, pending, lỗi hoặc virtual range thiếu đều từ chối xuất; không giả file rỗng đã xác minh.
+`);
+// Alpha.3: independently authored migration-compatible behaviors.
+specs.find(c=>c.id==='grid').types.push('GridColumnLayout','GridLayout','GridPageOptions','GridSortOptions','GridSearchOptions');
+specs.find(c=>c.id==='datasource').types.push('BatchOperation');
+specs.find(c=>c.id==='grid').summary='Grid native: server/grouped virtual, multi-sort, search, advanced pager, layout persistence, batch local, row resize, popup/inline/incell CRUD và exports.';
+add('DataSourceOptions',`batch¦Giữ baseline cục bộ để lưu/hủy toàn lô thay đổi; không bật với read provider remote.¦false¦batch:true`);
+add('DataSource',`
+batchEnabled¦True khi bật local batch.¦false¦console.log(ds.batchEnabled);
+at¦Bản sao row theo index local source hoặc page remote đã tải.¦¦console.log(ds.at(0));
+get¦Bản sao record theo stable ID. Remote chỉ page đã xác minh, không tự fetch. ID trùng bị từ chối.¦¦console.log(ds.get(1));
+indexOf¦Index stable ID trong source local hoặc remote page đang tải. -1 nếu thiếu.¦¦console.log(ds.indexOf(1));
+view¦Bản sao page rows hoặc group tree khi dữ liệu settled.¦¦console.log(ds.view());
+total¦Tổng records đã xác minh; throw nếu read chưa settled.¦¦console.log(ds.total());
+totalPages¦Số trang theo tổng settled và pageSize.¦¦console.log(ds.totalPages());
+filter¦Getter không truyền đối số; setter filter typed hoặc null.¦¦await ds.filter({field:'name',operator:'contains',value:'An'}); console.log(ds.filter());
+sort¦Getter/Setter mảng sort descriptors.¦¦await ds.sort([{field:'name',dir:'asc'}]); console.log(ds.sort());
+group¦Getter/Setter group descriptors.¦¦await ds.group([{field:'city',dir:'asc'}]); console.log(ds.group());
+aggregate¦Getter/Setter aggregate descriptors.¦¦await ds.aggregate([{field:'amount',aggregate:'sum'}]); console.log(ds.aggregate());
+page¦Getter page 1-based; setter đọc trang được chỉ định.¦¦await ds.page(2); console.log(ds.page());
+pageSize¦Getter/Setter số bản ghi mỗi trang; setter reset offset.¦¦await ds.pageSize(50); console.log(ds.pageSize());
+applyBatch¦Kiểm tra toàn lô create/update/delete rồi mới đổi local source; không mutation nếu một operation sai.¦¦await ds.applyBatch([{kind:'update',id:1,patch:{amount:300}},{kind:'delete',id:2}]);¦Local-only; remote cần atomic transaction riêng.
+getChanges¦Bản sao danh sách operation local chưa commit theo thứ tự.¦¦console.log(ds.getChanges());
+getDirtyIds¦Các stable ID đã thay đổi trong lô local.¦¦console.log(ds.getDirtyIds());
+hasChanges¦True khi local batch có operation chưa sync/cancel.¦¦console.log(ds.hasChanges());
+sync¦Commit baseline local và tính lại query; không gửi server.¦¦await ds.sync();
+cancelChanges¦Khôi phục baseline local trước operation đầu và tính lại query hiện tại.¦¦await ds.cancelChanges();
+`);
+add('GridOptions',`
+pageable¦Bật pager nâng cao, hoặc false ẩn; object cấu hình numeric pages, jump, page size và refresh.¦Pager trước/sau khi omitted¦pageable:{pageSizes:[10,20,50],buttonCount:5,input:true,refresh:true}
+search¦Toolbar tìm kiếm đa cột, kết hợp OR giữa các field và AND với filter.¦false¦search:{fields:['name'],debounceMs:250}
+sortable¦Boolean hoặc cấu hình single/multiple và cycle unsort.¦single¦sortable:{mode:'multiple',allowUnsort:true}
+persistSelection¦Giữ ID qua page/query. false xóa selection khi descriptor đổi.¦true¦persistSelection:false
+`);
+add('Grid',`
+getLayout¦JSON-safe layout cột, gồm version, thứ tự, width, hidden, pin. Không chứa dữ liệu/query.¦¦const layout=grid.getLayout();
+restoreLayout¦Validate layout toàn bộ trước khi thay. Bỏ field cũ không tồn tại, thêm field mới theo config.¦¦grid.restoreLayout(grid.getLayout());
+resetLayout¦Khôi phục cột về config ban đầu.¦¦grid.resetLayout();
+saveLayout¦Lưu JSON layout vào Storage key do app chọn.¦localStorage¦grid.saveLayout('orders:v1');
+loadLayout¦Đọc layout từ Storage; false nếu key chưa có; lỗi JSON/schema giữ nguyên grid.¦localStorage¦grid.loadLayout('orders:v1');
+hideColumn¦Ẩn cột đã biết; luôn giữ ít nhất một cột hiển thị.¦¦grid.hideColumn('name');
+lockColumn¦Ghim trái cột theo field.¦¦grid.lockColumn('name');
+unlockColumn¦Bỏ pin theo field.¦¦grid.unlockColumn('name');
+items¦Trả DOM row records đang render; không gồm group/placeholder.¦¦console.log(grid.items());
+dataItem¦Đọc record theo stable ID trong local source hoặc loaded remote window/page.¦¦console.log(grid.dataItem(1));
+setSelection¦Đặt IDs duy nhất, finite numbers hoặc strings; single tối đa một ID.¦¦grid.setSelection([1]);
+search¦Áp search term ngay; UI search dùng debounce.¦¦await grid.search('An');
+getSearch¦Term global search hiện tại.¦¦console.log(grid.getSearch());
+`);
+add('GridPageOptions',`
+pageSizes¦Danh sách số dòng mỗi trang, số nguyên 1–10000, không trùng.
+buttonCount¦Số nút trang số, 0–15.¦5
+input¦Bật nhập số trang và nút Đến.
+info¦Bật vùng range/total.¦true
+refresh¦Bật nút tải lại.
+`);
+add('GridSortOptions',`mode¦single hoặc multiple.¦single\nallowUnsort¦Cho cycle asc/desc/none.¦true`);
+add('GridSearchOptions',`fields¦Field names có trong columns; mặc định cột string filterable.\ndebounceMs¦Độ trễ tìm kiếm UI.¦300\nplaceholder¦Placeholder search box.`);
+add('GridColumnLayout',`field¦Field key hiện có.\nwidth¦Độ rộng pixel.\nhidden¦Trạng thái ẩn.\npinned¦left/right/false.`);
+add('GridLayout',`version¦Version schema layout.¦1\ncolumns¦Danh sách layout cột theo thứ tự.`);
+add('DateOptions',`readonly¦Cho xem nhưng không nhập/chọn UI.¦false¦readonly:true\nonOpen¦Callback khi popup mở.¦¦onOpen:()=>console.log('open')\nonClose¦Callback khi popup đóng.¦¦onClose:()=>console.log('close')`);
+add('DatePicker',`
+setReadonly¦Đặt readonly UI độc lập enabled.¦true¦widget.setReadonly(true);
+readonly¦Alias setReadonly.¦true¦widget.readonly(true);
+focus¦Focus vào input.¦¦widget.focus();
+isOpen¦True khi popup đang mở.¦¦console.log(widget.isOpen());
+toggle¦Mở hoặc đóng; omitted đảo trạng thái.¦¦widget.toggle();
+min¦Getter bản sao Date hoặc setter Date/null. Giới hạn mới phải chứa giá trị hiện tại.¦¦console.log(widget.min());
+max¦Getter bản sao Date hoặc setter Date/null.¦¦console.log(widget.max());
+setBounds¦Validate cặp min/max và current value trước khi áp dụng.¦¦widget.setBounds(new Date(2026,0,1),new Date(2027,11,31));
+`);
+add('ChoiceOptions',`
+readonly¦Khóa input, trigger, remove chips nhưng cho thay value programmatic.¦false¦readonly:true
+onOpen¦Callback popup mở.¦¦onOpen:()=>console.log('open')
+onClose¦Callback popup đóng.¦¦onClose:()=>console.log('close')
+onSelect¦UI chọn item; return false để từ chối.¦¦onSelect:item=>!item.disabled
+onDataBound¦Callback sau lookup hiện tại hoàn tất, items đã tải.¦¦onDataBound:items=>console.log(items.length)
+onError¦Callback Error provider lookup.¦¦onError:error=>console.error(error.message)
+`);
+add('ChoiceWidget',`
+getItems¦Bản sao danh sách hiện đã tải/lọc.¦¦console.log(widget.getItems());
+dataItems¦Danh sách selected choices đã biết, không query server.¦¦console.log(widget.dataItems());
+dataItem¦Một choice theo loaded list index hoặc selected item.¦¦console.log(widget.dataItem());
+select¦Đặt choice theo index đã tải, throw nếu unavailable/disabled. emit=false.¦false¦widget.select(0);
+text¦Label hiện tại hoặc text freeform; MultiSelect nối labels.¦¦console.log(widget.text());
+search¦Lookup term ngay, không debounce programmatic; open popup.¦¦await widget.search('An');
+focus¦Focus input.¦¦widget.focus();
+isOpen¦True nếu popup đang mở.¦¦console.log(widget.isOpen());
+toggle¦Mở hoặc đóng popup.¦¦widget.toggle();
+setReadonly¦Khóa input/trigger/chip UI; không disable programmatic setters.¦true¦widget.setReadonly(true);
+readonly¦Alias setReadonly.¦true¦widget.readonly(true);
 `);

@@ -13,7 +13,8 @@ export interface GroupResult<T>{field:Path<T>;value:Primitive;count:number;aggre
 export interface Query<T>{offset:number;take:number;sort:Sort<T>[];filter:Filter<T>|null;group:Group<T>[];aggregate:Aggregate<T>[]}
 export interface ReadResult<T>{data:T[];total:number;aggregates?:AggregateValues;groups?:GroupResult<T>[]}
 export type RowId=string|number;
-export interface DataSourceOptions<T extends object>{data?:readonly T[];read?:(query:Query<T>,signal:AbortSignal)=>Promise<ReadResult<T>>;pageSize?:number;idField?:Path<T>;sort?:Sort<T>[];filter?:Filter<T>|null;group?:Group<T>[];aggregate?:Aggregate<T>[];}
+export type BatchOperation<T extends object> = {kind:'create';row:T}|{kind:'update';id:RowId;patch:Partial<T>}|{kind:'delete';id:RowId};
+export interface DataSourceOptions<T extends object>{batch?:boolean;data?:readonly T[];read?:(query:Query<T>,signal:AbortSignal)=>Promise<ReadResult<T>>;pageSize?:number;idField?:Path<T>;sort?:Sort<T>[];filter?:Filter<T>|null;group?:Group<T>[];aggregate?:Aggregate<T>[];}
 export interface DataSnapshot<T>{data:readonly T[];total:number;groups?:readonly GroupResult<T>[];aggregates?:AggregateValues;query:Query<T>;loading:boolean;settled:boolean;error:Error|null;}
 const forbidden=new Set(['__proto__','constructor','prototype']);
 const clone=<V>(x:V):V=>structuredClone(x);
@@ -50,8 +51,8 @@ export function queryLocal<T>(input:readonly T[],q:Query<T>):ReadResult<T> {
 }
 const int=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,Number.isFinite(x)?Math.floor(x):min));
 export class DataSource<T extends object>{
- readonly remote:boolean;readonly idField:Path<T>;private source:T[];private provider?:DataSourceOptions<T>['read'];private q:Query<T>;private state:DataSnapshot<T>;private listeners=new Set<(state:DataSnapshot<T>)=>void>();private request?:AbortController;private revision=0;private disposed=false;
- constructor(opts:DataSourceOptions<T>={}){if(opts.read&&opts.data)throw new Error('Provide data or read, not both');this.source=clone([...opts.data??[]]);this.provider=opts.read;this.remote=!!opts.read;this.idField=opts.idField??'id';this.q={offset:0,take:int(opts.pageSize??25,1,10000),sort:clone(opts.sort??[]),filter:clone(opts.filter??null),group:clone(opts.group??[]),aggregate:clone(opts.aggregate??[])};const init=this.remote?{data:[],total:0}:queryLocal(this.source,this.q);this.state={...init,query:clone(this.q),loading:false,settled:!this.remote,error:null};}
+ readonly remote:boolean;readonly batchEnabled:boolean;readonly idField:Path<T>;private batchBaseline?:T[];private batchLog:BatchOperation<T>[]=[];private source:T[];private provider?:DataSourceOptions<T>['read'];private q:Query<T>;private state:DataSnapshot<T>;private listeners=new Set<(state:DataSnapshot<T>)=>void>();private request?:AbortController;private revision=0;private disposed=false;
+ constructor(opts:DataSourceOptions<T>={}){if(opts.read&&opts.data)throw new Error('Provide data or read, not both');if(opts.read&&opts.batch)throw Error('Batch editing is currently local-only');this.batchEnabled=opts.batch===true;this.source=clone([...opts.data??[]]);this.provider=opts.read;this.remote=!!opts.read;this.idField=opts.idField??'id';this.q={offset:0,take:int(opts.pageSize??25,1,10000),sort:clone(opts.sort??[]),filter:clone(opts.filter??null),group:clone(opts.group??[]),aggregate:clone(opts.aggregate??[])};const init=this.remote?{data:[],total:0}:queryLocal(this.source,this.q);this.state={...init,query:clone(this.q),loading:false,settled:!this.remote,error:null};}
  get snapshot():DataSnapshot<T>{return clone(this.state)}
  get query():Query<T>{return clone(this.q)}
  get rows():T[]{if(this.remote)throw new Error('All rows are unavailable for a remote data source');return clone(this.source)}
@@ -62,18 +63,66 @@ export class DataSource<T extends object>{
  async read():Promise<DataSnapshot<T>>{this.check();this.request?.abort();const id=++this.revision;const ctl=new AbortController();this.request=ctl;const q=this.query;if(!this.remote){let result=queryLocal(this.source,q);if(q.offset>0&&q.offset>=result.total){this.q.offset=result.total?Math.floor((result.total-1)/q.take)*q.take:0;result=queryLocal(this.source,this.q)}this.set({...result,loading:false,settled:true,error:null});return this.snapshot}this.set({loading:true,settled:false,error:null});try{const response=await this.readWindow(q.offset,q.take,ctl.signal);if(id===this.revision&&!this.disposed&&!ctl.signal.aborted)this.set({data:response.data,total:response.total,aggregates:response.aggregates,groups:response.groups,loading:false,settled:true,error:null});}catch(e){if(id===this.revision&&!ctl.signal.aborted&&!this.disposed)this.set({loading:false,settled:false,error:e instanceof Error?e:new Error(String(e))})}return this.snapshot;}
  async readWindow(offset:number,take:number,signal:AbortSignal=new AbortController().signal):Promise<ReadResult<T>>{this.check();const q={...this.query,offset:int(offset,0,Number.MAX_SAFE_INTEGER),take:int(take,1,10000)};signal.throwIfAborted();const result=this.provider?await this.provider(q,signal):queryLocal(this.source,q);signal.throwIfAborted();if(!result||!Array.isArray(result.data)||!Number.isSafeInteger(result.total)||result.total<0||result.data.length!==Math.min(q.take,Math.max(0,result.total-q.offset))||result.data.some(row=>!row||typeof row!=='object'||Array.isArray(row)))throw new Error('Invalid data source response');return clone({data:result.data,total:result.total,aggregates:result.aggregates,groups:result.groups})}
  async setQuery(patch:Partial<Query<T>>,options:{read?:boolean}={}):Promise<DataSnapshot<T>>{this.check();const changedShape=['filter','sort','group','take'].some(k=>Object.prototype.hasOwnProperty.call(patch,k));this.q={...this.q,...clone(patch),offset:int(patch.offset??(changedShape?0:this.q.offset),0,Number.MAX_SAFE_INTEGER),take:int(patch.take??this.q.take,1,10000)};this.request?.abort();this.revision++;if(options.read===false){this.set({data:[],total:0,groups:undefined,aggregates:undefined,loading:false,settled:false,error:null});return this.snapshot}return this.read()}
- filter(f:Filter<T>|null){return this.setQuery({filter:f})}
- sort(sort:Sort<T>[]){return this.setQuery({sort})}
- group(group:Group<T>[]){return this.setQuery({group})}
- aggregate(aggregate:Aggregate<T>[]){return this.setQuery({aggregate})}
- page(page:number){return this.setQuery({offset:(int(page,1,Number.MAX_SAFE_INTEGER)-1)*this.q.take})}
- pageSize(take:number){return this.setQuery({take})}
- replace(rows:readonly T[]){this.check();if(this.remote)throw new Error('replace is local-only');this.source=clone([...rows]);return this.read()}
+ filter():Filter<T>|null;
+ filter(f:Filter<T>|null):Promise<DataSnapshot<T>>;
+ filter(f?:Filter<T>|null){return arguments.length===0?this.query.filter:this.setQuery({filter:f??null})}
+ sort():Sort<T>[];
+ sort(sort:Sort<T>[]):Promise<DataSnapshot<T>>;
+ sort(sort?:Sort<T>[]){return arguments.length===0?this.query.sort:this.setQuery({sort:sort??[]})}
+ group():Group<T>[];
+ group(group:Group<T>[]):Promise<DataSnapshot<T>>;
+ group(group?:Group<T>[]){return arguments.length===0?this.query.group:this.setQuery({group:group??[]})}
+ aggregate():Aggregate<T>[];
+ aggregate(aggregate:Aggregate<T>[]):Promise<DataSnapshot<T>>;
+ aggregate(aggregate?:Aggregate<T>[]){return arguments.length===0?this.query.aggregate:this.setQuery({aggregate:aggregate??[]})}
+ page():number;
+ page(page:number):Promise<DataSnapshot<T>>;
+ page(page?:number){if(arguments.length===0)return Math.floor(this.q.offset/this.q.take)+1;return this.setQuery({offset:(int(page!,1,Math.floor(Number.MAX_SAFE_INTEGER/this.q.take))-1)*this.q.take})}
+ pageSize():number;
+ pageSize(take:number):Promise<DataSnapshot<T>>;
+ pageSize(take?:number){return arguments.length===0?this.q.take:this.setQuery({take})}
+ /** Return only a verified count. No stale or fabricated total while reading. */
+ total():number{this.check();if(!this.state.settled)throw Error('Data page not settled');return this.state.total}
+ totalPages():number{return Math.ceil(this.total()/this.q.take)}
+ /** Local: entire source index. Remote: index within the currently verified page. */
+ at(index:number):T|undefined{this.check();if(!Number.isSafeInteger(index)||index<0)return undefined;const row=(this.remote?(this.state.settled?this.state.data:[]):this.source)[index];return row===undefined?undefined:clone(row)}
+ get(id:RowId):T|undefined{this.check();const rows=this.remote?(this.state.settled?this.state.data:[]):this.source;const matches=rows.filter(r=>this.id(r)===id);if(matches.length>1)throw Error('Duplicate row identity');return matches.length?clone(matches[0]):undefined}
+ indexOf(id:RowId):number{this.check();const rows=this.remote?(this.state.settled?this.state.data:[]):this.source;const positions=rows.flatMap((r,i)=>this.id(r)===id?[i]:[]);if(positions.length>1)throw Error('Duplicate row identity');return positions[0]??-1}
+ view():T[]|GroupResult<T>[]{this.check();if(!this.state.settled)throw Error('Data page not settled');return clone([...(this.state.groups??this.state.data)]) as T[]|GroupResult<T>[]}
+ replace(rows:readonly T[]){this.check();if(this.remote)throw new Error('replace is local-only');if(this.hasChanges())throw Error('Sync or cancel pending changes before replacing rows');this.source=clone([...rows]);return this.read()}
  id(row:T):RowId|undefined{const value=getField(row,this.idField);return typeof value==='string'||typeof value==='number'&&Number.isFinite(value)?value:undefined}
- insert(row:T){this.check();if(this.remote)throw new Error('insert is local-only');const id=this.id(row);if(id===undefined)throw new Error('Missing row identity');if(this.source.some(r=>this.id(r)===id))throw new Error('Duplicate row identity');this.source.push(clone(row));return this.read()}
- update(id:RowId,patch:Partial<T>){this.check();if(this.remote)throw new Error('update is local-only');const i=this.uniqueIndex(id);const next={...this.source[i],...clone(patch)};if(this.id(next)!==id)throw new Error('Row identity cannot change');this.source[i]=next;return this.read()}
- private uniqueIndex(id:RowId){const matches=this.source.flatMap((row,index)=>this.id(row)===id?[index]:[]);if(matches.length!==1)throw new Error(matches.length?'Duplicate row identity':'Row not found');return matches[0]}
- remove(id:RowId){this.check();if(this.remote)throw new Error('remove is local-only');const index=this.uniqueIndex(id);this.source.splice(index,1);return this.read()}
+ /** Apply all operations or none. Batch mode keeps an isolated rollback baseline. */
+ applyBatch(operations:readonly BatchOperation<T>[]):Promise<DataSnapshot<T>>{
+   this.check();if(this.remote)throw Error('applyBatch is local-only; remote writes require an atomic server contract');
+   if(!Array.isArray(operations)||operations.length>10000||this.batchLog.length+operations.length>10000)throw RangeError('Too many batch operations');
+   if(!operations.length)return Promise.resolve(this.snapshot);
+   const ops=clone([...operations]),next:(T|undefined)[]=[...this.source],indices=new Map<RowId,number[]>();
+   next.forEach((row,i)=>{const id=row&&this.id(row);if(id!==undefined)(indices.get(id)??(indices.set(id,[]),indices.get(id)!)).push(i)});
+   const unique=(id:RowId)=>{const positions=indices.get(id)??[];if(positions.length!==1)throw Error(positions.length?'Duplicate row identity':'Row not found');return positions[0]};
+   const record=(row:unknown):row is T=>!!row&&typeof row==='object'&&!Array.isArray(row);
+   for(const op of ops){
+     if(!op||typeof op!=='object')throw Error('Invalid batch operation');
+     if(op.kind==='create'){
+       if(!record(op.row))throw Error('Invalid row');const id=this.id(op.row);if(id===undefined)throw Error('Missing row identity');if(indices.has(id))throw Error('Duplicate row identity');indices.set(id,[next.length]);next.push(op.row);
+     }else if(op.kind==='update'){
+       const index=unique(op.id);if(!record(op.patch))throw Error('Invalid patch');
+       const row={...next[index]!,...op.patch};if(this.id(row)!==op.id)throw Error('Row identity cannot change');next[index]=row;
+     }else if(op.kind==='delete'){
+       const index=unique(op.id);next[index]=undefined;indices.delete(op.id);
+     }else throw Error('Invalid batch operation');
+   }
+   if(this.batchEnabled){this.batchBaseline??=[...this.source];this.batchLog.push(...ops)}
+   this.source=next.filter((row):row is T=>row!==undefined);return this.read();
+ }
+ insert(row:T){return this.applyBatch([{kind:'create',row}])}
+ update(id:RowId,patch:Partial<T>){return this.applyBatch([{kind:'update',id,patch}])}
+ remove(id:RowId){return this.applyBatch([{kind:'delete',id}])}
+ hasChanges():boolean{return this.batchLog.length>0}
+ getChanges():BatchOperation<T>[]{return clone(this.batchLog)}
+ getDirtyIds():RowId[]{return [...new Set(this.batchLog.map(op=>op.kind==='create'?this.id(op.row)!:op.id))]}
+ /** Commit pending local work. Remote writes remain an explicit server responsibility. */
+ sync():Promise<DataSnapshot<T>>{this.check();if(this.remote)throw Error('sync is local-only');this.batchBaseline=undefined;this.batchLog=[];return this.read()}
+ cancelChanges():Promise<DataSnapshot<T>>{this.check();if(this.remote)throw Error('cancelChanges is local-only');if(this.batchBaseline)this.source=this.batchBaseline;this.batchBaseline=undefined;this.batchLog=[];return this.read()}
  dispose(){if(this.disposed)return;this.disposed=true;this.revision++;this.request?.abort();this.listeners.clear()}
 }
 export function createDataSource<T extends object>(opts:DataSourceOptions<T>={}):DataSource<T>{return new DataSource(opts)}

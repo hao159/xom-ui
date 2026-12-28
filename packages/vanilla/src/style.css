@@ -63,3 +63,14 @@
 
 .xv-choice-virtual{overflow:auto;overflow-anchor:none}.xv-choice-virtual .xv-option{box-sizing:border-box;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xv-choice-spacer{pointer-events:none;flex-shrink:0}
 .xv-number-stepper{display:flex;align-items:stretch;flex-shrink:0;gap:2px;padding:2px}.xv-number-stepper>.xv-btn{padding-inline:7px;min-width:28px;font-size:15px;font-weight:650}.xv-numeric .xv-input{font-variant-numeric:tabular-nums}
+
+/* Optional advanced pager/search, compact on narrow screens. */
+.xv-grid-search{width:min(16rem,100%);min-width:9rem}
+.xv-pager{flex-wrap:wrap;gap:5px;min-height:40px}
+.xv-page-button{min-width:34px}
+.xv-page-button[aria-current="page"]{background:var(--xv-accent);color:var(--xv-on-accent,#fff);opacity:1}
+.xv-page-input{max-width:72px;text-align:center}
+.xv-page-size{width:124px;max-width:100%}
+.xv-page-info{white-space:nowrap}
+.xv-grid tr[data-xv-dirty="true"] td:first-child{box-shadow:inset 3px 0 0 #e4a11b}
+@media(max-width:540px){.xv-grid-search{width:100%;min-width:0}.xv-page-button{min-width:30px;padding-inline:6px}.xv-page-info{font-size:12px}}

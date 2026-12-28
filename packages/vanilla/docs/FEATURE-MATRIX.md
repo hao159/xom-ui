@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.2
+# Feature matrix — 0.3.0-alpha.3
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -21,7 +21,7 @@
 | DropDownList/MultiSelect/AutoComplete/ComboBox | Có, local/remote suggestions + debounce | browser dropdown/chip/free entry; remote callback API |
 | Themes xom, shadcn-inspired, HeroUI-inspired, Ant-inspired, Material-inspired, Fluent-inspired, Bootstrap-inspired, daisyUI-inspired | Có, độc lập palette, mode/density/tokens | Chromium screenshots light/dark; chưa audit toàn color combinations & accessibility |
 | Mobile responsive & horizontal grid scroll | Có | 390×844 Chromium emulation; không claim thiết bị thật |
-| Full Kendo API parity, wrappers framework, row spanning, batch editing, tree-grid, hierarchy, drag-fill Excel, export remote toàn DB, advanced date locales | Chưa | roadmap; không có control giả |
+| Full Kendo API parity, wrappers framework, row spanning, remote batch editing, tree-grid, hierarchy, drag-fill Excel, export remote toàn DB, advanced date locales | Chưa | roadmap; không có control giả |
 
 Test môi trường Linux cloud Node 24, Chromium headless (Playwright); desktop viewport 1440×900, mobile viewport 390×844 emulated, scale factor 1. Không chạy thiết bị Android/iOS thật, WebKit/Safari, Firefox, production server, screen reader hoặc benchmark memory/FPS/throughput nhiều người dùng. Dữ liệu server trong demo là 100.000 fixture rows. 19 unit tests (gồm 300 truy vấn đối chiếu), TypeScript noEmit, npm isolated install, 3 Grid browser suites, 2 widget tests và 4 report tests. Xem package scripts để tái lập.
 
@@ -43,3 +43,10 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | Theme 0.5.0 tám preset Xóm, Shadcn, HeroUI, Material, Ant, Fluent, Bootstrap, daisyUI; mode/system, theme tokens, contrast, get/resetTheme | Tám palette độc lập tương ứng có mode light/dark, compact/normal và CSS custom tokens; Có system auto mode, getTheme/resetTheme; chưa có custom contrast validation và đầy đủ fidelity của bản cũ. Aliases không tính thành thêm theme riêng. |
 
 - CDN alpha.2: build standalone IIFE/ESM từ cùng core; manifest SHA-384, Pages demo và kiểm thử hai origin cùng nguồn file. Reports tùy chọn tải riêng.
+
+## Alpha.3 – các hành vi mở rộng đã kiểm thử
+
+- DataSource getter overload, get/at/indexOf/view/total/totalPages (remote chỉ page đã xác minh). Local atomic applyBatch, batch:true, getChanges/hasChanges/getDirtyIds/sync/cancelChanges; Grid edit tap/click, pending badge, lưu/hủy cả lô. Remote batch chưa hỗ trợ.
+- Grid advanced pager, search đa cột debounce + AND với filter, multi-sort, layout save/restore/reset có validation, selected IDs. Popup trigger đóng/mở đúng; nonvirtual scroll không redraw hàng và làm rơi pointer capture.
+- Date/Choice readonly/focus/toggle, min/max atomic; Choice dataItem(s), loaded getItems, programmatic select/search, onOpen/onClose/onDataBound/onSelect.
+- [Ma trận API Kendo cấp đầu](KENDO-API-AUDIT.md) đánh dấu từng API theo mức hỗ trợ, không tuyên bố tương thích toàn bộ.
