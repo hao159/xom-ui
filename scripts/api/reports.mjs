@@ -45,6 +45,7 @@ rowHeight¦Chiều cao hàng pt.¦18¦rowHeight:18
 dateMode¦local giữ giờ local hiển thị; utc dùng UTC. Excel không lưu timezone.¦local¦dateMode:'local'
 `);
 add('PdfOptions',`
+groupedHeaders¦Xuất PDF với header nhiều tầng theo ID nhóm, cột lá nguyên vẹn.¦false¦groupedHeaders:true¦Khi có band thực, chỉ fit-page chiều ngang; horizontalPageBreak:true từ chối, lặp header theo chiều dọc.
 paperSize¦Khổ giấy.¦a4¦paperSize:'A4'
 orientation¦Hướng giấy portrait/landscape.¦portrait¦orientation:'landscape'
 landscape¦Cờ hướng ngang.¦false¦landscape:true
@@ -53,7 +54,7 @@ fontSize¦Cỡ chữ pt, giới hạn 6–18.¦9¦fontSize:10
 scale¦Hệ số scale.¦1¦scale:1
 repeatHeaders¦Lặp header qua trang.¦true¦repeatHeaders:true
 pageNumbers¦Hiện số trang.¦true¦pageNumbers:true
-horizontalPageBreak¦Chia bảng rộng qua nhiều trang ngang.¦true¦horizontalPageBreak:true
+horizontalPageBreak¦Chia bảng phẳng rộng qua nhiều trang ngang.¦true cho PDF phẳng¦horizontalPageBreak:true¦Khi groupedHeaders có band thực, phải bỏ hoặc dùng false.
 horizontalPageBreakRepeat¦Cột khóa lặp lại ở trang ngang; false, field/index hoặc mảng.¦0¦horizontalPageBreakRepeat:'id'
 rowPageBreak¦auto hoặc avoid; avoid ưu tiên giữ hàng liền.¦auto¦rowPageBreak:'avoid'
 missingGlyphPolicy¦error báo glyph thiếu; replace thay bằng '?'.¦error¦missingGlyphPolicy:'replace'
@@ -82,11 +83,11 @@ addToolbarAction¦Tùy chọn đăng ký nút toolbar trả function tháo nút;
 `);
 add('Functions',`
 createExcel¦Tạo bytes XLSX thật từ DataReport và ExcelOptions, không mở download.¦¦const bytes=await createExcel({rows:orders,columns:['id','name','amount'],sheetName:'Đơn hàng'});¦XLSX giữ kiểu number/boolean/date; chuỗi formula không là công thức.
-createPdf¦Tạo bytes PDF thật có text từ DataReport/PdfOptions, không mở download.¦¦const bytes=await createPdf({rows:orders,columns:['id','name','amount'],paperSize:'A4',title:'Báo cáo'});¦Font mặc định có tiếng Việt, lỗi glyph báo rõ nếu không replace.
+createPdf¦Tạo bytes PDF thật có text từ DataReport/PdfOptions, không mở download.¦¦const bytes=await createPdf({rows:orders,columns:['id',{title:'Khách',columns:['name','city']}],groupedHeaders:true,orientation:'landscape',title:'Báo cáo'});¦Font mặc định có tiếng Việt, lỗi glyph báo rõ nếu không replace.
 saveExcel¦Tạo XLSX và download trong browser; download:false nhận bytes.¦¦await saveExcel({rows:orders,columns:['id','amount'],fileName:'orders.xlsx'});
 savePdf¦Tạo PDF và download trong browser; download:false nhận bytes.¦¦await savePdf({rows:orders,columns:['id','amount'],fileName:'orders.pdf'});
 exportGridExcel¦Hỗ trợ groupedHeaders:true cho header nhóm nhiều tầng. Xuất dữ liệu Grid qua getExportData; dùng field/title/width/hidden, không gọi DOM render.¦scope:page¦await exportGridExcel(grid,{scope:'page',groupedHeaders:true,fileName:'orders.xlsx'});¦scope:'all' chỉ local, remote cần server export riêng.
-exportGridPdf¦Xuất PDF của Grid; có thể truyền ReportColumn override.¦scope:page¦await exportGridPdf(grid,{scope:'page',fileName:'orders.pdf',landscape:true});¦scope:'all' chỉ local.
+exportGridPdf¦Xuất PDF của Grid, hỗ trợ groupedHeaders:true (fit-page); có thể truyền ReportColumn override.¦scope:page¦await exportGridPdf(grid,{scope:'page',groupedHeaders:true,fileName:'orders.pdf',landscape:true});¦scope:'all' chỉ local; horizontalPageBreak:true không hỗ trợ khi có band.
 attachGridReports¦Đăng ký nút Excel/PDF qua grid.addToolbarAction; trả detach function, khóa chạy đồng thời một lần.¦Excel và PDF bật mặc định¦const detach=attachGridReports(grid,{excel:{scope:'page',fileName:'orders.xlsx'},pdf:false,onError:error=>console.error(error)});\n// Khi không cần:\ndetach();¦Grid phải có custom toolbar API, các thao tác cần permission backend như mọi export.
 `);
 add('attachGridReports.opts',`excel¦false để không gắn nút Excel, hoặc ExcelOptions + scope.¦{}¦excel:{scope:'page',fileName:'orders.xlsx'}
@@ -94,6 +95,7 @@ pdf¦false để không gắn nút PDF, hoặc PdfOptions + scope.¦{}¦pdf:fals
 onError¦Callback nhận lỗi export.¦¦onError:error=>console.error(error)`);
 function nestedExample(scope,fragment,name){
  const pdf=scope.startsWith('PdfOptions'),fn=pdf?'createPdf':'createExcel';
+ if(scope==='PdfOptions'&&name==='groupedHeaders')return "const bytes=await createPdf({rows:orders,columns:['id',{title:'Khách hàng',columns:['customer','city']}],groupedHeaders:true,orientation:'landscape'});";
  if(scope==='ExcelOptions'&&name==='groupedHeaders')return "const bytes=await createExcel({rows:orders,columns:['id',{title:'Khách hàng',columns:['customer','city']}],groupedHeaders:true});";
  if(scope==='ReportColumn'&&name==='headerPath')return `const bytes=await createExcel({rows:orders,columns:[{field:'customer',${fragment}}],groupedHeaders:true});`;
  if(scope==='ReportHeaderBand')return `const band={${name==='id'?"title:'Khách hàng'":"id:'customer'"},${fragment}};`;
@@ -122,7 +124,7 @@ export function reportsComponent(reportDeclaration,edition){
    }
   }
  }
- const summary={ReportHeaderBand:'ID ổn định và tiêu đề nhóm dùng trong merged XLSX.',ReportColumnGroup:'Nhóm ReportColumn lồng nhau; XLSX groupedHeaders là opt-in, PDF phẳng.',ReportExportPayload:'Snapshot rows/columns/options có thể chỉnh trước khi xuất.',ReportScope:'page cho trang/window hiện tại; all chỉ local.',ReportColumn:'Cấu hình cột xuất độc lập với template DOM.',CommonReportOptions:'Các chọn lựa được Excel/PDF kế thừa.',ExcelOptions:'Option XLSX (kế thừa CommonReportOptions).',PdfOptions:'Option PDF (kế thừa CommonReportOptions).',DataReport:'Mảng rows và columns truyền cho create/save helpers.',ExportGrid:'Hợp đồng Grid bridge để module báo cáo gọi getExportData và toolbar.'};
+ const summary={ReportHeaderBand:'ID ổn định và tiêu đề nhóm dùng trong XLSX/PDF bands.',ReportColumnGroup:'Nhóm ReportColumn lồng nhau; XLSX/PDF groupedHeaders là opt-in, PDF nhóm chỉ fit-page.',ReportExportPayload:'Snapshot rows/columns/options có thể chỉnh trước khi xuất.',ReportScope:'page cho trang/window hiện tại; all chỉ local.',ReportColumn:'Cấu hình cột xuất độc lập với template DOM.',CommonReportOptions:'Các chọn lựa được Excel/PDF kế thừa.',ExcelOptions:'Option XLSX (kế thừa CommonReportOptions).',PdfOptions:'Option PDF (kế thừa CommonReportOptions).',DataReport:'Mảng rows và columns truyền cho create/save helpers.',ExportGrid:'Hợp đồng Grid bridge để module báo cáo gọi getExportData và toolbar.'};
  for(const name of Object.keys(summary)){
   const decl=declarations.get(name);if(!decl)throw Error('Reports declaration missing '+name);
   c.members.push({key:name,name,title:name,source:name,category:'types',url:`${edition.edition}/reports/types/${name}.html`,signature:decl.signature,description:summary[name],status:'Native '+edition.version+' · Reports opt-in',component:c.id,componentName:c.name});

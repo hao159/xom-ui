@@ -93,6 +93,37 @@ await exportGridExcel(grid, {
 - The existing event receives detached flat leaves including their paths;
   column removal/reordering/override changes the real worksheet geometry.
   `preventDefault()` suppresses download. No change to typed values, formula
-  escaping, scope, selection, or prohibition on full remote exports. CSV and
-  PDF remain flat. This is not a proprietary Workbook object.
+  escaping, scope, selection, or prohibition on full remote exports. CSV remains flat, and PDF remains flat by default. This is not a proprietary Workbook object.
 - Demo: `/demo/column-bands.html` → Xuất Excel nhóm.
+
+## Grouped PDF headers (Alpha.66)
+
+```ts
+await exportGridPdf(grid, {
+  groupedHeaders:true, orientation:'landscape',
+  scope:'page', fileName:'orders.pdf'
+});
+// Or createPdf/savePdf with nested ReportColumnGroup / explicit headerPath.
+```
+
+- `PdfOptions.groupedHeaders` defaults to false. When at least one group
+  exists, true produces real PDF table column spans by contiguous group ID
+  and a complete leaf row, including after an export event changes order
+  or drops leaves. The same nested groups and path validation apply as XLSX.
+- Grouped bands must fit a single printable width. Widths are fit using the
+  same leaf sizing constraints as flat fit-page mode, down to 28 pt per leaf
+  where necessary, while long labels wrap. If the table cannot fit at that
+  minimum, or header height leaves insufficient space for a data line, export
+  rejects with a clear error. Choose a larger/landscape paper, shorter titles,
+  or fewer columns.
+- Horizontal grouping across separate page sections is not implemented.
+  With actual group bands, `horizontalPageBreak:true` explicitly rejects;
+  omit the option or set it false for grouped PDF. Ordinary flat PDF retains
+  its existing horizontal pagination and repeated identifier options.
+  Vertical pagination and `repeatHeaders` remain available.
+- Verified by parsing the actual generated PDF text positions and page
+  dimensions (Poppler): band/leaf geometry, vertical repetition, every data
+  value once, flat default, no out-of-page text, and invalid group rejection.
+  Actual Chromium downloads and event/veto/selection/100k remote page tests
+  preserve the existing scoped export contract. Not a Kendo Drawing Group.
+- Demo: `/demo/column-bands.html` → Xuất PDF nhóm.

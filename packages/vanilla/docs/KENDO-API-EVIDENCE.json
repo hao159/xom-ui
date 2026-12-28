@@ -826,6 +826,20 @@
       "test": "actual browser grouped export follows visible order and export event override, preserves selected/remote scope and veto",
       "assertion": "Real downloaded Excel ZIP merges adjacent ordered visible band leaves; callback removes a leaf, selection is scoped, 100k remote page exports ten records and rejects all.",
       "limits": "Optional native report module, not full Kendo Workbook or arbitrary workbook customization."
+    },
+    "grid.configuration.pdf": {
+      "status": "partial",
+      "file": "tests/grouped-pdf.test.mjs",
+      "test": "grouped PDF fits leaf widths, writes genuine nested colSpan bands and repeats exact headers vertically",
+      "assertion": "Poppler parses real generated PDF layout, group/leaf positions, repeated bands, exact records, no out-of-page text; invalid horizontal grouping and oversize reject.",
+      "limits": "Optional native report module with fit-page grouped bands, no horizontal group-section splitting or Kendo Drawing Group."
+    },
+    "grid.methods.saveAsPDF": {
+      "status": "partial",
+      "file": "tests/grouped-pdf.test.mjs",
+      "test": "actual Chromium grouped PDF download follows final leaf event order, selection, remote scope and veto",
+      "assertion": "Actual downloaded PDF follows visible order and callback removal; veto prevents download; selection scoped; 100k remote page yields ten records without fetch-all.",
+      "limits": "Optional native report module, not Kendo Workbook/Drawing Group or all remote."
     }
   }
 }

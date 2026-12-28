@@ -202,3 +202,6 @@ if(groupState){const achieved:number=typedGroups.resizeColumnGroup(groupState.id
 const groupedExcelOptions:import('../dist/reports.js').ExcelOptions={groupedHeaders:true,freezeHeader:true,filterable:true};
 const reportGroup:import('../dist/reports.js').ReportColumnGroup<Order>={title:'Khách',columns:['name',{title:'Thời gian',columns:['created']}]};
 void groupedExcelOptions;void reportGroup;
+
+const groupedPdfOptions:import('../dist/reports.js').PdfOptions={groupedHeaders:true,horizontalPageBreak:false,orientation:'landscape'};
+void groupedPdfOptions;

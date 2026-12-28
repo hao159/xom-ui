@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.65",
+  "version": "0.3.0-alpha.66",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 118,
-    "componentSuiteOnly": 475
+    "namedTest": 120,
+    "componentSuiteOnly": 473
   },
   "rows": [
     {
@@ -234,7 +234,7 @@
       "component": "grid",
       "status": "partial",
       "native": "columns",
-      "why": "Flat and nested title/columns header groups, rowspan/colspan, split bands by leaf order/pin; actual leaf resize/filter/sort/group, stacked breadcrumbs. Group resize/hide and detached group state; native merged XLSX bands opt-in. Group templates and PDF grouped layouts remain partial.",
+      "why": "Flat and nested title/columns header groups, rowspan/colspan, split bands by leaf order/pin; actual leaf resize/filter/sort/group, stacked breadcrumbs. Group resize/hide and detached group state; native merged XLSX and fit-page PDF bands opt-in. Group templates and horizontally paginated PDF bands remain partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/column-bands.test.mjs :: nested header rows and real leaf alignment, grouping/filter/sort, resize, hide, reorder and pin",
       "assertion": "Three header levels align with actual body leaf geometry; group spans follow hide/reorder/pin, resize and group actions, mobile stacked paths.",
@@ -451,10 +451,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pdf",
       "component": "grid",
       "status": "partial",
-      "native": "reports.exportGridPdf",
-      "why": "Reports tải riêng; chưa mọi tùy chọn PDF.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "native": "reports.exportGridPdf / groupedHeaders",
+      "why": "Optional real PDF, fit-page grouped bands and vertical header repetition; explicit horizontal grouping unsupported, not all Kendo PDF options.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grouped-pdf.test.mjs :: grouped PDF fits leaf widths, writes genuine nested colSpan bands and repeats exact headers vertically",
+      "assertion": "Poppler parses real generated PDF layout, group/leaf positions, repeated bands, exact records, no out-of-page text; invalid horizontal grouping and oversize reject.",
+      "limits": "Optional native report module with fit-page grouped bands, no horizontal group-section splitting or Kendo Drawing Group."
     },
     {
       "name": "pinnable",
@@ -1070,9 +1072,11 @@
       "component": "grid",
       "status": "partial",
       "native": "reports.exportGridPdf",
-      "why": "Module riêng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Optional real PDF with groupedHeaders opt-in, actual download and lifecycle event; all remote prohibited, grouped fit-page only.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grouped-pdf.test.mjs :: actual Chromium grouped PDF download follows final leaf event order, selection, remote scope and veto",
+      "assertion": "Actual downloaded PDF follows visible order and callback removal; veto prevents download; selection scoped; 100k remote page yields ten records without fetch-all.",
+      "limits": "Optional native report module, not Kendo Workbook/Drawing Group or all remote."
     },
     {
       "name": "saveChanges",

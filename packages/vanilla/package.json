@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.65",
+  "version": "0.3.0-alpha.66",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -42,6 +42,7 @@
     "demo": "node demo/server.mjs",
     "prepack": "npm run build",
     "test:package": "node scripts/test-package.mjs",
+    "test:grouped-pdf": "node --test --test-concurrency=1 tests/grouped-pdf.test.mjs",
     "test:grouped-reports": "node --test --test-concurrency=1 tests/grouped-reports.test.mjs",
     "test:reports": "node --test tests/reports.test.mjs",
     "test:widgets": "node --test tests/widgets3.test.mjs",

@@ -9,7 +9,7 @@ import type {GridColumn,GridColumnGroupState} from './grid.js';
 export type ReportScope = 'page'|'all'|'selection';
 export interface ReportHeaderBand {id:string;title:string}
 export interface ReportColumn<T extends object> {
-  /** Optional explicit path for grouped Excel headers. */
+  /** Optional explicit path for grouped Excel/PDF headers. */
   headerPath?:readonly ReportHeaderBand[];
   field:string; title?:string; hidden?:boolean; width?:number|string;
   exportable?:boolean|{excel?:boolean;pdf?:boolean};
@@ -27,6 +27,8 @@ export interface ExcelOptions extends CommonReportOptions {
   rowHeight?:number; dateMode?:'local'|'utc';
 }
 export interface PdfOptions extends CommonReportOptions {
+  /** Opt-in group header rows; fit-page mode only (vertical pagination). */
+  groupedHeaders?:boolean;
   paperSize?:string; orientation?:'portrait'|'landscape'; landscape?:boolean;
   margin?:string|number|{top?:string|number;right?:string|number;bottom?:string|number;left?:string|number};
   fontSize?:number; scale?:number; repeatHeaders?:boolean;pageNumbers?:boolean;
@@ -73,9 +75,11 @@ export async function exportGridExcel<T extends object>(grid:ExportGrid<T>, opti
 }
 export async function exportGridPdf<T extends object>(grid:ExportGrid<T>, options:PdfOptions&{scope?:ReportScope;columns?:ReportColumn<T>[]}={}):Promise<Uint8Array>{
   const {scope='page',columns:override,...rest}=options;
+  const groups=rest.groupedHeaders===true?grid.getColumnGroups?.()??[]:[];
   const data=await grid.getExportData({scope});
+  const paths=columnGroupPaths(groups,data.columns);
   if(scope==='selection'&&override?.some(c=>!data.columns.some(s=>s.field===c.field)))throw Error('Selected report columns must be selected');
-  const payload:ReportExportPayload<T,PdfOptions>={scope,rows:structuredClone(data.rows),columns:(override??reportColumns(data.columns)).map(c=>({...c,exportable:typeof c.exportable==='object'?{...c.exportable}:c.exportable})),options:structuredClone(rest)};
+  const payload:ReportExportPayload<T,PdfOptions>={scope,rows:structuredClone(data.rows),columns:(override??reportColumns(data.columns)).map(c=>({...c,exportable:typeof c.exportable==='object'?{...c.exportable}:c.exportable,...(c.headerPath||paths.has(c.field)?{headerPath:(c.headerPath??paths.get(c.field)!).map(b=>({...b}))}:{})})),options:structuredClone(rest)};
   const allowed=grid.prepareReportExport?.('pdf',payload)!==false;
   return savePdf({...payload.options,rows:payload.rows,columns:payload.columns,download:allowed&&rest.download!==false&&payload.options.download!==false});
 }

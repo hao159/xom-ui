@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.65
+# Feature matrix — 0.3.0-alpha.66
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -155,4 +155,6 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 
 - Alpha.64 native header group edge drag/touch/keyboard resize with per-leaf bounds and fixed leaves; stable detached group metadata and atomic show/hide. Group-level templates and multi-row report exports remain partial.
 
-- Alpha.65 optional real XLSX grouped header bands, adjacent merges, final leaf AutoFilter and freeze; actual browser downloads, typed row/selection/remote page. Flat default, PDF/CSV remain flat and Kendo Workbook partial.
+- Alpha.65 optional real XLSX grouped header bands, adjacent merges, final leaf AutoFilter and freeze; actual browser downloads, typed row/selection/remote page. Flat default and Kendo Workbook partial.
+
+- Alpha.66 optional grouped PDF colSpan bands, fit-page width with vertical repeat headers, validation for oversize/incompatible horizontal paging, parsed PDF geometry and browser download/event/selection/remote page. Flat PDF still supports horizontal pagination; CSV remains flat. No Drawing Group parity.

@@ -125,8 +125,8 @@ function prepare(options, format) {
   if (!options || typeof options !== 'object') throw new TypeError('Export options are required.');
   const opts = { ...options, ...(options[format] && typeof options[format] === 'object' ? options[format] : {}) };
   const rows = flattenRows(options.rows, options.grouped);
-  if(format==='excel'&&opts.groupedHeaders!==undefined&&typeof opts.groupedHeaders!=='boolean')throw new TypeError('Invalid groupedHeaders option.');
-  const columns = getExportColumns(options.columns ?? inferredColumns(rows), format,format==='excel'&&opts.groupedHeaders===true);
+  if((format==='excel'||format==='pdf')&&opts.groupedHeaders!==undefined&&typeof opts.groupedHeaders!=='boolean')throw new TypeError('Invalid groupedHeaders option.');
+  const columns = getExportColumns(options.columns ?? inferredColumns(rows), format,(format==='excel'||format==='pdf')&&opts.groupedHeaders===true);
   if (!columns.length) throw new Error('No exportable columns. Include one data column or an exportValue callback.');
   return { rows, columns, opts };
 }
@@ -397,7 +397,7 @@ function workbookParts({sheetName:sheet,worksheet,styles,creator}) {
     'docProps/core.xml':core,'docProps/app.xml':app};
 }
 
-function excelHeaderBands(columns,enabled){
+function reportHeaderBands(columns,enabled){
  if(!enabled)return {depth:0,paths:[]};
  const known=new Map(),paths=columns.map(c=>{
   const path=c.headerPath??[];if(!Array.isArray(path)||path.length>5)throw new TypeError('Invalid report header path.');
@@ -415,7 +415,7 @@ function excelHeaderBands(columns,enabled){
  */
 export async function createExcel(options) {
   const { rows, columns, opts } = prepare(options, 'excel');
-  const bands=excelHeaderBands(columns,opts.groupedHeaders===true);
+  const bands=reportHeaderBands(columns,opts.groupedHeaders===true);
   const titleRows=opts.title?1:0,topRows=titleRows+bands.depth+1;
   const merges=[];
   if (columns.length > XLSX_MAX_COLS || rows.length + topRows > XLSX_MAX_ROWS) {
@@ -589,6 +589,10 @@ function covered(ranges, cp) {
  */
 export async function createPdf(options) {
   const { rows, columns, opts } = prepare(options, 'pdf');
+  const bands=reportHeaderBands(columns,opts.groupedHeaders===true);
+  // AutoTable horizontal page sections do not preserve colSpan boundaries.
+  // Fail explicitly rather than showing a misleading group on later pages.
+  if(bands.depth&&opts.horizontalPageBreak===true)throw new Error('Grouped PDF headers require fit-page mode (horizontalPageBreak:false).');
   const [{jsPDF,default:defaultPdf}, autotable] = await Promise.all([
     import('jspdf'),import('jspdf-autotable')
   ]);
@@ -633,7 +637,18 @@ export async function createPdf(options) {
     }
     return clean;
   };
-  const head=[columns.map(column=>cleanText(column.title))];
+  const leafHead=columns.map(column=>cleanText(column.title));
+  const bandHead=[];
+  for(let d=0;d<bands.depth;d++){
+    const row=[];
+    for(let i=0;i<columns.length;){
+      const band=bands.paths[i][d];let end=i;
+      if(band)while(end+1<columns.length&&bands.paths[end+1][d]?.id===band.id)end++;
+      row.push({content:cleanText(band?.title??''),colSpan:end-i+1,styles:{halign:'center'}});
+      i=end+1;
+    }
+    bandHead.push(row);
+  }
   const rawRows=rows.map(row=>columns.map(column=>readExportValue(row,column)));
   const body=rawRows.map((values,r)=>values.map((value,i)=>
     cleanText(displayValue(value,columns[i],opts,locale,rows[r]))));
@@ -669,7 +684,7 @@ export async function createPdf(options) {
   const fontSize=clamp((Number(opts.fontSize)||9)*scale,6,18);
   const columnStyles={};
   const availableWidth=pageWidth-margin.left-margin.right;
-  const horizontalBreak=opts.horizontalPageBreak!==false;
+  const horizontalBreak=bands.depth===0&&opts.horizontalPageBreak!==false;
   const widths=columns.map((column,i)=>{
     const n=widthPx(column.width),pt=Number(column.pdfWidth);
     if(Number.isFinite(pt)&&pt>0 || n) return clamp(
@@ -678,7 +693,7 @@ export async function createPdf(options) {
     // when a long field or repeated identifier would otherwise overshoot.
     const longest=body.reduce((max,row)=>Math.max(max,
       ...row[i].split('\n').slice(0,32).map(line=>Math.min(80,line.slice(0,160).length))),
-      head[0][i].length);
+      leafHead[i].length);
     return clamp(longest*fontSize*.57+18,70,240);
   });
   let repeat=[];
@@ -717,6 +732,26 @@ export async function createPdf(options) {
       if(!repeat.includes(i)) widths[i]=Math.min(widths[i],availableWidth-repeatedWidth-.1);
     }
   }
+  // Explicit leaf header widths also cover an empty body: group labels must
+  // not influence the table's leaf widths. Check repeated header height
+  // conservatively before drawing; unbounded label wrapping must not clip
+  // the page or leave no room for a data line.
+  const head=bands.depth?[...bandHead,leafHead.map((content,i)=>({content,styles:{cellWidth:widths[i]}}))]:[leafHead];
+  if(bands.depth){
+    doc.setFont(fontName,'bold');doc.setFontSize(fontSize);
+    const line=fontSize*doc.getLineHeightFactor(),rowLimit=pageHeight-tableMargin.top-tableMargin.bottom;
+    let height=0;
+    for(const row of head){
+      let index=0,maxLines=1;
+      for(const cell of row){
+        const span=cell.colSpan??1,w=widths.slice(index,index+span).reduce((a,b)=>a+b,0);
+        const lines=doc.splitTextToSize(cell.content.split('\n'),w-10,{fontSize});
+        maxLines=Math.max(maxLines,lines.length);index+=span;
+      }
+      height+=maxLines*line+10;
+    }
+    if(height+line+12>rowLimit)throw new RangeError('Grouped PDF headers are too tall for one page. Use shorter titles or a larger paper size.');
+  }
   columns.forEach((column,i)=>{
     const alignment=column.pdfAlign ||
       (rawRows.some(row=>typeof row[i]==='number')?'right':'left');
@@ -724,8 +759,8 @@ export async function createPdf(options) {
       cellWidth:widths[i]};
   });
   // AutoTable handles vertical page fragmentation and wraps long cell text.
-  // Horizontal page breaking is enabled for wide grids, with the first field
-  // repeated as an identifier unless the caller disables it.
+  // Flat wide grids retain horizontal pagination. Multi-band tables use
+  // fixed fit-page leaf widths and only vertical pagination.
   autoTable(doc,{
     head,body,theme:'striped',margin:tableMargin,showHead:opts.repeatHeaders===false?'firstPage':'everyPage',
     styles:{font:fontName,fontStyle:'normal',fontSize,cellPadding:5,overflow:'linebreak',

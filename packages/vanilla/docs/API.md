@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.65
+# Xóm UI Vanilla · API 0.3.0-alpha.66
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -430,7 +430,7 @@ segments stay sticky; an effective pin suspended on narrow screens does
 not cause the spanning group label to cover unpinned columns. Leaf resize,
 sort, filter, group, editing and layout state remain leaf-based, with
 explicit headers links for data cells. The stacked layout shows the group
-breadcrumb on each leaf header. XLSX can opt into merged group headers; CSV/PDF remain flat (see Reports). Group-level templates, arbitrary custom group header commands and runtime
+breadcrumb on each leaf header. XLSX and PDF can opt into group headers (PDF fits one printable width); CSV stays flat (see Reports). Group-level templates, arbitrary custom group header commands and runtime
 group-structure mutation are not implemented. See the group operations below.
 
 ### Group resize and visibility (Alpha.64)
@@ -461,6 +461,6 @@ grid.showColumnGroup(customer.id, true);
   events. Refuses to hide the last visible column or change a blocked draft;
   returns false. Works in stacked mode. No new server read.
 
-### Grouped report export (Alpha.65)
+### Grouped report export (Alpha.66)
 
-Use the optional Reports module with `exportGridExcel(grid,{groupedHeaders:true})`. See [Reports XLSX/PDF](REPORTS.md) for worksheets, merged bands, scopes and callback behavior.
+Use the optional Reports module with `exportGridExcel(grid,{groupedHeaders:true})` or `exportGridPdf(grid,{groupedHeaders:true,orientation:"landscape"})`. Both are opt-in; grouped PDF uses one printable width and vertical pagination only. See [Reports XLSX/PDF](REPORTS.md) for worksheets, merged bands, scopes and callback behavior.
