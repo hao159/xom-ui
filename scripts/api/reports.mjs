@@ -9,6 +9,7 @@ function add(scope,lines){
  }
 }
 add('ReportColumn',`
+headerPath¦Đường dẫn nhóm cột dùng khi groupedHeaders bật; tối đa năm tầng, ID và tiêu đề phải nhất quán.¦Không có¦headerPath:[{id:'customer',title:'Khách hàng'}]
 field¦Đường dẫn dữ liệu cần xuất; không dùng render DOM của Grid.¦Bắt buộc¦field:'amount'
 title¦Tiêu đề cột trong báo cáo.¦field¦title:'Số tiền'
 hidden¦Cột ẩn không xuất theo mặc định.¦false¦hidden:false
@@ -36,6 +37,7 @@ download¦false trả bytes thay vì mở tải file khi dùng save/exportGrid.�
 `);
 add('ExcelOptions',`
 sheetName¦Tên worksheet.¦Data¦sheetName:'Đơn hàng'
+groupedHeaders¦Xuất Excel với các hàng nhóm cột mergeCells thực; filter/freeze dùng hàng tên cột cuối.¦false¦groupedHeaders:true
 filterable¦Bật worksheet autofilter.¦true¦filterable:true
 freezeHeader¦Cố định hàng tiêu đề.¦true¦freezeHeader:true
 alternatingRows¦Màu hàng xen kẽ.¦true¦alternatingRows:true
@@ -71,9 +73,10 @@ add('ReportColumn.exportable',`excel¦Có xuất cột trong XLSX hay không.¦T
 pdf¦Có xuất cột trong PDF hay không.¦Theo cột¦pdf:false`);
 add('DataReport',`
 rows¦Mảng dữ liệu nguồn; không tự tải qua network.¦Bắt buộc¦rows:orders
-columns¦Danh sách tên field hoặc ReportColumn.¦Bắt buộc¦columns:[{field:'id',title:'Mã'},{field:'amount',excelFormat:'#,##0'}]
+columns¦Tên field, ReportColumn hoặc nhóm ReportColumnGroup lồng nhau.¦Bắt buộc¦columns:[{field:'id',title:'Mã'},{field:'amount',excelFormat:'#,##0'}]
 `);
 add('ExportGrid',`
+getColumnGroups¦Metadata nhóm cột tùy chọn phục vụ groupedHeaders; không tự tải dữ liệu.
 getExportData¦Grid bridge trả rows/columns của scope page hoặc all (all chỉ local). Promise.¦scope:page¦const data=await grid.getExportData({scope:'page'});¦Remote toàn bộ DB không được tự tải.
 addToolbarAction¦Tùy chọn đăng ký nút toolbar trả function tháo nút; bắt buộc để attachGridReports.¦¦const detach=grid.addToolbarAction('Xuất',()=>exportGridExcel(grid));\ndetach();
 `);
@@ -82,7 +85,7 @@ createExcel¦Tạo bytes XLSX thật từ DataReport và ExcelOptions, không m�
 createPdf¦Tạo bytes PDF thật có text từ DataReport/PdfOptions, không mở download.¦¦const bytes=await createPdf({rows:orders,columns:['id','name','amount'],paperSize:'A4',title:'Báo cáo'});¦Font mặc định có tiếng Việt, lỗi glyph báo rõ nếu không replace.
 saveExcel¦Tạo XLSX và download trong browser; download:false nhận bytes.¦¦await saveExcel({rows:orders,columns:['id','amount'],fileName:'orders.xlsx'});
 savePdf¦Tạo PDF và download trong browser; download:false nhận bytes.¦¦await savePdf({rows:orders,columns:['id','amount'],fileName:'orders.pdf'});
-exportGridExcel¦Xuất dữ liệu Grid qua getExportData; dùng field/title/width/hidden, không gọi DOM render.¦scope:page¦await exportGridExcel(grid,{scope:'page',fileName:'orders.xlsx'});¦scope:'all' chỉ local, remote cần server export riêng.
+exportGridExcel¦Hỗ trợ groupedHeaders:true cho header nhóm nhiều tầng. Xuất dữ liệu Grid qua getExportData; dùng field/title/width/hidden, không gọi DOM render.¦scope:page¦await exportGridExcel(grid,{scope:'page',groupedHeaders:true,fileName:'orders.xlsx'});¦scope:'all' chỉ local, remote cần server export riêng.
 exportGridPdf¦Xuất PDF của Grid; có thể truyền ReportColumn override.¦scope:page¦await exportGridPdf(grid,{scope:'page',fileName:'orders.pdf',landscape:true});¦scope:'all' chỉ local.
 attachGridReports¦Đăng ký nút Excel/PDF qua grid.addToolbarAction; trả detach function, khóa chạy đồng thời một lần.¦Excel và PDF bật mặc định¦const detach=attachGridReports(grid,{excel:{scope:'page',fileName:'orders.xlsx'},pdf:false,onError:error=>console.error(error)});\n// Khi không cần:\ndetach();¦Grid phải có custom toolbar API, các thao tác cần permission backend như mọi export.
 `);
@@ -91,6 +94,10 @@ pdf¦false để không gắn nút PDF, hoặc PdfOptions + scope.¦{}¦pdf:fals
 onError¦Callback nhận lỗi export.¦¦onError:error=>console.error(error)`);
 function nestedExample(scope,fragment,name){
  const pdf=scope.startsWith('PdfOptions'),fn=pdf?'createPdf':'createExcel';
+ if(scope==='ExcelOptions'&&name==='groupedHeaders')return "const bytes=await createExcel({rows:orders,columns:['id',{title:'Khách hàng',columns:['customer','city']}],groupedHeaders:true});";
+ if(scope==='ReportColumn'&&name==='headerPath')return `const bytes=await createExcel({rows:orders,columns:[{field:'customer',${fragment}}],groupedHeaders:true});`;
+ if(scope==='ReportHeaderBand')return `const band={${name==='id'?"title:'Khách hàng'":"id:'customer'"},${fragment}};`;
+ if(scope==='ReportColumnGroup')return `const columnGroup={${name==='title'?"columns:['customer','city']":name==='columns'?"title:'Khách hàng'":"title:'Khách hàng',columns:['customer','city']"},${fragment}};`;
  if(scope==='ReportColumn')return `const bytes=await createExcel({rows:orders,columns:[{${name==='field'?'':"field:'amount',"}${fragment}}]});`;
  if(scope==='ReportColumn.exportable')return `const bytes=await createExcel({rows:orders,columns:[{field:'amount',exportable:{${fragment}}}]});`;
  if(scope==='DataReport')return `// Một phần DataReport\nconst data={${fragment}};`;
@@ -115,7 +122,7 @@ export function reportsComponent(reportDeclaration,edition){
    }
   }
  }
- const summary={ReportScope:'page cho trang/window hiện tại; all chỉ local.',ReportColumn:'Cấu hình cột xuất độc lập với template DOM.',CommonReportOptions:'Các chọn lựa được Excel/PDF kế thừa.',ExcelOptions:'Option XLSX (kế thừa CommonReportOptions).',PdfOptions:'Option PDF (kế thừa CommonReportOptions).',DataReport:'Mảng rows và columns truyền cho create/save helpers.',ExportGrid:'Hợp đồng Grid bridge để module báo cáo gọi getExportData và toolbar.'};
+ const summary={ReportHeaderBand:'ID ổn định và tiêu đề nhóm dùng trong merged XLSX.',ReportColumnGroup:'Nhóm ReportColumn lồng nhau; XLSX groupedHeaders là opt-in, PDF phẳng.',ReportExportPayload:'Snapshot rows/columns/options có thể chỉnh trước khi xuất.',ReportScope:'page cho trang/window hiện tại; all chỉ local.',ReportColumn:'Cấu hình cột xuất độc lập với template DOM.',CommonReportOptions:'Các chọn lựa được Excel/PDF kế thừa.',ExcelOptions:'Option XLSX (kế thừa CommonReportOptions).',PdfOptions:'Option PDF (kế thừa CommonReportOptions).',DataReport:'Mảng rows và columns truyền cho create/save helpers.',ExportGrid:'Hợp đồng Grid bridge để module báo cáo gọi getExportData và toolbar.'};
  for(const name of Object.keys(summary)){
   const decl=declarations.get(name);if(!decl)throw Error('Reports declaration missing '+name);
   c.members.push({key:name,name,title:name,source:name,category:'types',url:`${edition.edition}/reports/types/${name}.html`,signature:decl.signature,description:summary[name],status:'Native '+edition.version+' · Reports opt-in',component:c.id,componentName:c.name});
@@ -127,3 +134,14 @@ export function reportsComponent(reportDeclaration,edition){
  for(const m of c.members)if(m.category==='types')m.related=c.members.filter(n=>n!==m&&n.source===m.name).map(n=>n.url);
  return c;
 }
+
+add('ReportHeaderBand',`id¦ID nhóm khác nhau; tiền tố xom-direct: dành cho nhóm tự sinh.¦¦id:'customer'
+title¦Tiêu đề nhóm literal.¦¦title:'Khách hàng'`);
+add('ReportColumnGroup',`title¦Tiêu đề nhóm.¦¦title:'Khách hàng'
+columns¦Các cột con/nested group.¦¦columns:['customer','city']
+hidden¦Ẩn nhóm trừ khi cột con explicit exportable.¦false¦hidden:false
+exportable¦Bật hoặc tắt theo format.¦¦exportable:{excel:true,pdf:false}`);
+add('ReportExportPayload',`scope¦Scope đã kiểm tra: page, all local hoặc selection.
+rows¦Rows tách khỏi dữ liệu Grid thật.
+columns¦Cột lá tách biệt với headerPath tùy chọn.
+options¦Options báo cáo tách biệt.`);

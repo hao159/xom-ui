@@ -300,9 +300,6 @@ function normalize(text){
 function optionEx(c,scope,fragment,name){
  if(!fragment)return undefined;
  if(c.id==='grid'){
-  if(scope==='ExcelOptions')return "import('@hao159/xom-ui-vanilla/reports').then(r=>r.exportGridExcel(grid,{"+fragment+"}));";
-  if(scope==='PdfOptions')return "import('@hao159/xom-ui-vanilla/reports').then(r=>r.exportGridPdf(grid,{"+fragment+"}));";
-  if(scope==='CommonReportOptions')return "const reportOptions={"+fragment+"};";
   if(scope==='GridOptions')return `createGrid('#orders',{\n  ${name==='dataSource'?'':'dataSource:orders,\\n  '}${name==='columns'?'':"columns:['id','name','amount'],\\n  "}${fragment}\n});`;
   if(scope==='GridVirtualOptions'&&name==='groupedRead')return `// Một phần cấu hình Grid remote; ds là DataSource có group descriptors.\ncreateGrid('#orders',{dataSource:ds,columns:['id','name','amount'],virtual:{${fragment}}});`;
   if(scope==='GridOptions.virtual'||scope==='GridVirtualOptions')return `createGrid('#orders',{dataSource:orders,columns:['id','name'],virtual:{${fragment}}});`;
@@ -1631,88 +1628,11 @@ visibleFields¦Visible leaf fields in actual display order.
 width¦Nominal sum of visible leaf widths.
 segments¦Contiguous visible pin/order segments.`);
 
-// Alpha.65: optional Reports receives its own typed API pages under Grid.
-// Examples always import the separate reports entrypoint, never the core.
-const reportGridSpec=specs.find(c=>c.id==='grid');
-reportGridSpec.types.push('GridColumnGroup','GridColumnGroupState','ReportScope','ReportHeaderBand','ReportColumn','ReportColumnGroup','CommonReportOptions','ExcelOptions','PdfOptions','DataReport','ReportExportPayload','ExportGrid');
-reportGridSpec.funcs.push('createExcel','createPdf','saveExcel','savePdf','exportGridExcel','exportGridPdf','attachGridReports');
+// Declared column groups and detached state belong to the core Grid catalogue.
+specs.find(c=>c.id==='grid').types.push('GridColumnGroup','GridColumnGroupState');
 Object.assign(typeDesc,{
- GridColumnGroup:'Recursive native visual column band; only title and columns, leaf operations remain individually scoped.',
- GridColumnGroupState:'Detached group hierarchy and visible segments, instance-local IDs.',
- ReportScope:'Optional Reports scope: verified page/window, local all or selected records. No remote fetch-all.',
- ReportHeaderBand:'Stable explicit report group identity and label; adjacent leaves sharing a group merge only in grouped XLSX.',
- ReportColumn:'Data-only leaf descriptor for optional Reports. Grouped Excel paths are opt-in; callbacks are caller-owned.',
- ReportColumnGroup:'Recursive optional Reports column group. Grouped Excel merges adjacent group bands; PDF remains flat.',
- CommonReportOptions:'Optional Reports file metadata and download settings.',
- ExcelOptions:'Optional Excel report options, not a Kendo Workbook.',
- PdfOptions:'Optional PDF layout and text settings. No grouped header layout.',
- DataReport:'Detached rows and recursive report column definitions.',
- ReportExportPayload:'Detached mutable event payload before generating a report.',
- ExportGrid:'Native or compatible adapter contract. Explicitly scoped source and optional column group metadata.'
+ GridColumnGroup:'Recursive visual header band; title and columns; leaf operations remain individually scoped.',
+ GridColumnGroupState:'Detached group hierarchy and visible segments; instance-local IDs.'
 });
-add('ExcelOptions',`groupedHeaders¦Opt-in genuine merged XLSX header bands. Complete unmerged leaf row targets AutoFilter.¦false¦groupedHeaders:true
-sheetName¦Worksheet name.
-filterable¦Add AutoFilter on final leaf header row.¦true
-freezeHeader¦Freeze all title/group/leaf header rows.¦true
-alternatingRows¦Alternate data row background.¦true
-dateMode¦Date serial conversion mode.¦local
-rowHeight¦Data row height in points.`);
-add('ReportHeaderBand',`id¦Distinct stable group ID; xom-direct: reserved for nested direct definitions.
-title¦Literal worksheet band label.`);
-add('ReportColumn',`headerPath¦Optional ordered group identity/title path, up to five levels. Used only when groupedHeaders is true.
-field¦Source field name.
-title¦Literal leaf column title.
-exportable¦Per-format visibility override.
-excelFormat¦Excel numeric/date format string.`);
-add('Functions',`createExcel¦Generate real XLSX bytes from detached rows and column definitions, with optional groupedHeaders.¦¦import('@hao159/xom-ui-vanilla/reports').then(r=>r.createExcel({rows:[{id:1,amount:120}],columns:['id',{title:'Tiền',columns:['amount']}],groupedHeaders:true}))
-createPdf¦Generate PDF table bytes from detached rows and columns.¦¦import('@hao159/xom-ui-vanilla/reports').then(r=>r.createPdf({rows:[{name:'An'}],columns:['name']}))
-saveExcel¦Generate and download XLSX unless download:false.¦¦import('@hao159/xom-ui-vanilla/reports').then(r=>r.saveExcel({rows:[{id:1}],columns:['id'],fileName:'orders.xlsx'}))
-savePdf¦Generate and download PDF unless download:false.¦¦import('@hao159/xom-ui-vanilla/reports').then(r=>r.savePdf({rows:[{id:1}],columns:['id'],fileName:'orders.pdf'}))
-exportGridExcel¦Export verified Grid scope with optional true merged header bands and lifecycle event.¦¦import('@hao159/xom-ui-vanilla/reports').then(r=>r.exportGridExcel(grid,{scope:'page',groupedHeaders:true}))
-exportGridPdf¦Export verified Grid scope to PDF, flat headers.¦¦import('@hao159/xom-ui-vanilla/reports').then(r=>r.exportGridPdf(grid,{scope:'page'}))
-attachGridReports¦Attach optional Excel/PDF toolbar actions; returns detach function.¦¦import('@hao159/xom-ui-vanilla/reports').then(r=>r.attachGridReports(grid,{excel:{groupedHeaders:true}}))`);
-add('CommonReportOptions',`fileName¦Suggested output filename with format extension.
-title¦Optional report title before header rows.
-culture¦Locale for number/date formatting.
-currency¦Currency code used for currency formatting.
-author¦Optional document metadata.
-creator¦Optional document creator metadata.
-subject¦Optional document subject metadata.
-download¦Generate bytes without download when false.¦true`);
-add('ReportColumnGroup',`title¦Literal band title.
-columns¦Recursive child leaf/group definitions.
-hidden¦Hide entire group unless a child explicitly overrides.
-exportable¦Per-format inclusion override.`);
-add('ReportColumn',`hidden¦Exclude hidden leaf unless explicitly exportable.
-width¦Display width hint.
-format¦Display format for values.
-excelWidth¦Worksheet column width in character units.
-pdfWidth¦Column width for PDF.
-wrapText¦Wrap data cell text.
-excelAlign¦Excel cell text alignment.
-pdfAlign¦PDF cell text alignment.
-exportValue¦Explicit caller-owned value callback; DOM templates never run implicitly.
-pdfValue¦Explicit PDF display callback.`);
-add('PdfOptions',`paperSize¦PDF paper format.¦a4
-orientation¦Portrait or landscape orientation.¦portrait¦orientation:'landscape'
-landscape¦Convenience landscape flag.
-margin¦All sides or per-side units.
-fontSize¦PDF table font size.
-scale¦PDF table drawing scale.
-repeatHeaders¦Repeat leaf header on continuation pages.
-pageNumbers¦Include page numbers.
-horizontalPageBreak¦Allow horizontal page splitting.
-horizontalPageBreakRepeat¦Repeated leaf columns on horizontal pages.
-rowPageBreak¦Allow or avoid row splitting.
-missingGlyphPolicy¦Error or substitute missing default-font glyphs.
-font¦Optional caller-provided TTF font bytes.`);
-add('DataReport',`rows¦Detached data records.
-columns¦Leaf/group definitions, or field shorthand.`);
-add('ReportExportPayload',`scope¦Verified page, local all or selected scope.
-rows¦Detached editable export rows.
-columns¦Detached editable leaf columns including optional headerPath.
-options¦Detached report options.`);
-add('ExportGrid',`getExportData¦Retrieve authorized settled export snapshot.
-getColumnGroups¦Optional native group metadata for grouped Excel.
-prepareReportExport¦Optional synchronous lifecycle customization and veto.
-addToolbarAction¦Attach a toolbar action and return detach handler.`);
+add('GridColumnGroup',`title¦Literal group name.
+columns¦Recursive child bands and leaf definitions.`);
