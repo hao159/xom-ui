@@ -44,3 +44,12 @@ const typedHttp:HttpReadOptions<TypedInvoice>={url:'/orders',method:'GET',parame
 const typedDs=new DataSource<TypedInvoice>({schema:typedSchema,transport:{read:typedHttp}});
 const typedModelRecord:TypedInvoice=new RecordSchema<TypedInvoice>({model:typedModel}).create({id:1,amount:1,date:new Date()});
 const typedDate:Date|undefined=typedDs.get(1)?.date;void typedDate;void typedModelRecord;
+
+import {mapChoices,type ChoiceQuery,type ChoicePageOptions,type ChoicePageState} from '../dist/index.js';
+const choiceRows=mapChoices([{record:{id:1,label:'An'}}],'record.label','record.id');
+const choicePager:ChoicePageOptions={pageSize:20,read:async(q:ChoiceQuery,signal)=>{signal.throwIfAborted();return {items:[],total:0}},resolveValues:async(ids,signal)=>{signal.throwIfAborted();return ids.map(id=>({value:id,label:String(id)}))}};
+const pagedChoice=createDropDownList('#remote-choice',{paged:choicePager,filter:'startswith',ignoreCase:false,onFiltering:q=>q.term!=='x'});
+const state:ChoicePageState=pagedChoice.getPageState();void state;
+void pagedChoice.goToPage(2);void pagedChoice.refresh();void pagedChoice.resolveSelection();
+pagedChoice.setDataSource({dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'});
+pagedChoice.setDataSource(choiceRows);

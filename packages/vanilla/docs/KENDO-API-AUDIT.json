@@ -2,9 +2,9 @@
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 156,
-    "partial": 183,
-    "gap": 254,
+    "native": 175,
+    "partial": 172,
+    "gap": 246,
     "not-applicable": 23
   },
   "rows": [
@@ -3174,29 +3174,29 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/datasource",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "items / read",
-      "why": "Typed Choice[] hoặc callback, không dùng observable.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "items / dataSource / read / paged",
+      "why": "Native mapped records, lookup callback hoặc bounded page provider; chưa native DataSource instance/observable.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataTextField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/datatextfield",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "Choice.label",
-      "why": "Map dataset khi cung cấp items/read.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "dataTextField",
+      "why": "Own-property path cho native record source hoặc mapChoices().",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataValueField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/datavaluefield",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "Choice.value",
-      "why": "Map dataset khi cung cấp items/read.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "dataValueField",
+      "why": "Own-property path với stable typed IDs.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "delay",
@@ -3206,7 +3206,7 @@
       "status": "partial",
       "native": "debounceMs",
       "why": "Delay gõ text.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enable",
@@ -3216,7 +3216,7 @@
       "status": "partial",
       "native": "disabled / enable()",
       "why": "Native option tên khác.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enforceMinLength",
@@ -3244,9 +3244,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filter",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "search/lookup callback",
-      "why": "Local contains hoặc remote provider; chưa mọi operator.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "filter + ignoreCase",
+      "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "filterTitle",
@@ -3286,7 +3286,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "groupTemplate",
@@ -3306,17 +3306,17 @@
       "status": "partial",
       "native": "virtual.maxHeight",
       "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "ignoreCase",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/ignorecase",
       "component": "dropdownlist",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "ignoreCase",
+      "why": "Native local matching và explicit paged query flag.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "index",
@@ -3346,7 +3346,7 @@
       "status": "native",
       "native": "minLength",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "noDataTemplate",
@@ -3396,7 +3396,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "rounded",
@@ -3416,7 +3416,7 @@
       "status": "partial",
       "native": "setTheme density",
       "why": "Compact/normal.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "headerTemplate",
@@ -3466,7 +3466,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Kiểu khác tùy widget.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "valuePrimitive",
@@ -3484,9 +3484,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/virtual",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "virtual",
-      "why": "Windowing DOM trên list đã tải; chưa server virtualization/valueMapper.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "virtual / paged",
+      "why": "DOM windowing list đã tải hoặc page có verified total; off-page resolveValues; chưa logical server scroll.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "close",
@@ -3496,7 +3496,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataItem",
@@ -3506,7 +3506,7 @@
       "status": "partial",
       "native": "dataItem(index?)",
       "why": "Choice typed, loaded list.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "destroy",
@@ -3516,7 +3516,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "focus",
@@ -3526,7 +3526,7 @@
       "status": "native",
       "native": "focus",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "items",
@@ -3536,7 +3536,7 @@
       "status": "partial",
       "native": "getItems",
       "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enable",
@@ -3546,7 +3546,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "open",
@@ -3556,7 +3556,7 @@
       "status": "native",
       "native": "open",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "readonly",
@@ -3566,7 +3566,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "refresh",
@@ -3574,9 +3574,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/refresh",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "setItems / search",
-      "why": "Refresh nguồn/term, chưa Kendo semantics toàn bộ.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "refresh()",
+      "why": "Reload current accepted term/page then resolve missing selected labels.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "search",
@@ -3586,7 +3586,7 @@
       "status": "native",
       "native": "search",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "select",
@@ -3596,17 +3596,17 @@
       "status": "partial",
       "native": "select(index,emit)",
       "why": "Chỉ index loaded, setter không phát change mặc định.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "setDataSource",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/setdatasource",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "setItems",
-      "why": "Local array; chưa thay remote provider lúc chạy.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "setDataSource",
+      "why": "Atomic source switch local records/choices/lookup/paged, abort stale reads and selection resolves.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "text",
@@ -3616,7 +3616,7 @@
       "status": "partial",
       "native": "text()",
       "why": "Getter label, không setter.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "toggle",
@@ -3626,7 +3626,7 @@
       "status": "native",
       "native": "toggle",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "value",
@@ -3636,7 +3636,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "change",
@@ -3646,7 +3646,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native typed value.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "close",
@@ -3656,7 +3656,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataBound",
@@ -3665,18 +3665,18 @@
       "component": "dropdownlist",
       "status": "partial",
       "native": "onDataBound",
-      "why": "List hiện tại sau lookup.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "why": "Verified current page/list sau lookup.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "filtering",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/filtering",
       "component": "dropdownlist",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onFiltering",
+      "why": "Cancellable query before new search/debounce, no request on veto.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "open",
@@ -3686,7 +3686,7 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "select",
@@ -3696,7 +3696,7 @@
       "status": "partial",
       "native": "onSelect",
       "why": "Choice callback có thể veto UI bằng false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "cascade",
@@ -3736,7 +3736,7 @@
       "status": "native",
       "native": "input",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "options",
@@ -3874,29 +3874,29 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/datasource",
       "component": "multiselect",
       "status": "partial",
-      "native": "items / read",
-      "why": "Typed Choice[] hoặc callback, không dùng observable.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "items / dataSource / read / paged",
+      "why": "Native mapped records, lookup callback hoặc bounded page provider; chưa native DataSource instance/observable.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataTextField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/datatextfield",
       "component": "multiselect",
-      "status": "partial",
-      "native": "Choice.label",
-      "why": "Map dataset khi cung cấp items/read.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "dataTextField",
+      "why": "Own-property path cho native record source hoặc mapChoices().",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataValueField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/datavaluefield",
       "component": "multiselect",
-      "status": "partial",
-      "native": "Choice.value",
-      "why": "Map dataset khi cung cấp items/read.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "dataValueField",
+      "why": "Own-property path với stable typed IDs.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "delay",
@@ -3906,7 +3906,7 @@
       "status": "partial",
       "native": "debounceMs",
       "why": "Delay gõ text.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "downArrow",
@@ -3926,7 +3926,7 @@
       "status": "partial",
       "native": "disabled / enable()",
       "why": "Native option tên khác.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enforceMinLength",
@@ -3954,9 +3954,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/filter",
       "component": "multiselect",
       "status": "partial",
-      "native": "search/lookup callback",
-      "why": "Local contains hoặc remote provider; chưa mọi operator.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "filter + ignoreCase",
+      "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "fixedGroupTemplate",
@@ -3996,7 +3996,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "groupTemplate",
@@ -4016,7 +4016,7 @@
       "status": "partial",
       "native": "virtual.maxHeight",
       "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "highlightFirst",
@@ -4033,10 +4033,10 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/ignorecase",
       "component": "multiselect",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "ignoreCase",
+      "why": "Native local matching và explicit paged query flag.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "messages",
@@ -4056,7 +4056,7 @@
       "status": "native",
       "native": "minLength",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "maxSelectedItems",
@@ -4066,7 +4066,7 @@
       "status": "partial",
       "native": "maxSelected",
       "why": "Giới hạn số IDs native.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "noDataTemplate",
@@ -4086,7 +4086,7 @@
       "status": "native",
       "native": "placeholder",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "popup",
@@ -4176,7 +4176,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Kiểu khác tùy widget.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "valuePrimitive",
@@ -4194,9 +4194,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/virtual",
       "component": "multiselect",
       "status": "partial",
-      "native": "virtual",
-      "why": "Windowing DOM trên list đã tải; chưa server virtualization/valueMapper.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "virtual / paged",
+      "why": "DOM windowing list đã tải hoặc page có verified total; off-page resolveValues; chưa logical server scroll.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "readonly",
@@ -4206,7 +4206,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "rounded",
@@ -4236,7 +4236,7 @@
       "status": "partial",
       "native": "setTheme density",
       "why": "Compact/normal.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "close",
@@ -4246,7 +4246,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataItems",
@@ -4254,9 +4254,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/dataitems",
       "component": "multiselect",
       "status": "partial",
-      "native": "dataItems",
-      "why": "Selected known choices, không tải server.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "dataItems / resolveSelection",
+      "why": "Selected known choices, off-page resolver; chưa raw original record.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "destroy",
@@ -4266,7 +4266,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enable",
@@ -4276,7 +4276,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "focus",
@@ -4286,7 +4286,7 @@
       "status": "native",
       "native": "focus",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "items",
@@ -4296,7 +4296,7 @@
       "status": "partial",
       "native": "getItems",
       "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "open",
@@ -4306,7 +4306,7 @@
       "status": "native",
       "native": "open",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "readonly",
@@ -4316,7 +4316,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "refresh",
@@ -4324,9 +4324,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/refresh",
       "component": "multiselect",
       "status": "partial",
-      "native": "setItems / search",
-      "why": "Refresh nguồn/term, chưa Kendo semantics toàn bộ.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "refresh()",
+      "why": "Reload current accepted term/page then resolve missing selected labels.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "search",
@@ -4336,17 +4336,17 @@
       "status": "native",
       "native": "search",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "setDataSource",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/setdatasource",
       "component": "multiselect",
-      "status": "partial",
-      "native": "setItems",
-      "why": "Local array; chưa thay remote provider lúc chạy.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "setDataSource",
+      "why": "Atomic source switch local records/choices/lookup/paged, abort stale reads and selection resolves.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "toggle",
@@ -4356,7 +4356,7 @@
       "status": "native",
       "native": "toggle",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "value",
@@ -4366,7 +4366,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "change",
@@ -4376,7 +4376,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native typed value.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "close",
@@ -4386,7 +4386,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataBound",
@@ -4395,18 +4395,18 @@
       "component": "multiselect",
       "status": "partial",
       "native": "onDataBound",
-      "why": "List hiện tại sau lookup.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "why": "Verified current page/list sau lookup.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "filtering",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/filtering",
       "component": "multiselect",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onFiltering",
+      "why": "Cancellable query before new search/debounce, no request on veto.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "open",
@@ -4416,7 +4416,7 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "select",
@@ -4426,7 +4426,7 @@
       "status": "partial",
       "native": "onSelect",
       "why": "Choice callback có thể veto UI bằng false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "selectAllChange",
@@ -4554,9 +4554,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/datasource",
       "component": "autocomplete",
       "status": "partial",
-      "native": "items / read",
-      "why": "Typed Choice[] hoặc callback, không dùng observable.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "items / dataSource / read / paged",
+      "why": "Native mapped records, lookup callback hoặc bounded page provider; chưa native DataSource instance/observable.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "clearButton",
@@ -4573,10 +4573,10 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/datatextfield",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "Choice.label",
-      "why": "Map dataset khi cung cấp items/read.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "dataTextField",
+      "why": "Own-property path cho native record source hoặc mapChoices().",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "delay",
@@ -4586,7 +4586,7 @@
       "status": "partial",
       "native": "debounceMs",
       "why": "Delay gõ text.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enable",
@@ -4596,7 +4596,7 @@
       "status": "partial",
       "native": "disabled / enable()",
       "why": "Native option tên khác.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enforceMinLength",
@@ -4624,9 +4624,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/filter",
       "component": "autocomplete",
       "status": "partial",
-      "native": "search/lookup callback",
-      "why": "Local contains hoặc remote provider; chưa mọi operator.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "filter + ignoreCase",
+      "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "fixedGroupTemplate",
@@ -4666,7 +4666,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "groupTemplate",
@@ -4686,7 +4686,7 @@
       "status": "partial",
       "native": "virtual.maxHeight",
       "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "highlightFirst",
@@ -4703,10 +4703,10 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/ignorecase",
       "component": "autocomplete",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "ignoreCase",
+      "why": "Native local matching và explicit paged query flag.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "messages",
@@ -4726,7 +4726,7 @@
       "status": "native",
       "native": "minLength",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "noDataTemplate",
@@ -4746,7 +4746,7 @@
       "status": "native",
       "native": "placeholder",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "popup",
@@ -4786,7 +4786,7 @@
       "status": "partial",
       "native": "setTheme density",
       "why": "Compact/normal.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "separator",
@@ -4846,7 +4846,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Kiểu khác tùy widget.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "valuePrimitive",
@@ -4864,9 +4864,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/virtual",
       "component": "autocomplete",
       "status": "partial",
-      "native": "virtual",
-      "why": "Windowing DOM trên list đã tải; chưa server virtualization/valueMapper.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "virtual / paged",
+      "why": "DOM windowing list đã tải hoặc page có verified total; off-page resolveValues; chưa logical server scroll.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "close",
@@ -4876,7 +4876,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataItem",
@@ -4886,7 +4886,7 @@
       "status": "partial",
       "native": "dataItem(index?)",
       "why": "Choice typed, loaded list.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "destroy",
@@ -4896,7 +4896,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enable",
@@ -4906,7 +4906,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "focus",
@@ -4916,7 +4916,7 @@
       "status": "native",
       "native": "focus",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "items",
@@ -4926,7 +4926,7 @@
       "status": "partial",
       "native": "getItems",
       "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "readonly",
@@ -4936,7 +4936,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "refresh",
@@ -4944,9 +4944,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/refresh",
       "component": "autocomplete",
       "status": "partial",
-      "native": "setItems / search",
-      "why": "Refresh nguồn/term, chưa Kendo semantics toàn bộ.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "refresh()",
+      "why": "Reload current accepted term/page then resolve missing selected labels.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "search",
@@ -4956,7 +4956,7 @@
       "status": "native",
       "native": "search",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "select",
@@ -4966,17 +4966,17 @@
       "status": "partial",
       "native": "select(index,emit)",
       "why": "Chỉ index loaded, setter không phát change mặc định.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "setDataSource",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/setdatasource",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "setItems",
-      "why": "Local array; chưa thay remote provider lúc chạy.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "setDataSource",
+      "why": "Atomic source switch local records/choices/lookup/paged, abort stale reads and selection resolves.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "suggest",
@@ -4996,7 +4996,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "change",
@@ -5006,7 +5006,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native typed value.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "close",
@@ -5016,7 +5016,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataBound",
@@ -5025,18 +5025,18 @@
       "component": "autocomplete",
       "status": "partial",
       "native": "onDataBound",
-      "why": "List hiện tại sau lookup.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "why": "Verified current page/list sau lookup.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "filtering",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/filtering",
       "component": "autocomplete",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onFiltering",
+      "why": "Cancellable query before new search/debounce, no request on veto.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "open",
@@ -5046,7 +5046,7 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "select",
@@ -5056,7 +5056,7 @@
       "status": "partial",
       "native": "onSelect",
       "why": "Choice callback có thể veto UI bằng false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "kendoKeydown",
@@ -5086,7 +5086,7 @@
       "status": "native",
       "native": "input",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "options",
@@ -5234,29 +5234,29 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/datasource",
       "component": "combobox",
       "status": "partial",
-      "native": "items / read",
-      "why": "Typed Choice[] hoặc callback, không dùng observable.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "items / dataSource / read / paged",
+      "why": "Native mapped records, lookup callback hoặc bounded page provider; chưa native DataSource instance/observable.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataTextField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/datatextfield",
       "component": "combobox",
-      "status": "partial",
-      "native": "Choice.label",
-      "why": "Map dataset khi cung cấp items/read.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "dataTextField",
+      "why": "Own-property path cho native record source hoặc mapChoices().",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataValueField",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/datavaluefield",
       "component": "combobox",
-      "status": "partial",
-      "native": "Choice.value",
-      "why": "Map dataset khi cung cấp items/read.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "dataValueField",
+      "why": "Own-property path với stable typed IDs.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "delay",
@@ -5266,7 +5266,7 @@
       "status": "partial",
       "native": "debounceMs",
       "why": "Delay gõ text.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enable",
@@ -5276,7 +5276,7 @@
       "status": "partial",
       "native": "disabled / enable()",
       "why": "Native option tên khác.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enforceMinLength",
@@ -5304,9 +5304,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/filter",
       "component": "combobox",
       "status": "partial",
-      "native": "search/lookup callback",
-      "why": "Local contains hoặc remote provider; chưa mọi operator.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "filter + ignoreCase",
+      "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "fixedGroupTemplate",
@@ -5346,7 +5346,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "groupTemplate",
@@ -5366,7 +5366,7 @@
       "status": "partial",
       "native": "virtual.maxHeight",
       "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "highlightFirst",
@@ -5383,10 +5383,10 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/ignorecase",
       "component": "combobox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "ignoreCase",
+      "why": "Native local matching và explicit paged query flag.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "index",
@@ -5416,7 +5416,7 @@
       "status": "native",
       "native": "minLength",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "noDataTemplate",
@@ -5436,7 +5436,7 @@
       "status": "native",
       "native": "placeholder",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "popup",
@@ -5466,7 +5466,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "rounded",
@@ -5486,7 +5486,7 @@
       "status": "partial",
       "native": "setTheme density",
       "why": "Compact/normal.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "suffixOptions",
@@ -5556,7 +5556,7 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Kiểu khác tùy widget.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "valuePrimitive",
@@ -5574,9 +5574,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/virtual",
       "component": "combobox",
       "status": "partial",
-      "native": "virtual",
-      "why": "Windowing DOM trên list đã tải; chưa server virtualization/valueMapper.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "virtual / paged",
+      "why": "DOM windowing list đã tải hoặc page có verified total; off-page resolveValues; chưa logical server scroll.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "close",
@@ -5586,7 +5586,7 @@
       "status": "native",
       "native": "close",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataItem",
@@ -5596,7 +5596,7 @@
       "status": "partial",
       "native": "dataItem(index?)",
       "why": "Choice typed, loaded list.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "destroy",
@@ -5606,7 +5606,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enable",
@@ -5616,7 +5616,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "focus",
@@ -5626,7 +5626,7 @@
       "status": "native",
       "native": "focus",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "items",
@@ -5636,7 +5636,7 @@
       "status": "partial",
       "native": "getItems",
       "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "open",
@@ -5646,7 +5646,7 @@
       "status": "native",
       "native": "open",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "readonly",
@@ -5656,7 +5656,7 @@
       "status": "native",
       "native": "readonly",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "refresh",
@@ -5664,9 +5664,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/refresh",
       "component": "combobox",
       "status": "partial",
-      "native": "setItems / search",
-      "why": "Refresh nguồn/term, chưa Kendo semantics toàn bộ.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "native": "refresh()",
+      "why": "Reload current accepted term/page then resolve missing selected labels.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "search",
@@ -5676,7 +5676,7 @@
       "status": "native",
       "native": "search",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "select",
@@ -5686,17 +5686,17 @@
       "status": "partial",
       "native": "select(index,emit)",
       "why": "Chỉ index loaded, setter không phát change mặc định.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "setDataSource",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/setdatasource",
       "component": "combobox",
-      "status": "partial",
-      "native": "setItems",
-      "why": "Local array; chưa thay remote provider lúc chạy.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "status": "native",
+      "native": "setDataSource",
+      "why": "Atomic source switch local records/choices/lookup/paged, abort stale reads and selection resolves.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "suggest",
@@ -5716,7 +5716,7 @@
       "status": "partial",
       "native": "text()",
       "why": "Getter label, không setter.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "toggle",
@@ -5726,7 +5726,7 @@
       "status": "native",
       "native": "toggle",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "value",
@@ -5736,7 +5736,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "change",
@@ -5746,7 +5746,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native typed value.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "close",
@@ -5756,7 +5756,7 @@
       "status": "partial",
       "native": "onClose",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "dataBound",
@@ -5765,18 +5765,18 @@
       "component": "combobox",
       "status": "partial",
       "native": "onDataBound",
-      "why": "List hiện tại sau lookup.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "why": "Verified current page/list sau lookup.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "filtering",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/filtering",
       "component": "combobox",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "onFiltering",
+      "why": "Cancellable query before new search/debounce, no request on veto.",
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "open",
@@ -5786,7 +5786,7 @@
       "status": "partial",
       "native": "onOpen",
       "why": "Callback native không có event veto.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "select",
@@ -5796,7 +5796,7 @@
       "status": "partial",
       "native": "onSelect",
       "why": "Choice callback có thể veto UI bằng false.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "cascade",
@@ -5846,7 +5846,7 @@
       "status": "native",
       "native": "culture",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "decimals",
@@ -5856,7 +5856,7 @@
       "status": "native",
       "native": "decimals",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "downArrowText",
@@ -5916,7 +5916,7 @@
       "status": "native",
       "native": "label",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "max",
@@ -5926,7 +5926,7 @@
       "status": "native",
       "native": "max",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "min",
@@ -5936,7 +5936,7 @@
       "status": "native",
       "native": "min",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "placeholder",
@@ -5946,7 +5946,7 @@
       "status": "native",
       "native": "placeholder",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "prefixOptions",
@@ -5966,7 +5966,7 @@
       "status": "partial",
       "native": "strict parser",
       "why": "Reject phần thập phân không hợp lệ, không mô phỏng Kendo input restrictions.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "round",
@@ -5976,7 +5976,7 @@
       "status": "partial",
       "native": "rounding half-away-from-zero",
       "why": "Luôn normalize theo decimals.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "rounded",
@@ -6006,7 +6006,7 @@
       "status": "partial",
       "native": "theme density",
       "why": "Compact/normal.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "spinners",
@@ -6026,7 +6026,7 @@
       "status": "native",
       "native": "step",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "suffixOptions",
@@ -6056,7 +6056,7 @@
       "status": "native",
       "native": "value",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "destroy",
@@ -6066,7 +6066,7 @@
       "status": "native",
       "native": "destroy",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "enable",
@@ -6076,7 +6076,7 @@
       "status": "native",
       "native": "enable",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "readonly",
@@ -6086,7 +6086,7 @@
       "status": "partial",
       "native": "setReadonly",
       "why": "Tên native.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "focus",
@@ -6136,7 +6136,7 @@
       "status": "partial",
       "native": "value()/setValue()",
       "why": "Getter/setter riêng.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "change",
@@ -6146,7 +6146,7 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native number|null.",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs"
+      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs"
     },
     {
       "name": "spin",

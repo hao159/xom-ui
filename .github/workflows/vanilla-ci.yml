@@ -40,6 +40,7 @@ jobs:
       - run: npm run test:distinct
       - run: npm run test:datasource
       - run: npm run test:schema
+      - run: npm run test:choice-paging
       - run: npm run test:cdn
       - run: npm run test:package
       - run: npm audit --omit=dev --audit-level=high

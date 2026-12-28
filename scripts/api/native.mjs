@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.11'){
+export function nativeCatalog(files,version='0.3.0-alpha.12'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -916,3 +916,48 @@ load¦Normalize loaded record, no create defaults.¦¦const row=schema.load({id:
 rows¦Validate and normalize array, duplicate model IDs rejected.¦¦const rows=schema.rows([{id:1,amount:'10'}]);
 update¦Normalize changed fields, validate whole record, enforce readonly and ID.¦¦const next=schema.update({id:1,amount:10},{amount:20});
 response¦Normalize read response with query context; DataSource also verifies page length.¦¦const result=schema.response({data:[{id:1,amount:'10'}],total:1},ds.query);`);
+
+// Alpha.12 remote choice pages and mapping.
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id))){
+ c.types.push('ChoiceFilter','ChoiceQuery','ChoicePageResult','ChoicePageOptions','ChoicePageState','ChoiceSourceOptions');
+ c.funcs.push('mapChoices','validateChoicePage');
+}
+add('ChoiceOptions',`paged¦Bounded remote page provider; exclusive with read callback.¦¦paged:{pageSize:20,read:async(q,s)=>({items:[],total:0})}
+dataSource¦Native record array mapped through fields.¦¦dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'
+dataTextField¦Own-property path for display label.¦label¦dataTextField:'title'
+dataValueField¦Own-property path for stable choice ID.¦value¦dataValueField:'id'
+dataDisabledField¦Optional path for disabled boolean.¦¦dataDisabledField:'inactive'
+filter¦contains/startswith/endswith/eq, native matching and paged descriptor.¦contains¦filter:'startswith'
+ignoreCase¦Case-insensitive matching and remote flag.¦true¦ignoreCase:false
+onFiltering¦Cancellable query callback before request/debounce.¦¦onFiltering:q=>q.term!=='block'`);
+add('ChoiceSourceOptions',`items¦Native Choice array, optional bounded seed for remote.
+dataSource¦Native raw record array.
+dataTextField¦Label path.
+dataValueField¦ID path.
+dataDisabledField¦Disabled boolean path.
+read¦Legacy term lookup.
+paged¦Remote page read/resolver.`);
+add('ChoiceQuery',`term¦Accepted search text.
+offset¦Zero-based server offset.
+take¦Requested page size 1–200.
+filter¦Typed filter operator.
+ignoreCase¦Case flag.`);
+add('ChoicePageOptions',`read¦Read a verified page with AbortSignal.¦¦read:async(q,s)=>({items:[],total:0})
+pageSize¦Between 1 and 200.¦50¦pageSize:20
+resolveValues¦Resolve selected missing IDs in one bounded request.¦¦resolveValues:async(ids,s)=>ids.map(value=>({value,label:String(value)}))`);
+add('ChoicePageResult',`items¦Exactly the requested page length consistent with total.
+total¦Safe nonnegative total for current term.`);
+add('ChoicePageState',`term¦Accepted search descriptor.
+offset¦Current requested/verified offset.
+take¦Page size.
+total¦Verified total or null while pending/error.
+loading¦Pending page read.
+settled¦True only after verified result.
+error¦String message if failure.`);
+add('ChoiceWidget',`getPageState¦Verified page metadata, requires paged source.¦¦console.log(widget.getPageState());
+goToPage¦Go to one-based page when popup open and settled.¦¦await widget.goToPage(2);
+resolveSelection¦Resolve missing selected IDs in one bounded batch, without value changes.¦¦await widget.resolveSelection();
+setDataSource¦Atomically replace native choices/records/read/paged and cancel stale requests.¦¦widget.setDataSource({dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'});
+refresh¦Reload current term/page, then resolve missing IDs.¦¦await widget.refresh();`);
+add('Functions',`mapChoices¦Map records via own-property paths to typed choices.¦¦const choices=mapChoices([{id:1,title:'An'}],'title','id');
+validateChoicePage¦Validate exact page length and typed unique choices; return clones.¦¦const page=validateChoicePage({items:[],total:0},{term:'',offset:0,take:20,filter:'contains',ignoreCase:true});`);

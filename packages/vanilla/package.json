@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.11",
+  "version": "0.3.0-alpha.12",
   "description": "X\u00f3m UI Vanilla \u2014 standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -55,7 +55,8 @@
     "test:layout": "node --test --test-concurrency=1 tests/layout.test.mjs",
     "test:distinct": "node --test --test-concurrency=1 tests/distinct.test.mjs",
     "test:datasource": "node --test --test-concurrency=1 tests/datasource.test.mjs",
-    "test:schema": "node --test --test-concurrency=1 tests/schema.test.mjs"
+    "test:schema": "node --test --test-concurrency=1 tests/schema.test.mjs",
+    "test:choice-paging": "node --test --test-concurrency=1 tests/choice-paging.test.mjs"
   },
   "engines": {
     "node": ">=20"

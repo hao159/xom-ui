@@ -117,3 +117,9 @@
 .xv-distinct-panel{min-width:0;max-width:none;box-sizing:border-box;width:100%;grid-template-columns:minmax(0,1fr)}
 .xv-distinct-text{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}.xv-distinct-value{font-weight:500;display:block}.xv-distinct-type{font-size:10px;line-height:1.1;color:var(--xv-muted);font-weight:400}.xv-distinct-count{flex:0 0 auto;font-weight:500}
 .xv-distinct-all{font-weight:500}.xv-distinct-actions{justify-content:flex-start}.xv-distinct-actions .xv-btn{padding-inline:9px}
+/* Explicit bounded remote choice pages, independent of the list scroll. */
+.xv-choice-pager{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 2px 0;border-top:1px solid var(--xv-border);margin-top:5px;color:var(--xv-muted);font-size:12px}
+.xv-choice-pager[hidden]{display:none}.xv-choice-page-status{font-variant-numeric:tabular-nums;text-align:center;min-width:0;flex:1}
+.xv-choice-prev svg{transform:rotate(90deg)}.xv-choice-next svg{transform:rotate(-90deg)}
+@media(max-width:600px){.xv-choice-pager .xv-icon-btn{width:38px;height:38px}}
+.xv-paged-options{max-height:min(240px,32dvh)!important}
