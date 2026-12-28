@@ -189,3 +189,8 @@ const serverCreate=generatedIdentitySource.add({amount:1,paid:false,date:new Dat
 const receipt=generatedIdentitySource.getLastMutationReceipt();
 const assignedId:string|number|null|undefined=receipt?.id;
 void serverCreate;void assignedId;
+
+const bands:GridOptions<Order>={dataSource:source,columns:['id',{title:'Khách',columns:[{field:'name'},{title:'Chi tiết',columns:[{field:'created',type:'datetime'},'amount']}]}]};
+createGrid('#bands',bands);
+// @ts-expect-error header bands support only title and columns, not leaf field options
+createGrid<Order>('#invalid-band',{dataSource:source,columns:[{title:'A',field:'id',columns:['name']}]});

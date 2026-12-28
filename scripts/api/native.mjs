@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.62'){
+export function nativeCatalog(files,version='0.3.0-alpha.63'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1612,3 +1612,6 @@ id¦Typed stable row identity.`);
 
 // Alpha.62 drag/drop group panel.
 add('GridOptions',`groupPanel¦Opt-in draggable header-to-group panel with group chips, order/direction controls, explicit mobile chooser, onGroup veto and consistent server descriptors.¦false¦groupPanel:true`);
+
+// Alpha.63 nested visual column headers (flat exports and leaf operations).
+add('GridOptions',`columns¦Leaf field definitions or recursive title/columns groups; native row/col spans, bounded depth, leaves preserve ordering and pinning, stacked breadcrumbs.¦required¦columns:[{title:'Customer',columns:['name','city']},'amount']`);

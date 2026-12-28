@@ -1,0 +1,13 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xóm UI · Cột nhiều tầng</title><link rel="stylesheet" href="../dist/xom-ui.css"><style>body{margin:0;background:var(--xv-alt);font:14px/1.5 system-ui;color:var(--xv-text)}main{max-width:1100px;margin:auto;padding:clamp(12px,3vw,32px)}h1{font-size:clamp(24px,4vw,34px);margin:4px 0}.eyebrow{color:var(--xv-accent);font-size:12px;font-weight:700;letter-spacing:.12em}.intro{color:var(--xv-muted);max-width:760px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}</style><body><main><div class="eyebrow">XÓM UI / NATIVE GRID</div><h1>Tiêu đề cột nhiều tầng</h1><p class="intro">Nhóm thông tin theo chủ đề, mỗi cột con vẫn có thể sắp xếp, lọc, kéo đổi vị trí, thu phóng hoặc ghim. Đổi sang thẻ dữ liệu khi cần.</p><div class="controls"><button class="xv-btn" id="toggle">Chuyển bố cục</button><span id="mode" class="xv-chip"></span></div><div id="grid"></div></main><script type="module">
+import {DataSource,createGrid} from '../dist/index.js';import {orders} from './fixture.mjs';
+const ds=new DataSource({data:orders(50),pageSize:10,aggregate:[{field:'amount',aggregate:'sum'}]});
+const grid=createGrid('#grid',{dataSource:ds,columns:[
+ {field:'id',title:'Mã',width:86,type:'number'},
+ {title:'Khách hàng',columns:[{field:'customer',title:'Tên khách',width:210},{title:'Địa chỉ & tình trạng',columns:[{field:'city',title:'Thành phố',width:190},{field:'status',title:'Trạng thái',width:175}]}]},
+ {title:'Thanh toán',columns:[{field:'amount',title:'Số tiền',type:'number',width:180},{field:'paid',title:'Đã trả',type:'boolean',width:125}]},
+ {field:'date',title:'Ngày đặt',type:'date',width:180}
+],groupable:true,groupPanel:true,reorderable:true,resizable:true,filterMode:'both',sortable:true,height:420,pageable:true,contextMenu:true});
+document.querySelector('#mode').textContent='50 đơn hàng · nhóm cột';
+document.querySelector('#toggle').addEventListener('click',()=>{if(grid.getDataLayoutMode()==='columns'){for(const f of ['id','customer','city','status','amount','paid','date'])grid.pinColumn(f,false);grid.setDataLayoutMode('stacked')}else grid.setDataLayoutMode('columns')});
+window.bandDemo={ds,grid,createGrid};
+</script></body></html>

@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.62",
+  "version": "0.3.0-alpha.63",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 115,
-    "componentSuiteOnly": 478
+    "namedTest": 116,
+    "componentSuiteOnly": 477
   },
   "rows": [
     {
@@ -234,11 +234,11 @@
       "component": "grid",
       "status": "partial",
       "native": "columns",
-      "why": "Cột đơn và template callback; nested header chưa.",
+      "why": "Flat and nested title/columns header groups, rowspan/colspan, split bands by leaf order/pin; actual leaf resize/filter/sort/group, stacked breadcrumbs. Group-level commands, arbitrary templates and grouped export layouts remain partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
-      "assertion": "Opt-in numericEditor column uses own numeric spinbutton text; raw column still uses native raw input and original exact 1.234567.",
-      "limits": "Partial nested column editor configuration; no arbitrary Kendo template API."
+      "evidence": "tests/column-bands.test.mjs :: nested header rows and real leaf alignment, grouping/filter/sort, resize, hide, reorder and pin",
+      "assertion": "Three header levels align with actual body leaf geometry; group spans follow hide/reorder/pin, resize and group actions, mobile stacked paths.",
+      "limits": "Title/columns groups only. Group styling, group-level commands and hierarchical reports remain partial."
     },
     {
       "name": "columnMenu",
@@ -355,8 +355,10 @@
       "status": "partial",
       "native": "groupable",
       "why": "Nhóm từ menu hoặc opt-in groupPanel: actual header drag/drop, reorder group chips, direction, remove and mobile add/action; preserves current descriptor and onGroup veto. Nested Kendo groupable options still partial.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/group-panel.test.mjs :: actual Chromium drag column, reorder group chips, direction, mobile add and veto; remote HTTP grouped paging",
+      "assertion": "Desktop header drag and mobile chooser apply ordered group descriptors, onGroup veto preserves query, real HTTP remote total 100k.",
+      "limits": "Native controls and bounded supported grouping; not all Kendo nested groupable options."
     },
     {
       "name": "height",

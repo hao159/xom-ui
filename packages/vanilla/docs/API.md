@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.62
+# Xóm UI Vanilla · API 0.3.0-alpha.63
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -403,3 +403,33 @@ server-side grouping/aggregate/paging. A stale drag cannot target another
 source/grid, and duplicate group fields are not appended. No new implicit
 server capability: remote providers still implement the documented group
 contract. Existing toolbar appearance is unchanged unless enabled.
+
+### Nested column header bands (Alpha.63)
+
+```js
+createGrid('#orders', {
+  dataSource: source,
+  columns: [
+    { field: 'id', title: 'Mã', width: 90 },
+    { title: 'Khách hàng', columns: [
+      { field: 'customer', title: 'Khách' },
+      { title: 'Giao nhận', columns: ['city', 'status'] }
+    ] },
+    { field: 'amount', title: 'Số tiền', type: 'number' }
+  ],
+  resizable: true, reorderable: true, filterMode: 'both'
+});
+```
+
+The recursive `GridColumnGroup<T>` accepts only `title` and `columns`.
+Group titles are literal text. Up to five nested bands and 1,000 unique
+leaf fields are supported; empty, cyclic or ambiguous definitions fail.
+Bands span adjacent visible leaves; independent hide, show, reorder and
+pin operations split/merge a band to reflect actual leaf order. Full pin
+segments stay sticky; an effective pin suspended on narrow screens does
+not cause the spanning group label to cover unpinned columns. Leaf resize,
+sort, filter, group, editing and layout state remain leaf-based, with
+explicit headers links for data cells. The stacked layout shows the group
+breadcrumb on each leaf header. Export remains flat, not a multi-row
+report header. Group-level hide/resize, templates, custom group header
+commands and runtime group-structure mutation are not implemented.

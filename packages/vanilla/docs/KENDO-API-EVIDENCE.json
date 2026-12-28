@@ -458,10 +458,10 @@
     },
     "grid.configuration.columns": {
       "status": "partial",
-      "file": "tests/grid-numeric.test.mjs",
-      "test": "opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
-      "assertion": "Opt-in numericEditor column uses own numeric spinbutton text; raw column still uses native raw input and original exact 1.234567.",
-      "limits": "Partial nested column editor configuration; no arbitrary Kendo template API."
+      "file": "tests/column-bands.test.mjs",
+      "test": "nested header rows and real leaf alignment, grouping/filter/sort, resize, hide, reorder and pin",
+      "assertion": "Three header levels align with actual body leaf geometry; group spans follow hide/reorder/pin, resize and group actions, mobile stacked paths.",
+      "limits": "Title/columns groups only. Group styling, group-level commands and hierarchical reports remain partial."
     },
     "grid.configuration.editable": {
       "status": "partial",
@@ -805,6 +805,13 @@
       "test": "Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
       "assertion": "setQuery with reordered object keys no duplicate remote read; readQuery independent server shape returns total4, current snapshot unchanged.",
       "limits": "Native getter/setQuery, not Kendo query method."
+    },
+    "grid.configuration.groupable": {
+      "status": "partial",
+      "file": "tests/group-panel.test.mjs",
+      "test": "actual Chromium drag column, reorder group chips, direction, mobile add and veto; remote HTTP grouped paging",
+      "assertion": "Desktop header drag and mobile chooser apply ordered group descriptors, onGroup veto preserves query, real HTTP remote total 100k.",
+      "limits": "Native controls and bounded supported grouping; not all Kendo nested groupable options."
     }
   }
 }
