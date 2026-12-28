@@ -59,6 +59,7 @@ jobs:
       - run: npm run test:grid-source
       - run: npm run test:grid-export-events
       - run: npm run test:grid-highlights
+      - run: npm run test:grid-context
       - run: npm run test:grid-numeric
       - run: npm run test:date-modern
       - run: npm run test:date-segments

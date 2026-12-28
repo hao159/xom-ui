@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.35
+# Xóm UI Vanilla · API 0.3.0-alpha.36
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -278,3 +278,5 @@ Grid `setDataSource(source,options?)`: thay binding thực, reset row state như
 Grid `saveAsCSV(options?)`, `onCsvExport`, `onExcelExport`, `onPdfExport`: synchronous customizable file export and cancellation; optional Reports remains separately bundled. See [Reports lifecycle](REPORTS.md).
 
 Grid `highlight(elements?)`, `clearHighlight()`, `cellAggregates`, `statusBarTemplate`, `getSelectionAggregates()`: [Highlight and selection metrics](GRID-HIGHLIGHTS.md).
+
+Grid `contextMenu`, `openContextMenu(target,point?)`, `closeContextMenu()`: [Native context menu](GRID-CONTEXT.md).

@@ -237,3 +237,10 @@ dialog.xv-adaptive .xv-date-time-list{max-height:min(36dvh,238px)}
 }
 .xv-selection-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;padding:7px 12px;border-top:1px solid var(--xv-border);font-size:12px;min-height:32px;background:var(--xv-alt);border-radius:0 0 var(--xv-radius) var(--xv-radius)}
 .xv-selection-bar[hidden]{display:none}.xv-selection-metric{white-space:nowrap}.xv-selection-incomplete{font-size:11px;color:var(--xv-muted);flex-basis:100%}
+
+.xv-context-menu{position:fixed;width:max-content;min-width:178px;padding:5px;box-sizing:border-box;overscroll-behavior:contain;z-index:5100}
+.xv-context-action{display:flex;align-items:center;text-align:start;gap:8px;width:100%;min-height:33px;padding:6px 10px;border:0;border-radius:calc(var(--xv-radius) * .7);font:inherit;background:transparent;color:var(--xv-text);cursor:pointer;white-space:normal}
+.xv-context-action:not(:disabled):is(:hover,:focus-visible){outline:none;background:color-mix(in srgb,var(--xv-accent) 13%,var(--xv-surface))}
+.xv-context-action:disabled{opacity:.45;cursor:not-allowed}
+.xv-context-separator{height:1px;background:var(--xv-border);margin:4px 5px}
+@media(max-width:540px){.xv-context-action{min-height:44px}}

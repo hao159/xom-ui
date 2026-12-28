@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.35",
+  "version": "0.3.0-alpha.36",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 323,
-    "partial": 247,
-    "gap": 23,
+    "partial": 248,
+    "gap": 22,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 77,
+    "namedTest": 78,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -261,11 +261,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/contextmenu",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "contextMenu / openContextMenu / closeContextMenu",
+      "why": "Actual head/body pointer/keyboard/explicit mobile, configurable commands and lifecycle veto, safe custom text; no group chip/submenus or all predefined commands.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-context.test.mjs :: native context menu real right click and keyboard, actual sort edit remove highlight and custom action",
+      "assertion": "Real right-button and Shift+F10, keyboard navigation, actual descending sort, edit/remove dialogs, highlight, custom context ID/text and lifecycle, Escape focus restoration and native browser menu outside.",
+      "limits": "Native head/body arrays and custom commands, lifecycle; group chips, nested menu, some predefined tools and long press not implemented. Additional mobile/veto/remote/stale tests."
     },
     {
       "name": "dataSource",

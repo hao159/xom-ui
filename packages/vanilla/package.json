@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.35",
+  "version": "0.3.0-alpha.36",
   "description": "X\u00f3m UI Vanilla \u2014 standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -80,7 +80,8 @@
     "test:date-options": "node --test --test-concurrency=1 tests/date-options.test.mjs",
     "test:grid-events": "node --test --test-concurrency=1 tests/grid-events.test.mjs",
     "test:grid-export-events": "node --test --test-concurrency=1 tests/grid-export-events.test.mjs",
-    "test:grid-highlights": "node --test --test-concurrency=1 tests/grid-highlights.test.mjs"
+    "test:grid-highlights": "node --test --test-concurrency=1 tests/grid-highlights.test.mjs",
+    "test:grid-context": "node --test --test-concurrency=1 tests/grid-context.test.mjs"
   },
   "engines": {
     "node": ">=20"

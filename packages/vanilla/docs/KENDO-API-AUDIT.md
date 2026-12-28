@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.35)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.36)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 77 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 78 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 70 | 57 | 14 | 6 | 147 |
+| grid | 70 | 58 | 13 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 323 | 247 | 23 | 23 | 616 |
+| **Tổng** | 323 | 248 | 22 | 23 | 616 |
 
 ## grid
 
@@ -46,7 +46,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns) | Một phần / chuyển đổi | columns · Cột đơn và template callback; nested header chưa. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Opt-in numericEditor column uses own numeric spinbutton text; raw column still uses native raw input and original exact 1.234567. · Partial nested column editor configuration; no arbitrary Kendo template API. |
 | configuration | [columnMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu) | Một phần / chuyển đổi | Menu native · Sort, condition/checkbox filter, columns, group, pin, auto-fit; chưa toàn bộ nested options. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [csv](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/csv) | Một phần / chuyển đổi | exportCsv · Xuất page/all local, remote window/page; chưa tùy chọn đầy đủ. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [contextMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/contextmenu) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [contextMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/contextmenu) | Một phần / chuyển đổi | contextMenu / openContextMenu / closeContextMenu · Actual head/body pointer/keyboard/explicit mobile, configurable commands and lifecycle veto, safe custom text; no group chip/submenus or all predefined commands. | tests/grid-context.test.mjs :: native context menu real right click and keyboard, actual sort edit remove highlight and custom action · Real right-button and Shift+F10, keyboard navigation, actual descending sort, edit/remove dialogs, highlight, custom context ID/text and lifecycle, Escape focus restoration and native browser menu outside. · Native head/body arrays and custom commands, lifecycle; group chips, nested menu, some predefined tools and long press not implemented. Additional mobile/veto/remote/stale tests. |
 | configuration | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datasource) | Một phần / chuyển đổi | dataSource · DataSource native hoặc mảng; không nhận Kendo DataSource/observable. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · Existing native instance supplies initial Pending filter; actual records and total agree with underlying snapshot. · Native DataSource, no Kendo observable object. |
 | configuration | [detailTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/detailtemplate) | Có (native) | detailTemplate · Nonvirtual detail callback trả text/Node hoặc async disposable content, nested Grid được hỗ trợ. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [editable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/editable) | Một phần / chuyển đổi | editable · Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Actual incell Enter, inline row save and popup form save use same exact numeric value/validation path; invalid remains open. · Native editor subset; no arbitrary Kendo validator object. |

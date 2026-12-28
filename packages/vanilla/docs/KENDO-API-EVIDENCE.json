@@ -539,6 +539,13 @@
       "test": "selection status bar actual typed aggregates, safe custom template, keyboard selection and responsive mobile",
       "assertion": "Real 390px dark status bar custom Node; finite number-only sum/average/min/max, date/boolean/count, safely literal XSS-shaped string, keyboard selection.",
       "limits": "Nonvirtual loaded selection; partial page warning tested separately. No proprietary HTML templates."
+    },
+    "grid.configuration.contextMenu": {
+      "status": "partial",
+      "file": "tests/grid-context.test.mjs",
+      "test": "native context menu real right click and keyboard, actual sort edit remove highlight and custom action",
+      "assertion": "Real right-button and Shift+F10, keyboard navigation, actual descending sort, edit/remove dialogs, highlight, custom context ID/text and lifecycle, Escape focus restoration and native browser menu outside.",
+      "limits": "Native head/body arrays and custom commands, lifecycle; group chips, nested menu, some predefined tools and long press not implemented. Additional mobile/veto/remote/stale tests."
     }
   }
 }
