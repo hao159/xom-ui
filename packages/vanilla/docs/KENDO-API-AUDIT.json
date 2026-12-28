@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.56",
+  "version": "0.3.0-alpha.57",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -1707,7 +1707,7 @@
       "native": "DataSource.create",
       "why": "Array/options/existing native DataSource factory.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "accentFoldingFiltering",
@@ -1757,7 +1757,7 @@
       "native": "batch:true + commitBatch",
       "why": "Local staged hoặc remote paged atomic contract; virtual / legacy Model chưa tương đương.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "data",
@@ -1768,7 +1768,7 @@
       "native": "data",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "filter",
@@ -1792,7 +1792,7 @@
       "native": "group",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "groupPaging",
@@ -1842,7 +1842,7 @@
       "native": "page / page(n)",
       "why": "Initial page và typed getter/setter.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "pageSize",
@@ -1866,7 +1866,7 @@
       "native": "DataSchema + RecordSchema",
       "why": "Response parse/selectors, typed scalar model, defaults/required/nullable/readonly/validation/ID; chưa observable model và logical groups schema.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "serverAggregates",
@@ -1942,7 +1942,7 @@
       "native": "sort",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "transport",
@@ -1951,9 +1951,9 @@
       "component": "datasource",
       "status": "partial",
       "native": "transport.read | read callback",
-      "why": "GET/POST read and explicit per-operation HTTP create/update/destroy JSON config, parameterMap, headers, immutable idempotency request, verified typed receipt and explicit retry; atomic batch/callback retained. Partial: no legacy observable Model, server-generated key, dynamic URL/function transport or all nested config.",
+      "why": "GET/POST read and per-operation HTTP create/update/destroy JSON config, shared/operation parameterMap and synchronous URL factories; frozen idempotency request, verified typed receipt, explicit retry; atomic batch/callback retained. Partial: no legacy observable Model, server-generated key, callback-style transport functions or all nested config.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "type",
@@ -1977,7 +1977,7 @@
       "native": "add(row)",
       "why": "Stable ID local hoặc staged remote batch.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "aggregate",
@@ -2027,7 +2027,7 @@
       "native": "cancelChanges",
       "why": "Hủy lô local/remote có kết quả rõ; chặn khi uncertain.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "data",
@@ -2051,7 +2051,7 @@
       "native": "fetch(callback?)",
       "why": "Dùng settled hoặc in-flight page, callback snapshot sau verified read.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "filter",
@@ -2114,7 +2114,7 @@
       "native": "hasChanges",
       "why": "Kiểm tra cả lô local hoặc remote staged.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "indexOf",
@@ -2138,7 +2138,7 @@
       "native": "insert(row) / insert(index,row)",
       "why": "Local indexed/append, remote append stage; không observable model.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "online",
@@ -2201,7 +2201,7 @@
       "native": "pushCreate(rows)",
       "why": "Atomic external local insert, no draft; remote refresh separate.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "pushDestroy",
@@ -2212,7 +2212,7 @@
       "native": "pushDestroy(ids)",
       "why": "Atomic local remove by stable ID.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "pushInsert",
@@ -2223,7 +2223,7 @@
       "native": "pushInsert(index,row)",
       "why": "Local indexed push without dirty draft.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "pushMove",
@@ -2234,7 +2234,7 @@
       "native": "pushMove(id,index)",
       "why": "Local stable-ID move; no remote state guess.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "pushUpdate",
@@ -2245,7 +2245,7 @@
       "native": "pushUpdate(rows)",
       "why": "Atomic update existing local ID; remote not guessed.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "query",
@@ -2282,7 +2282,7 @@
       "native": "remove(id)",
       "why": "Stable ID local hoặc staged remote batch.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "skip",
@@ -2293,7 +2293,7 @@
       "native": "skip()",
       "why": "Offset descriptor hiện tại.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "sort",
@@ -2317,7 +2317,7 @@
       "native": "sync",
       "why": "Local commit hoặc một remote atomic request, giữ requestId bất biến.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "total",
@@ -2341,7 +2341,7 @@
       "native": "totalPages",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "view",
@@ -2365,7 +2365,7 @@
       "native": "on(change)",
       "why": "Typed action + cloned snapshot.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "error",
@@ -2376,7 +2376,7 @@
       "native": "on(error)",
       "why": "Request kind/id and error.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "push",
@@ -2387,7 +2387,7 @@
       "native": "on(push)",
       "why": "Atomic external local update event, remote refresh not push event.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "requestEnd",
@@ -2398,7 +2398,7 @@
       "native": "on(requestEnd)",
       "why": "Paired success/error/abort/cancel/uncertain outcome.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "requestStart",
@@ -2409,7 +2409,7 @@
       "native": "on(requestStart)",
       "why": "Cancellable remote logical request, no provider on veto.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "sync",
@@ -2420,7 +2420,7 @@
       "native": "on(sync)",
       "why": "Committed local batch or verified remote receipt; no uncertain success.",
       "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
     {
       "name": "options",

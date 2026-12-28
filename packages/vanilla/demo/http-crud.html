@@ -2,7 +2,7 @@
 import {DataSource,createGrid} from '../dist/index.js';
 const schema={model:{id:'id',fields:{id:{type:'number',required:true,readOnly:true},name:{type:'string',required:true},amount:{type:'number',required:true,validate:v=>typeof v==='number'&&v>=0}}}};
 const endpoint='/api/native-crud/mutation';let nextId=100;
-const ds=new DataSource({schema,pageSize:5,aggregate:[{field:'amount',aggregate:'sum'}],transport:{read:{url:'/api/native-crud/read',method:'POST'},create:{url:endpoint,method:'POST'},update:{url:endpoint,method:'PATCH',parameterMap:(request,kind)=>({payload:request,kind})},destroy:{url:endpoint,method:'DELETE'}}});
+const ds=new DataSource({schema,pageSize:5,aggregate:[{field:'amount',aggregate:'sum'}],transport:{parameterMap:(data,operation)=>operation==='read'?data:{payload:data,operation},read:{url:()=>'/api/native-crud/read',method:'POST'},create:{url:()=>endpoint,method:'POST'},update:{url:endpoint,method:'PATCH',parameterMap:(request,kind)=>({payload:request,kind})},destroy:{url:endpoint,method:'DELETE'}}});
 const grid=createGrid('#grid',{dataSource:ds,columns:[{field:'id',title:'Mã',type:'number',editable:false,width:80},{field:'name',title:'Tên đơn',width:220},{field:'amount',title:'Số tiền',type:'number',width:130}],editable:{mode:'popup',create:()=>({id:nextId++,name:'',amount:0})},pageable:true,sortable:true,filterMode:'menu',height:420,adaptiveMode:'auto'});
 window.crudDemo={ds,grid};
 </script></html>

@@ -17,14 +17,16 @@ test('Pages under /xom-ui/: docs, all nine demos, browser fixture, viewport', {t
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/xom-ui/';
  let browser;
  try{
-  // Crawl authored link references including all Markdown docs. No root-relative paths.
+  // Crawl every authored reference; verify each distinct local asset once (navigation repeats on every docs page). No root-relative paths.
+  const checked=new Set();
   for(const relative of ['index.html',...(await readdir(resolve(root,'docs'))).filter(x=>x.endsWith('.html')).map(x=>'docs/'+x),...(await readdir(resolve(root,'demo'))).filter(x=>x.endsWith('.html')).map(x=>'demo/'+x)]){
    const html=await readFile(resolve(root,relative),'utf8');
    for(const [,href] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
     const target=new URL(href,base+relative);
     if(target.origin!==new URL(base).origin||href.startsWith('#'))continue;
     assert(target.pathname.startsWith('/xom-ui/'),relative+' → '+href);
-    assert.equal((await fetch(target)).status,200,relative+' → '+href);
+    target.hash='';const key=target.href;if(checked.has(key))continue;
+    const response=await fetch(target);assert.equal(response.status,200,relative+' → '+href);await response.arrayBuffer();checked.add(key);
    }
   }
   browser=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
@@ -67,6 +69,6 @@ test('Pages under /xom-ui/: docs, all nine demos, browser fixture, viewport', {t
   await mobile.goto(base+'docs/getting-started.html');assert(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile docs overflow');
   assert.equal(await mobile.locator('.docs-nav details').getAttribute('open'),null);
   await mobile.locator('.docs-nav summary').click();await mobile.locator('.docs-nav a[href="theme-presets.html"]').click();assert.match(mobile.url(),/theme-presets\.html/);
-  console.log('Pages static route smoke: 21 docs, 9 demos, 100k virtual/grouped fixtures, filtering, exact totals, all local paths, mobile and no backend requests.');
+  console.log('Pages static route smoke: '+checked.size+' unique local targets, 9 demos, 100k virtual/grouped fixtures, filtering, exact totals, all authored local paths, mobile and no backend requests.');
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });

@@ -170,3 +170,16 @@ void mobileGridOptions;
 
 const stackedOpts:import('../dist/index.js').GridOptions<Order>={dataSource:[],columns:['id'],dataLayoutMode:'stacked',stackedLayoutSettings:{cols:[120,'1fr',{width:'30%'}]}};
 void stackedOpts;
+
+import type {DataTransport,TransportParameterMap,TransportMutationRequest} from '../dist/index.js';
+const sharedMapper:TransportParameterMap<TypedInvoice>=(...args)=>{
+  if(args[1]==='read')return {offset:args[0].offset,take:args[0].take};
+  return {payload:args[0],kind:args[1]};
+};
+const transportWithFactory:DataTransport<TypedInvoice>={
+ parameterMap:sharedMapper,read:{url:q=>'/orders?offset='+q.offset,method:'POST'},
+ create:{url:(r:Readonly<TransportMutationRequest<TypedInvoice>>)=>'/orders/'+r.id,method:'POST'},
+ update:{url:r=>'/orders/'+r.id,method:'PATCH'},destroy:{url:r=>'/orders/'+r.id}
+};
+const mappedDs=new DataSource<TypedInvoice>({schema:typedSchema,transport:transportWithFactory});
+void mappedDs;

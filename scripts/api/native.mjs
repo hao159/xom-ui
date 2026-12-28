@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.56'){
+export function nativeCatalog(files,version='0.3.0-alpha.57'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1558,3 +1558,29 @@ serverAggregates¦Server aggregate contract when serverFiltering true, otherwise
 clientReadLimit¦Required on remote serverPaging:false; integer 1–9999, request limit+1 and verify full count.¦undefined¦clientReadLimit:1000`);
 add('DataSource',`serverOperations¦Readonly effective execution flags.¦¦console.log(ds.serverOperations);
 clientReadLimit¦Configured complete remote collection cap or undefined.¦¦console.log(ds.clientReadLimit);`);
+
+// Alpha.57 transport URL factories and shared map, plus explicit receipt APIs.
+specs.find(c=>c.id==='datasource').types.push('TransportParameterMap','TransportMutationKind','HttpMutationOptions','TransportMutationRequest','TransportMutationReceipt','TransportMutationState');
+typeDesc.TransportParameterMap='Synchronous shared mapping with discriminating read / mutation operation; per-operation mapping overrides.';
+typeDesc.TransportMutationKind='Native create, update, or destroy HTTP mutation kind.';
+typeDesc.HttpMutationOptions='Explicit HTTP mutation URL/method, headers, credentials, optional mapper; stable frozen attempt.';
+typeDesc.TransportMutationRequest='Typed detached request containing identity, new row and prior loaded row.';
+typeDesc.TransportMutationReceipt='Verified final server receipt tied to typed ID and requestId.';
+typeDesc.TransportMutationState='Resolved or unresolved attempt state; only uncertain attempts can repeat exactly.';
+add('HttpReadOptions',`url¦Static URL or synchronous factory receiving detached query; HTTP(S) only, no credentials/hash/redirect. OData static URLs only.¦¦url:q=>'/api/orders?take='+q.take
+parameterMap¦Read-specific plain-object mapper overriding shared transport mapper.¦¦parameterMap:q=>({skip:q.offset,take:q.take})`);
+add('DataTransport',`read¦Declarative URL/GET/POST read configuration.¦¦read:{url:'/api/orders',method:'POST'}
+parameterMap¦Shared synchronous plain-object mapper; receives data and operation; operation mapper wins. OData disallowed.¦¦parameterMap:(data,op)=>op==='read'?data:{payload:data}
+create¦Optional native non-batch POST mutation config. Requires stable record ID.¦¦create:{url:'/api/orders'}
+update¦Optional native POST/PATCH/PUT mutation config.¦¦update:{url:r=>'/api/orders/'+r.id,method:'PATCH'}
+destroy¦Optional native POST/DELETE mutation config.¦¦destroy:{url:r=>'/api/orders/'+r.id}`);
+add('HttpMutationOptions',`url¦Static URL or synchronous factory on detached request/kind, resolved once and retained across uncertain retry.¦¦url:r=>'/api/orders/'+r.id
+method¦Create POST; update POST/PATCH/PUT; destroy POST/DELETE.¦operation dependent¦method:'PATCH'
+headers¦Static Fetch headers; Idempotency-Key always sourced from the request ID.¦¦headers:{'Accept':'application/json'}
+credentials¦Fetch credential policy.¦same-origin¦credentials:'same-origin'
+parameterMap¦Operation-specific synchronous plain-object mapper, evaluated once; overrides shared mapper.¦¦parameterMap:r=>({payload:r})`);
+add('DataSource',`transportMutationEnabled¦True when native non-batch HTTP mutation config is provided.¦false¦console.log(ds.transportMutationEnabled);
+hasTransportMutation¦Whether this operation has a configured transport.¦¦console.log(ds.hasTransportMutation('update'));
+getMutationState¦Detached pending/uncertain/rejected/conflict state.¦¦console.log(ds.getMutationState());
+retryMutation¦Retry exact immutable uncertain HTTP attempt, never a fresh request.¦¦await ds.retryMutation();
+dismissMutation¦Dismiss definitive rejected/conflict receipt; cannot dismiss uncertainty.¦¦ds.dismissMutation();`);

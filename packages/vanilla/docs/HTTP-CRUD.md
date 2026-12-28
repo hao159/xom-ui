@@ -1,4 +1,4 @@
-# Native non-batch HTTP CRUD (Alpha.56)
+# Native non-batch HTTP CRUD (Alpha.57)
 
 Existing `transport.read` and atomic `commitBatch` remain independent. Configure normal server-paged reads with any of `transport.create`, `transport.update`, `transport.destroy`. Missing operations are unavailable, not silently simulated. Direct DataSource add/insert(row), update(id, patch), remove(id) perform one immediate HTTP mutation and refresh the current authoritative page.
 
@@ -21,7 +21,22 @@ await source.read();
 await source.update(1,{amount:120});
 ```
 
-URL string shorthand defaults POST/PATCH/DELETE respectively. Each operation can specify URL, explicit allowed method (create POST; update POST/PATCH/PUT; destroy POST/DELETE), headers, credentials and its own synchronous JSON-object parameterMap. HTTP(S), no URL credentials, fragments or redirected requests. Read-only HTTP URL validation is unchanged; user-specified backend still enforces authorization, CSRF and optimistic concurrency. A supplied stable ID must be nonempty string <=512 chars or safe integer. Server-generated identities and legacy dynamic transport functions are not implemented.
+URL string shorthand defaults POST/PATCH/DELETE respectively. Each operation can specify a static URL or synchronous URL factory (called with a detached query/request, and mutation kind), explicit allowed method (create POST; update POST/PATCH/PUT; destroy POST/DELETE), headers, credentials and its own synchronous JSON-object parameterMap. HTTP(S), no URL credentials, fragments or redirected requests. Read-only HTTP URL validation is unchanged; user-specified backend still enforces authorization, CSRF and optimistic concurrency. A supplied stable ID must be nonempty string <=512 chars or safe integer. Server-generated identities and legacy callback-style transports are not implemented. OData remains read-only with static URL and fixed parameter mapping.
+
+A shared optional `transport.parameterMap(data, operation)` receives the detached typed query for `read` or the typed mutation request for `create`, `update`, `destroy`. An operation's own `parameterMap` overrides the shared mapper. Both return a synchronous plain object. Example:
+
+```js
+const options = {transport: {
+  parameterMap: (data, operation) =>
+    operation === 'read' ? data : {payload: data},
+  read: {url: q => '/api/orders?view=' + encodeURIComponent(q.take), method:'POST'},
+  create: {url: '/api/orders', method:'POST'},
+  update: {url: r => '/api/orders/' + encodeURIComponent(r.id), method:'PATCH'},
+  destroy: {url: r => '/api/orders/' + encodeURIComponent(r.id), method:'DELETE'}
+}};
+```
+
+Mutation URL factory and mapper are evaluated once before the attempt; the resolved URL, HTTP method, headers and serialized body are reused unchanged on uncertain retry. Changing a factory's captured state cannot redirect a previously prepared retry. Read factories are evaluated per new read. A factory receives a clone, so mutating its input cannot alter source state or the immutable attempt. Provider-side authorization remains mandatory. A syntactically valid URL is not proof of a trusted endpoint.
 
 ## Receipt contract
 
