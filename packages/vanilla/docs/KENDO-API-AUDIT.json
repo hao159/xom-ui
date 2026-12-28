@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.55",
+  "version": "0.3.0-alpha.56",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -1951,7 +1951,7 @@
       "component": "datasource",
       "status": "partial",
       "native": "transport.read | read callback",
-      "why": "GET/POST JSON, URLSearchParams, parameterMap, headers, abort; mutation vẫn commitBatch contract hoặc callbacks, chưa toàn bộ CRUD config.",
+      "why": "GET/POST read and explicit per-operation HTTP create/update/destroy JSON config, parameterMap, headers, immutable idempotency request, verified typed receipt and explicit retry; atomic batch/callback retained. Partial: no legacy observable Model, server-generated key, dynamic URL/function transport or all nested config.",
       "evidenceLevel": "component-suite-only",
       "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },

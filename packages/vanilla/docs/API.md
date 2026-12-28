@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.55
+# Xóm UI Vanilla · API 0.3.0-alpha.56
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -340,3 +340,5 @@ See [Row templates](GRID-ROW-TEMPLATES.md): `rowTemplate`, `altRowTemplate`, `pi
 - Alpha.54: [Bounded complete server grouping](SERVER-OPERATIONS.md), validates full tree and page-only projection.
 
 - Alpha.55: `queryServerPage(rows, query)` projects a reference full group tree to verified page leaves; [server metadata contract](SERVER-OPERATIONS.md).
+
+- Alpha.56: `DataSource.transport.create/update/destroy`, `getMutationState()`, `retryMutation()`, `dismissMutation()`, explicit single-record verified HTTP mutation contract. [Guide](HTTP-CRUD.md).

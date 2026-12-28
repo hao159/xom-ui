@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.55
+# Feature matrix — 0.3.0-alpha.56
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -144,3 +144,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.54 bounded complete server grouping with required server filtering/sorting, verified full tree, authoritative order, local pagination. Kendo parity remains partial.
 
 - Alpha.55 full server-paged metadata validation, no stale official totals, typed identity and detail focus repair.
+
+- Alpha.56 non-batch HTTP transport mutation options, immutable prepared request + explicit exact retry, typed receipt, schema validation, Grid popup/inline/incell integration. Kendo transport remains partial.
