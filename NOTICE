@@ -1,29 +1,11 @@
-Xóm UI (original project name: Hao UI)
-Independent Apache-2.0 software; the Hao Grid is authored independently
-and is not an official Kendo UI Grid implementation. Kendo and Telerik
-are trademarks of their respective owners; there is no sponsorship or
-affiliation.
+Xóm UI Vanilla
+Original independently implemented source for Xóm UI project.
+Copyright 2026 Xóm UI Contributors.
+No Telerik/Kendo commercial components or jQuery runtime distributed.
 
-This package integrates the official, open-source kendo-ui-core package
-(2026.4.1214, Apache License 2.0), including DataSource, DatePicker,
-DateTimePicker, DropDownList, MultiSelect, AutoComplete, ComboBox and supporting Core controls.
-Copyright 2026 Progress Software Corporation and/or one of its
-subsidiaries or affiliates. All rights reserved.
-Core is bundled/minified with esbuild; unbound global $ references are
-resolved to window.jQuery at build time for noConflict interoperability.
-Upstream source files are not modified.
-
-It also includes the official permissively licensed Default Theme
-(@progress/kendo-theme-default 14.12.0; Apache-2.0 for users without a
-commercial license), copyright Progress Software Corporation and/or
-its subsidiaries or affiliates.
-
-No commercial Kendo Grid implementation, commercial suite, license key,
-or license-activation bypass is included. Do not use the compatibility
-aliases to imply you have licensed commercial components.
-
-Additional distributions in browser bundles include jQuery 3.6.4,
-fflate 0.8.4, jsPDF 4.2.1 and jsPDF-AutoTable 5.0.9, with third-party
-licenses and notices copied into dist/THIRD_PARTY_LICENSES.txt and
-dist/licenses. Export font license, where present, is included in docs
-and dist/licenses. Preserve all original notices when redistributing.
+The optional reporting module reuses Xóm UI's independently authored data-only
+XLSX/PDF implementation, with fflate (MIT), jsPDF (MIT), jsPDF-AutoTable (MIT)
+and actual bundled dependency notices in dist/REPORT_LICENSES.txt.
+The renamed subset of Noto Sans used for PDF retains the original font
+attribution and SIL OFL 1.1 license in docs/export-font-OFL.txt and dist.
+No commercial Telerik code, Kendo or jQuery runtime is included.

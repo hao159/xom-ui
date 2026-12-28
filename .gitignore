@@ -1,9 +1,0 @@
-node_modules/
-dist/
-*.tgz
-coverage/
-test-results/
-playwright-report/
-.DS_Store
-.env
-_site/
