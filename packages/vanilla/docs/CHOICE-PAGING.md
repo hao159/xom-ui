@@ -40,7 +40,7 @@ const multi = createMultiSelect('#products', {paged, value: [1, '1', 99999], max
 
 `resolveValues(ids,signal)` trả danh sách Choice cho đúng IDs được yêu cầu, có thể bỏ ID không tồn tại. Native multi paged giới hạn 200 IDs (maxSelected nhỏ hơn vẫn áp dụng). Không gọi mỗi ID một request; resolve một lô thiếu nhãn, cache page hiện tại + đã chọn + seed tối đa 200. ID number và string phân biệt. Nếu thiếu hoặc lỗi, giữ value và hiển thị ID thay vì bịa nhãn; onError khi response sai. Không phát change khi phân giải nhãn. Khi setValue hoặc thay nguồn, abort resolver cũ, không ghi đè nhãn mới; không làm mất query đang gõ. `resolveSelection()` thử phân giải lại những ID chưa có nhãn. Text controls chọn label hoặc nhập text tự do, không có ID resolver.
 
-`virtual` vẫn là DOM windowing trong danh sách đã tải, kể cả trong một page nếu chọn cả hai. Alpha.13 bổ sung logical continuous scroll qua paged.scroll và revision, xem [CHOICE-RANGE.md](CHOICE-RANGE.md). Ma trận virtual vẫn partial vì chưa index valueMapper.
+`virtual` vẫn là DOM windowing trong danh sách đã tải, kể cả trong một page nếu chọn cả hai. Alpha.13 bổ sung logical continuous scroll qua paged.scroll và revision, xem [CHOICE-RANGE.md](CHOICE-RANGE.md). Alpha.14 bổ sung index mapper cho dropdown/multi; text mode vẫn khác typed Kendo IDs.
 
 ## Native record source và thay nguồn
 

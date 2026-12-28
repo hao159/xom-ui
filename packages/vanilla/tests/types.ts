@@ -58,3 +58,10 @@ import type {ChoiceRangeOptions,ChoiceRangeState} from '../dist/index.js';
 const choiceRangeOptions:ChoiceRangeOptions={itemHeight:40,maxHeight:240,overscan:4,maxPages:4,maxInFlight:2,requestTimeout:2000,maxRows:100000};
 const rangeChoice=createDropDownList('#range-choice',{paged:{pageSize:20,scroll:choiceRangeOptions,read:async(q,s)=>{s.throwIfAborted();return {items:[],total:0,revision:q.revision??'r1'}}}});
 const rangeState:ChoiceRangeState=rangeChoice.getRangeState();void rangeState;rangeChoice.scrollToIndex(0);
+
+import type {ChoiceLocateResult,ChoiceBulkEvent,ChoiceMessages} from '../dist/index.js';
+const choiceMessages:ChoiceMessages={clear:'Clear',noData:'Nothing'};
+const located=createDropDownList('#located',{size:'large',rounded:'medium',fillMode:'outline',messages:choiceMessages,clearButton:true,headerTemplate:'Products',noDataTemplate:()=>document.createTextNode('Empty'),paged:{scroll:true,locateValue:async(value,q,s):Promise<ChoiceLocateResult>=>({index:0,revision:q.revision??'r1'}),read:async(q,s)=>({items:[],total:0,revision:q.revision??'r1'})}});
+void located.locateSelected();located.clear();
+const bulkChoice=createMultiSelect('#bulk',{checkboxes:true,autoClose:true,selectAll:true,tagTemplate:item=>item.label,onDeselect:i=>i.value!==1,onSelectAllChange:(e:ChoiceBulkEvent)=>{void e.ids}});
+bulkChoice.deselect(1);bulkChoice.selectAllLoaded(false);

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.13
+# Feature matrix — 0.3.0-alpha.14
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -87,3 +87,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | Remote choice pages + resolver | Có (partial server virtual) | 100.000 fixture options, bounded page max 200, selected ID resolution, no fetch-all, keyboard/touch, source reset; chưa logical scroll toàn tập |
 
 | Remote logical choice virtual | Có, partial migration virtual | Revision + total validation, cache/in-flight caps, 100k HTTP jump/keyboard/mobile and timeout; chưa selected-index valueMapper |
+
+| Choice selected index mapper and UI options | Có native / scoped migration | Verified revision/typed ID, safe templates, clear/deselect, limited loaded bulk, desktop/mobile Chromium; no raw Kendo templates or fetch-all |

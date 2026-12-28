@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.13'){
+export function nativeCatalog(files,version='0.3.0-alpha.14'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -986,3 +986,45 @@ settled¦Current visible/overscan range verified.
 error¦Failure message or null.`);
 add('ChoiceWidget',`getRangeState¦Verified logical scroll state; only with paged.scroll.¦¦console.log(widget.getRangeState());
 scrollToIndex¦Request logical zero-based position in an open settled baseline.¦¦widget.scrollToIndex(50000);`);
+
+// Alpha.14 selected index mapping and choice control options.
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceLocateResult','ChoiceContent','ChoiceTemplate','ChoiceMessages','ChoiceBulkEvent');
+add('ChoicePageOptions',`locateValue¦Selected ID to logical index; same revision required and loaded row verified.¦¦locateValue:async(value,q,s)=>({index:null,revision:q.revision})
+autoLocate¦Locate dropdown/multi selected ID when popup opens, only under empty term.¦true with locateValue¦autoLocate:false`);
+add('ChoiceLocateResult',`index¦Logical zero-based index or null if not present.
+revision¦Same revision as query.`);
+add('ChoiceRangeState',`locating¦Selected-index mapping/verification pending.`);
+add('ChoiceOptions',`autoBind¦Explicit eager bind on init; open refreshes.¦false¦autoBind:true
+clearButton¦Show clear action for nonempty selection.¦false¦clearButton:true
+downArrow¦Show arrow; input click opens if hidden.¦true¦downArrow:false
+inputMode¦Native keyboard mode.¦¦inputMode:'search'
+size¦Widget small/medium/large.¦¦size:'large'
+rounded¦Control corner radius.¦¦rounded:'large'
+fillMode¦Solid/outline/flat.¦¦fillMode:'outline'
+messages¦Native label overrides.¦¦messages:{noData:'Nothing'}
+headerTemplate¦Static safe Node/text or renderer.¦¦headerTemplate:'Products'
+footerTemplate¦Static safe Node/text or renderer.¦¦footerTemplate:'Choose an item'
+noDataTemplate¦Safe empty content.¦¦noDataTemplate:'No results'
+template¦Projected Choice renderer returning Node/text.¦¦template:item=>item.label
+itemTemplate¦Alternative name, exclusive with template.¦¦itemTemplate:item=>item.label`);
+add('MultiSelectOptions',`autoClose¦Close after successful list select/deselect.¦false¦autoClose:true
+tagTemplate¦Selected Choice Node/text renderer.¦¦tagTemplate:item=>item.label
+onDeselect¦Cancellable explicit deselect callback.¦¦onDeselect:item=>item.value!==1
+checkboxes¦Show native checkmark in options.¦false¦checkboxes:true
+selectAll¦Show select/deselect loaded items only.¦false¦selectAll:true
+onSelectAllChange¦Loaded scope bulk event.¦¦onSelectAllChange:e=>console.log(e.ids)`);
+add('ChoiceMessages',`noData¦Empty message.
+loading¦Loading message.
+retry¦Retry button.
+clear¦Clear action label.
+open¦Open action label.
+remove¦Prefix for chip removal.
+pagePrev¦Previous page button.
+pageNext¦Next page button.`);
+add('ChoiceBulkEvent',`selected¦True for select, false for deselect.
+ids¦Changed typed IDs.
+loadedCount¦Eligible loaded options count.`);
+add('ChoiceWidget',`locateSelected¦Locate verified selected ID in open logical empty query, no value change.¦¦await widget.locateSelected();
+clear¦Explicit clear action, respects readonly and multi veto.¦¦widget.clear();
+deselect¦Multi selected ID removal with veto.¦¦widget.deselect(1);
+selectAllLoaded¦Select/deselect eligible currently loaded choices, never whole remote dataset.¦¦widget.selectAllLoaded(true);`);
