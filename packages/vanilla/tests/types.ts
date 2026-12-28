@@ -104,3 +104,9 @@ const initialChoice=createDropDownList('#initial',{value:0,text:'Pending label',
 void comboText;void projected;void initialSelected;
 // @ts-expect-error sync option belongs to ComboBox, not AutoComplete
 createAutoComplete('#auto',{syncValueAndText:false});
+const separated=createAutoComplete('#auto',{separator:[', ','; '] as const,onChange:text=>text.toUpperCase()});
+const textValue:string=separated.value();
+// @ts-expect-error separators must be strings
+createAutoComplete('#auto',{separator:[', ',1]});
+// @ts-expect-error separator is exclusive to AutoComplete
+createComboBox('#combo',{separator:', '});

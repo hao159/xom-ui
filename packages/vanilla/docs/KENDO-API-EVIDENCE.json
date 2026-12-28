@@ -119,6 +119,146 @@
       "test": "initial local index and object/primitive binding preserve duplicate labels and typed identity",
       "assertion": "False keeps custom typed text but bindingValue null; true keeps custom typed text as primitive.",
       "limits": "Applied to bindingValue(), not existing text value() contract; no Kendo MVVM."
+    },
+    "autocomplete.configuration.separator": {
+      "status": "native",
+      "file": "tests/choice-separator.test.mjs",
+      "test": "literal multiple separators, token-only search, caret, commit and primitive binding",
+      "assertion": "Literal alternatives normalize to first delimiter; typing and selection preserve prior/middle/suffix tokens, Enter/Tab/Escape and typed input, overlapping literal delimiters, primitive binding without a fake Choice.",
+      "limits": "No CSV-style escaping/quote grammar; list selection appends delimiter at end, preview/Tab does not; Chromium fixture only."
+    },
+    "dropdownlist.configuration.optionLabel": {
+      "status": "partial",
+      "file": "tests/choice-adornments.test.mjs",
+      "test": "optionLabel null is distinct from typed zero IDs, safe value templates, keyboard and 100k range",
+      "assertion": "Keyboard enters fixed null option; distinct typed numeric 0 and string 0, six data items and far virtual index 99999 still select actual ID; mobile null selection.",
+      "limits": "Safe native text/Node; no Kendo template language or arbitrary model."
+    },
+    "dropdownlist.configuration.optionLabelTemplate": {
+      "status": "partial",
+      "file": "tests/choice-adornments.test.mjs",
+      "test": "optionLabel null is distinct from typed zero IDs, safe value templates, keyboard and 100k range",
+      "assertion": "Closed empty presentation is — Chọn hoặc bỏ chọn —, input has empty value and listbox ARIA.",
+      "limits": "Safe native text/Node; no Kendo template language or arbitrary model."
+    },
+    "dropdownlist.configuration.valueTemplate": {
+      "status": "partial",
+      "file": "tests/choice-adornments.test.mjs",
+      "test": "optionLabel null is distinct from typed zero IDs, safe value templates, keyboard and 100k range",
+      "assertion": "Closed displayed label Hà Nội (0), hides while interacting, updates to string 0 label Đà Nẵng.",
+      "limits": "Safe native text/Node; no Kendo template language or arbitrary model."
+    },
+    "multiselect.configuration.summarizeAfter": {
+      "status": "native",
+      "file": "tests/choice-adornments.test.mjs",
+      "test": "multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
+      "assertion": "Five typed IDs render two individual chips plus +3 mục, expansion reveals five; removing one updates count +2.",
+      "limits": "Native chips; Chromium desktop and emulated mobile, not physical phone."
+    },
+    "multiselect.configuration.tagMode": {
+      "status": "native",
+      "file": "tests/choice-adornments.test.mjs",
+      "test": "multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
+      "assertion": "Single mode renders 3 mục đã chọn with no chips, then expands three chips and clear resets.",
+      "limits": "Native chips; Chromium desktop and emulated mobile, not physical phone."
+    },
+    "combobox.configuration.prefixOptions": {
+      "status": "partial",
+      "file": "tests/choice-adornments.test.mjs",
+      "test": "multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
+      "assertion": "Combo prefix contains actual SVG icon while selection updates text.",
+      "limits": "Decorative text/icon/cloned Node subset, no arbitrary nested interactive Kendo template."
+    },
+    "combobox.configuration.suffixOptions": {
+      "status": "partial",
+      "file": "tests/choice-adornments.test.mjs",
+      "test": "multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
+      "assertion": "Combo suffix text VN and no separator when false.",
+      "limits": "Decorative text/icon/cloned Node subset, no arbitrary nested interactive Kendo template."
+    },
+    "dropdownlist.configuration.filterTitle": {
+      "status": "partial",
+      "file": "tests/choice-search.test.mjs",
+      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Actual search input title is Tìm món ăn.",
+      "limits": "Native input, not separate Kendo filterInput."
+    },
+    "dropdownlist.configuration.enforceMinLength": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Opening with empty term returns four options, one-character term returns zero, clearing restores four.",
+      "limits": "Explicit false permits empty query; omitted native default remains strict."
+    },
+    "multiselect.configuration.enforceMinLength": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Empty list displays min 2 character message; Tr finds matching rows.",
+      "limits": "Strict native initial empty gating."
+    },
+    "multiselect.configuration.highlightFirst": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Tr highlights Trà sen but selected array remains empty until Enter.",
+      "limits": "First eligible loaded row; no fetch-all."
+    },
+    "multiselect.events.kendoKeydown": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "ArrowDown veto leaves active item, Escape veto keeps popup open, ArrowUp and Enter select ID4.",
+      "limits": "Native key callback; tests Chromium."
+    },
+    "autocomplete.configuration.suggest": {
+      "status": "partial",
+      "file": "tests/choice-search.test.mjs",
+      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Actual typing Tr presents Trà sen selected suffix 2–7, committed value unchanged until Enter; Escape restores, Tab accepts, Backspace removes suffix.",
+      "limits": "Native selected suffix preview; no automatic committed value."
+    },
+    "autocomplete.methods.suggest": {
+      "status": "partial",
+      "file": "tests/choice-search.test.mjs",
+      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Programmatic suggest Trà gừng selects full text, does not commit until Enter.",
+      "limits": "Native method text preview, no Kendo overloaded signatures."
+    },
+    "autocomplete.configuration.highlightFirst": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "AutoComplete highlights eligible item with aria-selected false before Enter.",
+      "limits": "Only loaded items."
+    },
+    "combobox.configuration.enforceMinLength": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
+      "assertion": "Opening remote 100k returns total 100000; one-character M returns zero without additional request.",
+      "limits": "Bounded provider query; no automatic eager fetch-all."
+    },
+    "combobox.configuration.highlightFirst": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
+      "assertion": "First enabled remote option is Mặt hàng 000002.",
+      "limits": "Only loaded items."
+    },
+    "combobox.configuration.suggest": {
+      "status": "partial",
+      "file": "tests/choice-search.test.mjs",
+      "test": "remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
+      "assertion": "Delayed older Mặ does not overwrite completed Mặt hàng 099990, Enter commits only current result.",
+      "limits": "Native prefix completion, not every Kendo option."
+    },
+    "autocomplete.events.kendoKeydown": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
+      "assertion": "IME Enter ignored while composition; after end actual Enter emits exactly once.",
+      "limits": "Native key callback, synthetic IME fixture."
     }
   }
 }

@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.27",
+  "version": "0.3.0-alpha.28",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 306,
+    "native": 307,
     "partial": 243,
-    "gap": 44,
+    "gap": 43,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 17,
-    "componentSuiteOnly": 532
+    "namedTest": 37,
+    "componentSuiteOnly": 513
   },
   "rows": [
     {
@@ -3552,8 +3552,10 @@
       "status": "native",
       "native": "enforceMinLength",
       "why": "Explicit false permits empty search but not short nonempty terms; omitted preserves previous strict behavior. Bounded paged/range.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Opening with empty term returns four options, one-character term returns zero, clearing restores four.",
+      "limits": "Explicit false permits empty query; omitted native default remains strict."
     },
     {
       "name": "fillMode",
@@ -3585,8 +3587,10 @@
       "status": "partial",
       "native": "filterTitle",
       "why": "Title and accessible fallback label on actual searchable input, not distinct filterInput.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Actual search input title is Tìm món ăn.",
+      "limits": "Native input, not separate Kendo filterInput."
     },
     {
       "name": "fixedGroupTemplate",
@@ -3723,8 +3727,10 @@
       "status": "partial",
       "native": "optionLabel",
       "why": "Fixed true null selection outside data indices, string or {label}; not Kendo arbitrary model.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adornments.test.mjs :: optionLabel null is distinct from typed zero IDs, safe value templates, keyboard and 100k range",
+      "assertion": "Keyboard enters fixed null option; distinct typed numeric 0 and string 0, six data items and far virtual index 99999 still select actual ID; mobile null selection.",
+      "limits": "Safe native text/Node; no Kendo template language or arbitrary model."
     },
     {
       "name": "optionLabelTemplate",
@@ -3734,8 +3740,10 @@
       "status": "partial",
       "native": "optionLabelTemplate",
       "why": "Native safe text or cloned Node in fixed null row/closed presentation.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adornments.test.mjs :: optionLabel null is distinct from typed zero IDs, safe value templates, keyboard and 100k range",
+      "assertion": "Closed empty presentation is — Chọn hoặc bỏ chọn —, input has empty value and listbox ARIA.",
+      "limits": "Safe native text/Node; no Kendo template language or arbitrary model."
     },
     {
       "name": "readonly",
@@ -3800,8 +3808,10 @@
       "status": "partial",
       "native": "valueTemplate",
       "why": "Safe text/Node callback of Choice; display while unfocused, real input when interacting.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adornments.test.mjs :: optionLabel null is distinct from typed zero IDs, safe value templates, keyboard and 100k range",
+      "assertion": "Closed displayed label Hà Nội (0), hides while interacting, updates to string 0 label Đà Nẵng.",
+      "limits": "Safe native text/Node; no Kendo template language or arbitrary model."
     },
     {
       "name": "text",
@@ -4343,8 +4353,10 @@
       "status": "native",
       "native": "enforceMinLength",
       "why": "Explicit false permits empty search but not short nonempty terms; omitted preserves previous strict behavior. Bounded paged/range.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Empty list displays min 2 character message; Tr finds matching rows.",
+      "limits": "Strict native initial empty gating."
     },
     {
       "name": "fillMode",
@@ -4446,8 +4458,10 @@
       "status": "native",
       "native": "highlightFirst",
       "why": "First enabled loaded row highlighted with ARIA; no value commit, no fetching extra pages.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Tr highlights Trà sen but selected array remains empty until Enter.",
+      "limits": "First eligible loaded row; no fetch-all."
     },
     {
       "name": "ignoreCase",
@@ -4578,8 +4592,10 @@
       "status": "native",
       "native": "summarizeAfter",
       "why": "Explicit 0–10000 or null; preserves first N individual tags then overflow count, expandable. Default keeps all.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adornments.test.mjs :: multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
+      "assertion": "Five typed IDs render two individual chips plus +3 mục, expansion reveals five; removing one updates count +2.",
+      "limits": "Native chips; Chromium desktop and emulated mobile, not physical phone."
     },
     {
       "name": "tagTemplate",
@@ -4600,8 +4616,10 @@
       "status": "native",
       "native": "tagMode",
       "why": "Single count or individual tags; expand to view/remove without changing values.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adornments.test.mjs :: multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
+      "assertion": "Single mode renders 3 mục đã chọn with no chips, then expands three chips and clear resets.",
+      "limits": "Native chips; Chromium desktop and emulated mobile, not physical phone."
     },
     {
       "name": "value",
@@ -4921,8 +4939,10 @@
       "status": "native",
       "native": "onKeyDown",
       "why": "Native key callback before handling and IME guard; return false/preventDefault veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "ArrowDown veto leaves active item, Escape veto keeps popup open, ArrowUp and Enter select ID4.",
+      "limits": "Native key callback; tests Chromium."
     },
     {
       "name": "dataSource",
@@ -5189,8 +5209,10 @@
       "status": "native",
       "native": "highlightFirst",
       "why": "First enabled loaded row highlighted with ARIA; no value commit, no fetching extra pages.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "AutoComplete highlights eligible item with aria-selected false before Enter.",
+      "limits": "Only loaded items."
     },
     {
       "name": "ignoreCase",
@@ -5296,11 +5318,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/separator",
       "component": "autocomplete",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "separator",
+      "why": "Literal string/array, first canonical delimiter, active token search and selection, primitive string binding. No quoted/escaped token grammar.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-separator.test.mjs :: literal multiple separators, token-only search, caret, commit and primitive binding",
+      "assertion": "Literal alternatives normalize to first delimiter; typing and selection preserve prior/middle/suffix tokens, Enter/Tab/Escape and typed input, overlapping literal delimiters, primitive binding without a fake Choice.",
+      "limits": "No CSV-style escaping/quote grammar; list selection appends delimiter at end, preview/Tab does not; Chromium fixture only."
     },
     {
       "name": "suffixOptions",
@@ -5321,8 +5345,10 @@
       "status": "partial",
       "native": "suggest",
       "why": "Prefix completion as selected suffix, actual input, confirmed value only; not automatic committed value.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Actual typing Tr presents Trà sen selected suffix 2–7, committed value unchanged until Enter; Escape restores, Tab accepts, Backspace removes suffix.",
+      "limits": "Native selected suffix preview; no automatic committed value."
     },
     {
       "name": "headerTemplate",
@@ -5510,8 +5536,10 @@
       "status": "partial",
       "native": "suggest(text)",
       "why": "Preview visible text/selection without commit; use setValue for silent committed value.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
+      "assertion": "Programmatic suggest Trà gừng selects full text, does not commit until Enter.",
+      "limits": "Native method text preview, no Kendo overloaded signatures."
     },
     {
       "name": "value",
@@ -5598,8 +5626,10 @@
       "status": "native",
       "native": "onKeyDown",
       "why": "Native key callback before handling and IME guard; return false/preventDefault veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
+      "assertion": "IME Enter ignored while composition; after end actual Enter emits exactly once.",
+      "limits": "Native key callback, synthetic IME fixture."
     },
     {
       "name": "dataSource",
@@ -5840,8 +5870,10 @@
       "status": "native",
       "native": "enforceMinLength",
       "why": "Explicit false permits empty search but not short nonempty terms; omitted preserves previous strict behavior. Bounded paged/range.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
+      "assertion": "Opening remote 100k returns total 100000; one-character M returns zero without additional request.",
+      "limits": "Bounded provider query; no automatic eager fetch-all."
     },
     {
       "name": "fillMode",
@@ -5943,8 +5975,10 @@
       "status": "native",
       "native": "highlightFirst",
       "why": "First enabled loaded row highlighted with ARIA; no value commit, no fetching extra pages.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
+      "assertion": "First enabled remote option is Mặt hàng 000002.",
+      "limits": "Only loaded items."
     },
     {
       "name": "ignoreCase",
@@ -6033,8 +6067,10 @@
       "status": "partial",
       "native": "prefixOptions",
       "why": "Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adornments.test.mjs :: multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
+      "assertion": "Combo prefix contains actual SVG icon while selection updates text.",
+      "limits": "Decorative text/icon/cloned Node subset, no arbitrary nested interactive Kendo template."
     },
     {
       "name": "readonly",
@@ -6077,8 +6113,10 @@
       "status": "partial",
       "native": "suffixOptions",
       "why": "Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adornments.test.mjs :: multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
+      "assertion": "Combo suffix text VN and no separator when false.",
+      "limits": "Decorative text/icon/cloned Node subset, no arbitrary nested interactive Kendo template."
     },
     {
       "name": "suggest",
@@ -6088,8 +6126,10 @@
       "status": "partial",
       "native": "suggest",
       "why": "Prefix completion as selected suffix, actual input, confirmed value only; not automatic committed value.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
+      "assertion": "Delayed older Mặ does not overwrite completed Mặt hàng 099990, Enter commits only current result.",
+      "limits": "Native prefix completion, not every Kendo option."
     },
     {
       "name": "syncValueAndText",

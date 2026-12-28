@@ -86,6 +86,7 @@ for(const n of ['datepicker','datetimepicker']){
  map(n,'fields',{options:N('Không expose option object private.')});
 }
 for(const n of ['multiselect','autocomplete','combobox'])map(n,'configuration',{prefixOptions:P('prefixOptions','Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.'),suffixOptions:P('suffixOptions','Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.')});
+map('autocomplete','configuration',{separator:C('separator','Literal string/array, first canonical delimiter, active token search and selection, primitive string binding. No quoted/escaped token grammar.')});
 map('multiselect','configuration',{summarizeAfter:C('summarizeAfter','Explicit 0–10000 or null; preserves first N individual tags then overflow count, expandable. Default keeps all.'),tagMode:C('tagMode','Single count or individual tags; expand to view/remove without changing values.')});
 map('dropdownlist','configuration',{optionLabel:P('optionLabel','Fixed true null selection outside data indices, string or {label}; not Kendo arbitrary model.'),optionLabelTemplate:P('optionLabelTemplate','Native safe text or cloned Node in fixed null row/closed presentation.'),valueTemplate:P('valueTemplate','Safe text/Node callback of Choice; display while unfocused, real input when interacting.')});
 for(const n of ['dropdownlist','multiselect','autocomplete','combobox']){

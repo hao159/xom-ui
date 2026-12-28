@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.27
+# Feature matrix — 0.3.0-alpha.28
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -99,3 +99,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | Grid edit event lifecycle | Có native | Popup/inline/incell, safe veto before mutation, mounted editor notification, actual cellClose stage/commit/discard, confirmed remove, uncertain batch replay; saveRow uses validated path. |
 
 | Grid user navigation and binding | Có native interaction; partial binding | Row/cell pointer/keyboard/drag veto, actual focus and key capture, opt-in deferred autoBind, verified ordinary/local virtual bind with safe pause. Remote window binding event lifecycle remains partial. |
+
+- AutoComplete separator: hỗ trợ chuỗi và mảng delimiter literal, active-token search và primitive binding; kiểm thử Chromium desktop/mobile, 100k provider. Không hỗ trợ quote/escape.

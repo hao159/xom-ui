@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.27'){
+export function nativeCatalog(files,version='0.3.0-alpha.28'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1318,3 +1318,7 @@ whenInitialSelection¦Promise<boolean> for explicit initial index outcome; false
 bindingValue¦Explicit native model projection independent of existing value() contract.¦¦console.log(widget.bindingValue());
 subscribeBinding¦Subscribe to actual binding projection change, returns unsubscribe.¦¦const stop=widget.subscribeBinding(v=>console.log(v));stop();
 `);
+
+// Alpha.28 literal token completion with primitive binding.
+specs.find(c=>c.id==='autocomplete').option.push('AutoCompleteOptions');
+add('AutoCompleteOptions',`separator¦Literal delimiter string or array; first canonical, active token only; binding stays a string.¦''¦separator:[', ','; ']`);
