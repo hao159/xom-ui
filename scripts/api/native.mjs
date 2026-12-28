@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.48'){
+export function nativeCatalog(files,version='0.3.0-alpha.49'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1508,3 +1508,14 @@ dispose¦Optional synchronous cleanup called once when row render retires.¦unde
 
 // Alpha.48 native adaptive Grid actions.
 add('GridOptions',`adaptiveMode¦Auto mobile bottom-sheet column menu, filters and modal editor plus owned picker controls; default none.¦none¦adaptiveMode:'auto'`);
+
+// Alpha.49 managed stacked layout.
+specs.find(c=>c.id==='grid').types.push('GridDataLayoutMode','GridStackedColumnWidth','GridStackedLayoutSettings');
+typeDesc.GridDataLayoutMode='Native column table or responsive stacked data cards, same row source.';
+typeDesc.GridStackedColumnWidth='Bounded numeric pixels, px/fr/% string or object with width.';
+typeDesc.GridStackedLayoutSettings='Native stacked track configuration; adapts to container width.';
+add('GridOptions',`dataLayoutMode¦Native columns or stacked row cards; stacked currently paged nonvirtual and without pins/cell ranges/row reorder/manual row height.¦columns¦dataLayoutMode:'stacked'
+stackedLayoutSettings¦Validated number of tracks or array of widths, responsive to available space.¦{cols:2}¦stackedLayoutSettings:{cols:[120,{width:'2fr'}]}`);
+add('GridStackedLayoutSettings',`cols¦1–8 equal tracks or widths number(px), px/fr/% string, or {width}. Responsive count and proportional reduction when constrained.¦2¦cols:[120,{width:'2fr'}]`);
+add('Grid',`getDataLayoutMode¦Get current native layout mode.¦¦console.log(grid.getDataLayoutMode());
+setDataLayoutMode¦Switch existing surface without replacing source or requesting data; rejects incompatible layout and active editor/mutation.¦¦grid.setDataLayoutMode('stacked',{cols:2});`);

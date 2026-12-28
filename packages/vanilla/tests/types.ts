@@ -167,3 +167,6 @@ void rowOptions;
 
 const mobileGridOptions:import('../dist/index.js').GridOptions<Order>={dataSource:[],columns:['id'],adaptiveMode:'auto'};
 void mobileGridOptions;
+
+const stackedOpts:import('../dist/index.js').GridOptions<Order>={dataSource:[],columns:['id'],dataLayoutMode:'stacked',stackedLayoutSettings:{cols:[120,'1fr',{width:'30%'}]}};
+void stackedOpts;

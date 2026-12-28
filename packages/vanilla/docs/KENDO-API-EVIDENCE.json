@@ -658,6 +658,20 @@
       "test": "Grid adaptive column menu nested filter, grouping, popup editing, pagination and resize on Chromium mobile",
       "assertion": "Real mobile sheet retains header cells, nested filter condition, apply/reset, columns, sort/group, popup editor and nested status, page-size modal, actual HTTP sort and resize to anchored desktop menu.",
       "limits": "Mobile Chromium emulation and native grid menu/editing subset; no full Kendo standalone adaptive toolbar tools or context-menu sheet."
+    },
+    "grid.configuration.dataLayoutMode": {
+      "status": "partial",
+      "file": "tests/grid-stacked.test.mjs",
+      "test": "Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging",
+      "assertion": "Real stacked card rows preserve UID/selection through layout toggle, keyboard, popup edit, raw export, detail/groups, filter/sort, hide/reorder, ordinary HTTP page without new read on view toggle.",
+      "limits": "Nonvirtual, no pin/row reorder/cell range/manual row height. Native independent mode; mobile Chromium emulation."
+    },
+    "grid.configuration.stackedLayoutSettings": {
+      "status": "partial",
+      "file": "tests/grid-stacked.test.mjs",
+      "test": "Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging",
+      "assertion": "Actual computed track count 3 desktop and 2 mobile, 1 and weighted array 120px plus 2fr; width/no overflow; invalid config and inline edit in second suite.",
+      "limits": "1–8 bounded tracks; px/fr/% or width objects, measured available width and responsive shrink; other arbitrary CSS units unsupported."
     }
   }
 }

@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.48)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.49)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 94 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 96 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 71 | 64 | 6 | 6 | 147 |
+| grid | 71 | 66 | 4 | 6 | 147 |
 | datasource | 30 | 30 | 0 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 325 | 262 | 6 | 23 | 616 |
+| **Tổng** | 325 | 264 | 4 | 23 | 616 |
 
 ## grid
 
@@ -74,8 +74,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/size) | Một phần / chuyển đổi | setTheme density · Compact/normal, không cùng tên và mọi kích thước. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [smartBox](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/smartbox) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [sortable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/sortable) | Có (native) | sortable · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [dataLayoutMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datalayoutmode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| configuration | [stackedLayoutSettings](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/stackedlayoutsettings) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [dataLayoutMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datalayoutmode) | Một phần / chuyển đổi | dataLayoutMode / setDataLayoutMode · Native cards displayed by the original table DOM; same typed ID, source, sorting/filtering/paging/editor, grouping, detail and templates. Nonvirtual only; no pin, row reorder, cell-range or manual row height in stacked. | tests/grid-stacked.test.mjs :: Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging · Real stacked card rows preserve UID/selection through layout toggle, keyboard, popup edit, raw export, detail/groups, filter/sort, hide/reorder, ordinary HTTP page without new read on view toggle. · Nonvirtual, no pin/row reorder/cell range/manual row height. Native independent mode; mobile Chromium emulation. |
+| configuration | [stackedLayoutSettings](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/stackedlayoutsettings) | Một phần / chuyển đổi | stackedLayoutSettings.cols · Validated 1–8 tracks, numeric px/px/fr/% string or {width}, exact fixed width when it fits, responsive count and scaling. No arbitrary CSS or other nested settings. | tests/grid-stacked.test.mjs :: Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging · Actual computed track count 3 desktop and 2 mobile, 1 and weighted array 120px plus 2fr; width/no overflow; invalid config and inline edit in second suite. · 1–8 bounded tracks; px/fr/% or width objects, measured available width and responsive shrink; other arbitrary CSS units unsupported. |
 | configuration | [statusBarTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/statusbartemplate) | Có (native) | statusBarTemplate / cellAggregates · Actual typed selection aggregate status bar, native text/Node callback, nonvirtual loaded records only. | tests/grid-highlights.test.mjs :: selection status bar actual typed aggregates, safe custom template, keyboard selection and responsive mobile · Real 390px dark status bar custom Node; finite number-only sum/average/min/max, date/boolean/count, safely literal XSS-shaped string, keyboard selection. · Nonvirtual loaded selection; partial page warning tested separately. No proprietary HTML templates. |
 | configuration | [toolbar](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/toolbar) | Một phần / chuyển đổi | toolbar / addToolbarAction · Toolbar có nút mặc định và custom action, không dùng template jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [width](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/width) | Một phần / chuyển đổi | CSS host · Kích thước qua DOM host, chưa option width. | Chỉ suite component, chưa có assertion riêng |
