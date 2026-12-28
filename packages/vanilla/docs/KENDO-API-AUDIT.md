@@ -1,23 +1,23 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.29)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.30)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 54 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 499 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 61 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 499 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
 | grid | 63 | 56 | 22 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
-| datepicker | 23 | 16 | 5 | 1 | 45 |
-| datetimepicker | 26 | 18 | 4 | 1 | 49 |
+| datepicker | 26 | 17 | 1 | 1 | 45 |
+| datetimepicker | 28 | 19 | 1 | 1 | 49 |
 | dropdownlist | 34 | 31 | 0 | 5 | 70 |
 | multiselect | 40 | 30 | 0 | 4 | 74 |
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 309 | 244 | 40 | 23 | 616 |
+| **Tổng** | 314 | 246 | 33 | 23 | 616 |
 
 ## grid
 
@@ -253,12 +253,12 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/ariatemplate) | Có (native) | ARIATemplate · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autoadjust) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| configuration | [autoCorrectParts](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autocorrectparts) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| configuration | [autoFill](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autofill) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autoadjust) | Có (native) | autoAdjust · Opt-in dateInput clamps valid date outside absolute min/max; false rejects. Disabled dates and daily time range still validated. | tests/date-segments.test.mjs :: segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out · Out-of-range 2027 valid after correction clamps to min Jan1 2028, 2029 clamps max Dec31; false rejects, disabled Feb28 and programmatic out-of-range reject. · Absolute date bounds, no automatic bypass of disabled dates. |
+| configuration | [autoCorrectParts](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autocorrectparts) | Có (native) | autoCorrectParts · Opt-in dateInput enables actual calendar segment correction; false rejects invalid. Nonexistent local wall time remains invalid. | tests/date-segments.test.mjs :: segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out · Jan31 2028 month editing to Feb automatically clamps to leap Feb29; explicit false preserves invalid Feb31 and rejects commit. · Native segment correction, no arbitrary locale masks. |
+| configuration | [autoFill](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autofill) | Có (native) | autoFill · DateInput only, defaults false, missing whole segments filled from local today on blur; empty remains null. | tests/date-segments.test.mjs :: autofill on blur only, format/paste/IME and all-empty guards · Only day15 typed; Enter does not commit, blur fills current local month/year, all-empty clears null; one onChange. · Only wholly missing parts on blur; partial year cannot be guessed. |
 | configuration | [componentType](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/componenttype) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [culture](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/culture) | Một phần / chuyển đổi | culture · Locale calendar; chưa full locale parse. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [dateInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dateinput) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [dateInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dateinput) | Một phần / chuyển đổi | dateInput · Native single-input fixed segment mask, six date patterns, 24h / 12h; not standalone DateInput or all locale formats. | tests/date-segments.test.mjs :: segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out · Actual month segment typed 02, ArrowRight selects month, Delete clears only selected segment, typing restores and Enter commits. · Fixed 6 date patterns, not standalone Kendo DateInput or localized free-form masks. |
 | configuration | [dates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dates) | Có (native) | dates · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [depth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/depth) | Có (native) | depth · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [disableDates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/disabledates) | Có (native) | disableDates · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
@@ -305,11 +305,11 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/ariatemplate) | Có (native) | ARIATemplate · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autoadjust) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| configuration | [autoCorrectParts](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autocorrectparts) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autoadjust) | Có (native) | autoAdjust · Opt-in dateInput clamps valid date outside absolute min/max; false rejects. Disabled dates and daily time range still validated. | tests/date-segments.test.mjs :: mobile adaptive 12h segments, min/max clamp and daily time rejection · Jan31 clamps to Feb1 08:30, March1 clamps to Feb28 17:00; in-range day at 20:00 rejects daily bound. · Absolute min/max only; daily bounds still validated. |
+| configuration | [autoCorrectParts](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autocorrectparts) | Có (native) | autoCorrectParts · Opt-in dateInput enables actual calendar segment correction; false rejects invalid. Nonexistent local wall time remains invalid. | tests/date-segments.test.mjs :: all six native date patterns, 24h wall-time rejection, readonly and full-text paste · 2028-02-31 25:66 clamps to leap Feb29 23:59; explicit false rejects; nonexistent New York wall time March12 02:30 rejects. · Native supported date/time segment formats; does not fabricate nonexistent local wall time. |
 | configuration | [componentType](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/componenttype) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [culture](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/culture) | Một phần / chuyển đổi | culture · Locale calendar; chưa full locale parse. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [dateInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dateinput) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [dateInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dateinput) | Một phần / chuyển đổi | dateInput · Native single-input fixed segment mask, six date patterns, 24h / 12h; not standalone DateInput or all locale formats. | tests/date-segments.test.mjs :: mobile adaptive 12h segments, min/max clamp and daily time rejection · Actual 12h local mask in mobile adaptive dialog; hour segment edited to 04, period P commits 16:30; padded focus display valid. · Fixed supported time formats; no standalone DateInput or arbitrary locales. |
 | configuration | [dates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dates) | Có (native) | dates · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [depth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/depth) | Có (native) | depth · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [disableDates](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/disabledates) | Có (native) | disableDates · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |

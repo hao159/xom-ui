@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.29
+# Feature matrix — 0.3.0-alpha.30
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -103,3 +103,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - AutoComplete separator: hỗ trợ chuỗi và mảng delimiter literal, active-token search và primitive binding; kiểm thử Chromium desktop/mobile, 100k provider. Không hỗ trợ quote/escape.
 
 - Alpha.29: native Grid content/footer DOM; pager controller subset; fixture classic HTML duyệt đề nghị thực tế qua localhost HTTP, CSV current page.
+
+- Alpha.30: opt-in dateInput masks, correct calendar/time parts, absolute bounds clamp, DatePicker autofill on blur; six native date formats and 12/24h, actual Chromium desktop/mobile and DST regression.

@@ -116,3 +116,6 @@ const currentPage:number|undefined=pg?.page();
 await pg?.page(2);await pg?.pageSize(50);
 const content:HTMLDivElement=grid.content;
 const footer:HTMLTableSectionElement=grid.footer;
+createDatePicker('#date',{dateInput:true,autoCorrectParts:false,autoAdjust:false,autoFill:true});
+// @ts-expect-error dateInput only accepts boolean
+createDatePicker('#date',{dateInput:'yes'});

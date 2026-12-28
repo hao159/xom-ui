@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.29",
+  "version": "0.3.0-alpha.30",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 309,
-    "partial": 244,
-    "gap": 40,
+    "native": 314,
+    "partial": 246,
+    "gap": 33,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 54,
+    "namedTest": 61,
     "componentSuiteOnly": 499
   },
   "rows": [
@@ -2402,33 +2402,39 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autoadjust",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "autoAdjust",
+      "why": "Opt-in dateInput clamps valid date outside absolute min/max; false rejects. Disabled dates and daily time range still validated.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-segments.test.mjs :: segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out",
+      "assertion": "Out-of-range 2027 valid after correction clamps to min Jan1 2028, 2029 clamps max Dec31; false rejects, disabled Feb28 and programmatic out-of-range reject.",
+      "limits": "Absolute date bounds, no automatic bypass of disabled dates."
     },
     {
       "name": "autoCorrectParts",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autocorrectparts",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "autoCorrectParts",
+      "why": "Opt-in dateInput enables actual calendar segment correction; false rejects invalid. Nonexistent local wall time remains invalid.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-segments.test.mjs :: segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out",
+      "assertion": "Jan31 2028 month editing to Feb automatically clamps to leap Feb29; explicit false preserves invalid Feb31 and rejects commit.",
+      "limits": "Native segment correction, no arbitrary locale masks."
     },
     {
       "name": "autoFill",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autofill",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "autoFill",
+      "why": "DateInput only, defaults false, missing whole segments filled from local today on blur; empty remains null.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-segments.test.mjs :: autofill on blur only, format/paste/IME and all-empty guards",
+      "assertion": "Only day15 typed; Enter does not commit, blur fills current local month/year, all-empty clears null; one onChange.",
+      "limits": "Only wholly missing parts on blur; partial year cannot be guessed."
     },
     {
       "name": "componentType",
@@ -2457,11 +2463,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/dateinput",
       "component": "datepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "dateInput",
+      "why": "Native single-input fixed segment mask, six date patterns, 24h / 12h; not standalone DateInput or all locale formats.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-segments.test.mjs :: segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out",
+      "assertion": "Actual month segment typed 02, ArrowRight selects month, Delete clears only selected segment, typing restores and Enter commits.",
+      "limits": "Fixed 6 date patterns, not standalone Kendo DateInput or localized free-form masks."
     },
     {
       "name": "dates",
@@ -2897,22 +2905,26 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autoadjust",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "autoAdjust",
+      "why": "Opt-in dateInput clamps valid date outside absolute min/max; false rejects. Disabled dates and daily time range still validated.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-segments.test.mjs :: mobile adaptive 12h segments, min/max clamp and daily time rejection",
+      "assertion": "Jan31 clamps to Feb1 08:30, March1 clamps to Feb28 17:00; in-range day at 20:00 rejects daily bound.",
+      "limits": "Absolute min/max only; daily bounds still validated."
     },
     {
       "name": "autoCorrectParts",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autocorrectparts",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "autoCorrectParts",
+      "why": "Opt-in dateInput enables actual calendar segment correction; false rejects invalid. Nonexistent local wall time remains invalid.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-segments.test.mjs :: all six native date patterns, 24h wall-time rejection, readonly and full-text paste",
+      "assertion": "2028-02-31 25:66 clamps to leap Feb29 23:59; explicit false rejects; nonexistent New York wall time March12 02:30 rejects.",
+      "limits": "Native supported date/time segment formats; does not fabricate nonexistent local wall time."
     },
     {
       "name": "componentType",
@@ -2941,11 +2953,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/dateinput",
       "component": "datetimepicker",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "dateInput",
+      "why": "Native single-input fixed segment mask, six date patterns, 24h / 12h; not standalone DateInput or all locale formats.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-segments.test.mjs :: mobile adaptive 12h segments, min/max clamp and daily time rejection",
+      "assertion": "Actual 12h local mask in mobile adaptive dialog; hour segment edited to 04, period P commits 16:30; padded focus display valid.",
+      "limits": "Fixed supported time formats; no standalone DateInput or arbitrary locales."
     },
     {
       "name": "dates",

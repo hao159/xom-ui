@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.29'){
+export function nativeCatalog(files,version='0.3.0-alpha.30'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1334,3 +1334,9 @@ page¦Get current page; with argument navigate through the Grid query path (onPa
 pageSize¦Get rows per page; argument sets new size and resets first page.¦¦await grid.pager?.pageSize(50);
 totalPages¦Page count, minimum 1 for empty state.¦¦console.log(grid.pager?.totalPages());
 refresh¦Reload the settled page without changing query.¦¦await grid.pager?.refresh();`);
+
+// Alpha.30 optional date segment input, correction and autofill.
+add('DateOptions',`dateInput¦Optional fixed segment mask for native date/time input; default strict plain input.¦false¦dateInput:true
+autoCorrectParts¦When dateInput enabled, correct numeric calendar segments to valid range; false rejects.¦true with dateInput¦autoCorrectParts:false
+autoAdjust¦When dateInput enabled, clamp valid date to absolute min/max; disabled dates and daily time bounds still apply.¦true with dateInput¦autoAdjust:false
+autoFill¦DatePicker only: fill wholly missing date portions from local today on blur.¦false¦autoFill:true`);

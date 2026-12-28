@@ -378,6 +378,55 @@
       "test": "mobile approval status adaptive, verified rejected rows and clearing without duplicate requests",
       "assertion": "Mobile select Từ chối followed by Tất cả changes shared filter; exactly one request per change.",
       "limits": "Native value callback; no Kendo event object."
+    },
+    "datepicker.configuration.dateInput": {
+      "status": "partial",
+      "file": "tests/date-segments.test.mjs",
+      "test": "segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out",
+      "assertion": "Actual month segment typed 02, ArrowRight selects month, Delete clears only selected segment, typing restores and Enter commits.",
+      "limits": "Fixed 6 date patterns, not standalone Kendo DateInput or localized free-form masks."
+    },
+    "datepicker.configuration.autoCorrectParts": {
+      "status": "native",
+      "file": "tests/date-segments.test.mjs",
+      "test": "segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out",
+      "assertion": "Jan31 2028 month editing to Feb automatically clamps to leap Feb29; explicit false preserves invalid Feb31 and rejects commit.",
+      "limits": "Native segment correction, no arbitrary locale masks."
+    },
+    "datepicker.configuration.autoAdjust": {
+      "status": "native",
+      "file": "tests/date-segments.test.mjs",
+      "test": "segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out",
+      "assertion": "Out-of-range 2027 valid after correction clamps to min Jan1 2028, 2029 clamps max Dec31; false rejects, disabled Feb28 and programmatic out-of-range reject.",
+      "limits": "Absolute date bounds, no automatic bypass of disabled dates."
+    },
+    "datepicker.configuration.autoFill": {
+      "status": "native",
+      "file": "tests/date-segments.test.mjs",
+      "test": "autofill on blur only, format/paste/IME and all-empty guards",
+      "assertion": "Only day15 typed; Enter does not commit, blur fills current local month/year, all-empty clears null; one onChange.",
+      "limits": "Only wholly missing parts on blur; partial year cannot be guessed."
+    },
+    "datetimepicker.configuration.dateInput": {
+      "status": "partial",
+      "file": "tests/date-segments.test.mjs",
+      "test": "mobile adaptive 12h segments, min/max clamp and daily time rejection",
+      "assertion": "Actual 12h local mask in mobile adaptive dialog; hour segment edited to 04, period P commits 16:30; padded focus display valid.",
+      "limits": "Fixed supported time formats; no standalone DateInput or arbitrary locales."
+    },
+    "datetimepicker.configuration.autoCorrectParts": {
+      "status": "native",
+      "file": "tests/date-segments.test.mjs",
+      "test": "all six native date patterns, 24h wall-time rejection, readonly and full-text paste",
+      "assertion": "2028-02-31 25:66 clamps to leap Feb29 23:59; explicit false rejects; nonexistent New York wall time March12 02:30 rejects.",
+      "limits": "Native supported date/time segment formats; does not fabricate nonexistent local wall time."
+    },
+    "datetimepicker.configuration.autoAdjust": {
+      "status": "native",
+      "file": "tests/date-segments.test.mjs",
+      "test": "mobile adaptive 12h segments, min/max clamp and daily time rejection",
+      "assertion": "Jan31 clamps to Feb1 08:30, March1 clamps to Feb28 17:00; in-range day at 20:00 rejects daily bound.",
+      "limits": "Absolute min/max only; daily bounds still validated."
     }
   }
 }

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.29
+# Xóm UI Vanilla · API 0.3.0-alpha.30
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -266,3 +266,5 @@ Choice binding: See CHOICE-BINDING.md for initial index/text, bindingValue and s
 AutoComplete `separator`: nhập nhiều token với delimiter literal hoặc mảng delimiter; chuẩn hóa về delimiter đầu, tìm token tại con trỏ; value/binding là chuỗi. Xem CHOICE-SEPARATOR.md.
 
 Native Grid `content`, `footer`, `pager`: actual DOM scroll/tfoot và controller trang có query/veto chung. Xem [mẫu duyệt đề nghị](APPROVAL-MIGRATION.md).
+
+DatePicker/DateTimePicker tùy chọn `dateInput`, `autoCorrectParts`, `autoAdjust`, DatePicker `autoFill`. Mặc định nhập strict cũ không đổi. Xem [segmented date input](DATE-SEGMENTS.md).
