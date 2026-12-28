@@ -6,7 +6,7 @@ Dành cho PHP, Laravel Blade, ASP.NET MVC, HTML thuần và các trang không c�
 
 ## 1. Classic script — dễ nhất
 
-Sau khi alpha.2 được triển khai lên GitHub Pages, mở [bản chạy và đoạn code CDN kèm SRI](../cdn/vanilla/0.3.0-alpha.2/index.html). Bản artifact PR dùng URL tương đối để chạy thử, còn URL tuyệt đối trong code dưới đây chỉ hoạt động khi Pages đã deploy alpha.2.
+CDN core preview alpha.2 đã công khai trên jsDelivr, pin bằng commit bất biến, không ghi đè bản jQuery. [Xem manifest CDN](https://cdn.jsdelivr.net/gh/hao159/xom-ui@c4eb42c9f884276e4f5bd2c1402f11c60b797bda/manifest.json). Trang [bản chạy và đoạn code CDN kèm SRI](../cdn/vanilla/0.3.0-alpha.2/index.html) là bản Pages/PR preview. Dùng ngay các URL jsDelivr trong đoạn code dưới đây.
 
 ```html
 <!doctype html>
@@ -14,12 +14,12 @@ Sau khi alpha.2 được triển khai lên GitHub Pages, mở [bản chạy và 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://hao159.github.io/xom-ui/cdn/vanilla/0.3.0-alpha.2/xom-ui.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/hao159/xom-ui@c4eb42c9f884276e4f5bd2c1402f11c60b797bda/xom-ui.css" integrity="sha384-g6eranMqB3MiVsTE6VOv0nZRO59LxwIy9y3x3f30SNzneGGb+oFAtYnLoTNF5xOC" crossorigin="anonymous">
 </head>
 <body>
   <div id="orders"></div>
   <div id="date"></div>
-  <script src="https://hao159.github.io/xom-ui/cdn/vanilla/0.3.0-alpha.2/xom-ui.iife.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/hao159/xom-ui@c4eb42c9f884276e4f5bd2c1402f11c60b797bda/xom-ui.iife.js" integrity="sha384-Yr+4EuM8KoDHfDKdNWpWDmXAfGc3b0hmubMeeeqKou8J3NSitrND9B2doIDhd3D3" crossorigin="anonymous"></script>
   <script>
     const { createGrid, createDatePicker } = XomUIVanilla;
     const grid = createGrid('#orders', {
@@ -39,10 +39,10 @@ Thứ tự: CSS, phần tử HTML, script core, rồi code khởi tạo. Nếu d
 ## 2. Import ES Module — không bundler
 
 ```html
-<link rel="stylesheet" href="https://hao159.github.io/xom-ui/cdn/vanilla/0.3.0-alpha.2/xom-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/hao159/xom-ui@c4eb42c9f884276e4f5bd2c1402f11c60b797bda/xom-ui.css" integrity="sha384-g6eranMqB3MiVsTE6VOv0nZRO59LxwIy9y3x3f30SNzneGGb+oFAtYnLoTNF5xOC" crossorigin="anonymous">
 <div id="orders"></div>
 <script type="module">
-  import { createGrid } from 'https://hao159.github.io/xom-ui/cdn/vanilla/0.3.0-alpha.2/xom-ui.esm.js';
+  import { createGrid } from 'https://cdn.jsdelivr.net/gh/hao159/xom-ui@c4eb42c9f884276e4f5bd2c1402f11c60b797bda/xom-ui.esm.js';
   createGrid('#orders', {
     dataSource: [{ id: 1, name: 'Sông Mây' }],
     columns: ['id', 'name']
@@ -54,10 +54,10 @@ ESM được bundle vào một file không có import phụ. `@hao159/xom-ui-van
 
 ## 3. Reports, bảo mật và pin phiên bản
 
-- Nếu cần xuất Excel/PDF, tải riêng `xom-ui.reports.iife.js` sau core rồi gọi `XomUIVanillaReports.attachGridReports(grid)`. Với ESM import `attachGridReports` từ `reports.js`. Xem [API Reports](REPORTS.md), giấy phép trong `REPORT_LICENSES.txt`.
+- CDN preview công khai hiện chỉ chứa core; Reports có trong tarball hoặc thư mục Pages sau khi triển khai. Nếu cần xuất Excel/PDF, tải riêng `xom-ui.reports.iife.js` sau core rồi gọi `XomUIVanillaReports.attachGridReports(grid)`. Với ESM import `attachGridReports` từ `reports.js`. Xem [API Reports](REPORTS.md), giấy phép trong `REPORT_LICENSES.txt`.
 - Trang CDN sinh trực tiếp thuộc tính `integrity="sha384-..."` và `crossorigin="anonymous"` cho CSS/script classic từ đúng file đã build. Manifest JSON cung cấp hash, kích thước và gzip size. Nếu tự host hãy giữ nguyên bytes hoặc tính lại SRI. ESM import bằng URL không tự áp dụng SRI của classic; cần dùng CSP và pin nguồn, hoặc self-host.
 - Với CSP nghiêm ngặt, chuyển mã khởi tạo sang JS của dự án; cho phép origin CDN trong `script-src` và `style-src`. Không mở `unsafe-inline` cho script chỉ để chạy ví dụ.
-- GitHub Pages phục vụ bản preview hiện tại, không cam kết lưu các phiên bản alpha cũ mãi. Tải file từ manifest để tự host lâu dài. Sau khi gói được publish npm, jsDelivr/unpkg có thể dùng URL pin chính xác version của package, thay vì `latest`; hiện chưa publish nên không dùng link đó.
+- CDN jsDelivr ở trên pin commit, không dùng latest. Tải file từ manifest để tự host lâu dài. GitHub Pages phục vụ bản preview hiện tại, không cam kết lưu các phiên bản alpha cũ mãi. Sau khi gói được publish npm, jsDelivr/unpkg có thể dùng URL pin chính xác version của package, thay vì `latest`; hiện chưa publish nên không dùng link đó.
 - Không dùng core CDN như cơ chế xác thực hoặc phân quyền server. Server vẫn phải xác minh quyền, lọc input và giới hạn truy vấn; xem [hợp đồng remote](REMOTE.md).
 
 Cần dùng grid/server paging/filter/group? Xem [API native](API.md). 

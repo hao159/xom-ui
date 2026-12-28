@@ -1,0 +1,9 @@
+{
+  "version": "0.3.0-alpha.2",
+  "base": "https://cdn.jsdelivr.net/gh/hao159/xom-ui@c4eb42c9f884276e4f5bd2c1402f11c60b797bda/",
+  "assets": {
+    "core": "sha384-Yr+4EuM8KoDHfDKdNWpWDmXAfGc3b0hmubMeeeqKou8J3NSitrND9B2doIDhd3D3",
+    "module": "sha384-bqEWN1vlM7HQcUW/OM51qUUdoZdnVkCaE0dpnD6NiaCUAFXvFS5CfxRBf4ZWRpnE",
+    "styles": "sha384-g6eranMqB3MiVsTE6VOv0nZRO59LxwIy9y3x3f30SNzneGGb+oFAtYnLoTNF5xOC"
+  }
+}
