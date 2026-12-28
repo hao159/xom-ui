@@ -155,3 +155,8 @@ const odata2=new DataSource<Order>({type:'odata',transport:{read:{url:'/odata/Or
 void odataSource;void odata2;
 // @ts-expect-error SignalR not yet supported by native type
 new DataSource<Order>({type:'signalr',transport:{read:'/hub'}});
+
+const loaderKind:import('../dist/index.js').GridLoaderType='skeleton';
+const gridMessages:import('../dist/index.js').GridMessages={noRecords:'Nothing',commands:{create:'Add',update:'Update'},details:{expand:'Open'}};
+const loaderOptions:import('../dist/index.js').GridOptions<Order>={dataSource:[],columns:['id'],loaderType:loaderKind,messages:gridMessages,encodeTitles:false};
+void loaderOptions;

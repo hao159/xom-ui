@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.45",
+  "version": "0.3.0-alpha.46",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 324,
-    "partial": 256,
-    "gap": 13,
+    "native": 325,
+    "partial": 258,
+    "gap": 10,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 87,
+    "namedTest": 90,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -311,11 +311,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/encodetitles",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "encodeTitles",
+      "why": "True literal text by default, false permits a bounded attribute-free inline formatting subset. Invalid or unsafe markup stays literal, not arbitrary HTML.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-loaders.test.mjs :: Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles",
+      "assertion": "Default literal <b>, false allows b/em tags, sort preserves styled header, malicious img remains literal and no image node exists.",
+      "limits": "Bounded paired inline tags only, no attributes, links, arbitrary HTML, scripts, external content. Native plain text metadata."
     },
     {
       "name": "excel",
@@ -366,22 +368,26 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/loadertype",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "loaderType",
+      "why": "Native skeleton or loadingPanel, default panel; actual pending read, bounded placeholders, virtual window and reduced motion.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-loaders.test.mjs :: Grid loaderType real HTTP initial, pager, error, retry, empty and virtual window with reduced motion",
+      "assertion": "Actual delayed HTTP shows bounded skeleton or spinner, blocks stale rows, clears aria-busy on settle/error, rebind and far virtual windows; mobile reduced motion.",
+      "limits": "Chromium desktop and emulated mobile; no real-device/crossbrowser certification."
     },
     {
       "name": "messages",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/messages",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "messages",
+      "why": "Typed supported subset for commands, empty/loading/error/retry, toolbar ARIA/filter cell/detail. Other Kendo nested keys are not implemented.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-loaders.test.mjs :: Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles",
+      "assertion": "Actual custom toolbar ARIA, filter title, search placeholder, create/edit/update/cancel/delete/batch command labels and no-record/error/retry in loader suite.",
+      "limits": "Supported explicit subset only; no Kendo all nested command/AI/adaptive texts."
     },
     {
       "name": "mobile",

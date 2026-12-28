@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.45
+# Xóm UI Vanilla · API 0.3.0-alpha.46
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -312,3 +312,7 @@ await source.read();
 Reads send GET, `$skip`, `$top`, `$orderby`, `$filter`, and v4 `$count=true` or v2 `$inlinecount=allpages`. Responses must have exact requested page cardinality and a safe non-negative integer filtered count. Only fixed v4 `value/@odata.count` (or v4.01 `@count`) and v2 `d.results/__count` envelopes are accepted; use `schema.model` to normalize row fields. Unknown types, raw OData query parameters embedded in the URL, custom parameterMap, POST, write/batch options, group/aggregate descriptors and strictType are rejected. No automatic nextLink traversal, metadata discovery, CRUD, SignalR, revision or server continuation. Date filters represent UTC DateTimeOffset (not v2 Edm.DateTime or v4 Edm.Date); v2 numeric filters limited to Int32 because descriptor has no EDM type. Strings use escaped apostrophes and percent encoding, case-insensitive text uses tolower with server collation. Non-null guards preserve native null exclusion for ordered comparisons and string functions; service-specific collation/EDM types may differ. V2 date fields returning legacy /Date(...)/ need an explicit model parser. The caller's service remains responsible for stable ordering, auth and query validation. Use an explicit custom provider for unsupported protocols.
 
 Protocol references: [OData v2 URI conventions](https://www.odata.org/documentation/odata-version-2-0/uri-conventions/), [OASIS v4.01 URL conventions](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html). Independent implementation; local HTTP fixture verifies the supported subset, not a certification against arbitrary production servers.
+
+### Grid loading, localization and safe title formatting
+
+See [Grid loaders and labels](GRID-LOADERS.md) for `loaderType:'loadingPanel'|'skeleton'`, `messages:GridMessages` and `encodeTitles:boolean`. Bounded loading placeholders, actual request lifecycle, custom supported labels and a safe attribute-free formatting subset. Not all Kendo message keys or arbitrary title HTML.

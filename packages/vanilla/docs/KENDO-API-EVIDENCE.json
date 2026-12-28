@@ -609,6 +609,27 @@
       "test": "OData v2 and v4 real HTTP paging, escaped filters, invalid descriptors and truncated pages",
       "assertion": "Actual HTTP records $skip/$top, version-specific count and escaped string function; validates nested Date/boolean expression and rejects unsupported shapes without network.",
       "limits": "Read-only flat OData v2/v4, exact page count, no CRUD, server grouping/aggregate, nextLink traversal or SignalR; separate Chromium Grid test."
+    },
+    "grid.configuration.loaderType": {
+      "status": "native",
+      "file": "tests/grid-loaders.test.mjs",
+      "test": "Grid loaderType real HTTP initial, pager, error, retry, empty and virtual window with reduced motion",
+      "assertion": "Actual delayed HTTP shows bounded skeleton or spinner, blocks stale rows, clears aria-busy on settle/error, rebind and far virtual windows; mobile reduced motion.",
+      "limits": "Chromium desktop and emulated mobile; no real-device/crossbrowser certification."
+    },
+    "grid.configuration.messages": {
+      "status": "partial",
+      "file": "tests/grid-loaders.test.mjs",
+      "test": "Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles",
+      "assertion": "Actual custom toolbar ARIA, filter title, search placeholder, create/edit/update/cancel/delete/batch command labels and no-record/error/retry in loader suite.",
+      "limits": "Supported explicit subset only; no Kendo all nested command/AI/adaptive texts."
+    },
+    "grid.configuration.encodeTitles": {
+      "status": "partial",
+      "file": "tests/grid-loaders.test.mjs",
+      "test": "Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles",
+      "assertion": "Default literal <b>, false allows b/em tags, sort preserves styled header, malicious img remains literal and no image node exists.",
+      "limits": "Bounded paired inline tags only, no attributes, links, arbitrary HTML, scripts, external content. Native plain text metadata."
     }
   }
 }

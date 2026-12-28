@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.45)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.46)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 87 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 90 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 70 | 58 | 13 | 6 | 147 |
+| grid | 71 | 60 | 10 | 6 | 147 |
 | datasource | 30 | 30 | 0 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 324 | 256 | 13 | 23 | 616 |
+| **Tổng** | 325 | 258 | 10 | 23 | 616 |
 
 ## grid
 
@@ -50,13 +50,13 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datasource) | Một phần / chuyển đổi | dataSource · DataSource native hoặc mảng; không nhận Kendo DataSource/observable. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · Existing native instance supplies initial Pending filter; actual records and total agree with underlying snapshot. · Native DataSource, no Kendo observable object. |
 | configuration | [detailTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/detailtemplate) | Có (native) | detailTemplate · Nonvirtual detail callback trả text/Node hoặc async disposable content, nested Grid được hỗ trợ. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [editable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/editable) | Một phần / chuyển đổi | editable · Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Actual incell Enter, inline row save and popup form save use same exact numeric value/validation path; invalid remains open. · Native editor subset; no arbitrary Kendo validator object. |
-| configuration | [encodeTitles](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/encodetitles) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [encodeTitles](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/encodetitles) | Một phần / chuyển đổi | encodeTitles · True literal text by default, false permits a bounded attribute-free inline formatting subset. Invalid or unsafe markup stays literal, not arbitrary HTML. | tests/grid-loaders.test.mjs :: Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles · Default literal <b>, false allows b/em tags, sort preserves styled header, malicious img remains literal and no image node exists. · Bounded paired inline tags only, no attributes, links, arbitrary HTML, scripts, external content. Native plain text metadata. |
 | configuration | [excel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/excel) | Một phần / chuyển đổi | reports.exportGridExcel · Reports tải riêng; chưa mọi tùy chọn workbook. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [filterable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/filterable) | Một phần / chuyển đổi | filterMode / setColumnFilter · Menu, row, debounce và checkbox distinct local/server provider; chưa mọi nested options. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [groupable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/groupable) | Một phần / chuyển đổi | groupable · Nhóm từ menu; chưa kéo vào group panel. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [height](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/height) | Có (native) | height · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [loaderType](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/loadertype) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/messages) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [loaderType](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/loadertype) | Có (native) | loaderType · Native skeleton or loadingPanel, default panel; actual pending read, bounded placeholders, virtual window and reduced motion. | tests/grid-loaders.test.mjs :: Grid loaderType real HTTP initial, pager, error, retry, empty and virtual window with reduced motion · Actual delayed HTTP shows bounded skeleton or spinner, blocks stale rows, clears aria-busy on settle/error, rebind and far virtual windows; mobile reduced motion. · Chromium desktop and emulated mobile; no real-device/crossbrowser certification. |
+| configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/messages) | Một phần / chuyển đổi | messages · Typed supported subset for commands, empty/loading/error/retry, toolbar ARIA/filter cell/detail. Other Kendo nested keys are not implemented. | tests/grid-loaders.test.mjs :: Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles · Actual custom toolbar ARIA, filter title, search placeholder, create/edit/update/cancel/delete/batch command labels and no-record/error/retry in loader suite. · Supported explicit subset only; no Kendo all nested command/AI/adaptive texts. |
 | configuration | [mobile](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/mobile) | Một phần / chuyển đổi | responsive CSS · Viewport responsive, chưa chế độ mobile chuyên biệt. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [navigatable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/navigatable) | Một phần / chuyển đổi | keyboard navigation · Điều hướng hàng, ô, Shift+mũi tên và edit; chưa toàn bộ phím. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [noRecords](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/norecords) | Một phần / chuyển đổi | emptyText · Thông báo empty/error/loading; không có toàn bộ template. | Chỉ suite component, chưa có assertion riêng |

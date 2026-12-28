@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.45'){
+export function nativeCatalog(files,version='0.3.0-alpha.46'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1469,3 +1469,19 @@ specs.find(c=>c.id==='datasource').types.push('DataSourceType');
 typeDesc.DataSourceType='Explicit read-only OData collection protocol, odata (v2) or odata-v4.';
 add('DataSourceOptions',`type¦Native OData v2/v4 read-only GET adapter, exact counts and bounded pages; no CRUD, grouping or SignalR. Requires transport.read, optional schema.model.¦undefined¦type:'odata-v4',transport:{read:'/odata/Orders'}`);
 add('DataTransport',`read¦HTTP read URL string or configuration object; type selects native OData collection mapping.¦¦read:'/odata/Orders'`);
+
+// Alpha.46 Grid loading and localized UI.
+specs.find(c=>c.id==='grid').types.push('GridLoaderType','GridMessages');
+typeDesc.GridLoaderType='Independent Grid loader: loadingPanel (default) or skeleton.';
+typeDesc.GridMessages='Supported Grid text/ARIA keys, not arbitrary Kendo nested message dictionary.';
+add('GridOptions',`loaderType¦Pending read UI: circular loadingPanel or bounded skeleton rows; virtual windows preserve geometry and loaded records.¦loadingPanel¦loaderType:'skeleton'
+messages¦Typed Grid labels for supported commands, empty/loading/error/retry, toolbar, filter cells, detail buttons.¦undefined¦messages:{noRecords:'No records',commands:{create:'New order'}}
+encodeTitles¦True displays literal title text; false allows safe attribute-free inline formatting, invalid markup remains literal.¦true¦encodeTitles:false`);
+add('GridMessages',`noRecords¦Empty settled page message; emptyText takes precedence.¦undefined¦noRecords:'No records'
+filterCellTitle¦Title attribute on filter header cells.¦Ô lọc¦filterCellTitle:'Filter'
+toolbarLabel¦Toolbar group accessible label.¦Thanh công cụ bảng¦toolbarLabel:'Orders toolbar'
+loading¦Live status text for pending reads.¦Đang tải…¦loading:'Loading orders…'
+loadError¦Error panel title and status.¦undefined¦loadError:'Unable to load'
+retry¦Error panel retry button label.¦Thử lại¦retry:'Retry'
+commands¦Supported create/edit/destroy/save/cancel/canceledit/update/search labels.¦undefined¦commands:{create:'New order',edit:'Edit order'}
+details¦Accessible detail expand/collapse labels before record ID.¦undefined¦details:{expand:'Open',collapse:'Close'}`);
