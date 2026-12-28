@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.47",
+  "version": "0.3.0-alpha.48",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 325,
-    "partial": 261,
-    "gap": 7,
+    "partial": 262,
+    "gap": 6,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 93,
+    "namedTest": 94,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -147,11 +147,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/adaptivemode",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "adaptiveMode",
+      "why": "Auto mobile native top-layer column menu/filter/group/sort, picker and editor sheet with focus and breakpoint cleanup. Not all independent Kendo toolbar tools or context-menu/adaptive layouts.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-adaptive.test.mjs :: Grid adaptive column menu nested filter, grouping, popup editing, pagination and resize on Chromium mobile",
+      "assertion": "Real mobile sheet retains header cells, nested filter condition, apply/reset, columns, sort/group, popup editor and nested status, page-size modal, actual HTTP sort and resize to anchored desktop menu.",
+      "limits": "Mobile Chromium emulation and native grid menu/editing subset; no full Kendo standalone adaptive toolbar tools or context-menu sheet."
     },
     {
       "name": "ai",

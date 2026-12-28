@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.47'){
+export function nativeCatalog(files,version='0.3.0-alpha.48'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1505,3 +1505,6 @@ signal¦Abort when the rendered row is retired.¦¦`);
 add('GridRowTemplateResult',`cells¦Map known field to literal or fresh detached Node; missing key keeps native cell renderer.¦undefined
 className¦Up to eight custom class tokens; reserved xv- prefix rejected.¦undefined
 dispose¦Optional synchronous cleanup called once when row render retires.¦undefined`);
+
+// Alpha.48 native adaptive Grid actions.
+add('GridOptions',`adaptiveMode¦Auto mobile bottom-sheet column menu, filters and modal editor plus owned picker controls; default none.¦none¦adaptiveMode:'auto'`);

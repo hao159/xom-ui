@@ -44,6 +44,7 @@ jobs:
       - run: npm run test:odata
       - run: npm run test:grid-loaders
       - run: npm run test:grid-row-templates
+      - run: npm run test:grid-adaptive
       - run: npm run test:choice-paging
       - run: npm run test:choice-range
       - run: npm run test:choice-mapper

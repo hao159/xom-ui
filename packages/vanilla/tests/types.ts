@@ -164,3 +164,6 @@ void loaderOptions;
 const rowRenderer:import('../dist/index.js').GridRowTemplate<Order>=ctx=>({cells:{id:ctx.id,name:document.createTextNode(String(ctx.index))},className:'custom-row',dispose:()=>void ctx.signal.aborted});
 const rowOptions:import('../dist/index.js').GridOptions<Order>={dataSource:[],columns:['id'],rowTemplate:rowRenderer,altRowTemplate:rowRenderer,pinnedRowTemplate:rowRenderer};
 void rowOptions;
+
+const mobileGridOptions:import('../dist/index.js').GridOptions<Order>={dataSource:[],columns:['id'],adaptiveMode:'auto'};
+void mobileGridOptions;

@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.47)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.48)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 93 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 94 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 71 | 63 | 7 | 6 | 147 |
+| grid | 71 | 64 | 6 | 6 | 147 |
 | datasource | 30 | 30 | 0 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 325 | 261 | 7 | 23 | 616 |
+| **Tổng** | 325 | 262 | 6 | 23 | 616 |
 
 ## grid
 
@@ -36,7 +36,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | fields | [lockedHeader](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/lockedheader) | Không áp dụng | Native sticky columns, không có bảng locked riêng. | — |
 | fields | [lockedTable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/lockedtable) | Không áp dụng | Native sticky columns, không có bảng locked riêng. | — |
 | fields | [lockedContent](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/lockedcontent) | Không áp dụng | Native sticky columns, không có bảng locked riêng. | — |
-| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/adaptivemode) | Một phần / chuyển đổi | adaptiveMode · Auto mobile native top-layer column menu/filter/group/sort, picker and editor sheet with focus and breakpoint cleanup. Not all independent Kendo toolbar tools or context-menu/adaptive layouts. | tests/grid-adaptive.test.mjs :: Grid adaptive column menu nested filter, grouping, popup editing, pagination and resize on Chromium mobile · Real mobile sheet retains header cells, nested filter condition, apply/reset, columns, sort/group, popup editor and nested status, page-size modal, actual HTTP sort and resize to anchored desktop menu. · Mobile Chromium emulation and native grid menu/editing subset; no full Kendo standalone adaptive toolbar tools or context-menu sheet. |
 | configuration | [ai](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/ai) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [allowCopy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowcopy) | Một phần / chuyển đổi | allowCopy · Sao chép TSV một vùng liên tục đã tải, bảo vệ formula strings; chưa tất cả option Kendo. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [allowPaste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowpaste) | Một phần / chuyển đổi | allowPaste · Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual. | Chỉ suite component, chưa có assertion riêng |

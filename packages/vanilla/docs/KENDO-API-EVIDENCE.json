@@ -651,6 +651,13 @@
       "test": "Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
       "assertion": "Actual native pin buttons move row to top/bottom and render pin-specific badge; unchanged UID/selection, unpin restores alternate template.",
       "limits": "Requested pin in loaded flat nonvirtual page, may suspend sticky positioning in short viewport. No arbitrary HTML row replacement."
+    },
+    "grid.configuration.adaptiveMode": {
+      "status": "partial",
+      "file": "tests/grid-adaptive.test.mjs",
+      "test": "Grid adaptive column menu nested filter, grouping, popup editing, pagination and resize on Chromium mobile",
+      "assertion": "Real mobile sheet retains header cells, nested filter condition, apply/reset, columns, sort/group, popup editor and nested status, page-size modal, actual HTTP sort and resize to anchored desktop menu.",
+      "limits": "Mobile Chromium emulation and native grid menu/editing subset; no full Kendo standalone adaptive toolbar tools or context-menu sheet."
     }
   }
 }

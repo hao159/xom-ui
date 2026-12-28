@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.47
+# Xóm UI Vanilla · API 0.3.0-alpha.48
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -320,3 +320,7 @@ See [Grid loaders and labels](GRID-LOADERS.md) for `loaderType:'loadingPanel'|'s
 ### Managed row templates
 
 See [Row templates](GRID-ROW-TEMPLATES.md): `rowTemplate`, `altRowTemplate`, `pinnedRowTemplate` accept synchronous native callbacks with detached record and keyed cell results. Native TR/TD identity and interactions remain owned by Grid. No proprietary template strings or arbitrary HTML row replacement.
+
+### Adaptive Grid controls
+
+`adaptiveMode:'auto'` enables native modal bottom-sheet column menus, owned picker dialogs and responsive popup editors on small viewports. See [Grid adaptive](GRID-ADAPTIVE.md). Default `none`; no duplicate data controls or alternate source. This is a supported subset of Kendo adaptive tools, not stacked layout.

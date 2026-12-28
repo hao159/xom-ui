@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.47
+# Feature matrix — 0.3.0-alpha.48
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -128,3 +128,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Grid loading panel/skeleton (native), messages subset and attribute-free encodeTitles=false (partial). Actual HTTP request lifecycle, virtual window, responsive Chromium and safe literal fallback.
 
 - Native managed row, alternate and pinned template callbacks (partial migration): per-field literal/Node, safe custom classes, detached model and cleanup, identity/edit/selection/virtual geometry preserved. Not arbitrary full-row HTML.
+
+- Grid adaptiveMode (partial): native modal mobile column menu, existing sort/filter/group/column actions and picker/editor sheets, desktop anchored fallback, responsive lifecycle. Independent toolbar tools and stacked display still pending.
