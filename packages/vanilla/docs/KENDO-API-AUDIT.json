@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.32",
+  "version": "0.3.0-alpha.33",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 317,
+    "native": 318,
     "partial": 246,
-    "gap": 30,
+    "gap": 29,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 69,
+    "namedTest": 70,
     "componentSuiteOnly": 494
   },
   "rows": [
@@ -1098,11 +1098,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setdatasource",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "setDataSource",
+      "why": "Native DataSource/array/config replacement, incoming query authoritative, ownership and stale-load guard; virtual grouped reader explicit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-source.test.mjs :: actual Grid source switching preserves layout, shared source ownership, query, deferred binding and edit guards",
+      "assertion": "Local source swap preserves customer width270, clears selection, row height/pin, uses new page size/sort, shared second grid retains A; real HTTP first query filter50; old owned source disposed; autoBind false waits; disposed/draft/edit rejection.",
+      "limits": "Native source only; additional tests verify external/owned stale requests, grouped provider replacement, 100k virtual; no Kendo observable object."
     },
     {
       "name": "highlight",

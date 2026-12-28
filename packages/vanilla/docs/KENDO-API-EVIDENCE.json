@@ -483,6 +483,13 @@
       "test": "opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
       "assertion": "Programmatic saveRow returns false for incompatible original 12.345 with 2 decimal editor, no mutation.",
       "limits": "Native guarded save; not all Kendo signatures."
+    },
+    "grid.methods.setDataSource": {
+      "status": "native",
+      "file": "tests/grid-source.test.mjs",
+      "test": "actual Grid source switching preserves layout, shared source ownership, query, deferred binding and edit guards",
+      "assertion": "Local source swap preserves customer width270, clears selection, row height/pin, uses new page size/sort, shared second grid retains A; real HTTP first query filter50; old owned source disposed; autoBind false waits; disposed/draft/edit rejection.",
+      "limits": "Native source only; additional tests verify external/owned stale requests, grouped provider replacement, 100k virtual; no Kendo observable object."
     }
   }
 }

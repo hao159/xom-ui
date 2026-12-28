@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.32
+# Feature matrix — 0.3.0-alpha.33
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -109,3 +109,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.31: classic/modern calendar; time list numeric or hour/minute cadence, exact valid slots, no seconds, valid manual off-grid values.
 
 - Alpha.32: exact native numeric editor (opt-in), popup/inline/incell; configurable resize handle; old raw number input unchanged.
+
+- Alpha.33: actual Grid source replacement, guarded edit/draft, external ownership, deferred/remote/virtual/grouped provider, supersede cancellation.

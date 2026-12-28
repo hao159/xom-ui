@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.32'){
+export function nativeCatalog(files,version='0.3.0-alpha.33'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1357,3 +1357,10 @@ specs.find(c=>c.id==='grid').types.push('GridNumericEditorOptions');
 typeDesc.GridNumericEditorOptions='Declarative NumericTextBox subset for number columns; exact original value preflight.';
 add('GridOptions',`columnResizeHandleWidth¦Actual pointer/keyboard handle width in px, integer 2–32; native default 9.¦9¦columnResizeHandleWidth:18`);
 add('GridColumn',`numericEditor¦Opt-in native locale-aware numeric widget, rejects existing values not representable exactly. Omit to retain raw number input.¦undefined¦numericEditor:{decimals:2,culture:'vi-VN',restrictDecimals:true}`);
+
+// Alpha.33 replace actual Grid binding and source ownership safely.
+specs.find(c=>c.id==='grid').types.push('GridSourceOptions');
+typeDesc.GridSourceOptions='Source-switch policy: autoBind and explicit grouped virtual reader.';
+add('Grid',`setDataSource¦Replace native DataSource / local array / config, preserve columns, reset row identity state, reject unsaved editor/draft. Returns false if superseded/destroyed or initial paged remote read fails.¦¦await grid.setDataSource([{id:1,name:'Nguồn mới'}]);`);
+add('GridSourceOptions',`autoBind¦Override initial autoBind behavior for the replacement.¦Grid initial autoBind¦autoBind:false
+groupedRead¦Explicit new grouped virtual provider; old provider not carried over automatically.¦undefined`);

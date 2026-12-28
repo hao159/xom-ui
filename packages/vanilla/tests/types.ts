@@ -129,3 +129,9 @@ const exactMoney:GridNumericEditorOptions={decimals:2,min:0,max:10000,restrictDe
 createGrid('#grid',{dataSource:source,columnResizeHandleWidth:18,columns:[{field:'amount',type:'number',numericEditor:exactMoney}]});
 // @ts-expect-error numericEditor is declarative, no callbacks
 createGrid('#grid',{dataSource:source,columns:[{field:'amount',type:'number',numericEditor:{onChange:()=>{}}}]});
+import type {GridSourceOptions} from '../dist/index.js';
+const sourceOpts:GridSourceOptions<Order>={autoBind:false};
+await grid.setDataSource(source,sourceOpts);
+await grid.setDataSource([{id:1,name:'Mới',amount:14,created:new Date(),status:'Pending'}]);
+// @ts-expect-error autoBind must be boolean
+await grid.setDataSource(source,{autoBind:'no'});
