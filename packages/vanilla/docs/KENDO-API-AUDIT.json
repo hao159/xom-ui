@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.39",
+  "version": "0.3.0-alpha.40",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 324,
-    "partial": 250,
-    "gap": 19,
+    "partial": 251,
+    "gap": 18,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 81,
+    "namedTest": 82,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -1714,11 +1714,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/autosync",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "autoSync",
+      "why": "Opt-in automatic native mutation sync, local and remote atomic revision/receipt provider; locks concurrent writes and explicit uncertain retry, not ObservableObject setters or per-row transport.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/remote-batch.test.mjs :: actual autoSync Grid edit create delete, uncertain retry controls desktop and mobile",
+      "assertion": "Actual incell edit, create, delete each one HTTP commit; confirmed cellClose committed, lost reply stages retained, retry only with identical request and no double commit; mobile popup edit; no page errors. Additional unit/HTTP tests cover local mutations, locks, reentry, cancel veto, rejection/conflict and refresh failure.",
+      "limits": "Native explicit mutation APIs, not ObservableObject.set; remote requires batch:true and commitBatch. No automatic retry/recovery of ambiguous write, no unsupported per-row transport."
     },
     {
       "name": "batch",

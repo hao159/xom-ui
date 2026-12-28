@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.39'){
+export function nativeCatalog(files,version='0.3.0-alpha.40'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1424,3 +1424,7 @@ getByUid¦Detached record for an issued UID; unknown/retired/unsettled remote re
 // Alpha.39 opt-in sort-only original array writeback.
 add('DataSourceOptions',`inPlaceSort¦Reorder the original mutable dense local array when a local sort/group is committed; no remote or schema normalization; CRUD separate.¦false¦inPlaceSort:true`);
 add('DataSource',`inPlaceSort¦Read-only opt-in status, original array sorted on committed sort/group.¦false¦console.log(ds.inPlaceSort);`);
+
+// Alpha.40 native automatic transactional mutation.
+add('DataSourceOptions',`autoSync¦Automatically sync each native mutation (local or explicit atomic remote); remote requires batch:true and commitBatch.¦false¦autoSync:true`);
+add('DataSource',`autoSync¦Read-only automatic synchronization mode, no hidden retries after an ambiguous receipt.¦false¦console.log(ds.autoSync);`);

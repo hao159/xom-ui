@@ -8,7 +8,7 @@ import sp from '@sparticuz/chromium';
 test('Vanilla alpha: separately labeled API pages and static browser fixture preview from released candidate', {timeout:120000},async()=>{
  const root=resolve('_site'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.json':'application/json'};
  const catalog=JSON.parse(await readFile(resolve(root,'api/catalog.json'),'utf8'));
- const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.39');assert.equal(native.components,11);assert(native.members>500);
+ const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.40');assert.equal(native.components,11);assert(native.members>500);
  // Ensure static preview assets match frozen candidate, not legacy dist.
  for(const f of ['index.js','data.js','grid.js','widgets.js','dom.js','grouped-window.js','numeric.js','clipboard.js','distinct.js','reports.js','xom-ui.css','xom-ui.iife.js','xom-ui.reports.iife.js','REPORT_LICENSES.txt']){
   assert.deepEqual(await readFile(resolve(root,'native-preview/dist',f)),await readFile(resolve(process.env.XOM_NATIVE_BUILD_ROOT||'packages/vanilla','dist',f)));
@@ -46,10 +46,11 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
     const {DataSource,parseNumber,createNumericTextBox,createMultiSelect}=await import('./dist/index.js');
     const ds=new DataSource({data:[{id:1,name:'An'}]});await ds.read();const settled=ds.snapshot.settled;
     await ds.setQuery({filter:{field:'name',operator:'eq',value:'Bình'}},{read:false});const cleared=!ds.snapshot.settled&&ds.snapshot.data.length===0&&ds.snapshot.aggregates===undefined;ds.dispose();
+    const auto=new DataSource({data:[{id:1,name:'An'}],autoSync:true});let syncEvents=0;auto.on('sync',()=>syncEvents++);await auto.update(1,{name:'Bình'});const autoSaved=auto.get(1).name==='Bình'&&!auto.hasChanges()&&syncEvents===1;auto.dispose();
     const host=document.createElement('div');document.body.append(host);
     const number=createNumericTextBox(host,{decimals:2});number.setValue(1.005);const rounded=number.value()===1.01;number.destroy();
     const multi=createMultiSelect(host,{items:[{value:1,label:'An'},{value:2,label:'Bình'}],maxSelected:1});let limit=false;try{multi.setValue([1,2])}catch{limit=true}multi.destroy();host.remove();
-    return settled&&cleared&&rounded&&limit&&parseNumber('900719925474099,91','vi-VN')===null;
+    return settled&&cleared&&autoSaved&&rounded&&limit&&parseNumber('900719925474099,91','vi-VN')===null;
   }));
   const bindingPage=await browser.newPage({viewport:{width:1280,height:900}});watch(bindingPage);await bindingPage.goto(base+'native-preview/choice-binding.html');await bindingPage.waitForFunction(()=>widgets.drop.value()==='0'&&widgets.remote.value()===90001);assert.equal(await bindingPage.evaluate(()=>widgets.drop.bindingValue().value),'0');await bindingPage.locator('#combo .xv-control>button').click();await bindingPage.locator('#combo').getByRole('option',{name:'Trà sen',exact:true}).first().click();assert.equal(await bindingPage.evaluate(()=>widgets.combo.bindingValue()),0);await bindingPage.close();
   const separatorPage=await browser.newPage({viewport:{width:1280,height:900}});watch(separatorPage);await separatorPage.goto(base+'native-preview/choice-separator.html');await separatorPage.waitForFunction(()=>window.widgets?.local);await separatorPage.locator('#local input').fill('Bánh mì; Tr');await separatorPage.waitForFunction(()=>widgets.local.input.value==='Bánh mì, Trà sen');await separatorPage.locator('#local input').press('Enter');assert.equal(await separatorPage.evaluate(()=>widgets.local.bindingValue()),'Bánh mì, Trà sen, ');await separatorPage.close();

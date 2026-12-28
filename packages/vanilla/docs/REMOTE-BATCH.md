@@ -103,3 +103,26 @@ npm run test:remote-batch
 ```
 
 Demo local HTTP (không phải static GitHub Pages). Tests gọi HTTP thật vào fixture: stage nhiều page, roll back batch không hợp lệ, commit đúng một lần khi response mất hoặc receipt sai, retry cùng payload, requestId reuse, conflict 2 clients, recover sau dispose, popup constructor rejects virtual, Chromium UI edit/create/delete/commit/retry/conflict/cancel trên desktop và thao tác chuyển trang mobile emulation. Chưa kiểm thử DB production hoặc thiết bị vật lý.
+
+## Tự lưu từng thay đổi: autoSync
+
+```ts
+const ds = new DataSource({
+  read: (query, signal) => readOrders(query, signal),
+  batch: true,
+  autoSync: true,
+  commitBatch: (request, signal) => saveOrdersAtomically(request, signal)
+});
+await ds.read();
+const result = await ds.update(42, { amount: 150000 });
+// Kiểm tra result.settled / result.error; receipt được xác nhận trước khi tải lại.
+```
+
+- Mặc định `false`: giữ cơ chế lưu lô thủ công hiện có. Với `autoSync:true`, mỗi lệnh native `add`, `insert`, `update`, `remove` hoặc `applyBatch` hợp lệ tự gọi sync; một `applyBatch` là một giao dịch. Local tự bật theo dõi batch để commit và phát sync; push từ dữ liệu đã lưu không phát sinh lưu lại.
+- Remote bắt buộc `batch:true` và `commitBatch`. Không tự gửi qua callback CRUD rời rạc, không sử dụng writable observable model hoặc `model.set`. Không có hai lệnh sửa chạy cùng lúc: đợi Promise trước khi ra lệnh mới; `sync()` đồng thời dùng chung Promise đang tự lưu, kể cả trong callback change. Payload được sao chép ngay lúc gọi.
+- `requestStart` của DataSource có thể phủ quyết trước khi gửi. Khi đó Promise lệnh tự lưu bị reject, bản nháp vẫn còn; gọi sync hoặc cancelChanges rõ ràng. Conflict/rejected cần hủy sau khi xác nhận và tải lại; mất phản hồi chỉ retry chính giao dịch đã đóng băng bằng sync, không tự tạo request ID khác hoặc hủy. Recovery không tự gửi.
+- Receipt hợp lệ xóa bản nháp một lần. Nếu tải lại thất bại **sau** receipt, snapshot trả về unsettled/error, nhưng không được gửi lại giao dịch. Gọi read để cập nhật dữ liệu. Không coi snapshot lỗi là số liệu chính thức.
+- Grid ẩn nút lưu/hủy khi không có bản nháp; khi tự lưu thất bại sau staging, đóng trình sửa và giữ bản nháp, hiển thị các hành động xử lý ngay trong thanh công cụ. Sự kiện cellClose phân biệt staged và committed; `onSaveChanges` dành cho thao tác nút lưu thủ công, dùng `requestStart` để phủ quyết autoSync.
+- Bản demo HTTP thật: chạy `npm run demo:remote-batch`, mở địa chỉ máy chủ fixture với `/?auto=1` (hoặc `/?auto=1&mode=popup`). Thử sửa, thêm, xóa và mô phỏng mất phản hồi. Dữ liệu giả lập, không truy cập server nghiệp vụ thật.
+
+Phạm vi native một phần so với Kendo: không có model observable dùng setter hay transport CRUD riêng; không tương thích cơ chế commit tự động của Kendo.
