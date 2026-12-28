@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.51
+# Feature matrix — 0.3.0-alpha.52
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -136,3 +136,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - AI helper methods: partial; native read-only query preview, explicit apply, no provider UI or proprietary command protocol.
 
 - AI Assistant and SmartBox: partial, native search/provider modes, explicit query preview and abort fencing; no semantic search or proprietary service protocol.
+
+- Five server flags: native all-server or bounded complete client collection, partial mixed mode.

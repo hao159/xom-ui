@@ -311,3 +311,6 @@ dialog.xv-grid-ai-dialog{width:min(560px,calc(100vw - 24px));max-width:calc(100v
 .xv-ai-actions{flex-wrap:wrap;margin-top:14px}
 @media(max-width:768px){dialog.xv-grid-ai-dialog{position:fixed;inset:auto 0 var(--xv-ai-bottom,0px);margin:0 auto;max-width:100%;width:100%;max-height:calc(var(--xv-ai-height,100dvh) - 8px);border-radius:18px 18px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom))}.xv-grid-ai-dialog .xv-btn{min-height:44px}.xv-ai-prompt{font-size:16px}.xv-ai-query{max-height:30dvh}}
 .xv-ai-summary{font-size:13px;line-height:1.5;margin:8px 0;padding-left:20px;overflow-wrap:anywhere}.xv-ai-details{font-size:12px;color:var(--xv-muted)}.xv-ai-details>summary{cursor:pointer;padding:4px 0}.xv-ai-details .xv-ai-query{margin-top:6px;color:var(--xv-text)}
+
+/* Empty/loading error content stays in the visible horizontal scroll viewport. */
+.xv-grid-scroll>.xv-table>tbody>tr>td>.xv-empty{transform:translateX(var(--xv-grid-empty-shift,0px));width:min(100%,var(--xv-grid-empty-width,100%));box-sizing:border-box;overflow-wrap:anywhere;min-width:0}.xv-grid-scroll>.xv-table>tbody>tr>td>.xv-empty>small{max-width:100%}

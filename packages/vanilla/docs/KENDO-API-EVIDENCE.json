@@ -700,6 +700,41 @@
       "test": "SmartBox provider abort stale response, invalid response, error retry, source replacement and explicit mode switch",
       "assertion": "Actual SmartBox modal normal search filters local rows without provider, no duplicate search; switches mode in second suite and aborts stale request, retries invalid/provider errors, closes on source replacement.",
       "limits": "Native Search/AIAssistant subset, no semantic search/history/proprietary service. Chromium mobile emulation."
+    },
+    "datasource.configuration.serverPaging": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Explicit all-server and bounded all-client flags; full wire offset0/take limit+1, client page no read, cap and truncated fail closed; separate Chromium HTTP pager verifies mode switch.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+    },
+    "datasource.configuration.serverSorting": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Bounded complete collection sorted descending on all rows, page exact IDs 12/11/10 and 9/8/7; browser column sort no extra HTTP.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+    },
+    "datasource.configuration.serverFiltering": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Full collection filter amount>4 total8, browser text search and total5 with no extra read; rejects mixed flags.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+    },
+    "datasource.configuration.serverGrouping": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Full group count4 and subtotal32; page contains exactly three group leaves; real Chromium group projection contains five rows only.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+    },
+    "datasource.configuration.serverAggregates": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Sum78 full source then 68 filtered (not page sum); independent query sum78 without altering current view; Chromium compares HTTP-loaded collection full filter sum.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
     }
   }
 }

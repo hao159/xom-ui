@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.51",
+  "version": "0.3.0-alpha.52",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 100,
-    "componentSuiteOnly": 493
+    "namedTest": 105,
+    "componentSuiteOnly": 488
   },
   "rows": [
     {
@@ -1874,10 +1874,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serveraggregates",
       "component": "datasource",
       "status": "partial",
-      "native": "read response aggregates",
-      "why": "Server tính toàn tập đã lọc.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "serverAggregates",
+      "why": "Explicit mode, server aggregate response or client aggregate over verified full filtered collection, not page sum. Mixed modes rejected.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Sum78 full source then 68 filtered (not page sum); independent query sum78 without altering current view; Chromium compares HTTP-loaded collection full filter sum.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
     },
     {
       "name": "serverFiltering",
@@ -1885,10 +1887,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverfiltering",
       "component": "datasource",
       "status": "partial",
-      "native": "read callback + Query",
-      "why": "Server tự filter.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "serverFiltering",
+      "why": "Explicit mode, all-server Query or client filter entire verified collection; no partial page filtering. Mixed modes rejected.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Full collection filter amount>4 total8, browser text search and total5 with no extra read; rejects mixed flags.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
     },
     {
       "name": "serverGrouping",
@@ -1896,10 +1900,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/servergrouping",
       "component": "datasource",
       "status": "partial",
-      "native": "read + groupedRead",
-      "why": "Contract typed, logical range riêng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "serverGrouping / groupedRead",
+      "why": "Explicit mode, all-server group contract or client grouping full counts/subtotals and page leaves; mixed and client virtual not supported.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Full group count4 and subtotal32; page contains exactly three group leaves; real Chromium group projection contains five rows only.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
     },
     {
       "name": "serverPaging",
@@ -1907,10 +1913,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverpaging",
       "component": "datasource",
       "status": "partial",
-      "native": "read callback + Query",
-      "why": "Server tự xử lý offset/take.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "serverPaging / clientReadLimit",
+      "why": "Explicit all-server or bounded fully verified client collection, client paging no reread. Mixed modes rejected, no implicit fetch-all.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Explicit all-server and bounded all-client flags; full wire offset0/take limit+1, client page no read, cap and truncated fail closed; separate Chromium HTTP pager verifies mode switch.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
     },
     {
       "name": "serverSorting",
@@ -1918,10 +1926,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serversorting",
       "component": "datasource",
       "status": "partial",
-      "native": "read callback + Query",
-      "why": "Server tự sort.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "serverSorting",
+      "why": "Explicit mode, all-server Query or local typed sort on complete collection; mixed modes rejected.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Bounded complete collection sorted descending on all rows, page exact IDs 12/11/10 and 9/8/7; browser column sort no extra HTTP.",
+      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
     },
     {
       "name": "sort",
