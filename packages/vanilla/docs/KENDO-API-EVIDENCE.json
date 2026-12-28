@@ -553,6 +553,13 @@
       "test": "actual Grid search, distinct, local virtual, CSV and choice adapter locale consistency desktop and mobile",
       "assertion": "Real Grid Vietnamese no-diacritic search, totals 200, distinct and CSV exact names, local virtual and choice adapter, mobile Turkish dotless I; unit locale/differential and 100k tests separately.",
       "limits": "Local locale option only; remote explicitly rejected, server implements own collation. Substring same base-letter/mark units, no ligature expansion. Exact typed identity criteria never folded."
+    },
+    "datasource.methods.getByUid": {
+      "status": "partial",
+      "file": "tests/grid-uid.test.mjs",
+      "test": "actual Grid row UID lookup local typed identities, remote paging and replacement, mobile screenshot",
+      "assertion": "Actual DOM data-uid lookup distinguishes numeric/string ID, survives row sorting and update, stale source and remote off-page UIDs stop resolving, two real HTTP reads only; mobile click.",
+      "limits": "Native detached clone, stable unique ID required; remote committed verified page, no independent virtual window UID. Unit tests cover deletion, replacement, rollback, errors and injected UID."
     }
   }
 }

@@ -173,6 +173,7 @@ export function validateIndependentQuery<T>(q:Query<T>):void{
  if(!q||!Number.isSafeInteger(q.offset)||q.offset<0||!Number.isSafeInteger(q.take)||q.take<1||q.take>10000||!Array.isArray(q.sort)||!q.sort.every(sort)||!Array.isArray(q.group)||!q.group.every(v=>sort(v)&&(v.aggregates===undefined||aggregate(v.aggregates)))||!aggregate(q.aggregate)||!filter(q.filter))throw Error('Invalid independent query');
 }
 export class DataSource<T extends object>{
+ private uidRecords?:Map<RowId,T>;private uidRows?:readonly T[];private uidById=new Map<RowId,string>();private idByUid=new Map<string,RowId>();private uidPrefix?:string;private uidSequence=0;
  readonly model?:RecordSchema<T>;readonly accentFoldingFiltering?:string;readonly remote:boolean;readonly batchEnabled:boolean;readonly remoteBatchEnabled:boolean;private batchProvider?:DataSourceOptions<T>['commitBatch'];private batchState:RemoteBatchState={phase:'idle'};private remoteDrafts=new Map<RowId,BatchDraft<T>>();private remoteAttempt?:RemoteBatchRequest<T>;private syncing?:Promise<DataSnapshot<T>>;private syncController?:AbortController;readonly idField:Path<T>;private batchBaseline?:T[];private batchLog:BatchOperation<T>[]=[];private source:T[];private provider?:(query:Query<T>,signal:AbortSignal)=>Promise<unknown>;private q:Query<T>;private state:DataSnapshot<T>;private listeners=new Set<(state:DataSnapshot<T>)=>void>();private request?:AbortController;private revision=0;private disposed=false;private eventListeners=new Map<SourceEventType,Set<(event:any)=>void|boolean>>();private eventSequence=0;private activeRequests=new Map<number,RequestToken<T>>();private listenerError?:DataSourceOptions<T>['onListenerError'];private pendingRead?:{revision:number;promise:Promise<DataSnapshot<T>>};private emitting=false;private queuedChanges:{action:DataSourceChangeAction;snapshot:DataSnapshot<T>}[]=[];
  constructor(opts:DataSourceOptions<T>={}){if(opts.read&&opts.transport)throw Error('Provide read or transport, not both');const provider=opts.transport?httpRead(opts.transport.read):opts.read;if(opts.accentFoldingFiltering!==undefined){if(provider)throw Error('accentFoldingFiltering is local-only; configure locale matching in the server provider');this.accentFoldingFiltering=accentLocale(opts.accentFoldingFiltering)}if(provider&&opts.data)throw new Error('Provide data or read, not both');if(provider&&opts.batch&&!opts.commitBatch)throw Error('Remote batch requires commitBatch provider');if(opts.commitBatch&&(!provider||opts.batch!==true))throw Error('commitBatch requires remote read and batch:true');this.batchEnabled=opts.batch===true;this.remoteBatchEnabled=!!opts.commitBatch;this.batchProvider=opts.commitBatch;this.model=opts.schema?new RecordSchema(opts.schema,opts.idField):undefined;this.source=this.model?this.model.rows(opts.data??[]):clone([...opts.data??[]]);this.provider=provider;this.remote=!!provider;this.idField=this.model?.idField??opts.idField??'id';const take=int(opts.pageSize??25,1,10000);this.q={offset:(int(opts.page??1,1,Math.floor(Number.MAX_SAFE_INTEGER/take))-1)*take,take,sort:clone(opts.sort??[]),filter:clone(opts.filter??null),group:clone(opts.group??[]),aggregate:clone(opts.aggregate??[])};let init=this.remote?{data:[],total:0}:queryLocal(this.source,this.q,this.accentFoldingFiltering);if(!this.remote&&this.q.offset>0&&this.q.offset>=init.total){this.q.offset=init.total?Math.floor((init.total-1)/this.q.take)*this.q.take:0;init=queryLocal(this.source,this.q,this.accentFoldingFiltering)}this.listenerError=opts.onListenerError;for(const [kind,handler] of Object.entries(opts.events??{}))if(typeof handler==='function')this.eventListeners.set(kind as SourceEventType,new Set([handler]));this.state={...init,query:clone(this.q),loading:false,settled:!this.remote,error:null};}
  static create<T extends object>(input:DataSource<T>|DataSourceOptions<T>|readonly T[]={}):DataSource<T>{return input instanceof DataSource?input:new DataSource<T>(Array.isArray(input)?{data:input}:input as DataSourceOptions<T>)}
@@ -186,7 +187,7 @@ export class DataSource<T extends object>{
  private listenerFailure(error:unknown){try{this.listenerError?.(error instanceof Error?error:new Error(String(error)))}catch{}}
  private fire<K extends keyof DataSourceEventMap<T>>(kind:K,event:DataSourceEventMap<T>[K]){let veto=false;for(const fn of [...this.eventListeners.get(kind)??[]]){try{const copy=kind==='requestStart'?{...(event as DataSourceRequestStart<T>),query:clone((event as DataSourceRequestStart<T>).query)}:clone(event);if(fn(copy)===false)veto=true}catch(error){this.listenerFailure(error)}}return !veto}
  private emit(action:DataSourceChangeAction='stage'){if(!this.listeners.size&&!this.eventListeners.get('change')?.size)return;this.queuedChanges.push({action,snapshot:this.snapshot});if(this.emitting)return;this.emitting=true;try{while(this.queuedChanges.length&&!this.disposed){const event=this.queuedChanges.shift()!;for(const fn of [...this.listeners]){if(this.disposed)break;try{fn(clone(event.snapshot))}catch(error){this.listenerFailure(error)}}if(!this.disposed)this.fire('change',event)}}finally{this.emitting=false;if(this.disposed)this.queuedChanges=[]}}
- private set(next:Partial<DataSnapshot<T>>,action:DataSourceChangeAction='read'){this.state={...this.state,...next,query:clone(this.q)};this.emit(action)}
+ private set(next:Partial<DataSnapshot<T>>,action:DataSourceChangeAction='read'){this.state={...this.state,...next,query:clone(this.q)};if(this.uidRecords){if(!this.remote||this.state.settled)this.refreshUidIndex();else if(this.state.error||!this.state.loading)this.clearUidIndex()}this.emit(action)}
  private startRequest(kind:DataSourceRequestKind,q:Query<T>,signal:AbortSignal){const token:RequestToken<T>={requestId:++this.eventSequence,kind,query:clone(q),signal,ended:false,abort:()=>this.endRequest(token,kind==='sync'&&token.sent?'uncertain':'aborted',kind==='sync'&&token.sent?new Error('Commit outcome not confirmed'):undefined)};this.activeRequests.set(token.requestId,token);signal.addEventListener('abort',token.abort,{once:true});let canceled=false;const ok=this.fire('requestStart',{requestId:token.requestId,kind,query:clone(q),preventDefault:()=>{canceled=true}});if(signal.aborted)this.endRequest(token,'aborted');else if(canceled||!ok)this.endRequest(token,'canceled');return token}
  private endRequest(token:RequestToken<T>,outcome:DataSourceRequestOutcome,error?:Error){if(token.ended)return;token.ended=true;token.signal.removeEventListener('abort',token.abort);this.activeRequests.delete(token.requestId);this.fire('requestEnd',{requestId:token.requestId,kind:token.kind,query:clone(token.query),outcome,error});if(error&&['error','uncertain','conflict','rejected'].includes(outcome))this.fire('error',{requestId:token.requestId,kind:token.kind,error})}
  read():Promise<DataSnapshot<T>>{return this.performRead('read')}
@@ -239,10 +240,27 @@ export class DataSource<T extends object>{
 
  /** Local: entire source index. Remote: index within the currently verified page. */
  at(index:number):T|undefined{this.check();if(!Number.isSafeInteger(index)||index<0)return undefined;const row=(this.remote?(this.state.settled?this.state.data:[]):this.source)[index];return row===undefined?undefined:clone(row)}
+ /** Opaque runtime identity associated with a unique typed record ID. */
+ uidFor(id:RowId):string|undefined{
+  this.check();if(this.remote&&!this.state.settled)return undefined;this.refreshUidIndex();if(!this.uidRecords!.has(id))return undefined;
+  let uid=this.uidById.get(id);if(uid===undefined){if(!this.uidPrefix){const bytes=new Uint8Array(16);globalThis.crypto.getRandomValues(bytes);this.uidPrefix='xv-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}uid=this.uidPrefix+'-'+(++this.uidSequence).toString(36);this.uidById.set(id,uid);this.idByUid.set(uid,id)}return uid
+ }
+ /** Detached record for an issued UID; no server request and no off-page remote records. */
+ getByUid(uid:string):T|undefined{
+  this.check();if(typeof uid!=='string'||this.remote&&!this.state.settled||!this.idByUid.has(uid))return undefined;this.refreshUidIndex();const id=this.idByUid.get(uid);if(id===undefined)return undefined;const row=this.uidRecords!.get(id);return row===undefined?undefined:clone(row)
+ }
+ private retireUid(id:RowId){const uid=this.uidById.get(id);if(uid!==undefined)this.idByUid.delete(uid);this.uidById.delete(id)}
+ private clearUidIndex(){this.uidRecords=undefined;this.uidRows=undefined;this.uidById.clear();this.idByUid.clear()}
+ private refreshUidIndex(){
+  if(this.remote&&!this.state.settled)return;const rows=this.remote?this.state.data:this.source;if(this.uidRecords&&this.uidRows===rows)return;
+  const records=new Map<RowId,T>(),duplicates=new Set<RowId>();for(const row of rows){const id=this.id(row);if(id===undefined)continue;if(records.has(id))duplicates.add(id);else records.set(id,row)}
+  for(const id of duplicates)records.delete(id);for(const id of this.uidById.keys())if(!records.has(id))this.retireUid(id);
+  this.uidRecords=records;this.uidRows=rows
+ }
  get(id:RowId):T|undefined{this.check();const rows=this.remote?(this.state.settled?this.state.data:[]):this.source;const matches=rows.filter(r=>this.id(r)===id);if(matches.length>1)throw Error('Duplicate row identity');return matches.length?clone(matches[0]):undefined}
  indexOf(id:RowId):number{this.check();const rows=this.remote?(this.state.settled?this.state.data:[]):this.source;const positions=rows.flatMap((r,i)=>this.id(r)===id?[i]:[]);if(positions.length>1)throw Error('Duplicate row identity');return positions[0]??-1}
  view():T[]|GroupResult<T>[]{this.check();if(!this.state.settled)throw Error('Data page not settled');return clone([...(this.state.groups??this.state.data)]) as T[]|GroupResult<T>[]}
- replace(rows:readonly T[]){this.check();if(this.remote)throw new Error('replace is local-only');if(this.hasChanges())throw Error('Sync or cancel pending changes before replacing rows');if(!Array.isArray(rows)||rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw Error('Invalid replacement rows');this.source=this.model?this.model.rows(rows):clone([...rows]);return this.performRead('replace')}
+ replace(rows:readonly T[]){this.check();if(this.remote)throw new Error('replace is local-only');if(this.hasChanges())throw Error('Sync or cancel pending changes before replacing rows');if(!Array.isArray(rows)||rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw Error('Invalid replacement rows');this.source=this.model?this.model.rows(rows):clone([...rows]);this.clearUidIndex();return this.performRead('replace')}
  id(row:T):RowId|undefined{const value=getField(row,this.idField);return typeof value==='string'||typeof value==='number'&&Number.isFinite(value)?value:undefined}
  /** Apply all operations or none. Batch mode keeps an isolated rollback baseline. */
  applyBatch(operations:readonly BatchOperation<T>[]):Promise<DataSnapshot<T>>{
@@ -267,7 +285,7 @@ export class DataSource<T extends object>{
      }else throw Error('Invalid batch operation');
    }
    if(track&&this.batchEnabled){this.batchBaseline??=[...this.source];this.batchLog.push(...ops)}
-   this.source=next.filter((row):row is T=>row!==undefined);return this.performRead(action);
+   for(const op of ops)if(op.kind==='delete')this.retireUid(op.id);this.source=next.filter((row):row is T=>row!==undefined);return this.performRead(action);
  }
  add(row:T){return this.insert(row)}
  insert(row:T):Promise<DataSnapshot<T>>;
@@ -378,7 +396,7 @@ export class DataSource<T extends object>{
    }
    if(this.batchBaseline)this.source=this.batchBaseline;this.batchBaseline=undefined;this.batchLog=[];return this.performRead('cancel');
  }
- dispose(){if(this.disposed)return;this.disposed=true;this.revision++;this.request?.abort();this.syncController?.abort();for(const token of [...this.activeRequests.values()]){token.cancelTransport?.();this.endRequest(token,'aborted')}this.listeners.clear();this.eventListeners.clear()}
+ dispose(){if(this.disposed)return;this.clearUidIndex();this.disposed=true;this.revision++;this.request?.abort();this.syncController?.abort();for(const token of [...this.activeRequests.values()]){token.cancelTransport?.();this.endRequest(token,'aborted')}this.listeners.clear();this.eventListeners.clear()}
 }
 export function createDataSource<T extends object>(opts:DataSourceOptions<T>={}):DataSource<T>{return new DataSource(opts)}
 /** Stable, bounded page cache for scroll windows. Epoch cancellation rejects old query responses. */

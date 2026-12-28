@@ -1,15 +1,15 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.37)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.38)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 79 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 80 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
 | grid | 70 | 58 | 13 | 6 | 147 |
-| datasource | 30 | 22 | 8 | 0 | 60 |
+| datasource | 30 | 23 | 7 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
 | dropdownlist | 34 | 31 | 0 | 5 | 70 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 324 | 248 | 21 | 23 | 616 |
+| **Tổng** | 324 | 249 | 20 | 23 | 616 |
 
 ## grid
 
@@ -210,7 +210,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [fetch](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/fetch) | Có (native) | fetch(callback?) · Dùng settled hoặc in-flight page, callback snapshot sau verified read. | Chỉ suite component, chưa có assertion riêng |
 | methods | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/filter) | Có (native) | filter · Đã có hành vi native; không cam kết kiểu tham số jQuery. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · Dropdown change invokes ds.filter(Approved), HTTP filter value Approved, offset reset0; clear sends null, total12. · Single status predicate, no other selection filter. |
 | methods | [get](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/get) | Một phần / chuyển đổi | get(id) · Local source hoặc remote page đã tải, không fetch toàn DB. | Chỉ suite component, chưa có assertion riêng |
-| methods | [getByUid](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/getbyuid) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| methods | [getByUid](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/getbyuid) | Một phần / chuyển đổi | getByUid / uidFor · Opaque native record UID from typed stable IDs, actual data-uid on Grid, detached lookup, remote verified page only. No UID for missing/duplicate IDs or remote independent virtual windows. | tests/grid-uid.test.mjs :: actual Grid row UID lookup local typed identities, remote paging and replacement, mobile screenshot · Actual DOM data-uid lookup distinguishes numeric/string ID, survives row sorting and update, stale source and remote off-page UIDs stop resolving, two real HTTP reads only; mobile click. · Native detached clone, stable unique ID required; remote committed verified page, no independent virtual window UID. Unit tests cover deletion, replacement, rollback, errors and injected UID. |
 | methods | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/group) | Có (native) | group · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [hasChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/haschanges) | Có (native) | hasChanges · Kiểm tra cả lô local hoặc remote staged. | Chỉ suite component, chưa có assertion riêng |
 | methods | [indexOf](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/indexof) | Một phần / chuyển đổi | indexOf(id) · Theo stable ID thay vì observable Model. | Chỉ suite component, chưa có assertion riêng |

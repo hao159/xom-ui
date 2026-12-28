@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.37'){
+export function nativeCatalog(files,version='0.3.0-alpha.38'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1416,3 +1416,7 @@ add('DataSourceOptions',`accentFoldingFiltering¦Locale for local string compari
 add('DataSource',`accentFoldingFiltering¦Canonical configured local locale; read-only.¦¦console.log(ds.accentFoldingFiltering);`);
 specs.find(c=>c.id==='datasource').funcs.push('matchText');
 add('Functions',`matchText¦Explicit locale text equality/substring search; canonical base-letter/mark units; no multi-unit ligature expansion.¦¦console.log(matchText('Đà Nẵng','da nang','contains',true,'vi-VN'));`);
+
+// Alpha.38 native UID lookup.
+add('DataSource',`uidFor¦Opaque native runtime UID for a unique typed row ID (local full source or verified remote page).¦¦console.log(ds.uidFor(1));
+getByUid¦Detached record for an issued UID; unknown/retired/unsettled remote return undefined, no server read.¦¦const uid=ds.uidFor(1);console.log(uid?ds.getByUid(uid):undefined);`);

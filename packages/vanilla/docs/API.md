@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.37
+# Xóm UI Vanilla · API 0.3.0-alpha.38
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -282,3 +282,5 @@ Grid `highlight(elements?)`, `clearHighlight()`, `cellAggregates`, `statusBarTem
 Grid `contextMenu`, `openContextMenu(target,point?)`, `closeContextMenu()`: [Native context menu](GRID-CONTEXT.md).
 
 DataSource `accentFoldingFiltering`, `matchText`, optional locale argument to `matches` / `queryLocal`: [Locale search](ACCENT-FILTER.md).
+
+DataSource `uidFor(id)` / `getByUid(uid)`, actual Grid row `data-uid`: [Native record UID](GRID-UID.md).

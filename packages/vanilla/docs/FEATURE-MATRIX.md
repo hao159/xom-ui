@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.37
+# Feature matrix — 0.3.0-alpha.38
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -115,3 +115,4 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.35: independent highlight/clearHighlight with native DOM, stable typed row/cell identity and virtual far-index preservation; typed selection metrics/statusBarTemplate, current verified page only, incomplete warning and no fetch-all.
 - Alpha.36: opt-in native Grid context menu head/body with actual pointer/keyboard/mobile explicit trigger, configured built-ins/custom actions and lifecycle veto, viewport positioning and stale-context cleanup. Group menus/submenus/default command catalogue remain partial.
 - Alpha.37: locale-aware native local text search with canonical accents and case, strict typed distinct identities, current totals/virtual/export/choices consistency; remote config rejects explicitly. Grid header context menu survives unrelated body repaint after dialog close.
+- Alpha.38: opaque typed record UID, stable local sort/update/page, actual Grid data-uid, safe detached local/verified remote lookup and retired UID on deletion/replacement; partial for missing identity and independent remote virtual.

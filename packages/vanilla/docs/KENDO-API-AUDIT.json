@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.37",
+  "version": "0.3.0-alpha.38",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 324,
-    "partial": 248,
-    "gap": 21,
+    "partial": 249,
+    "gap": 20,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 79,
+    "namedTest": 80,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -2030,11 +2030,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/getbyuid",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "getByUid / uidFor",
+      "why": "Opaque native record UID from typed stable IDs, actual data-uid on Grid, detached lookup, remote verified page only. No UID for missing/duplicate IDs or remote independent virtual windows.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-uid.test.mjs :: actual Grid row UID lookup local typed identities, remote paging and replacement, mobile screenshot",
+      "assertion": "Actual DOM data-uid lookup distinguishes numeric/string ID, survives row sorting and update, stale source and remote off-page UIDs stop resolving, two real HTTP reads only; mobile click.",
+      "limits": "Native detached clone, stable unique ID required; remote committed verified page, no independent virtual window UID. Unit tests cover deletion, replacement, rollback, errors and injected UID."
     },
     {
       "name": "group",
