@@ -10,12 +10,12 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | datasource | 29 | 22 | 9 | 0 | 60 |
 | datepicker | 23 | 16 | 5 | 1 | 45 |
 | datetimepicker | 26 | 18 | 4 | 1 | 49 |
-| dropdownlist | 32 | 28 | 5 | 5 | 70 |
-| multiselect | 39 | 28 | 3 | 4 | 74 |
-| autocomplete | 27 | 27 | 4 | 3 | 61 |
-| combobox | 37 | 29 | 6 | 3 | 75 |
+| dropdownlist | 33 | 29 | 3 | 5 | 70 |
+| multiselect | 40 | 29 | 1 | 4 | 74 |
+| autocomplete | 28 | 28 | 2 | 3 | 61 |
+| combobox | 38 | 30 | 4 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 301 | 231 | 61 | 23 | 616 |
+| **Tổng** | 305 | 235 | 53 | 23 | 616 |
 
 ## grid
 
@@ -376,10 +376,10 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/fillmode) | Có (native) | fillMode · Solid/outline/flat appearance. |
 | configuration | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filter) | Một phần / chuyển đổi | filter + ignoreCase · Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI. |
 | configuration | [filterTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filtertitle) | Một phần / chuyển đổi | filterTitle · Title and accessible fallback label on actual searchable input, not distinct filterInput. |
-| configuration | [fixedGroupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/fixedgrouptemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [fixedGroupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/fixedgrouptemplate) | Có (native) | fixedGroupTemplate · Actual first visible loaded group value, safe text/Node callback, updates on scrolling and hides while loading/unknown/empty. |
 | configuration | [footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/footertemplate) | Một phần / chuyển đổi | footerTemplate · Static safe Node/text or callback; no Kendo template context. |
 | configuration | [label](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/label) | Có (native) | label · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [groupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/grouptemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [groupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/grouptemplate) | Một phần / chuyển đổi | groupTemplate · Safe text/Node native callback with typed group value; normal grouped headers and fixed-height inline boundary markers; flat metadata, not nested Kendo DataSource groups. |
 | configuration | [height](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/height) | Một phần / chuyển đổi | virtual.maxHeight · Giới hạn list virtual; chưa option height chung. |
 | configuration | [ignoreCase](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/ignorecase) | Có (native) | ignoreCase · Native local matching và explicit paged query flag. |
 | configuration | [index](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/index) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -453,11 +453,11 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [enforceMinLength](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/enforceminlength) | Có (native) | enforceMinLength · Explicit false permits empty search but not short nonempty terms; omitted preserves previous strict behavior. Bounded paged/range. |
 | configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/fillmode) | Có (native) | fillMode · Solid/outline/flat appearance. |
 | configuration | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/filter) | Một phần / chuyển đổi | filter + ignoreCase · Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI. |
-| configuration | [fixedGroupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/fixedgrouptemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [fixedGroupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/fixedgrouptemplate) | Có (native) | fixedGroupTemplate · Actual first visible loaded group value, safe text/Node callback, updates on scrolling and hides while loading/unknown/empty. |
 | configuration | [footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/footertemplate) | Một phần / chuyển đổi | footerTemplate · Static safe Node/text or callback; no Kendo template context. |
 | configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/inputmode) | Có (native) | inputMode · Native inputmode attribute. |
 | configuration | [label](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/label) | Có (native) | label · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [groupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/grouptemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [groupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/grouptemplate) | Một phần / chuyển đổi | groupTemplate · Safe text/Node native callback with typed group value; normal grouped headers and fixed-height inline boundary markers; flat metadata, not nested Kendo DataSource groups. |
 | configuration | [height](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/height) | Một phần / chuyển đổi | virtual.maxHeight · Giới hạn list virtual; chưa option height chung. |
 | configuration | [highlightFirst](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/highlightfirst) | Có (native) | highlightFirst · First enabled loaded row highlighted with ARIA; no value commit, no fetching extra pages. |
 | configuration | [ignoreCase](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/ignorecase) | Có (native) | ignoreCase · Native local matching và explicit paged query flag. |
@@ -527,11 +527,11 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [enforceMinLength](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/enforceminlength) | Có (native) | enforceMinLength · Explicit false permits empty search but not short nonempty terms; omitted preserves previous strict behavior. Bounded paged/range. |
 | configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/fillmode) | Có (native) | fillMode · Solid/outline/flat appearance. |
 | configuration | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/filter) | Một phần / chuyển đổi | filter + ignoreCase · Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI. |
-| configuration | [fixedGroupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/fixedgrouptemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [fixedGroupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/fixedgrouptemplate) | Có (native) | fixedGroupTemplate · Actual first visible loaded group value, safe text/Node callback, updates on scrolling and hides while loading/unknown/empty. |
 | configuration | [footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/footertemplate) | Một phần / chuyển đổi | footerTemplate · Static safe Node/text or callback; no Kendo template context. |
 | configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/inputmode) | Có (native) | inputMode · Native inputmode attribute. |
 | configuration | [label](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/label) | Có (native) | label · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [groupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/grouptemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [groupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/grouptemplate) | Một phần / chuyển đổi | groupTemplate · Safe text/Node native callback with typed group value; normal grouped headers and fixed-height inline boundary markers; flat metadata, not nested Kendo DataSource groups. |
 | configuration | [height](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/height) | Một phần / chuyển đổi | virtual.maxHeight · Giới hạn list virtual; chưa option height chung. |
 | configuration | [highlightFirst](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/highlightfirst) | Có (native) | highlightFirst · First enabled loaded row highlighted with ARIA; no value commit, no fetching extra pages. |
 | configuration | [ignoreCase](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/ignorecase) | Có (native) | ignoreCase · Native local matching và explicit paged query flag. |
@@ -602,11 +602,11 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [enforceMinLength](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/enforceminlength) | Có (native) | enforceMinLength · Explicit false permits empty search but not short nonempty terms; omitted preserves previous strict behavior. Bounded paged/range. |
 | configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/fillmode) | Có (native) | fillMode · Solid/outline/flat appearance. |
 | configuration | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/filter) | Một phần / chuyển đổi | filter + ignoreCase · Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI. |
-| configuration | [fixedGroupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/fixedgrouptemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [fixedGroupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/fixedgrouptemplate) | Có (native) | fixedGroupTemplate · Actual first visible loaded group value, safe text/Node callback, updates on scrolling and hides while loading/unknown/empty. |
 | configuration | [footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/footertemplate) | Một phần / chuyển đổi | footerTemplate · Static safe Node/text or callback; no Kendo template context. |
 | configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/inputmode) | Có (native) | inputMode · Native inputmode attribute. |
 | configuration | [label](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/label) | Có (native) | label · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [groupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/grouptemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [groupTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/grouptemplate) | Một phần / chuyển đổi | groupTemplate · Safe text/Node native callback with typed group value; normal grouped headers and fixed-height inline boundary markers; flat metadata, not nested Kendo DataSource groups. |
 | configuration | [height](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/height) | Một phần / chuyển đổi | virtual.maxHeight · Giới hạn list virtual; chưa option height chung. |
 | configuration | [highlightFirst](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/highlightfirst) | Có (native) | highlightFirst · First enabled loaded row highlighted with ARIA; no value commit, no fetching extra pages. |
 | configuration | [ignoreCase](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/ignorecase) | Có (native) | ignoreCase · Native local matching và explicit paged query flag. |

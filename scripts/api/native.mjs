@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.25'){
+export function nativeCatalog(files,version='0.3.0-alpha.26'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -961,7 +961,7 @@ goToPage¦Go to one-based page when popup open and settled.¦¦await widget.goTo
 resolveSelection¦Resolve missing selected IDs in one bounded batch, without value changes.¦¦await widget.resolveSelection();
 setDataSource¦Atomically replace native choices/records/read/paged and cancel stale requests.¦¦widget.setDataSource({dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'});
 refresh¦Reload current term/page, then resolve missing IDs.¦¦await widget.refresh();`);
-add('Functions',`mapChoices¦Map records via own-property paths to typed choices.¦¦const choices=mapChoices([{id:1,title:'An'}],'title','id');
+add('Functions',`mapChoices¦Map records via own-property paths to typed choices, optional disabled and group fields.¦¦const choices=mapChoices([{id:1,title:'An',region:'Nam'}],'title','id',undefined,'region');
 validateChoicePage¦Validate exact page length and typed unique choices; return clones.¦¦const page=validateChoicePage({items:[],total:0},{term:'',offset:0,take:20,filter:'contains',ignoreCase:true});`);
 
 // Alpha.13 revision-checked remote choice range.
@@ -1288,3 +1288,13 @@ optionLabel¦Fixed null selection; no fake typed ID or remote index.¦¦optionLa
 optionLabelTemplate¦Safe text/Node or callback for null row and unfocused empty presentation.¦¦optionLabelTemplate:'— Chọn —'
 valueTemplate¦Selected Choice text/Node callback, displayed when unfocused.¦¦valueTemplate:item=>item.label
 `);
+
+// Alpha.26 typed choice grouping, without inserting virtual rows.
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceGroupValue','ChoiceGroupTemplate');
+Object.assign(typeDesc,{ChoiceGroupValue:'string, finite number or null; typed grouping key.',ChoiceGroupTemplate:'Safe text/Node or callback of typed group value.'});
+add('ChoiceOptions',`
+dataGroupField¦Own-property path to group value; native local or remote DataSource projection.¦¦dataGroupField:'region'
+groupTemplate¦Group header, or inline boundary marker in fixed-height virtual list.¦group value¦groupTemplate:g=>String(g)
+fixedGroupTemplate¦Fixed header updates to first visible loaded data item group, no stale header.¦group value¦fixedGroupTemplate:g=>'Đang xem: '+g
+`);
+add('Choice',`group¦Optional typed string, finite number, or null; undefined has no group.`);

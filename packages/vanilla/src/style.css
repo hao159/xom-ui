@@ -189,3 +189,11 @@ dialog.xv-adaptive .xv-time>.xv-btn{min-width:42px;height:44px;padding-inline:8p
 .xv-choice[data-xv-choice-mode=multi] .xv-control[data-xv-adorned=true]>.xv-chips{order:-1;flex-basis:100%;padding:2px 2px 1px}
 .xv-choice[data-xv-choice-mode=multi] .xv-control[data-xv-adorned=true]>.xv-input{flex:1 1 32px}
 .xv-control[data-xv-disabled=true] .xv-choice-value{opacity:.56}
+
+/* Group titles are not choices. Fixed/inline virtual decorations never add logical pixels. */
+.xv-choice-fixed-group{padding:7px 10px;margin-bottom:3px;background:var(--xv-alt);color:var(--xv-accent);font-size:12px;font-weight:650;border-radius:calc(var(--xv-radius)*.7);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-bottom:1px solid var(--xv-border)}.xv-choice-fixed-group[hidden]{display:none}
+.xv-choice-group-heading{padding:8px 10px 5px;color:var(--xv-muted);font-size:11px;font-weight:650;line-height:1.4;border-top:1px solid var(--xv-border);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.xv-choice-group:first-child>.xv-choice-group-heading{border-top:0}
+.xv-choice-group-marker{margin-inline-start:auto;max-width:43%;min-width:0;flex:none;font-size:10px;color:var(--xv-muted);font-weight:650;border:1px solid var(--xv-border);border-radius:4px;padding:1px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xv-option.xv-choice-group-boundary{display:flex;align-items:center;gap:5px}.xv-choice-group-boundary>.xv-choice-option-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+.xv-choice-virtual .xv-option.xv-choice-group-boundary{padding-block:2px}
