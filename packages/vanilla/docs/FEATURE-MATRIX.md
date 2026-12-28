@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.57
+# Feature matrix — 0.3.0-alpha.58
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -148,3 +148,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.56 non-batch HTTP transport mutation options, immutable prepared request + explicit exact retry, typed receipt, schema validation, Grid popup/inline/incell integration. Kendo transport remains partial.
 
 - Alpha.57 shared HTTP transport parameterMap and typed synchronous URL factories, captured once for a mutation retry. Kendo callback transports/server-generated IDs and other nested semantics remain partial.
+
+- Alpha.58 opt-in native server-generated create identity, typed receipt, no temporary row, strict retry, Grid popup/inline, and last verified receipt. Callback/observable Kendo semantics remain partial.

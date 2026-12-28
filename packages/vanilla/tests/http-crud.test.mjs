@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {chromium} from 'playwright-core';import sp from '@sparticuz/chromium';import {DataSource} from '../dist/index.js';import {startServer} from '../demo/server.mjs';import {mkdir} from 'node:fs/promises';
+import test from 'node:test';import assert from 'node:assert/strict';import {chromium} from 'playwright-core';import sp from '@sparticuz/chromium';import {DataSource} from '../dist/index.js';import {startServer} from '../demo/server.mjs';import {mkdir} from 'node:fs/promises';import {createServer} from 'node:http';
 const schema={model:{id:'id',fields:{id:{type:'number',required:true,readOnly:true},name:{type:'string',required:true},amount:{type:'number',required:true,validate:v=>typeof v==='number'&&v>=0}}}};
 test('HTTP transport create/update/destroy with mapper, typed receipt, no blind resend and page clamp',async()=>{
  const {server,url}=await startServer();try{
@@ -26,4 +26,39 @@ test('Actual Chromium Grid native HTTP popup CRUD, uncertain retry and no phanto
  await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha56-http-crud-'+(mobile?'mobile':'desktop')+'.png',animations:'disabled'});assert.deepEqual(errors,[]);await p.close()
  }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
+
+test('Generated identity HTTP create receipts verify canonical typed ID and freeze ambiguous retry',async()=>{
+ const {server,url}=await startServer();try{
+ const base=url+'/api/native-crud/',mapped=[];let readFail=false;
+ const ds=new DataSource({schema,pageSize:5,transport:{read:{url:()=>base+'read'+(readFail?'?fail=1':''),method:'POST'},create:{url:()=>base+'mutation',serverGeneratedId:true,parameterMap:r=>{mapped.push(structuredClone(r));return {payload:r}}}}});
+ await ds.read();assert(ds.generatedIdentityCreate);assert.throws(()=>ds.add({id:999,name:'manual',amount:10}),/absent or null/);
+ assert.throws(()=>ds.add({name:'invalid',amount:-1}));assert.equal(mapped.length,0);
+ await ds.add({name:'first',amount:1});let receipt=ds.getLastMutationReceipt();assert.equal(receipt.status,'committed');assert.equal(receipt.kind,'create');assert.equal(receipt.id,1000);assert.equal(mapped[0].id,null);assert(!Object.hasOwn(mapped[0].row,'id'));assert.equal(ds.total(),13);assert.equal(ds.get(1000),undefined);
+ receipt.id=70;assert.equal(ds.getLastMutationReceipt().id,1000);
+ await assert.rejects(ds.add({name:'wrong receipt',amount:2}),/uncertain/);assert.equal(ds.getMutationState().id,null);assert.equal(ds.getLastMutationReceipt().id,1000);const attempt=ds.getMutationState().requestId;assert.equal(mapped.length,2);await ds.retryMutation();assert.equal(ds.getLastMutationReceipt().id,1001);assert.equal(ds.getLastMutationReceipt().requestId,attempt);assert.equal(mapped.length,2);
+ await assert.rejects(ds.add({name:'collision receipt',amount:3}),/uncertain/);await ds.retryMutation();assert.equal(ds.getLastMutationReceipt().id,1002);
+ await assert.rejects(ds.add({name:'reject',amount:4}),/rejected/);assert.equal(ds.getLastMutationReceipt().id,null);ds.dismissMutation();await ds.read();
+ readFail=true;try{await ds.add({id:null,name:'refresh failed',amount:5})}catch{}assert.equal(ds.getLastMutationReceipt().id,1003);assert.equal(ds.getLastMutationReceipt().status,'committed');assert.equal(ds.getMutationState().phase,'idle');assert.throws(()=>ds.retryMutation());readFail=false;await ds.read();assert.equal(ds.total(),16);
+ await ds.page(4);assert.equal(ds.get(1003).name,'refresh failed');
+ const diag=await(await fetch(base+'diagnostics')).json();assert.equal(diag.writes,4);assert.equal(new Set(diag.rows.map(r=>r.id)).size,16);assert.equal(mapped.length,5);
+ ds.dispose();assert.throws(()=>new DataSource({transport:{read:base+'read',update:{url:base+'mutation',serverGeneratedId:true}}}));assert.throws(()=>new DataSource({idField:'nested.id',transport:{read:base+'read',create:{url:base+'mutation',serverGeneratedId:true}}}));
+ }finally{await new Promise(r=>server.close(r))}
+});
+test('Actual browser generated ID editor: popup desktop/mobile and inline without ID field or client factory',async()=>{
+ const {server,url}=await startServer();let b;try{b=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const cfg of [{mobile:false,inline:false},{mobile:true,inline:false},{mobile:false,inline:true},{mobile:false,inline:true,incell:true}]){
+ const p=await b.newPage({viewport:cfg.mobile?{width:390,height:844}:{width:1280,height:900},isMobile:cfg.mobile,hasTouch:cfg.mobile});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/http-generated.html'+(cfg.incell?'?mode=incell':cfg.inline?'?mode=inline':''));const grid=p.locator('.xv-grid');await grid.locator('tbody tr[data-row-id="1"]').waitFor();const initial=await p.evaluate(()=>generatedDemo.ds.total());await grid.getByRole('button',{name:'Thêm bản ghi',exact:true}).click();const form=cfg.inline?grid.locator('.xv-inline-edit'):p.locator('dialog[open]');await form.waitFor();assert.equal(await form.getByLabel('Mã',{exact:true}).count(),0);await form.getByLabel('Tên đơn',{exact:true}).fill(cfg.incell?'generated incell':'lost receipt');await form.getByLabel('Số tiền',{exact:true}).fill('25');await form.getByRole('button',{name:cfg.inline?'Lưu bản ghi':'Lưu',exact:true}).click();
+ if(!cfg.incell){await grid.getByRole('button',{name:'Thử lại giao dịch',exact:true}).waitFor();await grid.getByRole('button',{name:'Thử lại giao dịch',exact:true}).click()}await p.waitForFunction(n=>generatedDemo.ds.snapshot.settled&&generatedDemo.ds.total()===n+1,initial);const id=await p.evaluate(()=>generatedDemo.ds.getLastMutationReceipt().id);assert(Number.isSafeInteger(id)&&id>=1000);if(cfg.incell){const close=await p.evaluate(()=>generatedDemo.lastClose);assert.equal(close.row.id,id);assert.equal(close.phase,'committed')}await p.evaluate(()=>generatedDemo.ds.page(Math.ceil(generatedDemo.ds.total()/5)));await grid.locator('tbody tr[data-row-id="'+id+'"]').getByText(cfg.incell?'generated incell':'lost receipt',{exact:true}).waitFor();
+ assert.deepEqual(errors,[]);await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha58-generated-'+(cfg.incell?'incell':cfg.inline?'inline':cfg.mobile?'mobile':'desktop')+'.png',animations:'disabled'});await p.close();
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
+
+test('Server-generated string identity: typed mismatch is uncertain; repeat exact request without double insert',async()=>{
+ let received=[],saved=null;
+ const server=createServer(async(req,res)=>{let raw='';for await(const chunk of req)raw+=chunk;const data=JSON.parse(raw),json=v=>{res.setHeader('content-type','application/json');res.end(JSON.stringify(v))};
+ if(req.url==='/read')return json({data:saved?[saved]:[],total:saved?1:0});
+ received.push({body:raw,id:req.headers['idempotency-key']});if(!saved){saved={...data.row,id:'srv-7'};return json({requestId:data.requestId,id:7,status:'committed'})}return json({requestId:data.requestId,id:'srv-7',status:'committed'})});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));try{const root='http://127.0.0.1:'+server.address().port;const ds=new DataSource({schema:{model:{id:'id',fields:{id:{type:'string',required:true,defaultValue:'client-id'},name:{type:'string',required:true},quantity:{type:'number',required:true,defaultValue:1}}}},transport:{read:{url:root+'/read',method:'POST'},create:{url:root+'/create',serverGeneratedId:true}}});await ds.read();await assert.rejects(ds.add({name:'test'}),/uncertain/);assert.equal(ds.getMutationState().id,null);assert.deepEqual(JSON.parse(received[0].body).row,{name:'test',quantity:1});await ds.retryMutation();assert.deepEqual(received[0],received[1]);assert.equal(ds.getLastMutationReceipt().id,'srv-7');assert.equal(ds.get('srv-7').quantity,1);ds.dispose()}finally{await new Promise(r=>server.close(r))}
 });

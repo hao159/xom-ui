@@ -183,3 +183,9 @@ const transportWithFactory:DataTransport<TypedInvoice>={
 };
 const mappedDs=new DataSource<TypedInvoice>({schema:typedSchema,transport:transportWithFactory});
 void mappedDs;
+
+const generatedIdentitySource=new DataSource<TypedInvoice>({schema:typedSchema,transport:{read:typedHttp,create:{url:'/orders',serverGeneratedId:true}}});
+const serverCreate=generatedIdentitySource.add({amount:1,paid:false,date:new Date()});
+const receipt=generatedIdentitySource.getLastMutationReceipt();
+const assignedId:string|number|null|undefined=receipt?.id;
+void serverCreate;void assignedId;

@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.57'){
+export function nativeCatalog(files,version='0.3.0-alpha.58'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1584,3 +1584,11 @@ hasTransportMutation¦Whether this operation has a configured transport.¦¦cons
 getMutationState¦Detached pending/uncertain/rejected/conflict state.¦¦console.log(ds.getMutationState());
 retryMutation¦Retry exact immutable uncertain HTTP attempt, never a fresh request.¦¦await ds.retryMutation();
 dismissMutation¦Dismiss definitive rejected/conflict receipt; cannot dismiss uncertainty.¦¦ds.dismissMutation();`);
+
+// Alpha.58 server-generated identities.
+specs.find(c=>c.id==='datasource').types.push('VerifiedMutationReceipt');
+typeDesc.VerifiedMutationReceipt='Last verified mutation receipt including operation kind; independent of subsequent page refresh.';
+add('HttpMutationOptions',`serverGeneratedId¦Opt-in create-only server allocation. Send ID null, draft without ID; verify typed assigned ID in committed receipt.¦false¦serverGeneratedId:true`);
+add('DataSource',`generatedIdentityCreate¦True when native HTTP create delegates identity allocation to the server.¦false¦console.log(ds.generatedIdentityCreate);
+getLastMutationReceipt¦Last verified final receipt, cloned; uncertainty leaves prior verified receipt unchanged.¦undefined¦console.log(ds.getLastMutationReceipt()?.id);`);
+add('RecordSchema',`createDraft¦Validate and default non-ID fields; omit generated top-level identity (validated at receipt).¦¦const draft=schema.createDraft({name:'Order'});`);

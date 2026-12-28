@@ -1,4 +1,4 @@
-# Native non-batch HTTP CRUD (Alpha.57)
+# Native non-batch HTTP CRUD (Alpha.58)
 
 Existing `transport.read` and atomic `commitBatch` remain independent. Configure normal server-paged reads with any of `transport.create`, `transport.update`, `transport.destroy`. Missing operations are unavailable, not silently simulated. Direct DataSource add/insert(row), update(id, patch), remove(id) perform one immediate HTTP mutation and refresh the current authoritative page.
 
@@ -21,7 +21,7 @@ await source.read();
 await source.update(1,{amount:120});
 ```
 
-URL string shorthand defaults POST/PATCH/DELETE respectively. Each operation can specify a static URL or synchronous URL factory (called with a detached query/request, and mutation kind), explicit allowed method (create POST; update POST/PATCH/PUT; destroy POST/DELETE), headers, credentials and its own synchronous JSON-object parameterMap. HTTP(S), no URL credentials, fragments or redirected requests. Read-only HTTP URL validation is unchanged; user-specified backend still enforces authorization, CSRF and optimistic concurrency. A supplied stable ID must be nonempty string <=512 chars or safe integer. Server-generated identities and legacy callback-style transports are not implemented. OData remains read-only with static URL and fixed parameter mapping.
+URL string shorthand defaults POST/PATCH/DELETE respectively. Each operation can specify a static URL or synchronous URL factory (called with a detached query/request, and mutation kind), explicit allowed method (create POST; update POST/PATCH/PUT; destroy POST/DELETE), headers, credentials and its own synchronous JSON-object parameterMap. HTTP(S), no URL credentials, fragments or redirected requests. Read-only HTTP URL validation is unchanged; user-specified backend still enforces authorization, CSRF and optimistic concurrency. A supplied stable ID must be nonempty string <=512 chars or safe integer. Server-generated create is opt-in below; legacy callback-style transports are not implemented. OData remains read-only with static URL and fixed parameter mapping.
 
 A shared optional `transport.parameterMap(data, operation)` receives the detached typed query for `read` or the typed mutation request for `create`, `update`, `destroy`. An operation's own `parameterMap` overrides the shared mapper. Both return a synchronous plain object. Example:
 
@@ -38,20 +38,41 @@ const options = {transport: {
 
 Mutation URL factory and mapper are evaluated once before the attempt; the resolved URL, HTTP method, headers and serialized body are reused unchanged on uncertain retry. Changing a factory's captured state cannot redirect a previously prepared retry. Read factories are evaluated per new read. A factory receives a clone, so mutating its input cannot alter source state or the immutable attempt. Provider-side authorization remains mandatory. A syntactically valid URL is not proof of a trusted endpoint.
 
+## Server-generated identity (opt-in)
+
+```js
+const source = new DataSource({
+  schema: {model:{id:'id',fields:{id:{type:'number',required:true,readOnly:true},name:{type:'string',required:true}}}},
+  transport:{
+    read:{url:'/api/orders',method:'POST'},
+    create:{url:'/api/orders',method:'POST',serverGeneratedId:true}
+  }
+});
+await source.read();
+await source.add({name:'Order'});
+console.log(source.getLastMutationReceipt()?.id);
+```
+
+- `create.serverGeneratedId: true` permits a new record with its top-level identity omitted (or null in JavaScript). Explicit client identity is rejected; no temporary Grid ID or optimistic row is invented. `RecordSchema.createDraft()` validates/defaults non-ID fields; the generated ID field is validated only upon the receipt. Other custom validators must tolerate missing ID for the create draft. Dotted identity paths are not supported in this mode.
+- The request carries `kind:'create', id:null, previous:null`, and `row` without the ID field. The server allocates a stable unique typed ID atomically and returns it with the same requestId and committed status. Rejected/conflict generated receipts use `id:null`. Never conflate a numeric ID with its string representation. A malformed, wrong-type, or already-loaded conflicting ID makes the attempt uncertain. The exact request ID, URL, headers, and body are retryable only explicitly, not regenerated.
+- `getLastMutationReceipt()` returns the last **verified** final receipt (with operation kind); an uncertain new attempt does not replace the prior verified receipt. After confirmed create the canonical ID is available even if refresh fails or the record is on another page. The server still owns allocation uniqueness globally; client checks collisions only against the original verified loaded page. Re-read to find the canonical record; do not infer server-generated values from the form draft.
+- Grid popup/inline/incell creation can omit the client ID factory when this option is enabled. The ID field is excluded from the editor even if a column is marked editable. Existing row editing preserves typed identity. Inline commit callbacks receive the authoritative loaded row if present, otherwise draft fields plus confirmed ID. The ordinary stable client-ID path is unchanged.
+- Actual local demo: `/demo/http-generated.html` (append `?mode=inline` for inline). `lost receipt`, `wrong receipt`, and `collision receipt` exercise the fixture's ambiguous create response; `reject` demonstrates definitive rejection.
+
 ## Receipt contract
 
-Every mutation carries fresh `requestId` (128-bit random), `kind` ('create'|'update'|'destroy'), stable typed `id`, `row` (normalized full new record or null for delete), `previous` (canonical loaded record or null for create). JSON serialized once after parameterMap; the `Idempotency-Key` header always equals requestId. A server MUST atomically compare the previous record, reject changed idempotency payloads and persist final receipt per request ID, authorize independently, and reply:
+Every mutation carries fresh `requestId` (128-bit random), `kind` ('create'|'update'|'destroy'), stable typed `id` (null only for generated create), `row` (normalized full new record, generated draft without ID, or null for delete), `previous` (canonical loaded record or null for create). JSON serialized once after parameterMap; the `Idempotency-Key` header always equals requestId. A server MUST atomically compare the previous record, reject changed idempotency payloads and persist final receipt per request ID, authorize independently, and reply:
 
 ```json
 {"requestId":"<same-id>","id":1,"status":"committed"}
 ```
 
-Status is committed (HTTP success required), rejected, or conflict. Typed ID and request ID must match; optional message <=1024 characters. Receipt JSON is capped at 64 KiB. Missing/invalid receipt, timeout, fetch failure or malformed response is uncertain even if HTTP status suggests a known result. A verified rejection/conflict does not mutate local data. No local optimistic write; invalidates official snapshot until refresh.
+Status is committed (HTTP success required), rejected, or conflict. Request ID must match; standard ID must match, generated create must meet the assigned typed identity contract; optional message <=1024 characters. Receipt JSON is capped at 64 KiB. Missing/invalid receipt, timeout, fetch failure or malformed response is uncertain even if HTTP status suggests a known result. A verified rejection/conflict does not mutate local data. No local optimistic write; invalidates official snapshot until refresh.
 
 - `getMutationState()` exposes idle/sending/uncertain/rejected/conflict with requestId, operation and ID when pending.
 - `retryMutation()` is an explicit exact request-ID/body retry, only uncertain. Never automatically retries; never prepares a new ID for uncertain mutation. `dismissMutation()` only after definite rejection/conflict; refresh before new edits.
 - Committed receipt is final; read refresh can fail without resending or re-applying. Last page clamps after deletion. In-memory attempt only; before reload/dispose with uncertain status, retain request ID externally and reconcile using your backend. No automatic offline journal for this transport.
-- Grid nonvirtual popup/inline/incell uses transport operations; create requires a stable-ID factory `editable.create`. Pending locks other mutations, toolbar offers explicit retry/dismiss; separate older Grid save/remove callbacks remain available when transport CRUD not configured. Remote batch, OData, virtual, offline, bounded client execution and atomic multi-operation mixing rejected. No full Kendo DataSource API equivalence.
+- Grid nonvirtual popup/inline/incell uses transport operations; ordinary create requires a stable-ID factory `editable.create`; generated create may omit it. Pending locks other mutations, toolbar offers explicit retry/dismiss; separate older Grid save/remove callbacks remain available when transport CRUD not configured. Remote batch, OData, virtual, offline, bounded client execution and atomic multi-operation mixing rejected. No full Kendo DataSource API equivalence.
 
 ## Actual demo and tests
 
