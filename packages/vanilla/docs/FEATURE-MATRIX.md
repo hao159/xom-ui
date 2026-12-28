@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.64
+# Feature matrix — 0.3.0-alpha.65
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -154,3 +154,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.63 recursive visual column header bands (partial): leaf field semantics, native row/col spans, split on hide/reorder/pin, sticky fully pinned bands, stacked breadcrumbs. Group-level commands and report hierarchy remain unsupported.
 
 - Alpha.64 native header group edge drag/touch/keyboard resize with per-leaf bounds and fixed leaves; stable detached group metadata and atomic show/hide. Group-level templates and multi-row report exports remain partial.
+
+- Alpha.65 optional real XLSX grouped header bands, adjacent merges, final leaf AutoFilter and freeze; actual browser downloads, typed row/selection/remote page. Flat default, PDF/CSV remain flat and Kendo Workbook partial.

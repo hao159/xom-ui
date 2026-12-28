@@ -30,6 +30,7 @@ jobs:
       - run: npm run test:browser
       - run: npm run test:widgets
       - run: npm run test:reports
+      - run: npm run test:grouped-reports
       - run: node scripts/kendo-audit.mjs --check
       - run: npm run test:audit-evidence
       - run: npm run test:parity

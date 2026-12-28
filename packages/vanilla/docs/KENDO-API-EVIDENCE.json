@@ -819,6 +819,13 @@
       "test": "group resize pointer and keyboard, fixed leaves and bounds, split pin segment, atomic hide/show and layout state",
       "assertion": "Actual pointer/keyboard adjusts group width with fixed id, leaf min/max; split pinned segment leaves city unchanged.",
       "limits": "Native group resize and leaf callbacks; not every proprietary nested resize option."
+    },
+    "grid.configuration.excel": {
+      "status": "partial",
+      "file": "tests/grouped-reports.test.mjs",
+      "test": "actual browser grouped export follows visible order and export event override, preserves selected/remote scope and veto",
+      "assertion": "Real downloaded Excel ZIP merges adjacent ordered visible band leaves; callback removes a leaf, selection is scoped, 100k remote page exports ten records and rejects all.",
+      "limits": "Optional native report module, not full Kendo Workbook or arbitrary workbook customization."
     }
   }
 }

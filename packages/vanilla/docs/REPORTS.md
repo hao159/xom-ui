@@ -54,3 +54,45 @@ await grid.saveAsCSV({scope:'page', download:false});
 - Optional Reports events receive `sender`, `scope`, detached `rows`, `columns`, and `options`. Changes affect the file, not Grid records. Direct adapter calls and attached toolbar invoke exactly once; veto suppresses download but preserves the existing Uint8Array return contract. Explicit download:false cannot be overridden by event. Callbacks are synchronous; thrown/rejected callbacks do not download.
 - No full remote database reads. Scope 'all' remains local-only, server export must be a separately authorized app operation. Active editing and unsynced remote batch block export.
 - Excel event uses native typed report model, not Kendo Workbook. PDF event does not offer Kendo Drawing Group or page progress promise. Those two are partial compatibility, not full parity.
+
+## Grouped Excel headers (Alpha.65)
+
+```ts
+const grid = createGrid('#orders', {
+  dataSource: orders,
+  columns: [
+    {field:'id',title:'Mã'},
+    {title:'Khách hàng',columns:[
+      {field:'customer',title:'Tên khách'},
+      {title:'Giao nhận',columns:['city','status']}
+    ]},
+    {title:'Thanh toán',columns:['amount','paid']}
+  ]
+});
+await exportGridExcel(grid, {
+  groupedHeaders: true, title:'Báo cáo đơn hàng',
+  scope:'page', fileName:'orders.xlsx'
+});
+// Also supported by createExcel/saveExcel with nested ReportColumnGroup definitions.
+```
+
+- `ExcelOptions.groupedHeaders` defaults to false, preserving existing flat
+  exports. True generates real OOXML horizontal merge cells for adjacent
+  exported leaves sharing the same declared group identity. Identically
+  titled distinct groups never merge; gaps and reordered columns are split.
+- Each leaf name remains intact on the final header row (unmerged), so Excel
+  AutoFilter references that row. The freeze pane includes the optional title,
+  all band rows and the leaf row. Shallower paths leave upper cells empty.
+- Grid adapters derive header paths from the detached declared group metadata
+  and the actual export-column snapshot. The optional `ReportColumn.headerPath`
+  contains ordered `{id:string,title:string}` bands (maximum five); named IDs
+  must have consistent title/parent; `xom-direct:` is reserved for automatically
+  generated group identities. A direct `ReportColumnGroup` uses
+  `{title,columns,hidden?,exportable?}`. Direct nested definitions with a
+  conflicting explicit leaf path fail instead of inventing a layout.
+- The existing event receives detached flat leaves including their paths;
+  column removal/reordering/override changes the real worksheet geometry.
+  `preventDefault()` suppresses download. No change to typed values, formula
+  escaping, scope, selection, or prohibition on full remote exports. CSV and
+  PDF remain flat. This is not a proprietary Workbook object.
+- Demo: `/demo/column-bands.html` → Xuất Excel nhóm.

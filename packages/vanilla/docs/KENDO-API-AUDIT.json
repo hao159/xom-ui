@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.64",
+  "version": "0.3.0-alpha.65",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 117,
-    "componentSuiteOnly": 476
+    "namedTest": 118,
+    "componentSuiteOnly": 475
   },
   "rows": [
     {
@@ -234,7 +234,7 @@
       "component": "grid",
       "status": "partial",
       "native": "columns",
-      "why": "Flat and nested title/columns header groups, rowspan/colspan, split bands by leaf order/pin; actual leaf resize/filter/sort/group, stacked breadcrumbs. Group resize/hide and detached group state; arbitrary commands/templates and grouped export layouts remain partial.",
+      "why": "Flat and nested title/columns header groups, rowspan/colspan, split bands by leaf order/pin; actual leaf resize/filter/sort/group, stacked breadcrumbs. Group resize/hide and detached group state; native merged XLSX bands opt-in. Group templates and PDF grouped layouts remain partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/column-bands.test.mjs :: nested header rows and real leaf alignment, grouping/filter/sort, resize, hide, reorder and pin",
       "assertion": "Three header levels align with actual body leaf geometry; group spans follow hide/reorder/pin, resize and group actions, mobile stacked paths.",
@@ -331,10 +331,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/excel",
       "component": "grid",
       "status": "partial",
-      "native": "reports.exportGridExcel",
-      "why": "Reports tải riêng; chưa mọi tùy chọn workbook.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "native": "reports.exportGridExcel / groupedHeaders",
+      "why": "Optional real XLSX with multi-row merged group bands, leaf AutoFilter/freeze and typed data; flat default, not arbitrary Kendo Workbook options.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grouped-reports.test.mjs :: actual browser grouped export follows visible order and export event override, preserves selected/remote scope and veto",
+      "assertion": "Real downloaded Excel ZIP merges adjacent ordered visible band leaves; callback removes a leaf, selection is scoped, 100k remote page exports ten records and rejects all.",
+      "limits": "Optional native report module, not full Kendo Workbook or arbitrary workbook customization."
     },
     {
       "name": "filterable",
@@ -1057,7 +1059,7 @@
       "component": "grid",
       "status": "partial",
       "native": "reports.exportGridExcel",
-      "why": "Module riêng.",
+      "why": "Optional native binary XLSX, groupedHeaders opt-in, actual download and lifecycle event; no full remote export or Kendo workbook.",
       "evidenceLevel": "component-suite-only",
       "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
     },

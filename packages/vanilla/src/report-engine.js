@@ -49,23 +49,26 @@ function flagFor(column, format) {
 /** Resolve exportable leaf columns. Explicit true overrides hidden; false
  * excludes a leaf or a group. Templates are never executed implicitly.
  */
-export function getExportColumns(columns, format = 'excel') {
-  const result = [];
-  function visit(list, parentHidden = false) {
-    if (!Array.isArray(list)) throw new TypeError('Export columns must be an array.');
-    for (const entry of list) {
+export function getExportColumns(columns, format = 'excel', includeGroups = false) {
+  const result = [];let groupId=0;const active=new Set();
+  function visit(list, parentHidden = false, path=[]) {
+    if (!Array.isArray(list)||active.has(list)) throw new TypeError('Invalid export columns.');
+    active.add(list);try{for (const entry of list) {
       const column = typeof entry === 'string' ? { field: entry } : entry;
       if (!column || typeof column !== 'object') continue;
       const rule = flagFor(column, format);
       if (rule === false) continue;
       const hidden = (parentHidden || column.hidden === true) && rule !== true;
+      if(includeGroups&&own(column,'columns')&&(!Array.isArray(column.columns)||!column.columns.length))throw new TypeError('Invalid report column group.');
       if (Array.isArray(column.columns)) {
-        visit(column.columns, hidden);
+        if(includeGroups&&path.length>=5)throw new Error('Too many report header levels.');
+        visit(column.columns, hidden, includeGroups?[...path,{id:'xom-direct:'+ (++groupId),title:String(column.title??'')}]:[]);
         continue;
       }
       if (hidden || (!column.field && typeof column.exportValue !== 'function')) continue;
-      result.push({ ...column, title: String(column.title ?? column.field ?? '') });
-    }
+      if(includeGroups&&column.headerPath!==undefined&&(path.length||Array.isArray(column.headerPath)&&column.headerPath.some(b=>typeof b?.id==='string'&&b.id.startsWith('xom-direct:'))))throw new Error('Ambiguous report header path.');
+      result.push({ ...column, title: String(column.title ?? column.field ?? ''),...(includeGroups&&path.length?{headerPath:path}:{}) });
+    }}finally{active.delete(list)}
   }
   visit(columns ?? []);
   return result;
@@ -122,7 +125,8 @@ function prepare(options, format) {
   if (!options || typeof options !== 'object') throw new TypeError('Export options are required.');
   const opts = { ...options, ...(options[format] && typeof options[format] === 'object' ? options[format] : {}) };
   const rows = flattenRows(options.rows, options.grouped);
-  const columns = getExportColumns(options.columns ?? inferredColumns(rows), format);
+  if(format==='excel'&&opts.groupedHeaders!==undefined&&typeof opts.groupedHeaders!=='boolean')throw new TypeError('Invalid groupedHeaders option.');
+  const columns = getExportColumns(options.columns ?? inferredColumns(rows), format,format==='excel'&&opts.groupedHeaders===true);
   if (!columns.length) throw new Error('No exportable columns. Include one data column or an exportValue callback.');
   return { rows, columns, opts };
 }
@@ -393,12 +397,27 @@ function workbookParts({sheetName:sheet,worksheet,styles,creator}) {
     'docProps/core.xml':core,'docProps/app.xml':app};
 }
 
+function excelHeaderBands(columns,enabled){
+ if(!enabled)return {depth:0,paths:[]};
+ const known=new Map(),paths=columns.map(c=>{
+  const path=c.headerPath??[];if(!Array.isArray(path)||path.length>5)throw new TypeError('Invalid report header path.');
+  let parent='';const seen=new Set();
+  return path.map(b=>{if(!b||typeof b!=='object'||Array.isArray(b)||typeof b.id!=='string'||!b.id||b.id.length>128||typeof b.title!=='string'||!b.title.trim()||b.title.length>32767||seen.has(b.id))throw new TypeError('Invalid report header band.');
+   const old=known.get(b.id);if(old&&(old.parent!==parent||old.title!==b.title))throw new TypeError('Conflicting report header band.');
+   known.set(b.id,{parent,title:b.title});seen.add(b.id);parent=b.id;return {id:b.id,title:b.title};
+  })
+ });
+ return {depth:paths.reduce((d,p)=>Math.max(d,p.length),0),paths};
+}
+
 /** Real, write-only Office Open XML XLSX bytes. Uses a fixed ZIP layout
  * produced by this implementation; no untrusted ZIP extraction code.
  */
 export async function createExcel(options) {
   const { rows, columns, opts } = prepare(options, 'excel');
-  const topRows = opts.title ? 2 : 1;
+  const bands=excelHeaderBands(columns,opts.groupedHeaders===true);
+  const titleRows=opts.title?1:0,topRows=titleRows+bands.depth+1;
+  const merges=[];
   if (columns.length > XLSX_MAX_COLS || rows.length + topRows > XLSX_MAX_ROWS) {
     throw new RangeError('Export exceeds the Excel worksheet size limit.');
   }
@@ -406,6 +425,7 @@ export async function createExcel(options) {
   const styles=excelStyles();
   const headerStyle=styles.add('header',undefined,false,'left',true);
   const titleStyle=styles.add('title');
+  const bandStyle=bands.depth?styles.add('header',undefined,false,'center',true):headerStyle;
   const columnWidths=columns.map(column=>{
     const px=widthPx(column.width),explicit=Number(column.excelWidth);
     return Number.isFinite(explicit)&&explicit>0?clamp(explicit,5,120):
@@ -426,6 +446,19 @@ export async function createExcel(options) {
   xml.push('</cols><sheetData>');
   if(opts.title) xml.push('<row r="1" ht="26" customHeight="1">'+
     cellXml('A1',excelCellValue(safeString(opts.title),opts),titleStyle)+'</row>');
+  if(opts.title&&columns.length>1)merges.push('A1:'+lastColumn+'1');
+  // The leaf row remains complete and unmerged, so Excel AutoFilter always
+  // targets real leaf names. Reordered or filtered reports only merge adjacent
+  // exported leaves from the same group identity, not matching labels.
+  for(let d=0;d<bands.depth;d++){
+    const r=titleRows+d+1;xml.push('<row r="'+r+'" ht="24" customHeight="1">');
+    for(let i=0;i<columns.length;){const band=bands.paths[i][d];let end=i;
+      if(band)while(end+1<columns.length&&bands.paths[end+1][d]?.id===band.id)end++;
+      xml.push(cellXml(letter[i]+r,excelCellValue(band?.title??'',opts),bandStyle));
+      if(end>i){merges.push(letter[i]+r+':'+letter[end]+r);for(let k=i+1;k<=end;k++)xml.push(cellXml(letter[k]+r,'',bandStyle))}
+      i=end+1;
+    }xml.push('</row>');
+  }
   xml.push('<row r="'+headerRow+'" ht="24" customHeight="1">');
   for(let i=0;i<columns.length;i++) xml.push(cellXml(letter[i]+headerRow,
     excelCellValue(columns[i].title,opts),headerStyle));
@@ -450,7 +483,7 @@ export async function createExcel(options) {
   }
   xml.push('</sheetData>');
   if(opts.filterable!==false) xml.push('<autoFilter ref="A'+headerRow+':'+lastColumn+lastRow+'"/>');
-  if(opts.title&&columns.length>1) xml.push('<mergeCells count="1"><mergeCell ref="A1:'+lastColumn+'1"/></mergeCells>');
+  if(merges.length)xml.push('<mergeCells count="'+merges.length+'">'+merges.map(ref=>'<mergeCell ref="'+ref+'"/>').join('')+'</mergeCells>');
   xml.push('</worksheet>');
   const parts=workbookParts({sheetName:sheetName(opts.sheetName),worksheet:xml.join(''),
     styles:styles.xml(),creator:safeString(opts.creator||'Xóm UI')});

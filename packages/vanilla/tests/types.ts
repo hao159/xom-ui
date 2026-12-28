@@ -198,3 +198,7 @@ createGrid<Order>('#invalid-band',{dataSource:source,columns:[{title:'A',field:'
 const typedGroups=createGrid<Order>('#typed-groups',bands);
 const groupState:import('../dist/index.js').GridColumnGroupState<Order>|undefined=typedGroups.getColumnGroups()[0];
 if(groupState){const achieved:number=typedGroups.resizeColumnGroup(groupState.id,400);const changed:boolean=typedGroups.showColumnGroup(groupState.id,false);void achieved;void changed;}
+
+const groupedExcelOptions:import('../dist/reports.js').ExcelOptions={groupedHeaders:true,freezeHeader:true,filterable:true};
+const reportGroup:import('../dist/reports.js').ReportColumnGroup<Order>={title:'Khách',columns:['name',{title:'Thời gian',columns:['created']}]};
+void groupedExcelOptions;void reportGroup;
