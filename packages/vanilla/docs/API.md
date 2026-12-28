@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.66
+# Xóm UI Vanilla · API 0.3.0-alpha.67
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -241,7 +241,7 @@ if (source.hasChanges()) await source.sync(); // local only
 
 ## Grid state and query events
 
-`getState/getOptions`, `restoreState/setOptions`, `saveState/loadState` lưu view an toàn; `allowSharedQuery` cho shared native DataSource; `onSort/onGroup/onPage` cancellable trước thao tác Grid. Xem [GRID-STATE.md](GRID-STATE.md).
+`getState/getOptions`, `restoreState/setOptions`, `saveState/loadState` lưu view an toàn (Alpha.67 gồm detail ID và nhóm thường thu gọn, báo mục thiếu; không fetch-all); `allowSharedQuery` cho shared native DataSource; `onSort/onGroup/onPage` cancellable trước thao tác Grid. Xem [GRID-STATE.md](GRID-STATE.md).
 
 ## Grid editing lifecycle
 

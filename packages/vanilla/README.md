@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.66 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.67 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.66.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.67.tgz
 ```
 
 ```ts
@@ -135,3 +135,5 @@ Alpha.56: [Native HTTP CRUD configuration and verified mutation receipts](docs/H
 Alpha.57: [Shared transport mapping and synchronous URL factories](docs/HTTP-CRUD.md), immutable retry destination and repaired loader/site documentation checks; full legacy transport parity is still pending.
 
 Alpha.58: [Server-generated identity](docs/HTTP-CRUD.md) with explicit typed receipt, no client-generated ID, Grid popup/inline, and immutable uncertain retry. Legacy observable Model and callback-style transport remain partial.
+
+- Alpha.67: lưu/khôi phục detail ID và nhóm thường thu gọn theo path có kiểu dữ liệu; báo ID/path không còn trên trang, không fetch toàn bộ dữ liệu. [Grid state](docs/GRID-STATE.md).

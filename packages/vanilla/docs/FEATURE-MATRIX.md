@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.66
+# Feature matrix — 0.3.0-alpha.67
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -94,7 +94,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 
 | Native DataSource dùng chung cho choices | Có native | Local live mutations, rollback, typed ID; independent bounded remote filter/search/cascade, selected labels, virtual range. Kendo observable/config và raw remote models chưa tương đương. |
 
-| Grid persistence and sort/group/page events | Có native state, một phần setOptions migration | Versioned view state date codec, filter/search, layout, paging/selection/row sizes/pins/virtual anchor; opt-in storage and shared scope; before-query veto; không serialize callbacks hoặc dynamic arbitrary config. |
+| Grid persistence and sort/group/page events | Có native state, một phần setOptions migration | Versioned view state date codec, filter/search, layout, paging/selection/row sizes/pins/virtual anchor, conventional collapsed groups and page detail IDs; opt-in storage and shared scope; before-query veto; không serialize callbacks hoặc dynamic arbitrary config. |
 
 | Grid edit event lifecycle | Có native | Popup/inline/incell, safe veto before mutation, mounted editor notification, actual cellClose stage/commit/discard, confirmed remove, uncertain batch replay; saveRow uses validated path. |
 
@@ -158,3 +158,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.65 optional real XLSX grouped header bands, adjacent merges, final leaf AutoFilter and freeze; actual browser downloads, typed row/selection/remote page. Flat default and Kendo Workbook partial.
 
 - Alpha.66 optional grouped PDF colSpan bands, fit-page width with vertical repeat headers, validation for oversize/incompatible horizontal paging, parsed PDF geometry and browser download/event/selection/remote page. Flat PDF still supports horizontal pagination; CSV remains flat. No Drawing Group parity.
+
+- Alpha.67 persisted Grid drill-down (partial): version-1-compatible typed detail IDs and nested collapsed conventional group paths, missing path/ID result, prevalidation, one bounded HTTP read, async child lifecycle. No remote grouped logical/group-paging expansion, arbitrary config or child state.

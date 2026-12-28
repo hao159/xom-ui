@@ -840,6 +840,20 @@
       "test": "actual Chromium grouped PDF download follows final leaf event order, selection, remote scope and veto",
       "assertion": "Actual downloaded PDF follows visible order and callback removal; veto prevents download; selection scoped; 100k remote page yields ten records without fetch-all.",
       "limits": "Optional native report module, not Kendo Workbook/Drawing Group or all remote."
+    },
+    "grid.methods.getOptions": {
+      "status": "partial",
+      "file": "tests/grid-state.test.mjs",
+      "test": "persist drill-down state: typed detail IDs, nested group paths, old snapshots and malformed state",
+      "assertion": "Version 1 JSON captures numeric and string row IDs independently and nested Date group paths, restores child detail DOM and checks stale state rejects without mutations.",
+      "limits": "View state only; no arbitrary executable options, child state, remote group-paging or logical group expansion."
+    },
+    "grid.methods.setOptions": {
+      "status": "partial",
+      "file": "tests/grid-state.test.mjs",
+      "test": "restore drill-down after actual 100k HTTP page read, report missing IDs and paths without fetch-all",
+      "assertion": "Restores valid detail ID and reports missing group/ID after exactly one actual HTTP 10-row read on mobile, no fetch-all.",
+      "limits": "View state only, conventional loaded groups; not all Kendo configuration or remote logical/group-paging expansion."
     }
   }
 }

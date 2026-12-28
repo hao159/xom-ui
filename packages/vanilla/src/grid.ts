@@ -14,7 +14,8 @@ export interface GridLayout<T extends object>{version:1;columns:GridColumnLayout
 /** Serializable view state; never includes source data, transport or executable options. */
 export type GridStateValue=string|number|boolean|null|{date:string};
 export type GridStateFilter<T>={field:Path<T>;operator:FilterOperator;value?:GridStateValue;ignoreCase?:boolean;strictType?:boolean}|{logic:'and'|'or';filters:GridStateFilter<T>[]};
-export interface GridState<T extends object>{version:1;layout:GridLayout<T>;query:Omit<Query<T>,'filter'>;baseFilter:GridStateFilter<T>|null;columnFilters:{field:Path<T>;filter:GridStateFilter<T>;distinct?:GridStateValue[]}[];search:string;selection:RowId[];cells:GridCell<T>[];rowHeights:{id:RowId;height:number}[];rowPins:{id:RowId;side:RowPin}[];scrollIndex:number;scrollLeft:number}
+export type GridStateGroupPath<T> = {field:Path<T>;value?:GridStateValue}[];
+export interface GridState<T extends object>{version:1;layout:GridLayout<T>;query:Omit<Query<T>,'filter'>;baseFilter:GridStateFilter<T>|null;columnFilters:{field:Path<T>;filter:GridStateFilter<T>;distinct?:GridStateValue[]}[];search:string;selection:RowId[];cells:GridCell<T>[];rowHeights:{id:RowId;height:number}[];rowPins:{id:RowId;side:RowPin}[];/** Current-page typed detail IDs, optional for old version-1 snapshots. */expandedDetails?:RowId[];/** Conventional group paths only; omitted for remote logical/group-paging modes. */collapsedGroups?:GridStateGroupPath<T>[];scrollIndex:number;scrollLeft:number}
 export type GridInteractionSource='pointer'|'keyboard'|'drag';
 export type GridChangingEvent<T extends object>={kind:'row';previous:RowId[];selection:RowId[];source:GridInteractionSource;target:RowId;preventDefault:()=>void}|{kind:'cell';previous:GridCell<T>[];selection:GridCell<T>[];source:GridInteractionSource;target:GridCell<T>;preventDefault:()=>void};
 export interface GridNavigateEvent<T extends object>{id:RowId;field:Path<T>|null;index:number;source:GridInteractionSource;element:HTMLElement}
@@ -25,7 +26,7 @@ export interface GridSortEvent<T extends object>{sort:Query<T>['sort'];previous:
 export interface GridGroupEvent<T extends object>{group:Query<T>['group'];previous:Query<T>['group'];preventDefault:()=>void}
 export interface GridPageEvent{page:number;pageSize:number;previousPage:number;previousPageSize:number;preventDefault:()=>void}
 export interface GridRestoreOptions{/** Required when the app owns a shared DataSource. */allowSharedQuery?:boolean}
-export interface GridStateResult<T extends object>{snapshot:DataSnapshot<T>;queryApplied:boolean;skippedPins:RowId[];skippedCells:number}
+export interface GridStateResult<T extends object>{snapshot:DataSnapshot<T>;queryApplied:boolean;skippedPins:RowId[];skippedCells:number;skippedDetails:RowId[];skippedGroups:GridStateGroupPath<T>[]}
 export interface GridPageOptions{pageSizes?:readonly number[];buttonCount?:number;input?:boolean;info?:boolean;refresh?:boolean}
 export interface GridSortOptions{mode?:'single'|'multiple';allowUnsort?:boolean}
 export interface GridSearchOptions<T extends object>{fields?:readonly Path<T>[];debounceMs?:number;placeholder?:string}
@@ -460,11 +461,19 @@ export class Grid<T extends object>{
  resetLayout():void{this.restoreLayout(this.initialLayout)}
  saveLayout(key:string,storage:Pick<Storage,'setItem'>=localStorage):void{if(!key.trim())throw Error('Layout key is required');storage.setItem(key,JSON.stringify(this.getLayout()))}
  loadLayout(key:string,storage:Pick<Storage,'getItem'>=localStorage):boolean{if(!key.trim())throw Error('Layout key is required');const raw=storage.getItem(key);if(raw===null)return false;if(raw.length>200000)throw Error('Grid layout too large');this.restoreLayout(JSON.parse(raw));return true}
+ private conventionalGroupPaths(wanted:ReadonlySet<string>):Map<string,GridGroupPath<T>[]>{
+  const paths=new Map<string,GridGroupPath<T>[]>();
+  if(!wanted.size||!this.snapshot.query.group.length||this.dataSource.groupPaging||this.activeRemoteGroupedVirtual())return paths;
+  const groups=this.isVirtual&&!this.dataSource.remote?this.allGroups:this.dataSource.remote?this.snapshot.groups:makeGroups(this.snapshot.data,this.snapshot.query.group);
+  const visit=(nodes:readonly GroupResult<T>[],prefix:GridGroupPath<T>[]=[])=>{for(const node of nodes){if(paths.size===wanted.size)return;const path=[...prefix,{field:node.field,value:node.value}],key=this.localGroupKey(path);if(wanted.has(key))paths.set(key,path);if(node.hasSubgroups)visit(node.items as GroupResult<T>[],path)}};
+  visit(groups??[]);return paths;
+ }
+ private writeGroupState(path:readonly GridGroupPath<T>[]):GridStateGroupPath<T>{return path.map(({field,value})=>({field,...(value!==undefined?{value:stateValue(value)}:{})}))}
  /** Capture the view, not source data or function objects; callers choose whether to persist it. */
  getState():GridState<T>{
   this.stateGuard();const {filter:_,...query}=this.dataSource.query;
-  const state:GridState<T>={version:1,layout:this.getLayout(),query,baseFilter:this.baseFilter?writeStateFilter(this.baseFilter):null,columnFilters:[...this.filterMap].map(([field,filter])=>({field,filter:writeStateFilter(filter),...(this.distinctSelections.has(field)?{distinct:this.distinctSelections.get(field)!.map(v=>stateValue(v)!)}:{})})),search:this.searchTerm,selection:this.getSelection(),cells:this.getSelectedCells(),rowHeights:[...this.rowHeights].map(([id,height])=>({id,height})),rowPins:[...this.rowPins].map(([id,side])=>({id,side})),scrollIndex:this.isVirtual?Math.floor(this.scroll.scrollTop/this.rowHeight):0,scrollLeft:this.scroll.scrollLeft};
-  if(JSON.stringify(state).length>200000)throw Error('Grid state too large');return structuredClone(state);
+  const state:GridState<T>={version:1,layout:this.getLayout(),query,baseFilter:this.baseFilter?writeStateFilter(this.baseFilter):null,columnFilters:[...this.filterMap].map(([field,filter])=>({field,filter:writeStateFilter(filter),...(this.distinctSelections.has(field)?{distinct:this.distinctSelections.get(field)!.map(v=>stateValue(v)!)}:{})})),search:this.searchTerm,selection:this.getSelection(),cells:this.getSelectedCells(),rowHeights:[...this.rowHeights].map(([id,height])=>({id,height})),rowPins:[...this.rowPins].map(([id,side])=>({id,side})),...(this.opts.detailTemplate?{expandedDetails:[...this.expandedDetails].filter(id=>!!this.detailRecord(id))}:{}),...(!this.dataSource.groupPaging&&!this.activeRemoteGroupedVirtual()?{collapsedGroups:[...this.conventionalGroupPaths(this.collapsed)].map(([,path])=>this.writeGroupState(path))}:{}),scrollIndex:this.isVirtual?Math.floor(this.scroll.scrollTop/this.rowHeight):0,scrollLeft:this.scroll.scrollLeft};
+  if((state.collapsedGroups?.length??0)>1000||JSON.stringify(state).length>200000)throw Error('Grid state too large');return structuredClone(state);
  }
  /** Migration aliases expose only safe view settings, not the full executable Grid configuration. */
  getOptions():GridState<T>{return this.getState()}
@@ -472,7 +481,7 @@ export class Grid<T extends object>{
  private stateGuard(){if(this.bindingDeferred||this.bindingPaused||this.restoringState||this.destroyed||this.editing||this.mutationPending||this.dataSource.hasChanges()||this.snapshot.loading)throw Error('Finish loading and editing before managing Grid state')}
  async restoreState(value:unknown,options:GridRestoreOptions={}):Promise<GridStateResult<T>>{
   this.stateGuard();if(this.restoringState||this.queryEventActive)throw Error('State restore cannot run during an active query callback');if(!this.owned&&options.allowSharedQuery!==true)throw Error('Restoring a shared DataSource requires allowSharedQuery:true');
-  if(!stateObject(value)||value.version!==1||Object.keys(value).some(k=>!['version','layout','query','baseFilter','columnFilters','search','selection','cells','rowHeights','rowPins','scrollIndex','scrollLeft'].includes(k)))throw Error('Invalid Grid state');
+  if(!stateObject(value)||value.version!==1||Object.keys(value).some(k=>!['version','layout','query','baseFilter','columnFilters','search','selection','cells','rowHeights','rowPins','expandedDetails','collapsedGroups','scrollIndex','scrollLeft'].includes(k)))throw Error('Invalid Grid state');
   if(JSON.stringify(value).length>200000)throw Error('Grid state too large');
   if(!stateObject(value.layout)||!Array.isArray(value.layout.columns)||value.layout.columns.length!==this.columns.length||value.layout.columns.some(c=>!stateObject(c)||!this.columns.some(current=>current.field===c.field)))throw Error('State layout does not match Grid columns');const columns=this.validatedLayout(value.layout);const fields=new Set(columns.map(c=>c.field));const col=(f:unknown)=>statePath(f)&&fields.has(f as Path<T>);
   if(!stateObject(value.query)||Object.keys(value.query).some(k=>!['offset','take','sort','group','aggregate'].includes(k))||!Array.isArray(value.columnFilters)||value.columnFilters.length>columns.length||typeof value.search!=='string'||value.search.length>1000||value.search!==''&&!this.opts.search)throw Error('Invalid state query');
@@ -496,15 +505,30 @@ export class Grid<T extends object>{
   for(const r of value.rowHeights){if(!stateObject(r)||!stateId(r.id)||heights.has(r.id)||typeof r.height!=='number'||!Number.isSafeInteger(r.height)||r.height<limits.min||r.height>limits.max)throw Error('Invalid state row height');heights.set(r.id,r.height)}
   if(!Array.isArray(value.rowPins)||value.rowPins.length>(this.opts.pinnable&&!q.group.length?20:0))throw Error('Invalid row pin state');const pins=new Map<RowId,RowPin>();
   for(const r of value.rowPins){if(!stateObject(r)||!stateId(r.id)||pins.has(r.id)||r.side!=='top'&&r.side!=='bottom')throw Error('Invalid state row pin');pins.set(r.id,r.side)}
+  const details=value.expandedDetails===undefined?[]:idList(value.expandedDetails,this.opts.detailTemplate?100:0);
+  if(details.some(id=>pins.has(id)))throw Error('Detail expansion conflicts with pinned row state');
+  const collapsed=value.collapsedGroups===undefined?[]:value.collapsedGroups;
+  if(!Array.isArray(collapsed)||collapsed.length>1000||collapsed.length&&(!q.group.length||this.dataSource.groupPaging||this.isVirtual&&this.dataSource.remote))throw Error('Invalid or unsupported collapsed group state');
+  const collapsedPaths=new Map<string,GridGroupPath<T>[]>();
+  for(const path of collapsed){if(!Array.isArray(path)||!path.length||path.length>q.group.length)throw Error('Invalid collapsed group path');
+   const decoded=path.map((part,i)=>{if(!stateObject(part)||Object.keys(part).some(k=>k!=='field'&&k!=='value')||part.field!==q.group[i].field)throw Error('Invalid collapsed group path field');return {field:q.group[i].field,value:readStateValue(part.value)}});
+   const key=this.localGroupKey(decoded);if(collapsedPaths.has(key))throw Error('Duplicate collapsed group path');collapsedPaths.set(key,decoded);
+  }
   const index=value.scrollIndex,left=value.scrollLeft;if(typeof index!=='number'||!Number.isSafeInteger(index)||index<0||index>16_000_000||!this.isVirtual&&index!==0||typeof left!=='number'||!Number.isFinite(left)||left<0||left>16_000_000)throw Error('Invalid state scroll');
   // All validation finished before mutation. Preserve callbacks/transport and apply a single query.
   this.restoringState=true;try{this.searchDelay?.cancel();this.closeMenus();this.columns=columns;this.baseFilter=base;this.filterMap=map;this.distinctSelections=distinct;this.searchTerm=search;if(this.searchInput)this.searchInput.value=search;this.ownFilterKey=JSON.stringify(q.filter);this.rowHeights=heights;this.rowPins.clear();this.clearCells();this.buildHeader();
-  const result=await this.applyQuery(q,false);if(this.destroyed)return {snapshot:result,queryApplied:false,skippedPins:[...pins.keys()],skippedCells:cells.length};
+  const result=await this.applyQuery(q,false);if(this.destroyed)return {snapshot:result,queryApplied:false,skippedPins:[...pins.keys()],skippedCells:cells.length,skippedDetails:[...details],skippedGroups:[...collapsedPaths.values()].map(p=>this.writeGroupState(p))};
   const current=this.dataSource.query,clamped=result.total?Math.floor((result.total-1)/q.take)*q.take:0,offsetApplied=current.offset===q.offset||result.settled&&q.offset>=result.total&&current.offset===clamped,queryApplied=offsetApplied&&fingerprint(current)===fingerprint(result.query)&&fingerprint({...current,offset:0})===fingerprint({...q,offset:0})&&(result.settled||this.activeRemoteVirtual()||this.activeRemoteGroupedVirtual())&&!result.error;
-  if(!queryApplied)return {snapshot:result,queryApplied:false,skippedPins:[...pins.keys()],skippedCells:cells.length};
+  if(!queryApplied)return {snapshot:result,queryApplied:false,skippedPins:[...pins.keys()],skippedCells:cells.length,skippedDetails:[...details],skippedGroups:[...collapsedPaths.values()].map(p=>this.writeGroupState(p))};
   this.selected=new Set(selection);if(this.opts.selectable)this.opts.onSelectionChange?.(this.getSelection());
-  const ids=new Set(result.data.map(r=>this.dataSource.id(r))),skippedPins:RowId[]=[];for(const [id,side] of pins){if(!ids.has(id)||this.expandedDetails.has(id))skippedPins.push(id);else this.rowPins.set(id,side)}
-  const available=cells.filter(c=>ids.has(c.id));if(available.length)this.selectCells(available.map(c=>({start:c,end:c})));if(this.isVirtual)this.pendingIndex=index;this.scroll.scrollLeft=left;this.schedule();return {snapshot:result,queryApplied:true,skippedPins,skippedCells:cells.length-available.length};}finally{this.restoringState=false}
+  const ids=new Set(result.data.map(r=>this.dataSource.id(r))),skippedPins:RowId[]=[],skippedDetails:RowId[]=[],skippedGroups:GridStateGroupPath<T>[]=[];
+  this.disposeDetails();this.expandedDetails.clear();
+  for(const id of details){if(!ids.has(id)||!this.detailRecord(id))skippedDetails.push(id);else this.expandedDetails.add(id)}
+  this.collapsed.clear();const loadedPaths=this.conventionalGroupPaths(new Set(collapsedPaths.keys()));
+  for(const [key,path] of collapsedPaths){if(!loadedPaths.has(key))skippedGroups.push(this.writeGroupState(path));else this.collapsed.add(key)}
+  if(this.isVirtual&&!this.dataSource.remote&&this.allGroups.length)this.localLines=this.flatten(this.allGroups);
+  for(const [id,side] of pins){if(!ids.has(id)||this.expandedDetails.has(id))skippedPins.push(id);else this.rowPins.set(id,side)}
+  const available=cells.filter(c=>ids.has(c.id));if(available.length)this.selectCells(available.map(c=>({start:c,end:c})));if(this.isVirtual)this.pendingIndex=index;this.scroll.scrollLeft=left;this.schedule();return {snapshot:result,queryApplied:true,skippedPins,skippedCells:cells.length-available.length,skippedDetails,skippedGroups};}finally{this.restoringState=false}
  }
  saveState(key:string,storage:Pick<Storage,'setItem'>=localStorage){if(typeof key!=='string'||!key.trim())throw Error('State key required');storage.setItem(key,JSON.stringify(this.getState()))}
  async loadState(key:string,storage:Pick<Storage,'getItem'>=localStorage,options:GridRestoreOptions={}):Promise<GridStateResult<T>|null>{if(typeof key!=='string'||!key.trim())throw Error('State key required');const raw=storage.getItem(key);if(raw===null)return null;if(raw.length>200000)throw Error('Grid state too large');return this.restoreState(JSON.parse(raw),options)}

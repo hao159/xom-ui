@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.66'){
+export function nativeCatalog(files,version='0.3.0-alpha.67'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1061,11 +1061,11 @@ autoLocate¦Locate chosen ID on open when mapper exists.¦true¦autoLocate:false
 add('ChoiceWidget',`getDataSource¦Bound native DataSource instance (caller owns it), or undefined for array/provider.¦¦console.log(widget.getDataSource());`);
 
 // Alpha.17: persisted native Grid view state and cancellable UI query events.
-specs.find(c=>c.id==='grid').types.push('GridState','GridStateValue','GridStateFilter','GridRestoreOptions','GridStateResult','GridSortEvent','GridGroupEvent','GridPageEvent');
+specs.find(c=>c.id==='grid').types.push('GridState','GridStateValue','GridStateFilter','GridStateGroupPath','GridRestoreOptions','GridStateResult','GridSortEvent','GridGroupEvent','GridPageEvent');
 add('GridOptions',`onSort¦Before user sort, typed cloned previous/next descriptors; false or preventDefault veto.¦¦onSort:e=>{if(e.sort.length>2)e.preventDefault()}
 onGroup¦Before user group add/remove, typed cloned previous/next group descriptors.¦¦onGroup:e=>{if(e.group.length>2)e.preventDefault()}
 onPage¦Before user pager index/size change, prev/next and preventDefault.¦¦onPage:e=>{if(e.page>100)e.preventDefault()}`);
-add('Grid',`getState¦Versioned safe JSON view: query/filter/search, column layout, row heights/pins, selected IDs/cells and scroll.¦¦const view=grid.getState();
+add('Grid',`getState¦Versioned safe JSON view: query/filter/search, column layout, row heights/pins, selected IDs/cells, conventional collapsed group paths, page detail IDs and scroll.¦¦const view=grid.getState();
 restoreState¦Validate all settings first; apply single query; explicit allowSharedQuery for external DataSource.¦¦await grid.restoreState(grid.getState(),{allowSharedQuery:true});
 getOptions¦Safe view-state migration alias, not executable full config.¦¦const state=grid.getOptions();
 setOptions¦Restore state alias, not arbitrary runtime option mutation.¦¦await grid.setOptions(grid.getOptions(),{allowSharedQuery:true});
@@ -1081,13 +1081,17 @@ selection¦Typed row IDs.
 cells¦Selected cell coordinates.
 rowHeights¦Per-ID row height.
 rowPins¦Loaded page pin requests.
+expandedDetails¦Optional version-1 typed current-page detail IDs; content is not serialized.
+collapsedGroups¦Optional version-1 nested conventional group paths; unsupported for server logical group virtualization and group paging.
 scrollIndex¦Virtual logical anchor.
 scrollLeft¦Horizontal offset.`);
 add('GridRestoreOptions',`allowSharedQuery¦Must opt in to modifying a caller-owned DataSource.¦false¦allowSharedQuery:true`);
 add('GridStateResult',`snapshot¦DataSource snapshot after restore; may be unsettled in remote virtual mode.
 queryApplied¦Accepted query; no claim of verified virtual windows.
 skippedPins¦IDs no longer loaded or cannot pin.
-skippedCells¦Number of saved cells no longer loaded.`);
+skippedCells¦Number of saved cells no longer loaded.
+skippedDetails¦Saved detail IDs not on the restored page.
+skippedGroups¦Saved conventional group paths no longer on the restored page.`);
 add('GridSortEvent',`sort¦Proposed cloned descriptors.
 previous¦Previous cloned sort descriptors.
 preventDefault¦Veto synchronously before query.`);

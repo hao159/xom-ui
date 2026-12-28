@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.66",
+  "version": "0.3.0-alpha.67",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 120,
-    "componentSuiteOnly": 473
+    "namedTest": 122,
+    "componentSuiteOnly": 471
   },
   "rows": [
     {
@@ -910,9 +910,11 @@
       "component": "grid",
       "status": "partial",
       "native": "getOptions / getState",
-      "why": "Versioned safe view state incl. typed filters, layout, query and selection; no executable or all runtime options.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Versioned safe view state incl. typed filters, layout, query, selection, conventional collapsed groups/page detail IDs; no executable or all runtime options.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-state.test.mjs :: persist drill-down state: typed detail IDs, nested group paths, old snapshots and malformed state",
+      "assertion": "Version 1 JSON captures numeric and string row IDs independently and nested Date group paths, restores child detail DOM and checks stale state rejects without mutations.",
+      "limits": "View state only; no arbitrary executable options, child state, remote group-paging or logical group expansion."
     },
     {
       "name": "getSelectedData",
@@ -1181,9 +1183,11 @@
       "component": "grid",
       "status": "partial",
       "native": "setOptions / restoreState",
-      "why": "Validated view restore with one query, explicit shared source opt-in; not arbitrary runtime reconfiguration.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Validated view restore with one query, typed missing detail/group report, explicit shared source opt-in; not arbitrary runtime reconfiguration.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-state.test.mjs :: restore drill-down after actual 100k HTTP page read, report missing IDs and paths without fetch-all",
+      "assertion": "Restores valid detail ID and reports missing group/ID after exactly one actual HTTP 10-row read on mobile, no fetch-all.",
+      "limits": "View state only, conventional loaded groups; not all Kendo configuration or remote logical/group-paging expansion."
     },
     {
       "name": "showColumn",
