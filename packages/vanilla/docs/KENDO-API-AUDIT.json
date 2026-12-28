@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.41",
+  "version": "0.3.0-alpha.42",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 324,
-    "partial": 252,
-    "gap": 17,
+    "partial": 255,
+    "gap": 14,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 83,
+    "namedTest": 86,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -1799,11 +1799,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/offlinestorage",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "offlineStorage",
+      "why": "Explicit remote read-only exact-page cache; own namespaced localStorage or synchronous adapter, typed codec, TTL, no offline mutations or automatic write replay.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/datasource.test.mjs :: actual Grid offline cached page read-only, reload and reconnect, desktop and mobile",
+      "assertion": "Real persistent browser storage survives reload without HTTP, exact cache rows, clear, account key isolation; unit checks typed Date/undefined, corrupt/expired data and storage quota.",
+      "limits": "Single flat remote exact page, opt-in string or synchronous string adapter; no persistent mutation journal."
     },
     {
       "name": "page",
@@ -2093,22 +2095,26 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/online",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "online",
+      "why": "Explicit remote offline state aborts requests, no HTTP while offline, reconnect verifies data; not offline edit sync.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/datasource.test.mjs :: actual Grid offline cached page read-only, reload and reconnect, desktop and mobile",
+      "assertion": "Actual browser network disabled, offline page remains read-only, no extra HTTP, reconnect reads verified server page. Unit aborts late read/window and prohibits unresolved draft transition.",
+      "limits": "Remote opt-in, explicit state; no automatic navigator heuristic or offline write replay, virtual unsupported."
     },
     {
       "name": "offlineData",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/offlinedata",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "offlineData / clearOfflineData",
+      "why": "Detached exact stale cached rows and explicit clear; no setter or dirty-state journal yet.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/datasource.test.mjs :: offlineStorage exact typed cache, offline fences, no writes or authoritative totals, reconnect",
+      "assertion": "Unit returns detached cached data only on exact query, no fresh total or aggregate, clear persists; actual browser reload and clear.",
+      "limits": "Read-only getter and clear, no Kendo dirty model setter or offline mutation journal."
     },
     {
       "name": "page",

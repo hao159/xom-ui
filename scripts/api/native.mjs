@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.41'){
+export function nativeCatalog(files,version='0.3.0-alpha.42'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1440,3 +1440,14 @@ add('DataSnapshot',`recordTotal¦Filtered record count, independent of logical t
 groupPage¦Current logical group/record entries in local group paging.¦undefined`);
 typeDesc.LocalGroupPath='Typed local group path entry, including Date and undefined.';
 typeDesc.GroupPageEntry='Logical group header or record entry for a paged local group stream.';
+
+// Alpha.42 explicit read-only offline page cache.
+typeDesc.OfflineStorageAdapter='Synchronous string cache adapter; explicit caller storage scope.';
+add('DataSourceOptions',`offlineStorage¦Opt-in remote exact-page storage key or synchronous adapter; stale cache only.¦undefined¦offlineStorage:'orders:tenant:user:v1'`);
+add('DataSource',`offlineStorageEnabled¦Read-only opt-in status.¦false¦console.log(ds.offlineStorageEnabled);
+online¦Get or set explicit online state; offline blocks HTTP and mutation, reconnect verifies fresh data.¦true¦ds.online(false);console.log(ds.online());ds.online(true);
+offlineData¦Detached stale cached data for exact current query; no mutation setter.¦¦console.log(ds.offlineData());
+clearOfflineData¦Explicitly clear persisted and in-memory cache.¦¦ds.clearOfflineData();`);
+add('DataSnapshot',`offline¦Explicit offline read-only state.¦undefined
+cachedAt¦Timestamp of stale exact-page cache when present.¦undefined
+offlineStorageError¦Readable cache persistence or validation error.¦undefined`);

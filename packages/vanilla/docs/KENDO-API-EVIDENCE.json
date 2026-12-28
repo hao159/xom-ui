@@ -581,6 +581,27 @@
       "test": "actual Grid group paging toggles, logical page boundary, aggregates and mobile",
       "assertion": "Real Grid desktop/mobile collapsed group headings, nested expansion, page buttons, logical total and full aggregate, page export vs all, selection, collapse, filter and remove grouping. Additional unit tests verify full logical stream without duplicate records, typed paths, 100k bounded page.",
       "limits": "Local nonvirtual Grid/DataSource only; no remote group paging wire protocol, virtual combination or persisted expansion state. View returns visible records, separate groupPage exposes logical entries."
+    },
+    "datasource.configuration.offlineStorage": {
+      "status": "partial",
+      "file": "tests/datasource.test.mjs",
+      "test": "actual Grid offline cached page read-only, reload and reconnect, desktop and mobile",
+      "assertion": "Real persistent browser storage survives reload without HTTP, exact cache rows, clear, account key isolation; unit checks typed Date/undefined, corrupt/expired data and storage quota.",
+      "limits": "Single flat remote exact page, opt-in string or synchronous string adapter; no persistent mutation journal."
+    },
+    "datasource.methods.online": {
+      "status": "partial",
+      "file": "tests/datasource.test.mjs",
+      "test": "actual Grid offline cached page read-only, reload and reconnect, desktop and mobile",
+      "assertion": "Actual browser network disabled, offline page remains read-only, no extra HTTP, reconnect reads verified server page. Unit aborts late read/window and prohibits unresolved draft transition.",
+      "limits": "Remote opt-in, explicit state; no automatic navigator heuristic or offline write replay, virtual unsupported."
+    },
+    "datasource.methods.offlineData": {
+      "status": "partial",
+      "file": "tests/datasource.test.mjs",
+      "test": "offlineStorage exact typed cache, offline fences, no writes or authoritative totals, reconnect",
+      "assertion": "Unit returns detached cached data only on exact query, no fresh total or aggregate, clear persists; actual browser reload and clear.",
+      "limits": "Read-only getter and clear, no Kendo dirty model setter or offline mutation journal."
     }
   }
 }

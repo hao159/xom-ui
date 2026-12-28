@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.41
+# Xóm UI Vanilla · API 0.3.0-alpha.42
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -290,3 +290,5 @@ DataSource `inPlaceSort` (default false): opt-in sort/group writeback to the ori
 DataSource `autoSync` (default false): native mutations automatically sync; remote requires explicit atomic provider and batch:true. [Verified receipt, retry and example](REMOTE-BATCH.md).
 
 DataSource `groupPaging`: logical local group pagination; [guide and demo](GROUP-PAGING.md). `recordTotal` is separate from logical `total`.
+
+DataSource `offlineStorage`, `online()`, `offlineData()`, `clearOfflineData()`: [read-only remote offline cache](OFFLINE.md), stale data explicitly unverified.
