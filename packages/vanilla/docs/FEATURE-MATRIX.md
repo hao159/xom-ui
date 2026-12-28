@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.16
+# Feature matrix — 0.3.0-alpha.17
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -93,3 +93,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | Choice cascade | Có native parent link | Typed local/remote scope, source metadata, abort/clear/disable, chain, real HTTP 100k and mobile; native DataSource adapter đã có; raw remote model còn thiếu |
 
 | Native DataSource dùng chung cho choices | Có native | Local live mutations, rollback, typed ID; independent bounded remote filter/search/cascade, selected labels, virtual range. Kendo observable/config và raw remote models chưa tương đương. |
+
+| Grid persistence and sort/group/page events | Có native state, một phần setOptions migration | Versioned view state date codec, filter/search, layout, paging/selection/row sizes/pins/virtual anchor; opt-in storage and shared scope; before-query veto; không serialize callbacks hoặc dynamic arbitrary config. |

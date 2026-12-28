@@ -78,3 +78,9 @@ const sharedChoice = createDropDownList('#choice-source',{dataSource:sharedChoic
 sharedChoice.setDataSource(sharedChoiceSource);
 sharedChoice.getDataSource();
 void sharedChoiceSource.readQuery({...sharedChoiceSource.query,offset:0,take:20});
+
+import type {GridState,GridStateResult,GridSortEvent,GridPageEvent} from '../dist/index.js';
+const savedGridState:GridState<Order>=grid.getState();
+const restored:GridStateResult<Order>=await grid.restoreState(savedGridState,{allowSharedQuery:true});
+const eventGrid=createGrid('#state',{dataSource:source,columns:['id','name'],onSort:(e:GridSortEvent<Order>)=>e.preventDefault(),onPage:(e:GridPageEvent)=>{if(e.page>2)return false}});
+void restored;eventGrid.getOptions();

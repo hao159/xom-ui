@@ -6,16 +6,16 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 46 | 53 | 42 | 6 | 147 |
+| grid | 49 | 53 | 39 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
 | datepicker | 12 | 8 | 24 | 1 | 45 |
 | datetimepicker | 13 | 9 | 26 | 1 | 49 |
-| dropdownlist | 26 | 21 | 18 | 5 | 70 |
-| multiselect | 30 | 23 | 17 | 4 | 74 |
-| autocomplete | 20 | 20 | 18 | 3 | 61 |
-| combobox | 30 | 22 | 20 | 3 | 75 |
+| dropdownlist | 27 | 21 | 17 | 5 | 70 |
+| multiselect | 31 | 23 | 16 | 4 | 74 |
+| autocomplete | 21 | 20 | 17 | 3 | 61 |
+| combobox | 31 | 22 | 19 | 3 | 75 |
 | numerictextbox | 10 | 6 | 19 | 0 | 35 |
-| **Tổng** | 216 | 184 | 193 | 23 | 616 |
+| **Tổng** | 223 | 184 | 186 | 23 | 616 |
 
 ## grid
 
@@ -99,7 +99,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [expandRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/expandrow) | Có (native) | expandRow(id) · Expand detail stable ID đã tải/hiển thị. |
 | methods | [exportSelectedToCSV](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/exportselectedtocsv) | Có (native) | exportSelectedToCSV() · CSV vùng liên tục hoặc rows đã chọn, chỉ cột được chọn, reject dữ liệu remote chưa tải. |
 | methods | [exportSelectedToExcel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/exportselectedtoexcel) | Có (native) | reports.exportGridExcel({scope:selection}) · XLSX qua optional Reports với cột chọn, không fetch dữ liệu chưa tải. |
-| methods | [getOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getoptions) | Một phần / chuyển đổi | getLayout · Chỉ layout cột JSON-safe, không full options. |
+| methods | [getOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getoptions) | Một phần / chuyển đổi | getOptions / getState · Versioned safe view state incl. typed filters, layout, query and selection; no executable or all runtime options. |
 | methods | [getSelectedData](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getselecteddata) | Một phần / chuyển đổi | getSelectedData() / getSelectedCellData() · Trả full records + selected column metadata, typed cells riêng; khác signature Kendo, không fetch bản ghi chưa tải. |
 | methods | [handleAIResponse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/handleairesponse) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [getAIRequest](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getairequest) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -122,7 +122,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [setDataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setdatasource) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [highlight](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/highlight) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [clearHighlight](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/clearhighlight) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [setOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setoptions) | Một phần / chuyển đổi | restoreLayout · Chỉ layout cột, không thay đổi mọi option lúc chạy. |
+| methods | [setOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setoptions) | Một phần / chuyển đổi | setOptions / restoreState · Validated view restore with one query, explicit shared source opt-in; not arbitrary runtime reconfiguration. |
 | methods | [showColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/showcolumn) | Có (native) | showColumn · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [stickColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/stickcolumn) | Một phần / chuyển đổi | stickColumn(field,side) · Native sticky pin dùng chung pin model; không phân biệt Telerik locked/sticky internals. |
 | methods | [unlockColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/unlockcolumn) | Có (native) | unlockColumn · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -154,11 +154,11 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filter) | Có (native) | onFilter · Typed field/filter callback, false veto trước apply. |
 | events | [filterMenuInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuinit) | Có (native) | onFilterMenuInit · Callback sau xây controls mỗi submenu mount. |
 | events | [filterMenuOpen](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuopen) | Có (native) | onFilterMenuOpen · Callback sau mở condition/distinct panel. |
-| events | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/group) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/group) | Có (native) | onGroup · Cancellable before Grid UI group add/remove, cloned descriptors. |
 | events | [groupCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse) | Một phần / chuyển đổi | onGroupCollapse · Typed path sau đổi expansion; không event veto. |
 | events | [groupExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand) | Một phần / chuyển đổi | onGroupExpand · Typed path sau đổi expansion; không event veto. |
 | events | [navigate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/navigate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/page) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/page) | Có (native) | onPage · Cancellable before pager index/size change, no remote request on veto. |
 | events | [paste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/paste) | Một phần / chuyển đổi | onPaste · Callback nhận IDs/fields đã validate và có thể veto trước atomic stage. |
 | events | [pdfExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/pdfexport) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [remove](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/remove) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -168,7 +168,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [rowUnpin](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowunpin) | Có (native) | onRowUnpin · Callback IDs khi explicit unpin. |
 | events | [save](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/save) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [saveChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/savechanges) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [sort](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/sort) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [sort](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/sort) | Có (native) | onSort · Cancellable before Grid user sort, cloned descriptors; no synthetic external source events. |
 | events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/kendokeydown) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 
 ## datasource
@@ -352,7 +352,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |
 |---|---|---|---|
-| fields | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/datasource) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| fields | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/datasource) | Có (native) | getDataSource · Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined. |
 | fields | [span](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/span) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [filterInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/filterinput) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/options) | Không áp dụng | DOM native, không expose jQuery internals. |
@@ -429,7 +429,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |
 |---|---|---|---|
-| fields | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/datasource) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| fields | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/datasource) | Có (native) | getDataSource · Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined. |
 | fields | [input](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/input) | Có (native) | input · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/options) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [list](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/list) | Không áp dụng | DOM native, không expose jQuery internals. |
@@ -510,7 +510,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |
 |---|---|---|---|
-| fields | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/datasource) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| fields | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/datasource) | Có (native) | getDataSource · Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined. |
 | fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/options) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [list](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/list) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [ul](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/ul) | Không áp dụng | DOM native, không expose jQuery internals. |
@@ -578,7 +578,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |
 |---|---|---|---|
-| fields | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/datasource) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| fields | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/datasource) | Có (native) | getDataSource · Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined. |
 | fields | [input](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/input) | Có (native) | input · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/options) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [list](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/list) | Không áp dụng | DOM native, không expose jQuery internals. |

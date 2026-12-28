@@ -139,17 +139,17 @@ export function queryLocal<T>(input:readonly T[],q:Query<T>):ReadResult<T> {
 }
 const int=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,Number.isFinite(x)?Math.floor(x):min));
 /** Validate independent descriptors before invoking a provider. */
-function validateIndependentQuery<T>(q:Query<T>):void{
+export function validateIndependentQuery<T>(q:Query<T>):void{
  const path=(value:unknown)=>typeof value==='string'&&value.length>0&&value.split('.').every(segment=>segment&&!forbidden.has(segment));
  const primitive=(v:unknown)=>v===null||v===undefined||typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||v instanceof Date&&Number.isFinite(v.getTime());
- const aggregate=(v:unknown)=>Array.isArray(v)&&v.every(x=>recordObject(x)&&path(x.field)&&['count','sum','average','min','max'].includes(String(x.aggregate)));
+ const aggregate=(v:unknown)=>Array.isArray(v)&&v.every(x=>recordObject(x)&&path(x.field)&&typeof x.aggregate==='string'&&['count','sum','average','min','max'].includes(x.aggregate));
  let nodes=0;
  const filter=(v:unknown,depth=0):boolean=>{
   if(v===null&&depth===0)return true;if(depth>32||++nodes>10000||!recordObject(v))return false;
-  if('filters' in v)return ['and','or'].includes(String(v.logic))&&Array.isArray(v.filters)&&v.filters.every(x=>filter(x,depth+1));
-  return path(v.field)&&['eq','neq','lt','lte','gt','gte','contains','doesnotcontain','startswith','endswith','isnull','isnotnull','isempty','isnotempty'].includes(String(v.operator))&&primitive(v.value)&&(v.ignoreCase===undefined||typeof v.ignoreCase==='boolean')&&(v.strictType===undefined||typeof v.strictType==='boolean');
+  if('filters' in v)return typeof v.logic==='string'&&['and','or'].includes(v.logic)&&Array.isArray(v.filters)&&v.filters.every(x=>filter(x,depth+1));
+  return path(v.field)&&typeof v.operator==='string'&&['eq','neq','lt','lte','gt','gte','contains','doesnotcontain','startswith','endswith','isnull','isnotnull','isempty','isnotempty'].includes(v.operator)&&primitive(v.value)&&(v.ignoreCase===undefined||typeof v.ignoreCase==='boolean')&&(v.strictType===undefined||typeof v.strictType==='boolean');
  };
- const sort=(v:unknown)=>recordObject(v)&&path(v.field)&&['asc','desc'].includes(String(v.dir));
+ const sort=(v:unknown)=>recordObject(v)&&path(v.field)&&typeof v.dir==='string'&&['asc','desc'].includes(v.dir);
  if(!q||!Number.isSafeInteger(q.offset)||q.offset<0||!Number.isSafeInteger(q.take)||q.take<1||q.take>10000||!Array.isArray(q.sort)||!q.sort.every(sort)||!Array.isArray(q.group)||!q.group.every(v=>sort(v)&&(v.aggregates===undefined||aggregate(v.aggregates)))||!aggregate(q.aggregate)||!filter(q.filter))throw Error('Invalid independent query');
 }
 export class DataSource<T extends object>{

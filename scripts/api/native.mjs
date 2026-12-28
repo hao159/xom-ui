@@ -256,6 +256,7 @@ compare¦So sánh primitive/Date để sort local.¦¦console.log(compare(2,5));
 matches¦Kiểm tra một row có khớp filter không.¦¦console.log(matches({name:'An'},{field:'name',operator:'contains',value:'an'}));
 summarize¦Tính aggregates trên tập rows đã đưa vào.¦¦console.log(summarize(orders,[{field:'amount',aggregate:'sum'}]));
 makeGroups¦Tạo cây groups từ rows và group descriptors.¦¦console.log(makeGroups(orders,[{field:'city',dir:'asc'}]));
+validateIndependentQuery¦Validate bounded safe independent descriptors before provider request.¦¦validateIndependentQuery(ds.query);
 queryLocal¦Thực thi đầy đủ query local; aggregates/group trên tập đã lọc, data được phân trang.¦¦console.log(queryLocal(orders,{offset:0,take:20,sort:[],filter:null,group:[],aggregate:[]}));
 toCsv¦Helper đồng bộ CSV không cần DOM; chỉ cột hiển thị, encode/escape và sanitize formula mặc định.¦delimiter:',', sanitizeFormulas:true¦const csv=toCsv(orders,['id','name','amount'],{delimiter:';'});
 formatDate¦Format Date theo 3 pattern hỗ trợ. withTime=true thêm giờ/phút local.¦withTime=false¦console.log(formatDate(new Date(2026,11,27),'dd/MM/yyyy'));
@@ -264,7 +265,7 @@ setTheme¦Áp preset/mode/density/CSS tokens theo DOM host, không đổi toàn 
 `);
 const names=['DataSource','Grid','DatePicker','DateTimePicker','DropDownList','MultiSelect','AutoComplete','ComboBox','Theme'];
 const specs=[
- {id:'datasource',name:'DataSource',family:'Dữ liệu',summary:'Query source typed, local/remote callbacks, snapshot, subscriptions, native range cache.',option:['DataSourceOptions'],classes:['DataSource'],types:['Query','ReadResult','DataSnapshot','FilterLeaf','FilterGroup','Sort','Aggregate','Group','GroupResult','Filter','FilterOperator','AggregateValues','Path','Primitive','RowId','WindowStore'],funcs:['createDataSource','getField','compare','matches','summarize','makeGroups','queryLocal'],init:"const ds=createDataSource({data:orders,idField:'id',pageSize:25});\nawait ds.read();"},
+ {id:'datasource',name:'DataSource',family:'Dữ liệu',summary:'Query source typed, local/remote callbacks, snapshot, subscriptions, native range cache.',option:['DataSourceOptions'],classes:['DataSource'],types:['Query','ReadResult','DataSnapshot','FilterLeaf','FilterGroup','Sort','Aggregate','Group','GroupResult','Filter','FilterOperator','AggregateValues','Path','Primitive','RowId','WindowStore'],funcs:['createDataSource','getField','compare','matches','summarize','makeGroups','queryLocal','validateIndependentQuery'],init:"const ds=createDataSource({data:orders,idField:'id',pageSize:25});\nawait ds.read();"},
  {id:'grid',name:'Grid',family:'Dữ liệu',summary:'Grid DOM TypeScript độc lập: filter row/menu, server paging, local/flat virtual, popup CRUD và CSV; không có row resize/XLSX/PDF.',option:['GridOptions'],classes:['Grid'],types:['GridColumn','GridEditOptions','ColumnType'],funcs:['createGrid','toCsv'],init:"const grid=createGrid('#orders',{dataSource:orders,columns:['id','name','amount'],filterMode:'row',debounceMs:300});"},
  ...names.slice(2,8).map(name=>{const date=name.includes('Date');return {id:name.toLowerCase(),name,family:'Biểu mẫu',summary:date?(name==='DatePicker'?'Calendar local, nhập tay strict, 3 ngày format.':'Calendar ngày giờ local đến phút, không phải timezone converter.'):(name==='MultiSelect'?'Chọn nhiều IDs, chips và lookup.':name==='DropDownList'?'Chọn một ID có tìm kiếm.':'Nhập text/gợi ý label, không phải selector ID.'),option:date?['DateOptions']:['ChoiceOptions',name==='DropDownList'?'DropDownListOptions':name==='MultiSelect'?'MultiSelectOptions':'TextChoiceOptions'],classes:date?(name==='DatePicker'?['DatePicker']:['DateTimePicker','DatePicker']):['ChoiceWidget'],types:date?['DateFormat','DateTimeOptions']:['Choice','ChoiceValue','ChoiceMode'],funcs:date?['create'+name,'formatDate','parseDate']:['create'+name],init:date?`const widget=create${name}('#picker',{format:'dd/MM/yyyy'});`:`const widget=create${name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],debounceMs:250});`}}),
  {id:'theme',name:'Theme & tokens',family:'Giao diện',summary:'8 palette sáng/tối theo host, CSS token --xv-* và density. Chưa auto system mode / get/resetTheme.',option:['ThemeOptions'],classes:[],types:['Theme','Host'],funcs:['setTheme'],init:"setTheme('#app',{preset:'shadcn',mode:'light',density:'compact'});"}
@@ -313,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.16'){
+export function nativeCatalog(files,version='0.3.0-alpha.17'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1058,3 +1059,43 @@ scroll¦Revision-checked logical scrolling.¦false¦scroll:{maxPages:4}
 locateValue¦Optional index mapping callback; same revision as adapter queries.¦¦locateValue:async(value,q,s)=>({index:null,revision:q.revision})
 autoLocate¦Locate chosen ID on open when mapper exists.¦true¦autoLocate:false`);
 add('ChoiceWidget',`getDataSource¦Bound native DataSource instance (caller owns it), or undefined for array/provider.¦¦console.log(widget.getDataSource());`);
+
+// Alpha.17: persisted native Grid view state and cancellable UI query events.
+specs.find(c=>c.id==='grid').types.push('GridState','GridStateValue','GridStateFilter','GridRestoreOptions','GridStateResult','GridSortEvent','GridGroupEvent','GridPageEvent');
+add('GridOptions',`onSort¦Before user sort, typed cloned previous/next descriptors; false or preventDefault veto.¦¦onSort:e=>{if(e.sort.length>2)e.preventDefault()}
+onGroup¦Before user group add/remove, typed cloned previous/next group descriptors.¦¦onGroup:e=>{if(e.group.length>2)e.preventDefault()}
+onPage¦Before user pager index/size change, prev/next and preventDefault.¦¦onPage:e=>{if(e.page>100)e.preventDefault()}`);
+add('Grid',`getState¦Versioned safe JSON view: query/filter/search, column layout, row heights/pins, selected IDs/cells and scroll.¦¦const view=grid.getState();
+restoreState¦Validate all settings first; apply single query; explicit allowSharedQuery for external DataSource.¦¦await grid.restoreState(grid.getState(),{allowSharedQuery:true});
+getOptions¦Safe view-state migration alias, not executable full config.¦¦const state=grid.getOptions();
+setOptions¦Restore state alias, not arbitrary runtime option mutation.¦¦await grid.setOptions(grid.getOptions(),{allowSharedQuery:true});
+saveState¦Explicit opt-in Storage. Contains filters and selected IDs, no source data/credentials.¦¦grid.saveState('orders-view');
+loadState¦Restore from storage; null if missing, result reports query failure and skipped IDs.¦¦await grid.loadState('orders-view',localStorage,{allowSharedQuery:true});`);
+add('GridState',`version¦Schema version 1.
+layout¦Column order, width, hidden, pin.
+query¦Independent pagination, sort/group/aggregate descriptors.
+baseFilter¦Encoded external base filter.
+columnFilters¦Typed per-column filter and optional distinct selected values.
+search¦Accepted search term.
+selection¦Typed row IDs.
+cells¦Selected cell coordinates.
+rowHeights¦Per-ID row height.
+rowPins¦Loaded page pin requests.
+scrollIndex¦Virtual logical anchor.
+scrollLeft¦Horizontal offset.`);
+add('GridRestoreOptions',`allowSharedQuery¦Must opt in to modifying a caller-owned DataSource.¦false¦allowSharedQuery:true`);
+add('GridStateResult',`snapshot¦DataSource snapshot after restore; may be unsettled in remote virtual mode.
+queryApplied¦Accepted query; no claim of verified virtual windows.
+skippedPins¦IDs no longer loaded or cannot pin.
+skippedCells¦Number of saved cells no longer loaded.`);
+add('GridSortEvent',`sort¦Proposed cloned descriptors.
+previous¦Previous cloned sort descriptors.
+preventDefault¦Veto synchronously before query.`);
+add('GridGroupEvent',`group¦Proposed cloned group descriptors.
+previous¦Previous cloned group descriptors.
+preventDefault¦Veto synchronously before query.`);
+add('GridPageEvent',`page¦Proposed 1-based page.
+pageSize¦Proposed size.
+previousPage¦Previous 1-based page.
+previousPageSize¦Previous page size.
+preventDefault¦Veto synchronously before query.`);

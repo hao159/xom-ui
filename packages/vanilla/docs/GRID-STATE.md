@@ -1,0 +1,47 @@
+# Lưu trạng thái Grid & event truy vấn
+
+Alpha.17 bổ sung native view-state, luồng lưu/khôi phục độc lập và sự kiện trước khi người dùng thay đổi sắp xếp, nhóm hoặc trang. Tham khảo hành vi public [getOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getoptions), [setOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setoptions), [sort](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/sort), [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/group), [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/page); triển khai Xóm UI độc lập, không serialize/eval function.
+
+## Lưu view theo người dùng
+
+```js
+const grid = createGrid('#orders', {
+  dataSource: orders, columns: ['id','customer','date'],
+  pageable:true, sortable:true, selectable:'multiple'
+});
+grid.saveState('orders-view'); // opt-in localStorage, không tự lưu
+const report = await grid.loadState('orders-view');
+if (report && !report.queryApplied) console.warn('Chưa tải được query');
+```
+
+`getState()` (alias `getOptions()`) trả schema JSON version 1: thứ tự cột, độ rộng/ẩn/ghim, page offset/take, sort/group/aggregate, base filter + column filter/distinct + search, lựa chọn ID hoặc các ô, chiều cao/ghim hàng, virtual anchor và scrollLeft. Date được mã hóa thành `{date:"...ISO..."}` và khôi phục thành Date thực, giữ phân biệt ID số với chuỗi. Layout-only `getLayout/saveLayout` vẫn giữ API cũ.
+
+`restoreState(state)` / `setOptions(state)` xác minh schema trước khi sửa layout hoặc gửi request. Từ chối cột không khớp, path nguy hiểm, Date sai, duplicate IDs, hàng/ô không đúng mode và giới hạn dung lượng 200.000 ký tự. Không lưu raw rows, connection URL, credential, callbacks, HTML hay function. Giá trị bộ lọc, search và selected IDs có thể chứa thông tin cá nhân: dùng storage phù hợp, phân tách user, xóa khi đăng xuất; không lưu vào profile công khai. Không tự lấy dữ liệu từ nguồn khác.
+
+```js
+const ds = new DataSource({data:orders});
+const sharedGrid = createGrid('#orders',{dataSource:ds,columns:['id','customer','date']});
+const safeView = sharedGrid.getOptions();
+// Cho phép chủ động đổi query trên DataSource chia sẻ
+await sharedGrid.setOptions(safeView,{allowSharedQuery:true});
+```
+
+Shared DataSource cần `allowSharedQuery:true` vì thay đổi ảnh hưởng widget dùng chung. Không nhận trạng thái trong lúc load/đang edit hoặc có batch chưa xử lý. Restore thực hiện một query đã kiểm tra, remote query lỗi trả `queryApplied:false` và snapshot lỗi, **không khẳng định hoàn tất**; layout và query intent vẫn được giữ để retry, không rollback dữ liệu nguồn. Remote virtual nhận query/anchor; chỉ store riêng xác minh window sau đó. `skippedPins` và `skippedCells` thông báo mục không có trong page mới; row selection duy trì typed IDs xuyên trang. Chỉ áp dụng descriptor trỏ cột đã khai báo, không chuyển config arbitrary, callback/transport/feature flags, group expansion/detail state hay credential. Layout mới phải có đúng tập cột. Không lưu server authorization trong filter client.
+
+## Event cancellable
+
+```js
+const grid = createGrid('#orders', {
+  dataSource: orders, columns: ['id','customer'],
+  pageable:true, groupable:true, sortable:{mode:'multiple'},
+  onSort(e) { if (e.sort.length > 2) e.preventDefault(); },
+  onGroup(e) { if (e.group.length > 1) return false; },
+  onPage(e) { if (e.page > 100) return false; }
+});
+```
+
+Callbacks chạy đồng bộ trước thao tác UI, nhận descriptor clone hoặc page/pageSize trước/sau. `preventDefault()` hoặc return false ngăn thay đổi và request. Event handler thay đổi DataSource trực tiếp làm hủy query UI cũ; không tạo event tổng hợp khi gọi DataSource trực tiếp hoặc restore view. PageSize veto khôi phục giá trị pager. Không đánh đồng với dataBinding/dataBound hoặc các event editor chưa có đầy đủ.
+
+## Test
+
+`npm run test:grid-state` chạy Chromium desktop/mobile: lưu JSON và refresh trang, Date/typed IDs, distinct filter/cells, row heights/pins/virtual anchor, malformed state atomic reject, shared opt-in, pending batch guard; HTTP100k sort/group/page veto không request, khôi phục đúng một read. Demo `demo/grid-state.html` qua server demo; static preview local. Sửa race đóng inline editor: trạng thái inactive chỉ được thấy cùng hàng không còn DOM editor cũ; kiểm thử phase3 F2 ngay sau Escape.
