@@ -259,6 +259,125 @@
       "test": "remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
       "assertion": "IME Enter ignored while composition; after end actual Enter emits exactly once.",
       "limits": "Native key callback, synthetic IME fixture."
+    },
+    "grid.fields.content": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Actual grid.content is identical to .xv-grid-scroll element.",
+      "limits": "Native DOM, always available for native scroll container; no jQuery wrapper."
+    },
+    "grid.fields.footer": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Actual footer query finds amount aggregate 2.100.000 then 3.400.000 after remote filter.",
+      "limits": "Native table tfoot, no jQuery wrapper or arbitrary multiple footer template."
+    },
+    "grid.fields.pager": {
+      "status": "partial",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Same stable pager object and actual element; page(2), pageSize(10), totalPages(), refresh and actual UI share query; veto, invalid, virtual, hidden, destroyed guards.",
+      "limits": "Partial native controller; no independent standalone Pager or all nested compatibility."
+    },
+    "grid.fields.dataSource": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Grid exposes the same DataSource instance shared by dropdown filter and actual HTTP requests.",
+      "limits": "Native object, not Kendo object."
+    },
+    "grid.configuration.dataSource": {
+      "status": "partial",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Existing native instance supplies initial Pending filter; actual records and total agree with underlying snapshot.",
+      "limits": "Native DataSource, no Kendo observable object."
+    },
+    "grid.configuration.pageable": {
+      "status": "partial",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Visible page button and controller navigate page 2 and change pageSize10; bounded HTTP offsets.",
+      "limits": "Only tested subset of pageable nested settings."
+    },
+    "grid.methods.refresh": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Pager refresh invokes Grid refresh: exactly one HTTP request, current page IDs stay 11,12.",
+      "limits": "Settled page, same provider."
+    },
+    "datasource.configuration.filter": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "First real HTTP request contains exact initial Pending descriptor, no unfiltered preliminary request.",
+      "limits": "Synthetic server uses queryLocal; not arbitrary production backend."
+    },
+    "datasource.configuration.aggregate": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Initial 6 Pending rows sum 2100000 even page holds five; after Approved 3400000.",
+      "limits": "Actual fixture backend, no database integration."
+    },
+    "datasource.configuration.pageSize": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "First HTTP request take5 and 5 visible rows of 6.",
+      "limits": "Synthetic server."
+    },
+    "datasource.methods.filter": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Dropdown change invokes ds.filter(Approved), HTTP filter value Approved, offset reset0; clear sends null, total12.",
+      "limits": "Single status predicate, no other selection filter."
+    },
+    "datasource.methods.total": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "ds.total() returns 6 and grid current page 5.",
+      "limits": "Synthetic HTTP response."
+    },
+    "datasource.methods.aggregates": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "ds.aggregates().amount.sum equals 2100000 on initial Pending page.",
+      "limits": "Fixture server aggregate."
+    },
+    "datasource.methods.page": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Getter ds.page() returns 1 then 2 after actual HTTP pager navigation.",
+      "limits": "Getter tested; page setter tested elsewhere."
+    },
+    "datasource.methods.pageSize": {
+      "status": "native",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Getter ds.pageSize() returns 5 initial; actual query take10 after grid pager input.",
+      "limits": "Getter and indirect setter, no dedicated all scenarios."
+    },
+    "dropdownlist.configuration.value": {
+      "status": "partial",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Explicit initial value Pending renders Chờ duyệt and exact filter before first read.",
+      "limits": "Native typed ID instead of all Kendo overloads."
+    },
+    "dropdownlist.events.change": {
+      "status": "partial",
+      "file": "tests/approval-migration.test.mjs",
+      "test": "mobile approval status adaptive, verified rejected rows and clearing without duplicate requests",
+      "assertion": "Mobile select Từ chối followed by Tất cả changes shared filter; exactly one request per change.",
+      "limits": "Native value callback; no Kendo event object."
     }
   }
 }

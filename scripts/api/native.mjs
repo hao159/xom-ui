@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.28'){
+export function nativeCatalog(files,version='0.3.0-alpha.29'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1322,3 +1322,15 @@ subscribeBinding¦Subscribe to actual binding projection change, returns unsubsc
 // Alpha.28 literal token completion with primitive binding.
 specs.find(c=>c.id==='autocomplete').option.push('AutoCompleteOptions');
 add('AutoCompleteOptions',`separator¦Literal delimiter string or array; first canonical, active token only; binding stays a string.¦''¦separator:[', ','; ']`);
+
+// Alpha.29 native Grid DOM fields and guarded pager controller.
+specs.find(c=>c.id==='grid').types.push('GridPager');
+typeDesc.GridPager='Stable native controller for paged Grid; methods use the actual Grid query path.';
+add('Grid',`content¦Native scroll container, stable for grid lifetime.¦¦console.log(grid.content.scrollLeft);
+footer¦Actual table footer containing aggregate summaries; empty when none.¦¦console.log(grid.footer.textContent);
+pager¦Native pager controller, undefined for disabled/virtual modes.¦¦console.log(grid.pager?.page());`);
+add('GridPager',`element¦Actual pager container.
+page¦Get current page; with argument navigate through the Grid query path (onPage veto).¦¦await grid.pager?.page(2);
+pageSize¦Get rows per page; argument sets new size and resets first page.¦¦await grid.pager?.pageSize(50);
+totalPages¦Page count, minimum 1 for empty state.¦¦console.log(grid.pager?.totalPages());
+refresh¦Reload the settled page without changing query.¦¦await grid.pager?.refresh();`);

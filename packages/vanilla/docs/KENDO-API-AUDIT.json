@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.28",
+  "version": "0.3.0-alpha.29",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 307,
-    "partial": 243,
-    "gap": 43,
+    "native": 309,
+    "partial": 244,
+    "gap": 40,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 37,
-    "componentSuiteOnly": 513
+    "namedTest": 54,
+    "componentSuiteOnly": 499
   },
   "rows": [
     {
@@ -32,30 +32,36 @@
       "status": "native",
       "native": "dataSource",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Grid exposes the same DataSource instance shared by dropdown filter and actual HTTP requests.",
+      "limits": "Native object, not Kendo object."
     },
     {
       "name": "footer",
       "kind": "fields",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/footer",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "footer",
+      "why": "Actual native aggregate tfoot, stable even empty; not jQuery wrapper.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Actual footer query finds amount aggregate 2.100.000 then 3.400.000 after remote filter.",
+      "limits": "Native table tfoot, no jQuery wrapper or arbitrary multiple footer template."
     },
     {
       "name": "pager",
       "kind": "fields",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/pager",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "pager",
+      "why": "Stable native page/pageSize/totalPages/refresh controller; absent when disabled/virtual; not all standalone Kendo Pager API.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Same stable pager object and actual element; page(2), pageSize(10), totalPages(), refresh and actual UI share query; veto, invalid, virtual, hidden, destroyed guards.",
+      "limits": "Partial native controller; no independent standalone Pager or all nested compatibility."
     },
     {
       "name": "table",
@@ -95,11 +101,13 @@
       "kind": "fields",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/content",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "content",
+      "why": "Stable native scroll container, not jQuery wrapper.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Actual grid.content is identical to .xv-grid-scroll element.",
+      "limits": "Native DOM, always available for native scroll container; no jQuery wrapper."
     },
     {
       "name": "lockedHeader",
@@ -263,8 +271,10 @@
       "status": "partial",
       "native": "dataSource",
       "why": "DataSource native hoặc mảng; không nhận Kendo DataSource/observable.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Existing native instance supplies initial Pending filter; actual records and total agree with underlying snapshot.",
+      "limits": "Native DataSource, no Kendo observable object."
     },
     {
       "name": "detailTemplate",
@@ -406,8 +416,10 @@
       "status": "partial",
       "native": "pageable",
       "why": "Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Visible page button and controller navigate page 2 and change pageSize10; bounded HTTP offsets.",
+      "limits": "Only tested subset of pageable nested settings."
     },
     {
       "name": "pdf",
@@ -945,8 +957,10 @@
       "status": "native",
       "native": "refresh",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Pager refresh invokes Grid refresh: exactly one HTTP request, current page IDs stay 11,12.",
+      "limits": "Settled page, same provider."
     },
     {
       "name": "removeRow",
@@ -1660,8 +1674,10 @@
       "status": "native",
       "native": "aggregate",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Initial 6 Pending rows sum 2100000 even page holds five; after Approved 3400000.",
+      "limits": "Actual fixture backend, no database integration."
     },
     {
       "name": "autoSync",
@@ -1704,8 +1720,10 @@
       "status": "native",
       "native": "filter",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "First real HTTP request contains exact initial Pending descriptor, no unfiltered preliminary request.",
+      "limits": "Synthetic server uses queryLocal; not arbitrary production backend."
     },
     {
       "name": "group",
@@ -1770,8 +1788,10 @@
       "status": "native",
       "native": "pageSize",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "First HTTP request take5 and 5 visible rows of 6.",
+      "limits": "Synthetic server."
     },
     {
       "name": "schema",
@@ -1902,8 +1922,10 @@
       "status": "native",
       "native": "aggregates()",
       "why": "Cloned aggregate metadata của verified snapshot.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "ds.aggregates().amount.sum equals 2100000 on initial Pending page.",
+      "limits": "Fixture server aggregate."
     },
     {
       "name": "at",
@@ -1957,8 +1979,10 @@
       "status": "native",
       "native": "filter",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Dropdown change invokes ds.filter(Approved), HTTP filter value Approved, offset reset0; clear sends null, total12.",
+      "limits": "Single status predicate, no other selection filter."
     },
     {
       "name": "get",
@@ -2056,8 +2080,10 @@
       "status": "native",
       "native": "page",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Getter ds.page() returns 1 then 2 after actual HTTP pager navigation.",
+      "limits": "Getter tested; page setter tested elsewhere."
     },
     {
       "name": "pageSize",
@@ -2067,8 +2093,10 @@
       "status": "native",
       "native": "pageSize",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Getter ds.pageSize() returns 5 initial; actual query take10 after grid pager input.",
+      "limits": "Getter and indirect setter, no dedicated all scenarios."
     },
     {
       "name": "pushCreate",
@@ -2199,8 +2227,10 @@
       "status": "native",
       "native": "total",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "ds.total() returns 6 and grid current page 5.",
+      "limits": "Synthetic HTTP response."
     },
     {
       "name": "totalPages",
@@ -3834,8 +3864,10 @@
       "status": "partial",
       "native": "value / setValue",
       "why": "Kiểu khác tùy widget.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
+      "assertion": "Explicit initial value Pending renders Chờ duyệt and exact filter before first read.",
+      "limits": "Native typed ID instead of all Kendo overloads."
     },
     {
       "name": "valuePrimitive",
@@ -4034,8 +4066,10 @@
       "status": "partial",
       "native": "onChange",
       "why": "Native typed value.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/approval-migration.test.mjs :: mobile approval status adaptive, verified rejected rows and clearing without duplicate requests",
+      "assertion": "Mobile select Từ chối followed by Tất cả changes shared filter; exactly one request per change.",
+      "limits": "Native value callback; no Kendo event object."
     },
     {
       "name": "close",

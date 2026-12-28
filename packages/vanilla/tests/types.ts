@@ -110,3 +110,9 @@ const textValue:string=separated.value();
 createAutoComplete('#auto',{separator:[', ',1]});
 // @ts-expect-error separator is exclusive to AutoComplete
 createComboBox('#combo',{separator:', '});
+import type {GridPager} from '../dist/index.js';
+const pg:GridPager<Order>|undefined=grid.pager;
+const currentPage:number|undefined=pg?.page();
+await pg?.page(2);await pg?.pageSize(50);
+const content:HTMLDivElement=grid.content;
+const footer:HTMLTableSectionElement=grid.footer;
