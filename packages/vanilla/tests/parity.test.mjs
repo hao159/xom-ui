@@ -15,7 +15,7 @@ test('DataSource accessors and local batch rollback/commit are atomic and isolat
  await ds.cancelChanges();assert.deepEqual(ds.rows,initial);assert(!ds.hasChanges());assert.equal(ds.snapshot.aggregates.amount.sum,60);await ds.update(1,{amount:14});await ds.sync();assert(!ds.hasChanges());assert.equal(ds.get(1).amount,14);await ds.cancelChanges();assert.equal(ds.get(1).amount,14);
  await ds.filter({field:'name',operator:'contains',value:'Chi'});assert.equal(ds.filter().value,'Chi');assert.equal(ds.total(),1);await ds.filter(null);assert.equal(ds.total(),3);
  const duplicate=new DataSource({data:[{id:1},{id:1}]});assert.throws(()=>duplicate.get(1),/Duplicate/);assert.throws(()=>duplicate.update(1,{}),/Duplicate/);
- assert.throws(()=>new DataSource({batch:true,read:async()=>({data:[],total:0})}),/local-only/);
+ assert.throws(()=>new DataSource({batch:true,read:async()=>({data:[],total:0})}),/commitBatch provider/);
  const remote=new DataSource({read:async q=>queryLocal(initial,q),pageSize:1});assert.throws(()=>remote.total(),/not settled/);assert.equal(remote.get(1),undefined);await remote.read();assert.equal(remote.total(),3);assert.equal(remote.get(2),undefined);await remote.page(2);assert.equal(remote.get(2).name,'Bình');assert.equal(remote.at(0).id,2);assert.throws(()=>remote.sync(),/local-only/);
  ds.dispose();remote.dispose();
 });

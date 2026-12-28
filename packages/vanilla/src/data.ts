@@ -11,11 +11,15 @@ export interface Group<T> extends Sort<T>{aggregates?:Aggregate<T>[]}
 export type AggregateValues = Record<string, Partial<Record<Aggregate<unknown>['aggregate'], Primitive>>>;
 export interface GroupResult<T>{field:Path<T>;value:Primitive;count:number;aggregates?:AggregateValues;items:T[]|GroupResult<T>[];hasSubgroups:boolean}
 export interface Query<T>{offset:number;take:number;sort:Sort<T>[];filter:Filter<T>|null;group:Group<T>[];aggregate:Aggregate<T>[]}
-export interface ReadResult<T>{data:T[];total:number;aggregates?:AggregateValues;groups?:GroupResult<T>[]}
+export interface ReadResult<T>{data:T[];total:number;aggregates?:AggregateValues;groups?:GroupResult<T>[];revision?:string}
 export type RowId=string|number;
 export type BatchOperation<T extends object> = {kind:'create';row:T}|{kind:'update';id:RowId;patch:Partial<T>}|{kind:'delete';id:RowId};
-export interface DataSourceOptions<T extends object>{batch?:boolean;data?:readonly T[];read?:(query:Query<T>,signal:AbortSignal)=>Promise<ReadResult<T>>;pageSize?:number;idField?:Path<T>;sort?:Sort<T>[];filter?:Filter<T>|null;group?:Group<T>[];aggregate?:Aggregate<T>[];}
-export interface DataSnapshot<T>{data:readonly T[];total:number;groups?:readonly GroupResult<T>[];aggregates?:AggregateValues;query:Query<T>;loading:boolean;settled:boolean;error:Error|null;}
+export interface RemoteBatchRequest<T extends object>{requestId:string;baseRevision:string;operations:BatchOperation<T>[]}
+export type RemoteBatchResult={requestId:string;status:'committed'|'conflict'|'rejected';revision:string;message?:string};
+export interface RemoteBatchState{phase:'idle'|'staged'|'syncing'|'uncertain'|'conflict'|'rejected';baseRevision?:string;requestId?:string;message?:string}
+export interface BatchDraft<T extends object>{kind:'create'|'update'|'delete';row:T|null}
+export interface DataSourceOptions<T extends object>{batch?:boolean;commitBatch?:(request:RemoteBatchRequest<T>,signal:AbortSignal)=>Promise<RemoteBatchResult>;data?:readonly T[];read?:(query:Query<T>,signal:AbortSignal)=>Promise<ReadResult<T>>;pageSize?:number;idField?:Path<T>;sort?:Sort<T>[];filter?:Filter<T>|null;group?:Group<T>[];aggregate?:Aggregate<T>[];}
+export interface DataSnapshot<T>{data:readonly T[];total:number;groups?:readonly GroupResult<T>[];aggregates?:AggregateValues;query:Query<T>;loading:boolean;settled:boolean;error:Error|null;revision?:string;}
 const forbidden=new Set(['__proto__','constructor','prototype']);
 const clone=<V>(x:V):V=>structuredClone(x);
 /** Reads own properties only; no expressions or prototype traversal. */
@@ -51,8 +55,8 @@ export function queryLocal<T>(input:readonly T[],q:Query<T>):ReadResult<T> {
 }
 const int=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,Number.isFinite(x)?Math.floor(x):min));
 export class DataSource<T extends object>{
- readonly remote:boolean;readonly batchEnabled:boolean;readonly idField:Path<T>;private batchBaseline?:T[];private batchLog:BatchOperation<T>[]=[];private source:T[];private provider?:DataSourceOptions<T>['read'];private q:Query<T>;private state:DataSnapshot<T>;private listeners=new Set<(state:DataSnapshot<T>)=>void>();private request?:AbortController;private revision=0;private disposed=false;
- constructor(opts:DataSourceOptions<T>={}){if(opts.read&&opts.data)throw new Error('Provide data or read, not both');if(opts.read&&opts.batch)throw Error('Batch editing is currently local-only');this.batchEnabled=opts.batch===true;this.source=clone([...opts.data??[]]);this.provider=opts.read;this.remote=!!opts.read;this.idField=opts.idField??'id';this.q={offset:0,take:int(opts.pageSize??25,1,10000),sort:clone(opts.sort??[]),filter:clone(opts.filter??null),group:clone(opts.group??[]),aggregate:clone(opts.aggregate??[])};const init=this.remote?{data:[],total:0}:queryLocal(this.source,this.q);this.state={...init,query:clone(this.q),loading:false,settled:!this.remote,error:null};}
+ readonly remote:boolean;readonly batchEnabled:boolean;readonly remoteBatchEnabled:boolean;private batchProvider?:DataSourceOptions<T>['commitBatch'];private batchState:RemoteBatchState={phase:'idle'};private remoteDrafts=new Map<RowId,BatchDraft<T>>();private remoteAttempt?:RemoteBatchRequest<T>;private syncing?:Promise<DataSnapshot<T>>;private syncController?:AbortController;readonly idField:Path<T>;private batchBaseline?:T[];private batchLog:BatchOperation<T>[]=[];private source:T[];private provider?:DataSourceOptions<T>['read'];private q:Query<T>;private state:DataSnapshot<T>;private listeners=new Set<(state:DataSnapshot<T>)=>void>();private request?:AbortController;private revision=0;private disposed=false;
+ constructor(opts:DataSourceOptions<T>={}){if(opts.read&&opts.data)throw new Error('Provide data or read, not both');if(opts.read&&opts.batch&&!opts.commitBatch)throw Error('Remote batch requires commitBatch provider');if(opts.commitBatch&&(!opts.read||opts.batch!==true))throw Error('commitBatch requires remote read and batch:true');this.batchEnabled=opts.batch===true;this.remoteBatchEnabled=!!opts.commitBatch;this.batchProvider=opts.commitBatch;this.source=clone([...opts.data??[]]);this.provider=opts.read;this.remote=!!opts.read;this.idField=opts.idField??'id';this.q={offset:0,take:int(opts.pageSize??25,1,10000),sort:clone(opts.sort??[]),filter:clone(opts.filter??null),group:clone(opts.group??[]),aggregate:clone(opts.aggregate??[])};const init=this.remote?{data:[],total:0}:queryLocal(this.source,this.q);this.state={...init,query:clone(this.q),loading:false,settled:!this.remote,error:null};}
  get snapshot():DataSnapshot<T>{return clone(this.state)}
  get query():Query<T>{return clone(this.q)}
  get rows():T[]{if(this.remote)throw new Error('All rows are unavailable for a remote data source');return clone(this.source)}
@@ -60,9 +64,19 @@ export class DataSource<T extends object>{
  private check(){if(this.disposed)throw new Error('DataSource has been disposed')}
  private emit(){for(const fn of [...this.listeners])fn(this.snapshot)}
  private set(next:Partial<DataSnapshot<T>>){this.state={...this.state,...next,query:clone(this.q)};this.emit()}
- async read():Promise<DataSnapshot<T>>{this.check();this.request?.abort();const id=++this.revision;const ctl=new AbortController();this.request=ctl;const q=this.query;if(!this.remote){let result=queryLocal(this.source,q);if(q.offset>0&&q.offset>=result.total){this.q.offset=result.total?Math.floor((result.total-1)/q.take)*q.take:0;result=queryLocal(this.source,this.q)}this.set({...result,loading:false,settled:true,error:null});return this.snapshot}this.set({loading:true,settled:false,error:null});try{const response=await this.readWindow(q.offset,q.take,ctl.signal);if(id===this.revision&&!this.disposed&&!ctl.signal.aborted)this.set({data:response.data,total:response.total,aggregates:response.aggregates,groups:response.groups,loading:false,settled:true,error:null});}catch(e){if(id===this.revision&&!ctl.signal.aborted&&!this.disposed)this.set({loading:false,settled:false,error:e instanceof Error?e:new Error(String(e))})}return this.snapshot;}
- async readWindow(offset:number,take:number,signal:AbortSignal=new AbortController().signal):Promise<ReadResult<T>>{this.check();const q={...this.query,offset:int(offset,0,Number.MAX_SAFE_INTEGER),take:int(take,1,10000)};signal.throwIfAborted();const result=this.provider?await this.provider(q,signal):queryLocal(this.source,q);signal.throwIfAborted();if(!result||!Array.isArray(result.data)||!Number.isSafeInteger(result.total)||result.total<0||result.data.length!==Math.min(q.take,Math.max(0,result.total-q.offset))||result.data.some(row=>!row||typeof row!=='object'||Array.isArray(row)))throw new Error('Invalid data source response');return clone({data:result.data,total:result.total,aggregates:result.aggregates,groups:result.groups})}
- async setQuery(patch:Partial<Query<T>>,options:{read?:boolean}={}):Promise<DataSnapshot<T>>{this.check();const changedShape=['filter','sort','group','take'].some(k=>Object.prototype.hasOwnProperty.call(patch,k));this.q={...this.q,...clone(patch),offset:int(patch.offset??(changedShape?0:this.q.offset),0,Number.MAX_SAFE_INTEGER),take:int(patch.take??this.q.take,1,10000)};this.request?.abort();this.revision++;if(options.read===false){this.set({data:[],total:0,groups:undefined,aggregates:undefined,loading:false,settled:false,error:null});return this.snapshot}return this.read()}
+ async read():Promise<DataSnapshot<T>>{this.check();this.request?.abort();const id=++this.revision;const ctl=new AbortController();this.request=ctl;const q=this.query;if(!this.remote){let result=queryLocal(this.source,q);if(q.offset>0&&q.offset>=result.total){this.q.offset=result.total?Math.floor((result.total-1)/q.take)*q.take:0;result=queryLocal(this.source,this.q)}this.set({...result,loading:false,settled:true,error:null});return this.snapshot}this.set({loading:true,settled:false,error:null});try{let response=await this.readWindow(q.offset,q.take,ctl.signal);if(this.remoteBatchEnabled&&id===this.revision&&!this.disposed&&!ctl.signal.aborted&&q.offset>0&&q.offset>=response.total){const offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;this.q.offset=offset;response=await this.readWindow(offset,q.take,ctl.signal)}if(id===this.revision&&!this.disposed&&!ctl.signal.aborted)this.set({data:response.data,total:response.total,aggregates:response.aggregates,groups:response.groups,revision:response.revision,loading:false,settled:true,error:null});}catch(e){if(id===this.revision&&!ctl.signal.aborted&&!this.disposed)this.set({loading:false,settled:false,error:e instanceof Error?e:new Error(String(e))})}return this.snapshot;}
+ async readWindow(offset:number,take:number,signal:AbortSignal=new AbortController().signal):Promise<ReadResult<T>>{this.check();const q={...this.query,offset:int(offset,0,Number.MAX_SAFE_INTEGER),take:int(take,1,10000)};signal.throwIfAborted();const result=this.provider?await this.provider(q,signal):queryLocal(this.source,q);signal.throwIfAborted();if(!result||!Array.isArray(result.data)||!Number.isSafeInteger(result.total)||result.total<0||result.data.length!==Math.min(q.take,Math.max(0,result.total-q.offset))||result.data.some(row=>!row||typeof row!=='object'||Array.isArray(row)))throw new Error('Invalid data source response');let groupsResult=result.groups;if(this.remoteBatchEnabled){if(typeof result.revision!=='string'||!result.revision||result.revision.length>256)throw Error('Remote batch read requires a valid revision');const ids=result.data.map(row=>this.id(row));if(ids.some(id=>id===undefined)||new Set(ids).size!==ids.length)throw Error('Invalid remote batch row identity');
+ if(result.groups!==undefined&&q.group.length===0){if(!Array.isArray(result.groups)||result.groups.length)throw Error('Invalid remote batch page groups');groupsResult=undefined}
+ if(result.groups!==undefined&&q.group.length>0){const byId=new Map(result.data.map(row=>[this.id(row)!,row])),seen=new Set<RowId>();const visit=(groups:GroupResult<T>[],depth:number):GroupResult<T>[]=>{
+   if(!Array.isArray(groups)||depth>=q.group.length||groups.length>q.take)throw Error('Invalid remote batch page groups');
+   return groups.map(g=>{if(!g||g.field!==q.group[depth].field||g.hasSubgroups!==(depth<q.group.length-1)||!Array.isArray(g.items)||!Number.isSafeInteger(g.count)||g.count<0)throw Error('Invalid remote batch page group');
+    if(g.hasSubgroups)return {...g,items:visit(g.items as GroupResult<T>[],depth+1)};
+    const items=(g.items as T[]).map(item=>{const id=this.id(item);if(id===undefined||seen.has(id)||!byId.has(id))throw Error('Group rows must match the verified page');seen.add(id);return byId.get(id)!});return {...g,items};
+   });
+  };const groups=visit(result.groups,0);if(seen.size!==byId.size)throw Error('Group rows must match the verified page');groupsResult=groups}
+ }
+ return clone({data:result.data,total:result.total,aggregates:result.aggregates,groups:groupsResult,...(result.revision!==undefined?{revision:result.revision}:{})})}
+ async setQuery(patch:Partial<Query<T>>,options:{read?:boolean}={}):Promise<DataSnapshot<T>>{this.check();const changedShape=['filter','sort','group','take'].some(k=>Object.prototype.hasOwnProperty.call(patch,k));this.q={...this.q,...clone(patch),offset:int(patch.offset??(changedShape?0:this.q.offset),0,Number.MAX_SAFE_INTEGER),take:int(patch.take??this.q.take,1,10000)};this.request?.abort();this.revision++;if(options.read===false){this.set({data:[],total:0,groups:undefined,aggregates:undefined,revision:undefined,loading:false,settled:false,error:null});return this.snapshot}return this.read()}
  filter():Filter<T>|null;
  filter(f:Filter<T>|null):Promise<DataSnapshot<T>>;
  filter(f?:Filter<T>|null){return arguments.length===0?this.query.filter:this.setQuery({filter:f??null})}
@@ -93,7 +107,7 @@ export class DataSource<T extends object>{
  id(row:T):RowId|undefined{const value=getField(row,this.idField);return typeof value==='string'||typeof value==='number'&&Number.isFinite(value)?value:undefined}
  /** Apply all operations or none. Batch mode keeps an isolated rollback baseline. */
  applyBatch(operations:readonly BatchOperation<T>[]):Promise<DataSnapshot<T>>{
-   this.check();if(this.remote)throw Error('applyBatch is local-only; remote writes require an atomic server contract');
+   this.check();if(this.remoteBatchEnabled)return this.stageRemote(operations);if(this.remote)throw Error('applyBatch is local-only; remote writes require an atomic server contract');
    if(!Array.isArray(operations)||operations.length>10000||this.batchLog.length+operations.length>10000)throw RangeError('Too many batch operations');
    if(!operations.length)return Promise.resolve(this.snapshot);
    const ops=clone([...operations]),next:(T|undefined)[]=[...this.source],indices=new Map<RowId,number[]>();
@@ -118,12 +132,99 @@ export class DataSource<T extends object>{
  update(id:RowId,patch:Partial<T>){return this.applyBatch([{kind:'update',id,patch}])}
  remove(id:RowId){return this.applyBatch([{kind:'delete',id}])}
  hasChanges():boolean{return this.batchLog.length>0}
+ pendingCount():number{return this.batchLog.length}
  getChanges():BatchOperation<T>[]{return clone(this.batchLog)}
  getDirtyIds():RowId[]{return [...new Set(this.batchLog.map(op=>op.kind==='create'?this.id(op.row)!:op.id))]}
- /** Commit pending local work. Remote writes remain an explicit server responsibility. */
- sync():Promise<DataSnapshot<T>>{this.check();if(this.remote)throw Error('sync is local-only');this.batchBaseline=undefined;this.batchLog=[];return this.read()}
- cancelChanges():Promise<DataSnapshot<T>>{this.check();if(this.remote)throw Error('cancelChanges is local-only');if(this.batchBaseline)this.source=this.batchBaseline;this.batchBaseline=undefined;this.batchLog=[];return this.read()}
- dispose(){if(this.disposed)return;this.disposed=true;this.revision++;this.request?.abort();this.listeners.clear()}
+ /** Stage complete remote operations without altering committed pages, counts or aggregates. */
+ private stageRemote(operations:readonly BatchOperation<T>[]):Promise<DataSnapshot<T>>{
+   if(this.syncing||!['idle','staged'].includes(this.batchState.phase))throw Error('Pending batch is locked; retry or cancel a definitive rejection');
+   if(!Array.isArray(operations)||operations.length>10000||this.batchLog.length+operations.length>10000)throw RangeError('Too many batch operations');
+   if(!operations.length)return Promise.resolve(this.snapshot);
+   const rev=this.state.revision;if(!this.state.settled||!rev)throw Error('Load a verified server page before staging');
+   const base=this.batchState.baseRevision??rev;if(rev!==base)throw Error('Server changed after staging; sync or cancel the existing batch first');
+   const ops=clone([...operations]),drafts=new Map(this.remoteDrafts),loaded=new Map(this.state.data.map(r=>[this.id(r)!,r]));
+   const record=(row:unknown):row is T=>!!row&&typeof row==='object'&&!Array.isArray(row);
+   for(const op of ops){
+     if(!op||typeof op!=='object')throw Error('Invalid batch operation');
+     if(op.kind==='create'){
+       if(!record(op.row))throw Error('Invalid row');const id=this.id(op.row);if(id===undefined)throw Error('Missing row identity');
+       if(drafts.has(id)||loaded.has(id))throw Error('Duplicate row identity');drafts.set(id,{kind:'create',row:op.row});
+     }else if(op.kind==='update'||op.kind==='delete'){
+       const prior=drafts.get(op.id),current=prior?prior.row:loaded.get(op.id);if(!current)throw Error('Row not loaded or already deleted');
+       if(op.kind==='delete'){drafts.set(op.id,{kind:'delete',row:null});continue}
+       if(!record(op.patch))throw Error('Invalid patch');const row={...current,...op.patch};if(this.id(row)!==op.id)throw Error('Row identity cannot change');
+       drafts.set(op.id,{kind:prior?.kind==='create'?'create':'update',row});
+     }else throw Error('Invalid batch operation');
+   }
+   this.remoteDrafts=drafts;this.batchLog.push(...ops);this.batchState={phase:'staged',baseRevision:base};this.emit();return Promise.resolve(this.snapshot);
+ }
+ getBatchState():RemoteBatchState{return {...this.batchState}}
+ getDraft(id:RowId):BatchDraft<T>|undefined{const value=this.remoteDrafts.get(id);return value&&clone(value)}
+ /** Frozen payload retained across ambiguous failures. Caller can persist/recover it explicitly. */
+ getPendingTransaction():RemoteBatchRequest<T>|undefined{return this.remoteAttempt&&clone(this.remoteAttempt)}
+ /** Restore an explicitly persisted uncertain request; never send automatically or create new ID. */
+ recoverRemoteTransaction(request:RemoteBatchRequest<T>):void{
+   this.check();if(!this.remoteBatchEnabled||this.hasChanges()||this.syncing||this.batchState.phase!=='idle')throw Error('Recover only into an empty remote batch source');
+   const attempt=clone(request);
+   if(!attempt||typeof attempt.requestId!=='string'||!/^[a-f0-9]{32}$/.test(attempt.requestId)||typeof attempt.baseRevision!=='string'||!attempt.baseRevision||attempt.baseRevision.length>256||!Array.isArray(attempt.operations)||!attempt.operations.length||attempt.operations.length>10000)throw Error('Invalid pending transaction');
+   const drafts=new Map<RowId,BatchDraft<T>>(),same=this.state.settled&&this.state.revision===attempt.baseRevision;
+   const validId=(id:unknown):id is RowId=>typeof id==='string'||typeof id==='number'&&Number.isFinite(id);
+   const record=(row:unknown):row is T=>!!row&&typeof row==='object'&&!Array.isArray(row);
+   for(const op of attempt.operations){
+     if(!op||typeof op!=='object')throw Error('Invalid pending operation');
+     if(op.kind==='create'){
+       if(!record(op.row))throw Error('Invalid pending create');const id=this.id(op.row);if(id===undefined)throw Error('Missing row identity');drafts.set(id,{kind:'create',row:same?op.row:null});
+     }else if(op.kind==='update'||op.kind==='delete'){
+       if(!validId(op.id))throw Error('Invalid pending identity');const prior=drafts.get(op.id);
+       if(op.kind==='delete'){drafts.set(op.id,{kind:'delete',row:null});continue}
+       if(!record(op.patch))throw Error('Invalid pending patch');
+       if(prior?.kind==='delete')throw Error('Invalid pending operation after deletion');const current=prior?.row??(same?this.get(op.id):undefined);const row=current?{...current,...op.patch}:null;
+       if(row&&this.id(row)!==op.id)throw Error('Row identity cannot change');
+       drafts.set(op.id,{kind:prior?.kind==='create'?'create':'update',row});
+     }else throw Error('Invalid pending operation');
+   }
+   this.remoteAttempt=attempt;this.remoteDrafts=drafts;this.batchLog=clone(attempt.operations);
+   this.batchState={phase:'uncertain',baseRevision:attempt.baseRevision,requestId:attempt.requestId,message:'Recovered transaction; retry to resolve its outcome'};this.emit();
+ }
+
+ private clearRemoteBatch(){this.batchLog=[];this.remoteDrafts.clear();this.remoteAttempt=undefined;this.batchState={phase:'idle'}}
+ /** One server call per atomic transaction; retries use the identical request ID and payload. */
+ sync():Promise<DataSnapshot<T>>{
+   this.check();if(!this.remote){this.batchBaseline=undefined;this.batchLog=[];return this.read()}
+   if(!this.remoteBatchEnabled)throw Error('sync is local-only unless commitBatch is configured');
+   if(this.syncing)return this.syncing;
+   if(!this.hasChanges())return Promise.resolve(this.snapshot);
+   if(['conflict','rejected'].includes(this.batchState.phase))throw Error('Batch definitively rejected; cancel, refresh and stage again');
+   if(!this.remoteAttempt){const bytes=globalThis.crypto.getRandomValues(new Uint8Array(16));const requestId=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');this.remoteAttempt={requestId,baseRevision:this.batchState.baseRevision!,operations:clone(this.batchLog)}}
+   const attempt=this.remoteAttempt,ctl=new AbortController();this.syncController=ctl;
+   this.batchState={phase:'syncing',baseRevision:attempt.baseRevision,requestId:attempt.requestId};
+   // Defer provider invocation so concurrent sync() calls see the installed promise.
+   const task=Promise.resolve().then(async()=>{
+     let result:RemoteBatchResult;
+     try{
+       result=await this.batchProvider!(clone(attempt),ctl.signal);
+       if(!result||result.requestId!==attempt.requestId||!['committed','conflict','rejected'].includes(result.status)||typeof result.revision!=='string'||!result.revision||result.revision.length>256||result.message!==undefined&&typeof result.message!=='string'||result.status==='committed'&&result.revision===attempt.baseRevision)throw Error('Invalid batch receipt');
+       if(ctl.signal.aborted||this.disposed)throw Error('Commit outcome not confirmed');
+     }catch(error){
+       this.batchState={phase:'uncertain',baseRevision:attempt.baseRevision,requestId:attempt.requestId,message:error instanceof Error?error.message:String(error)};if(!this.disposed)this.emit();throw Error('Batch outcome uncertain. Retry the same request; do not discard drafts.');
+     }
+     if(result.status!=='committed'){
+       this.batchState={phase:result.status,baseRevision:attempt.baseRevision,requestId:attempt.requestId,message:result.message??'Server rejected the batch'};this.emit();throw Error(this.batchState.message);
+     }
+     // Receipt confirmed before refreshing. A subsequent read failure does not restore committed drafts.
+     this.clearRemoteBatch();return this.read();
+   }).finally(()=>{this.syncing=undefined;if(this.syncController===ctl)this.syncController=undefined});
+   this.syncing=task;this.emit();return task;
+ }
+ cancelChanges():Promise<DataSnapshot<T>>{
+   this.check();if(this.remote){
+     if(!this.remoteBatchEnabled)throw Error('cancelChanges is local-only unless commitBatch is configured');
+     if(this.syncing||this.batchState.phase==='uncertain')throw Error('Cannot discard an unconfirmed transaction; retry first');
+     this.clearRemoteBatch();this.emit();return this.read();
+   }
+   if(this.batchBaseline)this.source=this.batchBaseline;this.batchBaseline=undefined;this.batchLog=[];return this.read();
+ }
+ dispose(){if(this.disposed)return;this.disposed=true;this.revision++;this.request?.abort();this.syncController?.abort();this.listeners.clear()}
 }
 export function createDataSource<T extends object>(opts:DataSourceOptions<T>={}):DataSource<T>{return new DataSource(opts)}
 /** Stable, bounded page cache for scroll windows. Epoch cancellation rejects old query responses. */

@@ -32,6 +32,7 @@ jobs:
       - run: npm run test:reports
       - run: node scripts/kendo-audit.mjs --check
       - run: npm run test:parity
+      - run: npm run test:remote-batch
       - run: npm run test:cdn
       - run: npm run test:package
       - run: npm audit --omit=dev --audit-level=high

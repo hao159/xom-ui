@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.3
+# Feature matrix — 0.3.0-alpha.4
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -21,7 +21,7 @@
 | DropDownList/MultiSelect/AutoComplete/ComboBox | Có, local/remote suggestions + debounce | browser dropdown/chip/free entry; remote callback API |
 | Themes xom, shadcn-inspired, HeroUI-inspired, Ant-inspired, Material-inspired, Fluent-inspired, Bootstrap-inspired, daisyUI-inspired | Có, độc lập palette, mode/density/tokens | Chromium screenshots light/dark; chưa audit toàn color combinations & accessibility |
 | Mobile responsive & horizontal grid scroll | Có | 390×844 Chromium emulation; không claim thiết bị thật |
-| Full Kendo API parity, wrappers framework, row spanning, remote batch editing, tree-grid, hierarchy, drag-fill Excel, export remote toàn DB, advanced date locales | Chưa | roadmap; không có control giả |
+| Full Kendo API parity, wrappers framework, row spanning, remote virtual batch editing, tree-grid, hierarchy, drag-fill Excel, export remote toàn DB, advanced date locales | Chưa | roadmap; không có control giả |
 
 Test môi trường Linux cloud Node 24, Chromium headless (Playwright); desktop viewport 1440×900, mobile viewport 390×844 emulated, scale factor 1. Không chạy thiết bị Android/iOS thật, WebKit/Safari, Firefox, production server, screen reader hoặc benchmark memory/FPS/throughput nhiều người dùng. Dữ liệu server trong demo là 100.000 fixture rows. 19 unit tests (gồm 300 truy vấn đối chiếu), TypeScript noEmit, npm isolated install, 3 Grid browser suites, 2 widget tests và 4 report tests. Xem package scripts để tái lập.
 
@@ -46,7 +46,12 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 
 ## Alpha.3 – các hành vi mở rộng đã kiểm thử
 
-- DataSource getter overload, get/at/indexOf/view/total/totalPages (remote chỉ page đã xác minh). Local atomic applyBatch, batch:true, getChanges/hasChanges/getDirtyIds/sync/cancelChanges; Grid edit tap/click, pending badge, lưu/hủy cả lô. Remote batch chưa hỗ trợ.
+- DataSource getter overload, get/at/indexOf/view/total/totalPages (remote chỉ page đã xác minh). Local atomic applyBatch, batch:true, getChanges/hasChanges/getDirtyIds/sync/cancelChanges; Grid edit tap/click, pending badge, lưu/hủy cả lô. Remote paged batch được hỗ trợ từ Alpha.4 theo transaction contract riêng.
 - Grid advanced pager, search đa cột debounce + AND với filter, multi-sort, layout save/restore/reset có validation, selected IDs. Popup trigger đóng/mở đúng; nonvirtual scroll không redraw hàng và làm rơi pointer capture.
 - Date/Choice readonly/focus/toggle, min/max atomic; Choice dataItem(s), loaded getItems, programmatic select/search, onOpen/onClose/onDataBound/onSelect.
 - [Ma trận API Kendo cấp đầu](KENDO-API-AUDIT.md) đánh dấu từng API theo mức hỗ trợ, không tuyên bố tương thích toàn bộ.
+
+## Alpha.4 – remote batch transaction
+
+- Remote paged Grid với contract revision + commitBatch, staged records xuyên trang, committed totals riêng, UI retry/cancel theo receipt. HTTP fixture xác minh all-or-nothing, mất phản hồi, requestId reuse, conflict 2 clients, reject và khôi phục request sau dispose. [Contract](REMOTE-BATCH.md).
+- Chưa hỗ trợ virtual batch; không gọi riêng từng HTTP mutation rồi tuyên bố atomic. Backend production phải có giao dịch DB và receipt bền vững.

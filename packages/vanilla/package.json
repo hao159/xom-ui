@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.3",
+  "version": "0.3.0-alpha.4",
   "description": "X\u00f3m UI Vanilla \u2014 standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -46,7 +46,9 @@
     "test:widgets": "node --test tests/widgets3.test.mjs",
     "test:cdn": "node --test tests/cdn.test.mjs",
     "build:cdn": "node scripts/cdn.mjs",
-    "test:parity": "node --test tests/parity.test.mjs"
+    "test:parity": "node --test tests/parity.test.mjs",
+    "demo:remote-batch": "node demo/batch-server.mjs",
+    "test:remote-batch": "node --test tests/remote-batch.test.mjs"
   },
   "engines": {
     "node": ">=20"

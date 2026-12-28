@@ -74,3 +74,8 @@
 .xv-page-info{white-space:nowrap}
 .xv-grid tr[data-xv-dirty="true"] td:first-child{box-shadow:inset 3px 0 0 #e4a11b}
 @media(max-width:540px){.xv-grid-search{width:100%;min-width:0}.xv-page-button{min-width:30px;padding-inline:6px}.xv-page-info{font-size:12px}}
+.xv-batch-tray{flex-basis:100%;font-size:12px;color:var(--xv-muted);padding:3px 5px}
+.xv-batch-tray summary{cursor:pointer}
+.xv-batch-tray ul{margin:5px 0;padding-inline-start:20px;max-height:140px;overflow:auto}
+.xv-batch-message{flex-basis:100%;font-weight:550;color:var(--xv-danger);font-size:12px;padding:4px}
+.xv-grid tr[data-xv-pending-delete="true"] .xv-cell-content{text-decoration:line-through;opacity:.7}

@@ -1,4 +1,4 @@
-# Ma trận API Kendo → Xóm UI Vanilla (Alpha.3)
+# Ma trận API Kendo → Xóm UI Vanilla (Alpha.4)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
@@ -6,8 +6,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 13 | 45 | 83 | 6 | 147 |
-| datasource | 15 | 28 | 17 | 0 | 60 |
+| grid | 15 | 43 | 83 | 6 | 147 |
+| datasource | 18 | 25 | 17 | 0 | 60 |
 | datepicker | 12 | 8 | 24 | 1 | 45 |
 | datetimepicker | 13 | 9 | 26 | 1 | 49 |
 | dropdownlist | 11 | 22 | 32 | 5 | 70 |
@@ -15,7 +15,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 9 | 20 | 29 | 3 | 61 |
 | combobox | 13 | 22 | 37 | 3 | 75 |
 | numerictextbox | 10 | 6 | 19 | 0 | 35 |
-| **Tổng** | 109 | 181 | 303 | 23 | 616 |
+| **Tổng** | 114 | 176 | 303 | 23 | 616 |
 
 ## grid
 
@@ -47,7 +47,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [contextMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/contextmenu) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datasource) | Một phần / chuyển đổi | dataSource · DataSource native hoặc mảng; không nhận Kendo DataSource/observable. |
 | configuration | [detailTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/detailtemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [editable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/editable) | Một phần / chuyển đổi | editable · Popup/inline/incell, batch local; remote batch và tất cả tùy chọn còn thiếu. |
+| configuration | [editable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/editable) | Một phần / chuyển đổi | editable · Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu. |
 | configuration | [encodeTitles](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/encodetitles) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [excel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/excel) | Một phần / chuyển đổi | reports.exportGridExcel · Reports tải riêng; chưa mọi tùy chọn workbook. |
 | configuration | [filterable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/filterable) | Một phần / chuyển đổi | filterMode / setColumnFilter · Menu, row, debounce và nhiều operator; không tương thích mọi nested options. |
@@ -80,7 +80,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [addRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/addrow) | Một phần / chuyển đổi | Toolbar thêm bản ghi · UI create/validate; chưa public method. |
 | methods | [autoFitColumn](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/autofitcolumn) | Một phần / chuyển đổi | autoFit(field) · Đo cột đang render. |
 | methods | [autoFitColumns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/autofitcolumns) | Một phần / chuyển đổi | autoFit(field) · Lặp theo cột; chưa method hàng loạt. |
-| methods | [cancelChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cancelchanges) | Một phần / chuyển đổi | dataSource.cancelChanges · Hủy pending local batch. |
+| methods | [cancelChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cancelchanges) | Có (native) | cancelChanges() · Hủy lô local/remote có kết quả rõ; không bỏ giao dịch chưa xác nhận. |
 | methods | [cancelRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cancelrow) | Một phần / chuyển đổi | cancelEdit · Hủy editor đang hoạt động. |
 | methods | [cellIndex](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cellindex) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [clearSelection](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/clearselection) | Có (native) | clearSelection · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -114,7 +114,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [saveAsCSV](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveascsv) | Một phần / chuyển đổi | exportCsv · Trả CSV; toolbar tải xuống. |
 | methods | [saveAsExcel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveasexcel) | Một phần / chuyển đổi | reports.exportGridExcel · Module riêng. |
 | methods | [saveAsPDF](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveaspdf) | Một phần / chuyển đổi | reports.exportGridPdf · Module riêng. |
-| methods | [saveChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/savechanges) | Một phần / chuyển đổi | dataSource.sync · Commit local batch; server atomic batch chưa. |
+| methods | [saveChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/savechanges) | Có (native) | saveChanges() · Commit lô local hoặc remote callback transaction; editor đang mở phải hoàn tất. |
 | methods | [saveRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saverow) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [scrollToItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/scrolltoitem) | Một phần / chuyển đổi | scrollToIndex · Chỉ index virtual. |
 | methods | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/select) | Một phần / chuyển đổi | getSelection / setSelection · Selection theo ID, chưa cell-range. |
@@ -181,7 +181,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [accentFoldingFiltering](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/accentfoldingfiltering) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [aggregate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/aggregate) | Có (native) | aggregate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [autoSync](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/autosync) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [batch](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/batch) | Một phần / chuyển đổi | batch:true · Local staged/commit/cancel; remote batch chưa. |
+| configuration | [batch](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/batch) | Một phần / chuyển đổi | batch:true + commitBatch · Local staged hoặc remote paged atomic contract; virtual / legacy Model chưa tương đương. |
 | configuration | [data](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/data) | Có (native) | data · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/filter) | Có (native) | filter · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/group) | Có (native) | group · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -203,14 +203,14 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [aggregate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregate) | Có (native) | aggregate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [aggregates](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregates) | Một phần / chuyển đổi | snapshot.aggregates · Dùng settled snapshot. |
 | methods | [at](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/at) | Một phần / chuyển đổi | at(index) · Local source hoặc remote page đã tải. |
-| methods | [cancelChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/cancelchanges) | Một phần / chuyển đổi | cancelChanges · Local batch toàn lô. |
+| methods | [cancelChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/cancelchanges) | Có (native) | cancelChanges · Hủy lô local/remote có kết quả rõ; chặn khi uncertain. |
 | methods | [data](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/data) | Một phần / chuyển đổi | rows / replace · Local only, snapshots copy. |
 | methods | [fetch](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/fetch) | Một phần / chuyển đổi | read · Typed read; không fetch jQuery callback. |
 | methods | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/filter) | Có (native) | filter · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [get](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/get) | Một phần / chuyển đổi | get(id) · Local source hoặc remote page đã tải, không fetch toàn DB. |
 | methods | [getByUid](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/getbyuid) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/group) | Có (native) | group · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| methods | [hasChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/haschanges) | Một phần / chuyển đổi | hasChanges · Local batch. |
+| methods | [hasChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/haschanges) | Có (native) | hasChanges · Kiểm tra cả lô local hoặc remote staged. |
 | methods | [indexOf](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/indexof) | Một phần / chuyển đổi | indexOf(id) · Theo stable ID thay vì observable Model. |
 | methods | [insert](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/insert) | Một phần / chuyển đổi | insert(row) · Thêm cuối; local. |
 | methods | [online](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/online) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -227,7 +227,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [remove](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/remove) | Một phần / chuyển đổi | remove(id) · Stable ID; local. |
 | methods | [skip](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/skip) | Một phần / chuyển đổi | query.offset · Read-only từ descriptor. |
 | methods | [sort](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/sort) | Có (native) | sort · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| methods | [sync](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/sync) | Một phần / chuyển đổi | sync · Local commit; remote server contract chưa. |
+| methods | [sync](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/sync) | Có (native) | sync · Local commit hoặc một remote atomic request, giữ requestId bất biến. |
 | methods | [total](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/total) | Có (native) | total · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [totalPages](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/totalpages) | Có (native) | totalPages · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [view](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/view) | Một phần / chuyển đổi | view() · Snapshot page hoặc group tree; scope group local khác Kendo. |
@@ -698,7 +698,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 ## Các đợt triển khai tiếp theo
 
-1. Remote batch transaction có idempotency, validation toàn lô và xung đột; không phát riêng nhiều request rồi giả atomic.
+1. Remote batch transaction đã có pha Alpha.4 cho paged Grid; còn virtual batch, nested transport/model contract và production integration.
 2. Advanced Grid: cell range/copy/paste/drag-fill, detail/hierarchy, row pin/reorder, drag column group, events cancellable, menu checkbox distinct.
 3. Widgets: remote-paged option list/value mapping, cascading, template DOM an toàn, input masks/parse formats, locale accessibility.
 4. DataSource schema/model/transport adapters, lifecycle events, state query lưu có version và validation; không tự tạo SQL từ field client.

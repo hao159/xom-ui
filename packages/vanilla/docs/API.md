@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.3
+# Xóm UI Vanilla · API 0.3.0-alpha.4
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -206,5 +206,9 @@ if (source.hasChanges()) await source.sync(); // local only
 
 - Getter `page()`, `pageSize()`, `filter()`, `sort()`, `group()`, `aggregate()` không đối số. Setter như trước. `total()` và `view()` chỉ đọc settled snapshot; `get/at/indexOf` remote chỉ tìm trang đã tải.
 - Layout chỉ gồm cột, không chứa record, auth hoặc query. `restoreLayout` kiểm tra toàn bộ trước khi đổi UI. Storage key do ứng dụng quản lý; không tự ghi localStorage.
-- Batch local: `applyBatch` áp toàn lô hoặc không áp gì; `batch:true` giữ baseline để hoãn commit. `getChanges` trả operation theo thứ tự. Sửa UI hiển thị pending; Lưu/Hủy thay đổi áp dụng cả lô. Không gọi network, không claim dữ liệu thật được lưu DB. Không hỗ trợ provider remote batch trong phiên bản này.
+- Batch local: `applyBatch` áp toàn lô hoặc không áp gì; `batch:true` giữ baseline để hoãn commit. `getChanges` trả operation theo thứ tự. Sửa UI hiển thị pending; Lưu/Hủy thay đổi áp dụng cả lô. Không gọi network, không claim dữ liệu thật được lưu DB. Mốc Alpha.3 local-only; từ Alpha.4 xem contract remote batch riêng bên dưới.
 - [Ma trận Kendo UI](KENDO-API-AUDIT.md) ghi từng mục API cấp đầu và giới hạn. Native API khác signature jQuery.
+
+## Alpha.4
+
+[Remote batch](REMOTE-BATCH.md): revision, callback commitBatch, requestId bất biến, khay draft và save/cancel theo trạng thái. DataSource.getPendingTransaction/recoverRemoteTransaction dùng để phục hồi giao dịch chưa xác nhận do ứng dụng lưu rõ ràng.

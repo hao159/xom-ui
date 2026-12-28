@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.3'){
+export function nativeCatalog(files,version='0.3.0-alpha.4'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -362,9 +362,9 @@ export function nativeCatalog(files,version='0.3.0-alpha.3'){
   for(const t of c.types)type(t,'configuration');
   for(const f of c.funcs){const decl=functions.get(f);if(!decl)throw Error('Missing native export '+f);member('Functions',decl,'functions')}
   for(const m of members)if(m.category==='types')m.related=members.filter(n=>n!==m&&n.source===m.name).map(n=>n.url);
-  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix','native-kendo-audit',...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
+  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix','native-kendo-audit','native-remote-batch',...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
  }
- return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup/inline/incell CRUD, column pin, row resize thường, date/numeric/choice controls và CSV, Reports độc lập. Chưa full Kendo API parity, grouped list paging từ server, tree-grid, remote batch editing hay spreadsheet fill/copy; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
+ return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup/inline/incell CRUD, column pin, row resize thường, date/numeric/choice controls và CSV, Reports độc lập. Chưa full Kendo API parity, grouped list paging từ server, tree-grid, remote virtual batch editing hay spreadsheet fill/copy; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
 }
 // Phase 2 draft metadata: assembled from current declarations/source, to be
 // revalidated against final integrated build, docs, and browser evidence.
@@ -709,3 +709,31 @@ toggle¦Mở hoặc đóng popup.¦¦widget.toggle();
 setReadonly¦Khóa input/trigger/chip UI; không disable programmatic setters.¦true¦widget.setReadonly(true);
 readonly¦Alias setReadonly.¦true¦widget.readonly(true);
 `);
+// Alpha.4 remote batch contract and recovery.
+specs.find(c=>c.id==='datasource').types.push('RemoteBatchRequest','RemoteBatchResult','RemoteBatchState','BatchDraft');
+add('DataSourceOptions',`batch¦Bật transaction draft local hoặc remote paged; remote yêu cầu commitBatch.¦false¦batch:true
+commitBatch¦Provider gửi toàn lô trong một server transaction. Nhận immutable request và AbortSignal, trả receipt matching.¦Không có¦commitBatch:async(req,signal)=>{const r=await fetch('/orders/atomic-batch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req),signal});if(!r.ok)throw Error('Commit reply unknown');return r.json();}`);
+add('ReadResult',`revision¦Token opaque cho snapshot rows/count/aggregates; bắt buộc khi remote batch enabled.`);
+add('DataSnapshot',`revision¦Revision từ page read đã xác minh (remote batch yêu cầu).`);
+add('DataSource',`
+remoteBatchEnabled¦true nếu dùng remote read + batch:true + commitBatch.¦false¦console.log(ds.remoteBatchEnabled);
+applyBatch¦Validate và stage local/remote operations nguyên tử trên client. Remote giữ committed totals, stage theo revision và loaded rows.¦¦await ds.applyBatch([{kind:'update',id:1,patch:{amount:300}}]);
+sync¦Local commit hoặc gửi một immutable remote batch request. Đồng thời share Promise; timeout/receipt sai giữ nguyên request để retry.¦¦await ds.sync();
+cancelChanges¦Bỏ draft local hoặc remote có trạng thái rõ; chặn nếu đang sync/uncertain.¦¦await ds.cancelChanges();
+getBatchState¦Trạng thái transaction idle, staged, syncing, uncertain, conflict, rejected.¦¦console.log(ds.getBatchState());
+pendingCount¦Số operation đã stage, không phải số row duy nhất.¦0¦console.log(ds.pendingCount());
+getDraft¦Bản sao draft remote theo ID, row:null khi delete hoặc chưa materialize.¦¦console.log(ds.getDraft(1));
+getPendingTransaction¦Frozen request đã gửi, phục vụ lưu an toàn do app quản lý và retry. Không chứa cookie, nhưng có dữ liệu nghiệp vụ.¦¦console.log(ds.getPendingTransaction()?.requestId);
+recoverRemoteTransaction¦Khôi phục request chưa xác nhận vào source rỗng; không gửi mạng tự động. Giữ ID/payload.¦¦const saved=ds.getPendingTransaction(); if(saved)otherDs.recoverRemoteTransaction(saved);
+`);
+add('Grid',`saveChanges¦Sync cả batch, yêu cầu editor đang mở hoàn tất và batch enabled.¦¦await grid.saveChanges();
+cancelChanges¦Hủy staged batch khi có kết quả rõ. Không bỏ giao dịch uncertain.¦¦await grid.cancelChanges();`);
+add('RemoteBatchRequest',`requestId¦ID bất biến cho idempotency replay.
+baseRevision¦Revision server tại lúc stage đầu tiên.
+operations¦Danh sách ordered batch operations, backend validate all-or-nothing.`);
+add('RemoteBatchState',`phase¦Trạng thái vòng đời, uncertain chỉ được retry.
+baseRevision¦Revision cố định của giao dịch.
+requestId¦ID được freeze trước commit đầu tiên.
+message¦Thông báo lỗi hoặc rejection (nếu có).`);
+add('BatchDraft',`kind¦create, update hoặc delete.
+row¦Bản sao draft, null nếu delete hoặc chưa có đủ data để phục hồi overlay.`);
