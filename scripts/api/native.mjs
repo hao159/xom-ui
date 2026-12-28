@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.40'){
+export function nativeCatalog(files,version='0.3.0-alpha.41'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1428,3 +1428,15 @@ add('DataSource',`inPlaceSort¦Read-only opt-in status, original array sorted on
 // Alpha.40 native automatic transactional mutation.
 add('DataSourceOptions',`autoSync¦Automatically sync each native mutation (local or explicit atomic remote); remote requires batch:true and commitBatch.¦false¦autoSync:true`);
 add('DataSource',`autoSync¦Read-only automatic synchronization mode, no hidden retries after an ambiguous receipt.¦false¦console.log(ds.autoSync);`);
+
+// Alpha.41 local logical group paging.
+add('DataSourceOptions',`groupPaging¦Treat collapsed group headers and expanded descendants as logical items for local pagination; nonvirtual Grid only.¦false¦groupPaging:true`);
+add('DataSource',`groupPaging¦Read-only local logical group pagination opt-in.¦false¦console.log(ds.groupPaging);
+getGroupPage¦Detached logical entries on current settled page.¦¦console.log(ds.getGroupPage());
+getGroupPagingExpanded¦Detached typed paths of expanded local logical groups.¦¦console.log(ds.getGroupPagingExpanded());
+isGroupPagingExpanded¦Whether a typed group path is expanded.¦¦console.log(ds.isGroupPagingExpanded([{field:'city',value:'Hà Nội'}]));
+setGroupPagingExpanded¦Expand or collapse a typed group path; parent must be expanded, clamp page and reproject logical stream.¦¦ds.setGroupPagingExpanded([{field:'city',value:'Hà Nội'}],true);`);
+add('DataSnapshot',`recordTotal¦Filtered record count, independent of logical total during group paging.¦undefined
+groupPage¦Current logical group/record entries in local group paging.¦undefined`);
+typeDesc.LocalGroupPath='Typed local group path entry, including Date and undefined.';
+typeDesc.GroupPageEntry='Logical group header or record entry for a paged local group stream.';

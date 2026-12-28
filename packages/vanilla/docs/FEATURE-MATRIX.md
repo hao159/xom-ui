@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.40
+# Feature matrix — 0.3.0-alpha.41
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -118,3 +118,4 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.38: opaque typed record UID, stable local sort/update/page, actual Grid data-uid, safe detached local/verified remote lookup and retired UID on deletion/replacement; partial for missing identity and independent remote virtual.
 - Alpha.39: opt-in local original-array sort/group writeback, stable full array order with filtering/paging, deferred descriptor guard, detached records and independent reads; partial for schema/observable and nonordinary arrays.
 - Alpha.40: DataSource autoSync local and explicit atomic remote, single reserved mutation, coalesced sync, retained uncertain/rejected drafts, actual Grid edits and retry; partial for Kendo observable and per-row transport.
+- Alpha.41: local logical groupPaging with typed nested expansion, actual bounded page shifts, recordTotal independent of logical total and full aggregates; partial for remote/virtual and persisted expansions.

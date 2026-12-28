@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.40",
+  "version": "0.3.0-alpha.41",
   "description": "X\u00f3m UI Vanilla \u2014 standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",

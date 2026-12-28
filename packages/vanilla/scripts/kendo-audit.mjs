@@ -13,6 +13,7 @@ const rules={};
 function put(component,kind,status,list,why){for(const name of list.split(/\s+/).filter(Boolean))rules[[component,kind,name].join('.')]=status(name,why)}
 function map(component,kind,entries){for(const [key,value] of Object.entries(entries))rules[[component,kind,key].join('.')]=value}
 map('datasource','methods',{getByUid:P('getByUid / uidFor','Opaque native record UID from typed stable IDs, actual data-uid on Grid, detached lookup, remote verified page only. No UID for missing/duplicate IDs or remote independent virtual windows.')});
+map('datasource','configuration',{groupPaging:P('groupPaging','Local logical group pagination, collapsed headers count one, nested expansion shifts pages and logical total; record total/aggregates separate. Explicit remote/virtual unsupported.')});
 map('datasource','configuration',{autoSync:P('autoSync','Opt-in automatic native mutation sync, local and remote atomic revision/receipt provider; locks concurrent writes and explicit uncertain retry, not ObservableObject setters or per-row transport.')});
 map('datasource','configuration',{inPlaceSort:P('inPlaceSort','Opt-in original dense mutable local array reordered by actual sort/group; default detached, sort-only writeback, no schema/accessors/frozen/remote; CRUD remains detached.')});
 map('datasource','configuration',{accentFoldingFiltering:C('accentFoldingFiltering','Locale-aware local string filtering; exact typed distinct identity, UI/search/virtual/export/choices consistent; server own policy.')});

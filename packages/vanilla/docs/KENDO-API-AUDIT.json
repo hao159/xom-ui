@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.40",
+  "version": "0.3.0-alpha.41",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 324,
-    "partial": 251,
-    "gap": 18,
+    "partial": 252,
+    "gap": 17,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 82,
+    "namedTest": 83,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -1773,11 +1773,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/grouppaging",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "groupPaging",
+      "why": "Local logical group pagination, collapsed headers count one, nested expansion shifts pages and logical total; record total/aggregates separate. Explicit remote/virtual unsupported.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/datasource.test.mjs :: actual Grid group paging toggles, logical page boundary, aggregates and mobile",
+      "assertion": "Real Grid desktop/mobile collapsed group headings, nested expansion, page buttons, logical total and full aggregate, page export vs all, selection, collapse, filter and remove grouping. Additional unit tests verify full logical stream without duplicate records, typed paths, 100k bounded page.",
+      "limits": "Local nonvirtual Grid/DataSource only; no remote group paging wire protocol, virtual combination or persisted expansion state. View returns visible records, separate groupPage exposes logical entries."
     },
     {
       "name": "inPlaceSort",

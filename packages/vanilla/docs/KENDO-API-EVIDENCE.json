@@ -574,6 +574,13 @@
       "test": "actual autoSync Grid edit create delete, uncertain retry controls desktop and mobile",
       "assertion": "Actual incell edit, create, delete each one HTTP commit; confirmed cellClose committed, lost reply stages retained, retry only with identical request and no double commit; mobile popup edit; no page errors. Additional unit/HTTP tests cover local mutations, locks, reentry, cancel veto, rejection/conflict and refresh failure.",
       "limits": "Native explicit mutation APIs, not ObservableObject.set; remote requires batch:true and commitBatch. No automatic retry/recovery of ambiguous write, no unsupported per-row transport."
+    },
+    "datasource.configuration.groupPaging": {
+      "status": "partial",
+      "file": "tests/datasource.test.mjs",
+      "test": "actual Grid group paging toggles, logical page boundary, aggregates and mobile",
+      "assertion": "Real Grid desktop/mobile collapsed group headings, nested expansion, page buttons, logical total and full aggregate, page export vs all, selection, collapse, filter and remove grouping. Additional unit tests verify full logical stream without duplicate records, typed paths, 100k bounded page.",
+      "limits": "Local nonvirtual Grid/DataSource only; no remote group paging wire protocol, virtual combination or persisted expansion state. View returns visible records, separate groupPage exposes logical entries."
     }
   }
 }
