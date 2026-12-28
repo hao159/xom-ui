@@ -560,6 +560,13 @@
       "test": "actual Grid row UID lookup local typed identities, remote paging and replacement, mobile screenshot",
       "assertion": "Actual DOM data-uid lookup distinguishes numeric/string ID, survives row sorting and update, stale source and remote off-page UIDs stop resolving, two real HTTP reads only; mobile click.",
       "limits": "Native detached clone, stable unique ID required; remote committed verified page, no independent virtual window UID. Unit tests cover deletion, replacement, rollback, errors and injected UID."
+    },
+    "datasource.configuration.inPlaceSort": {
+      "status": "partial",
+      "file": "tests/grid-uid.test.mjs",
+      "test": "actual Grid column sort reorders original array across all pages and mobile",
+      "assertion": "Real Grid header sort on desktop and mobile changes exact caller array order, all four rows across two pages, correct first visible amount, no page errors; unit tests cover initial/group/deferred/independent/UID/CRUD and atomic invalid targets.",
+      "limits": "Sort-only local mutable ordinary dense record array opt-in; default detached. No schema normalization, frozen/accessor/sparse/remote arrays; CRUD and external field edits are otherwise isolated. No caller writeback from independent reads."
     }
   }
 }

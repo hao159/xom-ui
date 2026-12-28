@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.38
+# Feature matrix — 0.3.0-alpha.39
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -116,3 +116,4 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.36: opt-in native Grid context menu head/body with actual pointer/keyboard/mobile explicit trigger, configured built-ins/custom actions and lifecycle veto, viewport positioning and stale-context cleanup. Group menus/submenus/default command catalogue remain partial.
 - Alpha.37: locale-aware native local text search with canonical accents and case, strict typed distinct identities, current totals/virtual/export/choices consistency; remote config rejects explicitly. Grid header context menu survives unrelated body repaint after dialog close.
 - Alpha.38: opaque typed record UID, stable local sort/update/page, actual Grid data-uid, safe detached local/verified remote lookup and retired UID on deletion/replacement; partial for missing identity and independent remote virtual.
+- Alpha.39: opt-in local original-array sort/group writeback, stable full array order with filtering/paging, deferred descriptor guard, detached records and independent reads; partial for schema/observable and nonordinary arrays.

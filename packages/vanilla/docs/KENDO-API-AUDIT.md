@@ -1,15 +1,15 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.38)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.39)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 80 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 81 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
 | grid | 70 | 58 | 13 | 6 | 147 |
-| datasource | 30 | 23 | 7 | 0 | 60 |
+| datasource | 30 | 24 | 6 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
 | dropdownlist | 34 | 31 | 0 | 5 | 70 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 324 | 249 | 20 | 23 | 616 |
+| **Tổng** | 324 | 250 | 19 | 23 | 616 |
 
 ## grid
 
@@ -188,7 +188,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/filter) | Có (native) | filter · Đã có hành vi native; không cam kết kiểu tham số jQuery. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · First real HTTP request contains exact initial Pending descriptor, no unfiltered preliminary request. · Synthetic server uses queryLocal; not arbitrary production backend. |
 | configuration | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/group) | Có (native) | group · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [groupPaging](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/grouppaging) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| configuration | [inPlaceSort](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/inplacesort) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [inPlaceSort](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/inplacesort) | Một phần / chuyển đổi | inPlaceSort · Opt-in original dense mutable local array reordered by actual sort/group; default detached, sort-only writeback, no schema/accessors/frozen/remote; CRUD remains detached. | tests/grid-uid.test.mjs :: actual Grid column sort reorders original array across all pages and mobile · Real Grid header sort on desktop and mobile changes exact caller array order, all four rows across two pages, correct first visible amount, no page errors; unit tests cover initial/group/deferred/independent/UID/CRUD and atomic invalid targets. · Sort-only local mutable ordinary dense record array opt-in; default detached. No schema normalization, frozen/accessor/sparse/remote arrays; CRUD and external field edits are otherwise isolated. No caller writeback from independent reads. |
 | configuration | [offlineStorage](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/offlinestorage) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/page) | Có (native) | page / page(n) · Initial page và typed getter/setter. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [pageSize](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/pagesize) | Có (native) | pageSize · Đã có hành vi native; không cam kết kiểu tham số jQuery. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · First HTTP request take5 and 5 visible rows of 6. · Synthetic server. |

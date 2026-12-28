@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.38",
+  "version": "0.3.0-alpha.39",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 324,
-    "partial": 249,
-    "gap": 20,
+    "partial": 250,
+    "gap": 19,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 80,
+    "namedTest": 81,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -1782,11 +1782,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/inplacesort",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "inPlaceSort",
+      "why": "Opt-in original dense mutable local array reordered by actual sort/group; default detached, sort-only writeback, no schema/accessors/frozen/remote; CRUD remains detached.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-uid.test.mjs :: actual Grid column sort reorders original array across all pages and mobile",
+      "assertion": "Real Grid header sort on desktop and mobile changes exact caller array order, all four rows across two pages, correct first visible amount, no page errors; unit tests cover initial/group/deferred/independent/UID/CRUD and atomic invalid targets.",
+      "limits": "Sort-only local mutable ordinary dense record array opt-in; default detached. No schema normalization, frozen/accessor/sparse/remote arrays; CRUD and external field edits are otherwise isolated. No caller writeback from independent reads."
     },
     {
       "name": "offlineStorage",

@@ -400,7 +400,7 @@ export class Grid<T extends object>{
   }catch(e){this.report(e);veto=true}finally{this.queryEventActive=false}
   if(veto||this.destroyed||this.editing||fingerprint(this.dataSource.query)!==fingerprint(before))return Promise.resolve(this.snapshot);
  }
- const futureGroup=patch.group??this.dataSource.query.group;return this.dataSource.setQuery(patch,{read:!(this.window&&!futureGroup.length||this.groupWindow&&futureGroup.length)})
+ const source=this.dataSource,futureGroup=patch.group??source.query.group,promise=source.setQuery(patch,{read:!(this.window&&!futureGroup.length||this.groupWindow&&futureGroup.length)});return source.inPlaceSort&&userEvent?promise.catch(error=>{if(!this.destroyed&&this.dataSource===source)this.report(error);return source.snapshot}):promise
 }
  private composedFilter(exclude?:Path<T>):Filter<T>|null{
   const list:Filter<T>[]=[...(this.baseFilter?[this.baseFilter]:[]),...[...this.filterMap].filter(([field])=>field!==exclude).map(([,value])=>value)];
