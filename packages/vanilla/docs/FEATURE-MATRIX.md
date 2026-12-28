@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.17
+# Feature matrix — 0.3.0-alpha.18
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -95,3 +95,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | Native DataSource dùng chung cho choices | Có native | Local live mutations, rollback, typed ID; independent bounded remote filter/search/cascade, selected labels, virtual range. Kendo observable/config và raw remote models chưa tương đương. |
 
 | Grid persistence and sort/group/page events | Có native state, một phần setOptions migration | Versioned view state date codec, filter/search, layout, paging/selection/row sizes/pins/virtual anchor; opt-in storage and shared scope; before-query veto; không serialize callbacks hoặc dynamic arbitrary config. |
+
+| Grid edit event lifecycle | Có native | Popup/inline/incell, safe veto before mutation, mounted editor notification, actual cellClose stage/commit/discard, confirmed remove, uncertain batch replay; saveRow uses validated path. |

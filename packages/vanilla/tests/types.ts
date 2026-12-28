@@ -84,3 +84,7 @@ const savedGridState:GridState<Order>=grid.getState();
 const restored:GridStateResult<Order>=await grid.restoreState(savedGridState,{allowSharedQuery:true});
 const eventGrid=createGrid('#state',{dataSource:source,columns:['id','name'],onSort:(e:GridSortEvent<Order>)=>e.preventDefault(),onPage:(e:GridPageEvent)=>{if(e.page>2)return false}});
 void restored;eventGrid.getOptions();
+
+import type {GridEditorIntent,GridCellCloseEvent,GridRemoveEvent,GridSaveChangesEvent} from '../dist/index.js';
+const eventsGrid=createGrid('#edit-events',{dataSource:source,columns:['id','name'],editable:{mode:'incell'},onBeforeEdit:(e:GridEditorIntent<Order>)=>{if(e.row.id===1)e.preventDefault()},onCellClose:(e:GridCellCloseEvent<Order>)=>{void e.phase},onRemove:(e:GridRemoveEvent<Order>)=>{void e.id},onSaveChanges:(e:GridSaveChangesEvent)=>{if(e.retry)return false}});
+const rowSaved:boolean=await eventsGrid.saveRow();void rowSaved;

@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.17'){
+export function nativeCatalog(files,version='0.3.0-alpha.18'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1099,3 +1099,29 @@ pageSize¦Proposed size.
 previousPage¦Previous 1-based page.
 previousPageSize¦Previous page size.
 preventDefault¦Veto synchronously before query.`);
+
+// Alpha.18: native editing lifecycle and actual validated saveRow.
+specs.find(c=>c.id==='grid').types.push('GridEditMode','GridEditorEvent','GridEditorIntent','GridCellCloseEvent','GridRemoveEvent','GridSaveChangesEvent');
+add('GridOptions',`onBeforeEdit¦Cancellable intent before popup/inline/incell UI mounts, cloned initial row.¦¦onBeforeEdit:e=>{if(e.row.id===1)e.preventDefault()}
+onEdit¦Notification after editor is mounted, native container and cloned row.¦¦onEdit:e=>console.log(e.fields)
+onSave¦Cancellable after UI validation before DataSource mutation; no success implied.¦¦onSave:e=>{if(e.row.amount<0)return false}
+onCancel¦Cancellable explicit cancel (button, Escape, API); no event on destruction.¦¦onCancel:e=>console.log(e.fields)
+onCellClose¦Incell only: explicit cancel or successful stage/commit, before teardown.¦¦onCellClose:e=>console.log(e.type,e.phase)
+onRemove¦Confirmed remove, before mutation, veto supported.¦¦onRemove:e=>{if(e.id===1)e.preventDefault()}
+onSaveChanges¦Batch save intent, including exact uncertain retry, veto keeps drafts.¦¦onSaveChanges:e=>console.log(e.dirtyIds)`);
+add('Grid',`saveRow¦Run active editor save with UI validation and veto. Boolean result means staged or confirmed mutation, not remote batch commit.¦¦const saved=await grid.saveRow();`);
+add('GridEditorEvent',`mode¦popup/inline/incell.
+isNew¦Creating a record.
+row¦Cloned initial or proposed row, not a mutable model.
+previous¦Cloned original row or null.
+fields¦Fields edited by session.
+container¦Native editor host, absent before mount.`);
+add('GridEditorIntent',`preventDefault¦Synchronous veto; keeps active editor if already mounted.`);
+add('GridCellCloseEvent',`type¦save or cancel.
+phase¦staged, committed, or discarded; staged not server receipt.`);
+add('GridRemoveEvent',`row¦Cloned row.
+id¦Stable typed ID.
+preventDefault¦Cancel confirmed removal before mutation.`);
+add('GridSaveChangesEvent',`dirtyIds¦Cloned unique pending batch IDs.
+retry¦True for uncertain transaction replay.
+preventDefault¦Veto sync without discarding pending drafts.`);

@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.17",
+  "version": "0.3.0-alpha.18",
   "description": "X\u00f3m UI Vanilla \u2014 standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -61,7 +61,8 @@
     "test:choice-mapper": "node --test --test-concurrency=1 tests/choice-mapper.test.mjs",
     "test:choice-cascade": "node --test --test-concurrency=1 tests/choice-cascade.test.mjs",
     "test:choice-adapter": "node --test --test-concurrency=1 tests/choice-adapter.test.mjs",
-    "test:grid-state": "node --test --test-concurrency=1 tests/grid-state.test.mjs"
+    "test:grid-state": "node --test --test-concurrency=1 tests/grid-state.test.mjs",
+    "test:edit-events": "node --test --test-concurrency=1 tests/edit-events.test.mjs"
   },
   "engines": {
     "node": ">=20"
