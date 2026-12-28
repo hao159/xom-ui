@@ -584,24 +584,24 @@
     },
     "datasource.configuration.offlineStorage": {
       "status": "partial",
-      "file": "tests/datasource.test.mjs",
-      "test": "actual Grid offline cached page read-only, reload and reconnect, desktop and mobile",
-      "assertion": "Real persistent browser storage survives reload without HTTP, exact cache rows, clear, account key isolation; unit checks typed Date/undefined, corrupt/expired data and storage quota.",
-      "limits": "Single flat remote exact page, opt-in string or synchronous string adapter; no persistent mutation journal."
+      "file": "tests/remote-batch.test.mjs",
+      "test": "offline journal persists before mutation, restores without HTTP, retries byte-identical request after lost reply",
+      "assertion": "Real HTTP fixture: persist before mutation, quota failure no draft, reload no send, immutable request persisted before send, lost receipt and journal-clear failure retry byte-identical request with one commit. A42 retained cache/TTL/key isolation browser tests.",
+      "limits": "Single flat exact page, separately scoped synchronous storage and explicit atomic provider; no general offline dataset, no atomic multi-tab storage CAS, no proprietary Kendo transport."
     },
     "datasource.methods.online": {
       "status": "partial",
-      "file": "tests/datasource.test.mjs",
-      "test": "actual Grid offline cached page read-only, reload and reconnect, desktop and mobile",
-      "assertion": "Actual browser network disabled, offline page remains read-only, no extra HTTP, reconnect reads verified server page. Unit aborts late read/window and prohibits unresolved draft transition.",
-      "limits": "Remote opt-in, explicit state; no automatic navigator heuristic or offline write replay, virtual unsupported."
+      "file": "tests/remote-batch.test.mjs",
+      "test": "actual Grid offline edits, reload, lost receipt and reconnect desktop and mobile",
+      "assertion": "Chromium real edit/create/delete while context network disabled, journal restore with zero HTTP, explicit reconnect lost reply then reload/reconnect exact receipt once, mobile popup edit, no page errors. Unit conflict/pending guards and read-only tests retained.",
+      "limits": "Remote opt-in; explicit reconnect only, no navigator heuristic, no virtual/grouped remote cache."
     },
     "datasource.methods.offlineData": {
       "status": "partial",
-      "file": "tests/datasource.test.mjs",
-      "test": "offlineStorage exact typed cache, offline fences, no writes or authoritative totals, reconnect",
-      "assertion": "Unit returns detached cached data only on exact query, no fresh total or aggregate, clear persists; actual browser reload and clear.",
-      "limits": "Read-only getter and clear, no Kendo dirty model setter or offline mutation journal."
+      "file": "tests/remote-batch.test.mjs",
+      "test": "offline journal persists before mutation, restores without HTTP, retries byte-identical request after lost reply",
+      "assertion": "Getter returns stale exact overlay reflecting queued update/create/delete while authoritative total unavailable; quota failure atomic, reload preserves commands. A42 detached copy/clear tests retained.",
+      "limits": "Getter plus explicit durable command mutations and clear after resolve; setter and Kendo __state__ format not yet implemented."
     }
   }
 }

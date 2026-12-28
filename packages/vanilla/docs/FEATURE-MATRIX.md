@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.42
+# Feature matrix — 0.3.0-alpha.43
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -120,3 +120,4 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.40: DataSource autoSync local and explicit atomic remote, single reserved mutation, coalesced sync, retained uncertain/rejected drafts, actual Grid edits and retry; partial for Kendo observable and per-row transport.
 - Alpha.41: local logical groupPaging with typed nested expansion, actual bounded page shifts, recordTotal independent of logical total and full aggregates; partial for remote/virtual and persisted expansions.
 - Alpha.42: explicit offline mode, bounded persisted exact flat remote page, typed cache and stale UI read-only, reject old requests and refresh on reconnect. Partial: no offline mutation journal/setter or virtual/grouped cache.
+- Alpha.43: opt-in durable offline edits (exact cached flat page, native commands), persisted journal before staging and immutable canonical request before HTTP; explicit reconnect, reload and lost receipt retry, conflict/clear failure guards, actual desktop/mobile Grid. Partial for offlineData setter and generalized offline/transport.
