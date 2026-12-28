@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.58'){
+export function nativeCatalog(files,version='0.3.0-alpha.59'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -886,7 +886,7 @@ push¦Local external update.`);
 specs.find(c=>c.id==='datasource').types.push('DataSchema','DataModel','DataField','SchemaSelector','HttpReadOptions','DataTransport');
 specs.find(c=>c.id==='datasource').classes.push('RecordSchema');
 add('DataSourceOptions',`schema¦Optional response envelope and typed record model.¦¦schema:{model:{id:'id',fields:{amount:{type:'number',required:true}}}}
-transport¦Declarative HTTP read plus optional create/update/destroy with JSON method/parameterMap, headers, typed idempotent receipts and explicit retry; exclusive with read callback.¦¦transport:{read:{url:'/api/orders',method:'POST'}}`);
+transport¦Declarative HTTP or callback-style read and optional create/update/destroy. Callbacks receive data, signal, success/error; custom mapping, bounded timeout, typed idempotent receipts and explicit retry. Exclusive with root read provider.¦¦transport:{read:{url:'/api/orders',method:'POST'}}`);
 add('DataSchema',`parse¦Transform response before selectors.¦¦parse:r=>r.payload
 data¦Own-property path or selector callback for record array.¦data¦data:'payload.rows'
 total¦Verified count, number not inferred from length.¦total¦total:'payload.total'

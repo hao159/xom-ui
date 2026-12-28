@@ -79,3 +79,56 @@ Status is committed (HTTP success required), rejected, or conflict. Request ID m
 Run `cd packages/vanilla && npm ci && npm run build && npm run demo`; open `/demo/http-crud.html` locally. Uses the real synthetic HTTP fixture. Type **lost receipt** as a record name to simulate response loss after commit and retry same id; **reject** yields a definitive receipt. The static Pages preview cannot perform HTTP mutations, so it does not pretend to offer a live backend.
 
 `npm run test:http-crud` verifies real HTTP create/update/destroy, schema, typed ID, parameterMap, cancellation, page clamp, immutable attempts, browser desktop/mobile popup and explicit retry.
+
+## Callback-style transports (Alpha.59)
+
+Instead of URL configuration, supply an operation function receiving
+`{ data, signal, success, error }`, or `{ handler, timeoutMs }`.
+A generated-ID create also accepts `serverGeneratedId: true` on the wrapper.
+The callback owns parameter mapping and network execution; root `parameterMap`
+continues to apply only to HTTP-configured operations. Do not combine a callback
+wrapper with URL, headers or HTTP method config.
+
+```js
+const ds = new DataSource({
+  transport: {
+    read: ({data, signal, success, error}) =>
+      fetch('/api/orders', {
+        method: 'POST', signal,
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      }).then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(success, error),
+    create: {
+      serverGeneratedId: true,
+      timeoutMs: 15000,
+      handler: async ({data, signal, success, error}) => {
+        try {
+          const r = await fetch('/api/orders/create', {
+            method: 'POST', signal,
+            headers: {'Content-Type': 'application/json',
+              'Idempotency-Key': data.requestId},
+            body: JSON.stringify(data)
+          });
+          const receipt = await r.json();
+          if (!r.ok && receipt.status === 'committed') throw new Error('Unverified receipt');
+          success(receipt);
+        } catch (e) { error(e); }
+      }
+    }
+  }
+});
+```
+
+Explicitly call success/error; a returned promise's resolution alone does not
+settle the operation. The default timeout is 30 seconds (integer 1–120000 ms).
+Abort and timeout are propagated via a per-attempt signal. First settlement wins,
+and data/response are cloned; handlers must return structured-cloneable values.
+Mutation error, timeout, or invalid receipt is uncertain, never a reason to
+automatically resend. Explicit retry uses identical request data and requestId;
+the callback must use an idempotent destination and must not mutate its external
+routing between retries. It is impossible to freeze a closure or verify a custom
+callback's external side effects. Only validated receipts establish outcomes.
+OData remains HTTP-only. This is not legacy jQuery jqXHR compatibility.

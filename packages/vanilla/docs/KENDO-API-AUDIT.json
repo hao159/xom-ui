@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.58",
+  "version": "0.3.0-alpha.59",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -1951,7 +1951,7 @@
       "component": "datasource",
       "status": "partial",
       "native": "transport.read | read callback",
-      "why": "GET/POST read and per-operation HTTP create/update/destroy JSON config, shared/operation parameterMap and synchronous URL factories; frozen idempotency request, verified typed receipt, explicit retry; atomic batch/callback retained. Opt-in server-generated ID with typed receipt, schema and loaded collision validation; last verified receipt. Partial: no legacy observable Model, callback-style transport functions or all nested config.",
+      "why": "GET/POST read and per-operation HTTP create/update/destroy JSON config, shared/operation parameterMap and synchronous URL factories; frozen idempotency request, verified typed receipt, explicit retry; atomic batch/callback retained. Opt-in server-generated ID with typed receipt, schema and loaded collision validation; last verified receipt. Callback read/create/update/destroy with detached input, explicit success/error, timeout, abort and immutable mutation retry; custom callbacks own mapping. Partial: no legacy observable Model, jqXHR or all nested config.",
       "evidenceLevel": "component-suite-only",
       "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
     },
