@@ -6,7 +6,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 23 | 46 | 72 | 6 | 147 |
+| grid | 31 | 46 | 64 | 6 | 147 |
 | datasource | 18 | 25 | 17 | 0 | 60 |
 | datepicker | 12 | 8 | 24 | 1 | 45 |
 | datetimepicker | 13 | 9 | 26 | 1 | 49 |
@@ -15,7 +15,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 9 | 20 | 29 | 3 | 61 |
 | combobox | 13 | 22 | 37 | 3 | 75 |
 | numerictextbox | 10 | 6 | 19 | 0 | 35 |
-| **Tổng** | 122 | 179 | 292 | 23 | 616 |
+| **Tổng** | 130 | 179 | 284 | 23 | 616 |
 
 ## grid
 
@@ -46,7 +46,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [csv](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/csv) | Một phần / chuyển đổi | exportCsv · Xuất page/all local, remote window/page; chưa tùy chọn đầy đủ. |
 | configuration | [contextMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/contextmenu) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datasource) | Một phần / chuyển đổi | dataSource · DataSource native hoặc mảng; không nhận Kendo DataSource/observable. |
-| configuration | [detailTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/detailtemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [detailTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/detailtemplate) | Có (native) | detailTemplate · Nonvirtual detail callback trả text/Node hoặc async disposable content, nested Grid được hỗ trợ. |
 | configuration | [editable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/editable) | Một phần / chuyển đổi | editable · Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu. |
 | configuration | [encodeTitles](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/encodetitles) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [excel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/excel) | Một phần / chuyển đổi | reports.exportGridExcel · Reports tải riêng; chưa mọi tùy chọn workbook. |
@@ -85,8 +85,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [cellIndex](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cellindex) | Có (native) | cellIndex(cell) · Index cột hiển thị theo ID + field; DOM/jQuery không cần thiết. |
 | methods | [clearSelection](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/clearselection) | Có (native) | clearSelection · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [closeCell](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/closecell) | Một phần / chuyển đổi | cancelEdit · Hủy editor, chưa tương đương toàn bộ commit semantics. |
-| methods | [collapseGroup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapsegroup) | Một phần / chuyển đổi | setGroupExpanded · Remote grouped virtual theo path; local UI toggle. |
-| methods | [collapseRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapserow) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| methods | [collapseGroup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapsegroup) | Có (native) | collapseGroup(path) · Typed group path conventional local/paged remote hoặc logical grouping. |
+| methods | [collapseRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapserow) | Có (native) | collapseRow(id) · Collapse và hủy/release child detail. |
 | methods | [copySelectionToClipboard](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/copyselectiontoclipboard) | Một phần / chuyển đổi | copySelectionToClipboard() · Ghi TSV vùng liên tục, từ thao tác rõ ràng; chưa copy header/row modes. |
 | methods | [current](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/current) | Một phần / chuyển đổi | currentCell() · Getter ô hiện hành; setter qua selectCells, chưa full keyboard navigation. |
 | methods | [dataItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/dataitem) | Một phần / chuyển đổi | dataItem(id) · Theo ID ổn định / record đang tải, thay vì DOM/jQuery row. |
@@ -95,8 +95,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [editCell](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/editcell) | Một phần / chuyển đổi | editCell(id, field) · ID + field, nonvirtual, không DOM jQuery. |
 | methods | [editRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/editrow) | Một phần / chuyển đổi | editRow(id) · ID ổn định, row đã tải. |
 | methods | [enableEditing](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/enableediting) | Có (native) | enableEditing() · Mở lại editor đã cấu hình, không bỏ validation. |
-| methods | [expandGroup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/expandgroup) | Một phần / chuyển đổi | setGroupExpanded · Remote grouped virtual theo path; local UI toggle. |
-| methods | [expandRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/expandrow) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| methods | [expandGroup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/expandgroup) | Có (native) | expandGroup(path) · Typed group path conventional local/paged remote hoặc logical grouping. |
+| methods | [expandRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/expandrow) | Có (native) | expandRow(id) · Expand detail stable ID đã tải/hiển thị. |
 | methods | [exportSelectedToCSV](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/exportselectedtocsv) | Có (native) | exportSelectedToCSV() · CSV vùng liên tục hoặc rows đã chọn, chỉ cột được chọn, reject dữ liệu remote chưa tải. |
 | methods | [exportSelectedToExcel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/exportselectedtoexcel) | Có (native) | reports.exportGridExcel({scope:selection}) · XLSX qua optional Reports với cột chọn, không fetch dữ liệu chưa tải. |
 | methods | [getOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getoptions) | Một phần / chuyển đổi | getLayout · Chỉ layout cột JSON-safe, không full options. |
@@ -146,17 +146,17 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [csvExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/csvexport) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [dataBinding](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databinding) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databound) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [detailCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailcollapse) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [detailExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailexpand) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [detailInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailinit) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [detailCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailcollapse) | Có (native) | onDetailCollapse · Callback sau explicit collapse. |
+| events | [detailExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailexpand) | Có (native) | onDetailExpand · Callback khi state mở theo ID thay đổi. |
+| events | [detailInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailinit) | Có (native) | onDetailInit · Callback khi content current đã được render, gồm ID/row/host. |
 | events | [edit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/edit) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [excelExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/excelexport) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filter) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [filterMenuInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuinit) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [filterMenuOpen](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/filtermenuopen) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/group) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [groupCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [groupExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [groupCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse) | Một phần / chuyển đổi | onGroupCollapse · Typed path sau đổi expansion; không event veto. |
+| events | [groupExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand) | Một phần / chuyển đổi | onGroupExpand · Typed path sau đổi expansion; không event veto. |
 | events | [navigate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/navigate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/page) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | events | [paste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/paste) | Một phần / chuyển đổi | onPaste · Callback nhận IDs/fields đã validate và có thể veto trước atomic stage. |

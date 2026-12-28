@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.6'){
+export function nativeCatalog(files,version='0.3.0-alpha.7'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -766,3 +766,23 @@ disableEditing¦Tắt editor đã cấu hình, giữ pending batch, không cho g
 enableEditing¦Bật lại editor đã cấu hình; không bỏ validation.¦¦grid.enableEditing();
 addRow¦Mở create editor nếu local hoặc remote có contract hợp lệ.¦¦grid.addRow();
 removeRow¦Mở dialog xác nhận xóa row đã tải theo ID.¦¦grid.removeRow(1);`);
+// Alpha.7 detail rows and typed groups.
+specs.find(c=>c.id==='grid').types.push('GridDetailContent','GridDetailContext','GridDetailEvent','GridGroupPath');
+add('GridOptions',`detailTemplate¦Render text/Node hoặc async content + dispose trong Grid nonvirtual. AbortSignal hủy khi detail không còn current.¦Không có¦detailTemplate:(row,{signal})=>{signal.throwIfAborted();return 'Đơn '+row.id}
+onDetailInit¦Callback sau khi content current gắn vào DOM, nhận ID, row clone, host.¦¦onDetailInit:e=>console.log(e.id)
+onDetailExpand¦Callback khi mở detail theo ID.¦¦onDetailExpand:e=>console.log(e.id)
+onDetailCollapse¦Callback khi explicit thu gọn detail.¦¦onDetailCollapse:e=>console.log(e.id)
+onGroupExpand¦Callback typed group path sau expand.¦¦onGroupExpand:path=>console.log(path)
+onGroupCollapse¦Callback typed group path sau collapse.¦¦onGroupCollapse:path=>console.log(path)`);
+add('GridDetailContext',`signal¦AbortSignal gắn với detail mount.
+id¦Stable row ID.`);
+add('GridDetailEvent',`id¦Stable row ID.
+row¦Bản sao master record.
+host¦Detail host nếu content đã mount.`);
+add('GridGroupPath',`field¦Field của group descriptor.
+value¦Group value typed; local phân biệt Date, string, number, boolean/null/undefined.`);
+add('Grid',`expandRow¦Mở chi tiết ID đang tải và hiển thị, tối đa 100 expansions.¦¦grid.expandRow(1);
+collapseRow¦Thu gọn, abort async và cleanup detail.¦¦grid.collapseRow(1);
+getExpandedRows¦Stable IDs đang mở trong page hiện tại.¦¦console.log(grid.getExpandedRows());
+expandGroup¦Expand typed path conventional group hoặc remote grouped logical path.¦¦grid.expandGroup([{field:'city',value:'Hà Nội'}]);
+collapseGroup¦Collapse typed path; không thay đổi totals.¦¦grid.collapseGroup([{field:'city',value:'Hà Nội'}]);`);

@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const inv=JSON.parse(await readFile(root+'docs/KENDO-API-INVENTORY.json','utf8'));
-const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs',numeric:'tests/widgets3.test.mjs'};
+const evidence={grid:'tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs',datasource:'tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs',date:'tests/widgets3.test.mjs, tests/parity.test.mjs',choice:'tests/widgets3.test.mjs, tests/parity.test.mjs',numeric:'tests/widgets3.test.mjs'};
 const C=(native,why='Đã có hành vi native; không cam kết kiểu tham số jQuery.')=>({status:'native',native,why});
 const P=(native,why)=>({status:'partial',native,why});
 const N=(why)=>({status:'not-applicable',native:'',why});
@@ -40,13 +40,16 @@ map('grid','methods',{
  cancelChanges:C('cancelChanges()','Hủy lô local/remote có kết quả rõ; không bỏ giao dịch chưa xác nhận.'),saveChanges:C('saveChanges()','Commit lô local hoặc remote callback transaction; editor đang mở phải hoàn tất.'),
  cancelRow:P('cancelEdit','Hủy editor đang hoạt động.'),closeCell:P('cancelEdit','Hủy editor, chưa tương đương toàn bộ commit semantics.'),
  saveAsCSV:P('exportCsv','Trả CSV; toolbar tải xuống.'),saveAsExcel:P('reports.exportGridExcel','Module riêng.'),saveAsPDF:P('reports.exportGridPdf','Module riêng.'),
- scrollToItem:P('scrollToIndex','Chỉ index virtual.'),expandGroup:P('setGroupExpanded','Remote grouped virtual theo path; local UI toggle.'),collapseGroup:P('setGroupExpanded','Remote grouped virtual theo path; local UI toggle.'),
+ scrollToItem:P('scrollToIndex','Chỉ index virtual.'),expandGroup:C('expandGroup(path)','Typed group path conventional local/paged remote hoặc logical grouping.'),collapseGroup:C('collapseGroup(path)','Typed group path conventional local/paged remote hoặc logical grouping.'),
  addRow:C('addRow()','Mở editor create nếu cấu hình hợp lệ.'),removeRow:C('removeRow(id)','Xác nhận xóa bản ghi đã tải theo stable ID.')
 });
 map('grid','configuration',{allowCopy:P('allowCopy','Sao chép TSV một vùng liên tục đã tải, bảo vệ formula strings; chưa tất cả option Kendo.'),allowPaste:P('allowPaste','Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual.')});
 map('grid','methods',{cellIndex:C('cellIndex(cell)','Index cột hiển thị theo ID + field; DOM/jQuery không cần thiết.'),current:P('currentCell()','Getter ô hiện hành; setter qua selectCells, chưa full keyboard navigation.'),getSelectedData:P('getSelectedData() / getSelectedCellData()','Trả full records + selected column metadata, typed cells riêng; khác signature Kendo, không fetch bản ghi chưa tải.'),copySelectionToClipboard:P('copySelectionToClipboard()','Ghi TSV vùng liên tục, từ thao tác rõ ràng; chưa copy header/row modes.')});
 map('grid','methods',{exportSelectedToCSV:C('exportSelectedToCSV()','CSV vùng liên tục hoặc rows đã chọn, chỉ cột được chọn, reject dữ liệu remote chưa tải.'),exportSelectedToExcel:C('reports.exportGridExcel({scope:selection})','XLSX qua optional Reports với cột chọn, không fetch dữ liệu chưa tải.'),disableEditing:C('disableEditing()','Tắt editor đã cấu hình; giữ staged drafts.'),enableEditing:C('enableEditing()','Mở lại editor đã cấu hình, không bỏ validation.')});
 map('grid','events',{paste:P('onPaste','Callback nhận IDs/fields đã validate và có thể veto trước atomic stage.')});
+map('grid','configuration',{detailTemplate:C('detailTemplate','Nonvirtual detail callback trả text/Node hoặc async disposable content, nested Grid được hỗ trợ.')});
+map('grid','methods',{expandRow:C('expandRow(id)','Expand detail stable ID đã tải/hiển thị.'),collapseRow:C('collapseRow(id)','Collapse và hủy/release child detail.')});
+map('grid','events',{detailInit:C('onDetailInit','Callback khi content current đã được render, gồm ID/row/host.'),detailExpand:C('onDetailExpand','Callback khi state mở theo ID thay đổi.'),detailCollapse:C('onDetailCollapse','Callback sau explicit collapse.'),groupExpand:P('onGroupExpand','Typed path sau đổi expansion; không event veto.'),groupCollapse:P('onGroupCollapse','Typed path sau đổi expansion; không event veto.')});
 map('grid','fields',{columns:P('getColumns','Bản sao metadata.'),dataSource:C('dataSource'),table:N('DOM internal; không expose jQuery private wrappers.'),tbody:N('Dùng items() hoặc DOM được render.'),thead:N('DOM internal.'),lockedHeader:N('Native sticky columns, không có bảng locked riêng.'),lockedTable:N('Native sticky columns, không có bảng locked riêng.'),lockedContent:N('Native sticky columns, không có bảng locked riêng.')});
 map('grid','events',{change:P('onSelectionChange','IDs, không event object Kendo.')});
 put('datasource','configuration',C,'data aggregate filter group pageSize sort');

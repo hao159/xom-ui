@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.6
+# Feature matrix — 0.3.0-alpha.7
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -65,3 +65,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Fill handle lặp typed values xuống/phải, preview, Escape, mobile fallback; không tự suy diễn series.
 - Selected CSV + optional XLSX/PDF scope selection, strict available records/columns; no remote fetch-all.
 - onPaste veto, runtime disable/enable editor, public add/remove row (modal confirmation).
+
+## Alpha.7
+- Nonvirtual master/detail, safe Node/text async template + AbortSignal/dispose, child Grid độc lập, retry lỗi, ID expansion và page lifecycle.
+- Typed local/paged remote group expand/collapse; giữ revision contract virtual; callback lifecycle theo path.
