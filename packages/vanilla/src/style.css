@@ -156,3 +156,20 @@
 /* Opt-in fit-content choices: constrain long labels to the available viewport. */
 .xv-popup[data-xv-auto-width=true] .xv-option{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xv-popup[inert]{pointer-events:none}
+
+/* Adaptive picker uses the original control and list in a native top-layer dialog. */
+dialog.xv-adaptive{position:fixed;inset:auto 0 var(--xv-adaptive-bottom,0px);margin:0 auto;width:min(100%,640px);max-width:100%;max-height:calc(var(--xv-adaptive-height,100dvh) - 8px);padding:12px 16px max(16px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto;overscroll-behavior:contain;background:var(--xv-surface);color:var(--xv-text);border:1px solid var(--xv-border);border-radius:18px 18px 0 0;box-shadow:var(--xv-shadow);white-space:normal}
+dialog.xv-adaptive[open]{display:flex;flex-direction:column;gap:10px}
+dialog.xv-adaptive::backdrop{background:rgba(12,22,35,.52)}
+.xv-adaptive-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:-12px;background:var(--xv-surface);padding:8px 0;z-index:1;border-bottom:1px solid var(--xv-border)}
+.xv-adaptive-words{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.xv-adaptive-title{font-size:16px;line-height:1.35}.xv-adaptive-subtitle{font-size:13px;color:var(--xv-muted);line-height:1.45}.xv-adaptive-header .xv-icon-btn{width:44px;height:44px;flex:none}
+dialog.xv-adaptive>.xv-control{--xv-control:44px;flex-shrink:0;min-width:0}
+dialog.xv-adaptive>.xv-control>.xv-input{font-size:16px}
+dialog.xv-adaptive>.xv-popup{position:relative!important;inset:auto!important;min-width:0!important;max-width:100%!important;width:100%!important;max-height:none!important;padding:0;border:0;box-shadow:none;overflow:visible;flex-shrink:0;box-sizing:border-box}
+dialog.xv-adaptive>.xv-popup .xv-options:not(.xv-choice-range):not(.xv-choice-virtual){max-height:min(45dvh,400px)}
+dialog.xv-adaptive .xv-option{min-height:44px}
+dialog.xv-adaptive .xv-day{height:40px}dialog.xv-adaptive .xv-popup .xv-cal-header .xv-btn{min-height:40px}
+@media(max-width:500px){dialog.xv-adaptive{width:100%;border-radius:18px 18px 0 0}}
+
+.xv-adaptive-placeholder{border:1px solid var(--xv-border);border-radius:var(--xv-radius);background:var(--xv-surface);color:var(--xv-muted);padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-sizing:border-box}
+dialog.xv-adaptive .xv-time>.xv-btn{min-width:42px;height:44px;padding-inline:8px}dialog.xv-adaptive .xv-time>.xv-input{height:44px;font-size:16px}

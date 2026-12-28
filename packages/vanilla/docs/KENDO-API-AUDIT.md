@@ -8,14 +8,14 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 |---|---:|---:|---:|---:|---:|
 | grid | 61 | 55 | 25 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
-| datepicker | 21 | 15 | 8 | 1 | 45 |
-| datetimepicker | 24 | 17 | 7 | 1 | 49 |
-| dropdownlist | 28 | 23 | 14 | 5 | 70 |
-| multiselect | 32 | 25 | 13 | 4 | 74 |
-| autocomplete | 22 | 22 | 14 | 3 | 61 |
-| combobox | 32 | 24 | 16 | 3 | 75 |
+| datepicker | 23 | 16 | 5 | 1 | 45 |
+| datetimepicker | 26 | 18 | 4 | 1 | 49 |
+| dropdownlist | 30 | 24 | 11 | 5 | 70 |
+| multiselect | 34 | 26 | 10 | 4 | 74 |
+| autocomplete | 24 | 23 | 11 | 3 | 61 |
+| combobox | 34 | 25 | 13 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 276 | 211 | 106 | 23 | 616 |
+| **Tổng** | 288 | 217 | 88 | 23 | 616 |
 
 ## grid
 
@@ -245,9 +245,9 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |
 |---|---|---|---|
 | fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/fields/options) | Không áp dụng | Không expose option object private. |
-| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivemode) | Một phần / chuyển đổi | adaptiveMode · Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints. |
+| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivetitle) | Có (native) | adaptiveTitle · Text title, accessible native dialog name. |
+| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivesubtitle) | Có (native) | adaptiveSubtitle · Text subtitle, accessible dialog description. |
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/ariatemplate) | Có (native) | ARIATemplate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -297,9 +297,9 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |
 |---|---|---|---|
 | fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/fields/options) | Không áp dụng | Không expose option object private. |
-| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivemode) | Một phần / chuyển đổi | adaptiveMode · Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints. |
+| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivetitle) | Có (native) | adaptiveTitle · Text title, accessible native dialog name. |
+| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivesubtitle) | Có (native) | adaptiveSubtitle · Text subtitle, accessible dialog description. |
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/ariatemplate) | Có (native) | ARIATemplate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -358,9 +358,9 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/options) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [list](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/list) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [ul](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/ul) | Không áp dụng | DOM native, không expose jQuery internals. |
-| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivemode) | Một phần / chuyển đổi | adaptiveMode · Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints. |
+| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivetitle) | Có (native) | adaptiveTitle · Text title, accessible native dialog name. |
+| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivesubtitle) | Có (native) | adaptiveSubtitle · Text subtitle, accessible dialog description. |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/autobind) | Một phần / chuyển đổi | autoBind · Explicit eager binding; open refreshes, native default false. |
 | configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/autowidth) | Có (native) | autoWidth · Fit currently loaded nonvirtual options, capped viewport; not available on virtual list. |
@@ -435,9 +435,9 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | fields | [list](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/list) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [ul](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/ul) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [tagList](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/taglist) | Không áp dụng | DOM native, không expose jQuery internals. |
-| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivemode) | Một phần / chuyển đổi | adaptiveMode · Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints. |
+| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivetitle) | Có (native) | adaptiveTitle · Text title, accessible native dialog name. |
+| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivesubtitle) | Có (native) | adaptiveSubtitle · Text subtitle, accessible dialog description. |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autobind) | Một phần / chuyển đổi | autoBind · Explicit eager binding; open refreshes, native default false. |
 | configuration | [autoClose](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autoclose) | Có (native) | autoClose · Close after successful list selection/deselection. |
@@ -514,9 +514,9 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/options) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [list](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/list) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [ul](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/ul) | Không áp dụng | DOM native, không expose jQuery internals. |
-| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivemode) | Một phần / chuyển đổi | adaptiveMode · Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints. |
+| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivetitle) | Có (native) | adaptiveTitle · Text title, accessible native dialog name. |
+| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivesubtitle) | Có (native) | adaptiveSubtitle · Text subtitle, accessible dialog description. |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/autowidth) | Có (native) | autoWidth · Fit currently loaded nonvirtual options, capped viewport; not available on virtual list. |
 | configuration | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/datasource) | Có (native) | dataSource / dataSourcePaging · Native array or DataSource instance; live local rows, bounded independent remote query, no shared Grid query mutation; external owner. Kendo observable/config objects not accepted. |
@@ -583,9 +583,9 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/options) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [list](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/list) | Không áp dụng | DOM native, không expose jQuery internals. |
 | fields | [ul](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/ul) | Không áp dụng | DOM native, không expose jQuery internals. |
-| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivemode) | Một phần / chuyển đổi | adaptiveMode · Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints. |
+| configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivetitle) | Có (native) | adaptiveTitle · Text title, accessible native dialog name. |
+| configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivesubtitle) | Có (native) | adaptiveSubtitle · Text subtitle, accessible dialog description. |
 | configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/autobind) | Một phần / chuyển đổi | autoBind · Explicit eager binding; open refreshes, native default false. |
 | configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/autowidth) | Có (native) | autoWidth · Fit currently loaded nonvirtual options, capped viewport; not available on virtual list. |

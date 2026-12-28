@@ -15,5 +15,7 @@ const picker = createDropDownList('#country', {
 - `origin` là điểm neo trên control; `position` là điểm của popup gắn vào neo. Mỗi giá trị gồm trục dọc top/center/bottom và trục ngang left/center/right. Tự fit vào viewport, lật lên/xuống khi đủ chỗ.
 - `autoWidth` (bốn choice): dùng chiều rộng nội dung đã tải, tối thiểu rộng bằng control và không vượt viewport; nhãn bị cắt với ellipsis khi quá dài. Không đo toàn bộ server hoặc danh sách virtual. Width khai báo rõ được ưu tiên.
 - `animation:false` hoặc bỏ qua: tức thời. Tùy chọn `open`, `close` riêng, false hoặc cấu hình duration 0–1000ms và hiệu ứng fadeIn/fadeOut. Đóng logic, ARIA và bỏ tương tác ngay; phần nhìn mờ dần. Mở lại hủy animation cũ. Tôn trọng prefers-reduced-motion.
-- Scroll bên ngoài và resize đóng popup, vẫn kế thừa theme trong control. Không dùng jQuery. Không phải toàn bộ API Popup Kendo: chưa appendTo/portal tùy ý, collision tùy biến, slide/zoom effects, adaptive dialog hay đầy đủ hỗ trợ ancestor transform.
+- Scroll bên ngoài và resize đóng popup, vẫn kế thừa theme trong control. Không dùng jQuery. Không phải toàn bộ API Popup Kendo: chưa appendTo/portal tùy ý, collision tùy biến, slide/zoom effects hay đầy đủ hỗ trợ ancestor transform.
 - Từ chối option không hợp lệ trước khi gắn DOM; không silently bỏ qua ngoại trừ autoWidth bị vô hiệu ở virtual list.
+
+Adaptive mode là tùy chọn riêng (ADAPTIVE.md), dùng native modal thay popup neo ở màn nhỏ.

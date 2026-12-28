@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.22'){
+export function nativeCatalog(files,version='0.3.0-alpha.23'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1246,3 +1246,12 @@ origin¦Attachment point on anchor.
 position¦Attachment point on popup.`);
 add('PopupAnimation',`open¦false or fadeIn configuration, duration 0–1000ms.
 close¦false or fadeOut configuration, duration 0–1000ms.`);
+
+// Alpha.23 adaptive native dialogs.
+for(const c of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('AdaptiveMode');
+typeDesc.AdaptiveMode='none keeps anchored popup; auto uses native modal sheet below desktop breakpoint.';
+for(const name of ['DateOptions','ChoiceOptions'])add(name,`
+adaptiveMode¦Auto native bottom sheet on viewport <=768 CSS px; none keeps anchor.¦none¦adaptiveMode:'auto'¦Requires native dialog; no arbitrary ActionSheet breakpoint configuration.
+adaptiveTitle¦Plain text title and accessible name in adaptive dialog.¦input accessible name¦adaptiveTitle:'Chọn giá trị'
+adaptiveSubtitle¦Plain text subtitle and accessible description.¦¦adaptiveSubtitle:'Chọn một mục'
+`);
