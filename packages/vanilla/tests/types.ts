@@ -24,3 +24,14 @@ createDropDownList('#choices',{virtual:{itemHeight:40},items:[{value:1,label:'On
 createDatePicker('#date-test',{firstDayOfWeek:0,disableDates:d=>d.getDay()===0});
 createDateTimePicker('#time-test',{timeInterval:15});
 setTheme('#host',{mode:'system'});getTheme('#host');resetTheme('#host');
+
+const lifecycleSource = DataSource.create([{id:1,name:'An',amount:20}]);
+const stopLifecycle = lifecycleSource.on('requestStart', e => { if(e.kind==='window')e.preventDefault(); });
+lifecycleSource.on('change', e => {const total:number=e.snapshot.total; void total;});
+void lifecycleSource.insert(0,{id:2,name:'Bình',amount:10});
+void lifecycleSource.fetch(s=>{const total:number=s.total; void total;});
+void lifecycleSource.pushUpdate({id:1,name:'An mới',amount:30});
+const lifecycleRows = lifecycleSource.data();
+const lifecycleSkip:number=lifecycleSource.skip();
+stopLifecycle();
+void lifecycleRows; void lifecycleSkip;

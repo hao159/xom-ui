@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.9
+# Feature matrix — 0.3.0-alpha.10
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -77,3 +77,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 ## Alpha.9
 - Checkbox value filter local toàn source + remote distinct provider, typed equality/count, OR tree, debounce/abort/retry và chọn xuyên trang.
 - Menu init/open callbacks, filter veto. Fix hit area resize header (CI parity race).
+
+## Alpha.10
+- DataSource.create, initial page, data/fetch/skip/aggregates/add/indexed insert, local atomic external push.
+- Typed requestStart veto, requestEnd paired, error/change/sync/push, cancellation/reentry/concurrent fetch/verified receipt.

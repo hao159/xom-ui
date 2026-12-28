@@ -2,9 +2,9 @@
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 145,
-    "partial": 186,
-    "gap": 262,
+    "native": 156,
+    "partial": 183,
+    "gap": 254,
     "not-applicable": 23
   },
   "rows": [
@@ -1483,10 +1483,10 @@
       "kind": "class-methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/class-methods/create",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "DataSource.create",
+      "why": "Array/options/existing native DataSource factory.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "accentFoldingFiltering",
@@ -1506,7 +1506,7 @@
       "status": "native",
       "native": "aggregate",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "autoSync",
@@ -1526,7 +1526,7 @@
       "status": "partial",
       "native": "batch:true + commitBatch",
       "why": "Local staged hoặc remote paged atomic contract; virtual / legacy Model chưa tương đương.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "data",
@@ -1536,7 +1536,7 @@
       "status": "native",
       "native": "data",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "filter",
@@ -1546,7 +1546,7 @@
       "status": "native",
       "native": "filter",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "group",
@@ -1556,7 +1556,7 @@
       "status": "native",
       "native": "group",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "groupPaging",
@@ -1593,10 +1593,10 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/page",
       "component": "datasource",
-      "status": "partial",
-      "native": "page(n)",
-      "why": "Set sau khi khởi tạo.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "status": "native",
+      "native": "page / page(n)",
+      "why": "Initial page và typed getter/setter.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "pageSize",
@@ -1606,7 +1606,7 @@
       "status": "native",
       "native": "pageSize",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "schema",
@@ -1616,7 +1616,7 @@
       "status": "partial",
       "native": "idField + read contract",
       "why": "Chưa model observable và schema parser.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "serverAggregates",
@@ -1626,7 +1626,7 @@
       "status": "partial",
       "native": "read response aggregates",
       "why": "Server tính toàn tập đã lọc.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "serverFiltering",
@@ -1636,7 +1636,7 @@
       "status": "partial",
       "native": "read callback + Query",
       "why": "Server tự filter.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "serverGrouping",
@@ -1646,7 +1646,7 @@
       "status": "partial",
       "native": "read + groupedRead",
       "why": "Contract typed, logical range riêng.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "serverPaging",
@@ -1656,7 +1656,7 @@
       "status": "partial",
       "native": "read callback + Query",
       "why": "Server tự xử lý offset/take.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "serverSorting",
@@ -1666,7 +1666,7 @@
       "status": "partial",
       "native": "read callback + Query",
       "why": "Server tự sort.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "sort",
@@ -1676,7 +1676,7 @@
       "status": "native",
       "native": "sort",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "transport",
@@ -1686,7 +1686,7 @@
       "status": "partial",
       "native": "read callback",
       "why": "HTTP provider, chưa transport schema/mutation config.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "type",
@@ -1703,10 +1703,10 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/add",
       "component": "datasource",
-      "status": "partial",
-      "native": "insert(row)",
-      "why": "Stable ID; local.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "status": "native",
+      "native": "add(row)",
+      "why": "Stable ID local hoặc staged remote batch.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "aggregate",
@@ -1716,17 +1716,17 @@
       "status": "native",
       "native": "aggregate",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "aggregates",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregates",
       "component": "datasource",
-      "status": "partial",
-      "native": "snapshot.aggregates",
-      "why": "Dùng settled snapshot.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "status": "native",
+      "native": "aggregates()",
+      "why": "Cloned aggregate metadata của verified snapshot.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "at",
@@ -1736,7 +1736,7 @@
       "status": "partial",
       "native": "at(index)",
       "why": "Local source hoặc remote page đã tải.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "cancelChanges",
@@ -1746,7 +1746,7 @@
       "status": "native",
       "native": "cancelChanges",
       "why": "Hủy lô local/remote có kết quả rõ; chặn khi uncertain.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "data",
@@ -1754,19 +1754,19 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/data",
       "component": "datasource",
       "status": "partial",
-      "native": "rows / replace",
-      "why": "Local only, snapshots copy.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "native": "data() / data(rows)",
+      "why": "Local source clone and replacement; remote loaded page only.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "fetch",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/fetch",
       "component": "datasource",
-      "status": "partial",
-      "native": "read",
-      "why": "Typed read; không fetch jQuery callback.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "status": "native",
+      "native": "fetch(callback?)",
+      "why": "Dùng settled hoặc in-flight page, callback snapshot sau verified read.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "filter",
@@ -1776,7 +1776,7 @@
       "status": "native",
       "native": "filter",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "get",
@@ -1786,7 +1786,7 @@
       "status": "partial",
       "native": "get(id)",
       "why": "Local source hoặc remote page đã tải, không fetch toàn DB.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "getByUid",
@@ -1806,7 +1806,7 @@
       "status": "native",
       "native": "group",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "hasChanges",
@@ -1816,7 +1816,7 @@
       "status": "native",
       "native": "hasChanges",
       "why": "Kiểm tra cả lô local hoặc remote staged.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "indexOf",
@@ -1826,7 +1826,7 @@
       "status": "partial",
       "native": "indexOf(id)",
       "why": "Theo stable ID thay vì observable Model.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "insert",
@@ -1834,9 +1834,9 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/insert",
       "component": "datasource",
       "status": "partial",
-      "native": "insert(row)",
-      "why": "Thêm cuối; local.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "native": "insert(row) / insert(index,row)",
+      "why": "Local indexed/append, remote append stage; không observable model.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "online",
@@ -1866,7 +1866,7 @@
       "status": "native",
       "native": "page",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "pageSize",
@@ -1876,57 +1876,57 @@
       "status": "native",
       "native": "pageSize",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "pushCreate",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushcreate",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "pushCreate(rows)",
+      "why": "Atomic external local insert, no draft; remote refresh separate.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "pushDestroy",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushdestroy",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "pushDestroy(ids)",
+      "why": "Atomic local remove by stable ID.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "pushInsert",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushinsert",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "pushInsert(index,row)",
+      "why": "Local indexed push without dirty draft.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "pushMove",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushmove",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "pushMove(id,index)",
+      "why": "Local stable-ID move; no remote state guess.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "pushUpdate",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushupdate",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "pushUpdate(rows)",
+      "why": "Atomic update existing local ID; remote not guessed.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "query",
@@ -1936,7 +1936,7 @@
       "status": "partial",
       "native": "query getter / setQuery",
       "why": "Typed descriptor, không method Kendo.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "read",
@@ -1946,7 +1946,7 @@
       "status": "native",
       "native": "read",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "remove",
@@ -1955,18 +1955,18 @@
       "component": "datasource",
       "status": "partial",
       "native": "remove(id)",
-      "why": "Stable ID; local.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "why": "Stable ID local hoặc staged remote batch.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "skip",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/skip",
       "component": "datasource",
-      "status": "partial",
-      "native": "query.offset",
-      "why": "Read-only từ descriptor.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "status": "native",
+      "native": "skip()",
+      "why": "Offset descriptor hiện tại.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "sort",
@@ -1976,7 +1976,7 @@
       "status": "native",
       "native": "sort",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "sync",
@@ -1986,7 +1986,7 @@
       "status": "native",
       "native": "sync",
       "why": "Local commit hoặc một remote atomic request, giữ requestId bất biến.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "total",
@@ -1996,7 +1996,7 @@
       "status": "native",
       "native": "total",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "totalPages",
@@ -2006,7 +2006,7 @@
       "status": "native",
       "native": "totalPages",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "view",
@@ -2016,67 +2016,67 @@
       "status": "partial",
       "native": "view()",
       "why": "Snapshot page hoặc group tree; scope group local khác Kendo.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "change",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/change",
       "component": "datasource",
-      "status": "partial",
-      "native": "subscribe",
-      "why": "State snapshot; chưa event action object.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "status": "native",
+      "native": "on(change)",
+      "why": "Typed action + cloned snapshot.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "error",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/error",
       "component": "datasource",
-      "status": "partial",
-      "native": "snapshot.error / subscribe",
-      "why": "Provider lỗi vào snapshot.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "status": "native",
+      "native": "on(error)",
+      "why": "Request kind/id and error.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "push",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/push",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "partial",
+      "native": "on(push)",
+      "why": "Atomic external local update event, remote refresh not push event.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "requestEnd",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/requestend",
       "component": "datasource",
-      "status": "partial",
-      "native": "snapshot.settled/error",
-      "why": "Quan sát state; chưa event payload kiểu Kendo.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "status": "native",
+      "native": "on(requestEnd)",
+      "why": "Paired success/error/abort/cancel/uncertain outcome.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "requestStart",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/requeststart",
       "component": "datasource",
-      "status": "partial",
-      "native": "snapshot.loading",
-      "why": "Quan sát loading, chưa event cancellable.",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs"
+      "status": "native",
+      "native": "on(requestStart)",
+      "why": "Cancellable remote logical request, no provider on veto.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "sync",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/sync",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidence": ""
+      "status": "native",
+      "native": "on(sync)",
+      "why": "Committed local batch or verified remote receipt; no uncertain success.",
+      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs"
     },
     {
       "name": "options",

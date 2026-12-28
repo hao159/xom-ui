@@ -7,7 +7,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
 | grid | 46 | 53 | 42 | 6 | 147 |
-| datasource | 18 | 25 | 17 | 0 | 60 |
+| datasource | 29 | 22 | 9 | 0 | 60 |
 | datepicker | 12 | 8 | 24 | 1 | 45 |
 | datetimepicker | 13 | 9 | 26 | 1 | 49 |
 | dropdownlist | 11 | 22 | 32 | 5 | 70 |
@@ -15,7 +15,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 9 | 20 | 29 | 3 | 61 |
 | combobox | 13 | 22 | 37 | 3 | 75 |
 | numerictextbox | 10 | 6 | 19 | 0 | 35 |
-| **Tổng** | 145 | 186 | 262 | 23 | 616 |
+| **Tổng** | 156 | 183 | 254 | 23 | 616 |
 
 ## grid
 
@@ -177,7 +177,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn |
 |---|---|---|---|
-| class-methods | [create](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/class-methods/create) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| class-methods | [create](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/class-methods/create) | Có (native) | DataSource.create · Array/options/existing native DataSource factory. |
 | configuration | [accentFoldingFiltering](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/accentfoldingfiltering) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [aggregate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/aggregate) | Có (native) | aggregate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [autoSync](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/autosync) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -188,7 +188,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [groupPaging](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/grouppaging) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [inPlaceSort](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/inplacesort) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [offlineStorage](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/offlinestorage) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/page) | Một phần / chuyển đổi | page(n) · Set sau khi khởi tạo. |
+| configuration | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/page) | Có (native) | page / page(n) · Initial page và typed getter/setter. |
 | configuration | [pageSize](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/pagesize) | Có (native) | pageSize · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [schema](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/schema) | Một phần / chuyển đổi | idField + read contract · Chưa model observable và schema parser. |
 | configuration | [serverAggregates](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serveraggregates) | Một phần / chuyển đổi | read response aggregates · Server tính toàn tập đã lọc. |
@@ -199,44 +199,44 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [sort](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/sort) | Có (native) | sort · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [transport](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/transport) | Một phần / chuyển đổi | read callback · HTTP provider, chưa transport schema/mutation config. |
 | configuration | [type](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/type) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [add](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/add) | Một phần / chuyển đổi | insert(row) · Stable ID; local. |
+| methods | [add](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/add) | Có (native) | add(row) · Stable ID local hoặc staged remote batch. |
 | methods | [aggregate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregate) | Có (native) | aggregate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| methods | [aggregates](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregates) | Một phần / chuyển đổi | snapshot.aggregates · Dùng settled snapshot. |
+| methods | [aggregates](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregates) | Có (native) | aggregates() · Cloned aggregate metadata của verified snapshot. |
 | methods | [at](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/at) | Một phần / chuyển đổi | at(index) · Local source hoặc remote page đã tải. |
 | methods | [cancelChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/cancelchanges) | Có (native) | cancelChanges · Hủy lô local/remote có kết quả rõ; chặn khi uncertain. |
-| methods | [data](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/data) | Một phần / chuyển đổi | rows / replace · Local only, snapshots copy. |
-| methods | [fetch](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/fetch) | Một phần / chuyển đổi | read · Typed read; không fetch jQuery callback. |
+| methods | [data](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/data) | Một phần / chuyển đổi | data() / data(rows) · Local source clone and replacement; remote loaded page only. |
+| methods | [fetch](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/fetch) | Có (native) | fetch(callback?) · Dùng settled hoặc in-flight page, callback snapshot sau verified read. |
 | methods | [filter](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/filter) | Có (native) | filter · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [get](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/get) | Một phần / chuyển đổi | get(id) · Local source hoặc remote page đã tải, không fetch toàn DB. |
 | methods | [getByUid](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/getbyuid) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [group](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/group) | Có (native) | group · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [hasChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/haschanges) | Có (native) | hasChanges · Kiểm tra cả lô local hoặc remote staged. |
 | methods | [indexOf](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/indexof) | Một phần / chuyển đổi | indexOf(id) · Theo stable ID thay vì observable Model. |
-| methods | [insert](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/insert) | Một phần / chuyển đổi | insert(row) · Thêm cuối; local. |
+| methods | [insert](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/insert) | Một phần / chuyển đổi | insert(row) / insert(index,row) · Local indexed/append, remote append stage; không observable model. |
 | methods | [online](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/online) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [offlineData](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/offlinedata) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/page) | Có (native) | page · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [pageSize](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pagesize) | Có (native) | pageSize · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| methods | [pushCreate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushcreate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [pushDestroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushdestroy) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [pushInsert](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushinsert) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [pushMove](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushmove) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| methods | [pushUpdate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushupdate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| methods | [pushCreate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushcreate) | Một phần / chuyển đổi | pushCreate(rows) · Atomic external local insert, no draft; remote refresh separate. |
+| methods | [pushDestroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushdestroy) | Một phần / chuyển đổi | pushDestroy(ids) · Atomic local remove by stable ID. |
+| methods | [pushInsert](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushinsert) | Một phần / chuyển đổi | pushInsert(index,row) · Local indexed push without dirty draft. |
+| methods | [pushMove](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushmove) | Một phần / chuyển đổi | pushMove(id,index) · Local stable-ID move; no remote state guess. |
+| methods | [pushUpdate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushupdate) | Một phần / chuyển đổi | pushUpdate(rows) · Atomic update existing local ID; remote not guessed. |
 | methods | [query](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/query) | Một phần / chuyển đổi | query getter / setQuery · Typed descriptor, không method Kendo. |
 | methods | [read](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/read) | Có (native) | read · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| methods | [remove](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/remove) | Một phần / chuyển đổi | remove(id) · Stable ID; local. |
-| methods | [skip](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/skip) | Một phần / chuyển đổi | query.offset · Read-only từ descriptor. |
+| methods | [remove](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/remove) | Một phần / chuyển đổi | remove(id) · Stable ID local hoặc staged remote batch. |
+| methods | [skip](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/skip) | Có (native) | skip() · Offset descriptor hiện tại. |
 | methods | [sort](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/sort) | Có (native) | sort · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [sync](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/sync) | Có (native) | sync · Local commit hoặc một remote atomic request, giữ requestId bất biến. |
 | methods | [total](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/total) | Có (native) | total · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [totalPages](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/totalpages) | Có (native) | totalPages · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | methods | [view](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/view) | Một phần / chuyển đổi | view() · Snapshot page hoặc group tree; scope group local khác Kendo. |
-| events | [change](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/change) | Một phần / chuyển đổi | subscribe · State snapshot; chưa event action object. |
-| events | [error](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/error) | Một phần / chuyển đổi | snapshot.error / subscribe · Provider lỗi vào snapshot. |
-| events | [push](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/push) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| events | [requestEnd](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/requestend) | Một phần / chuyển đổi | snapshot.settled/error · Quan sát state; chưa event payload kiểu Kendo. |
-| events | [requestStart](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/requeststart) | Một phần / chuyển đổi | snapshot.loading · Quan sát loading, chưa event cancellable. |
-| events | [sync](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/sync) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| events | [change](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/change) | Có (native) | on(change) · Typed action + cloned snapshot. |
+| events | [error](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/error) | Có (native) | on(error) · Request kind/id and error. |
+| events | [push](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/push) | Một phần / chuyển đổi | on(push) · Atomic external local update event, remote refresh not push event. |
+| events | [requestEnd](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/requestend) | Có (native) | on(requestEnd) · Paired success/error/abort/cancel/uncertain outcome. |
+| events | [requestStart](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/requeststart) | Có (native) | on(requestStart) · Cancellable remote logical request, no provider on veto. |
+| events | [sync](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/sync) | Có (native) | on(sync) · Committed local batch or verified remote receipt; no uncertain success. |
 
 ## datepicker
 

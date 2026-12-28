@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.9'){
+export function nativeCatalog(files,version='0.3.0-alpha.10'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -845,3 +845,37 @@ take¦Tối đa 100 distinct values mỗi request.`);
 add('DistinctResult',`items¦Distinct typed page.
 total¦Tổng unique values khớp term, không phải record total.`);
 add('FilterLeaf',`strictType¦Chỉ eq/neq: Date không đồng nhất number, number không đồng nhất string; dùng false/absent để giữ behavior cũ.¦false¦strictType:true`);
+// Alpha.10 DataSource lifecycle.
+specs.find(c=>c.id==='datasource').types.push('DataSourceChangeAction','DataSourceRequestKind','DataSourceRequestOutcome','DataSourceRequestStart','DataSourceRequestEnd','DataSourceEventMap');
+add('DataSourceOptions',`page¦Initial one-based page, local clamp.¦1¦page:2
+events¦Typed change/error/requestStart/requestEnd/sync/push handlers.¦¦events:{requestStart:e=>console.log(e.kind)}
+onListenerError¦Notification for callback exception; must not break transaction.¦¦onListenerError:e=>console.error(e)`);
+add('DataSource',`create¦Static factory with DataSource/array/options.¦¦const ds2=DataSource.create([{id:1,name:'An'}]);
+on¦Subscribe typed lifecycle event; returns unsubscribe.¦¦const off=ds.on('requestEnd',e=>console.log(e.outcome)); off();
+off¦Unsubscribe handler or all listeners for type.¦¦ds.off('requestEnd');
+skip¦Current descriptor offset.¦0¦console.log(ds.skip());
+aggregates¦Clone verified aggregate metadata.¦¦console.log(ds.aggregates());
+data¦Getter clones local source or remote loaded page; setter local replace only.¦¦console.log(ds.data());
+fetch¦Use settled data or share pending read, callback on verified result.¦¦await ds.fetch(s=>console.log(s.total));
+add¦Append/create using stable ID; local or staged remote batch.¦¦await ds.add({id:3,name:'Chi'});
+insert¦Append with row or insert(index,row) local.¦¦await ds.insert(0,{id:4,name:'Dũng'});
+pushCreate¦Apply external local create atomically without draft.¦¦await ds.pushCreate({id:7,name:'Giang'});
+pushUpdate¦Update existing local ID atomically without draft.¦¦await ds.pushUpdate({id:1,name:'An mới'});
+pushDestroy¦Remove stable local IDs atomically.¦¦await ds.pushDestroy([1,2]);
+pushInsert¦Indexed external local insertion.¦¦await ds.pushInsert(0,{id:8,name:'Hà'});
+pushMove¦Move stable ID to source index, local only.¦¦await ds.pushMove(8,2);`);
+add('DataSourceRequestStart',`requestId¦Monotonic local request ID.
+kind¦read/window/sync.
+query¦Cloned query for the logical request.
+preventDefault¦Veto before provider invoked.`);
+add('DataSourceRequestEnd',`requestId¦ID matches requestStart.
+kind¦read/window/sync.
+query¦Cloned query at start.
+outcome¦Success/error/aborted/canceled/conflict/rejected/uncertain.
+error¦Error for failures if present.`);
+add('DataSourceEventMap',`change¦Typed action and cloned snapshot.
+error¦Request error with kind/ID.
+requestStart¦Cancellable remote request.
+requestEnd¦Exactly one event per started logical request.
+sync¦Verified commit.
+push¦Local external update.`);
