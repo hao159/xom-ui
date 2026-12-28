@@ -76,7 +76,7 @@ export class NumericTextBox {
   this.input.addEventListener('focus',()=>{if(this.valid()&&!this.readOnly&&!this.disabled)this.paint(true);if(options.selectOnFocus)this.input.select()},{signal});
   this.input.addEventListener('compositionstart',()=>this.composing=true,{signal});this.input.addEventListener('compositionend',()=>this.composing=false,{signal});
   this.input.addEventListener('blur',()=>{if(this.commit()||this.readOnly&&this.valid())this.paint(false);this.selectMouse=false},{signal});
-  this.input.addEventListener('change',()=>this.commit(),{signal});
+  this.input.addEventListener('input',()=>{if(this.input.validity.customError&&!this.disabled&&!this.readOnly&&!this.composing){try{this.pending();this.error()}catch{}}},{signal});this.input.addEventListener('change',()=>this.commit(),{signal});
   this.input.addEventListener('keydown',e=>{if(this.composing||e.isComposing||e.keyCode===229)return;if(this.opts.onKeyDown?.(e)===false||e.defaultPrevented){e.preventDefault();return}if(e.key==='Enter'){e.preventDefault();this.commit()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();this.adjust(e.key==='ArrowUp'?1:-1,'keyboard')}},{signal});
   this.enable(!options.disabled);this.setReadonly(!!options.readonly)
  }

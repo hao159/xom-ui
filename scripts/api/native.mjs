@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.31'){
+export function nativeCatalog(files,version='0.3.0-alpha.32'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1351,3 +1351,9 @@ add('DateTimeOptions',`interval¦Actual time list cadence: number in minutes or 
 add('DateInterval',`hour¦Hour cadence 0–23; 0 or absent means all hours.¦1¦hour:2
 minute¦Minute cadence 0–59; 0 or absent means every minute.¦1¦minute:15
 second¦Only zero supported; minute precision.¦0`);
+
+// Alpha.32 exact opt-in grid number editor and resize handle.
+specs.find(c=>c.id==='grid').types.push('GridNumericEditorOptions');
+typeDesc.GridNumericEditorOptions='Declarative NumericTextBox subset for number columns; exact original value preflight.';
+add('GridOptions',`columnResizeHandleWidth¦Actual pointer/keyboard handle width in px, integer 2–32; native default 9.¦9¦columnResizeHandleWidth:18`);
+add('GridColumn',`numericEditor¦Opt-in native locale-aware numeric widget, rejects existing values not representable exactly. Omit to retain raw number input.¦undefined¦numericEditor:{decimals:2,culture:'vi-VN',restrictDecimals:true}`);

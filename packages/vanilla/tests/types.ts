@@ -124,3 +124,8 @@ const modernType:DateComponentType='modern', minuteCadence:DateInterval={hour:2,
 createDateTimePicker('#time',{componentType:modernType,interval:minuteCadence});
 // @ts-expect-error nonzero seconds are not supported
 createDateTimePicker('#time',{componentType:'modern',interval:{second:1}});
+import type {GridNumericEditorOptions} from '../dist/index.js';
+const exactMoney:GridNumericEditorOptions={decimals:2,min:0,max:10000,restrictDecimals:true,culture:'vi-VN'};
+createGrid('#grid',{dataSource:source,columnResizeHandleWidth:18,columns:[{field:'amount',type:'number',numericEditor:exactMoney}]});
+// @ts-expect-error numericEditor is declarative, no callbacks
+createGrid('#grid',{dataSource:source,columns:[{field:'amount',type:'number',numericEditor:{onChange:()=>{}}}]});

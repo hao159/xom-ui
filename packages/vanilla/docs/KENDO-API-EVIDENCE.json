@@ -448,6 +448,41 @@
       "test": "classic numeric interval and modern hour/minute slots with real keyboard and off-grid entry",
       "assertion": "Classic numeric15 lists bounded exact 525..660 slots, keyboard select; date changes max list. Modern hour2/minute20 has exact [520,600,620,640,720,740]; last day excludes >12:10, valid manual 12:10 accepted.",
       "limits": "Minute precision only; nonzero seconds rejected. Numeric anchored midnight, object hour/minute cadence. Native list, not wheel."
+    },
+    "grid.configuration.columnResizeHandleWidth": {
+      "status": "native",
+      "file": "tests/grid-numeric.test.mjs",
+      "test": "opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
+      "assertion": "Actual handle width measured 18px; pointer drag +36px changes column width and ArrowLeft subtracts 10px; invalid zero rejected.",
+      "limits": "Native 2–32px integer, default9; Chromium pointer/keyboard."
+    },
+    "grid.configuration.columns": {
+      "status": "partial",
+      "file": "tests/grid-numeric.test.mjs",
+      "test": "opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
+      "assertion": "Opt-in numericEditor column uses own numeric spinbutton text; raw column still uses native raw input and original exact 1.234567.",
+      "limits": "Partial nested column editor configuration; no arbitrary Kendo template API."
+    },
+    "grid.configuration.editable": {
+      "status": "partial",
+      "file": "tests/grid-numeric.test.mjs",
+      "test": "opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
+      "assertion": "Actual incell Enter, inline row save and popup form save use same exact numeric value/validation path; invalid remains open.",
+      "limits": "Native editor subset; no arbitrary Kendo validator object."
+    },
+    "grid.methods.editCell": {
+      "status": "partial",
+      "file": "tests/grid-numeric.test.mjs",
+      "test": "remote numeric edit stages exact typed value, cancellation and mobile validation",
+      "assertion": "Incell grid opens actual field editor in remote fixture, invalid precision never stages; exact numeric value staged.",
+      "limits": "Native typed ID/field; no jQuery cell object."
+    },
+    "grid.methods.saveRow": {
+      "status": "native",
+      "file": "tests/grid-numeric.test.mjs",
+      "test": "opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
+      "assertion": "Programmatic saveRow returns false for incompatible original 12.345 with 2 decimal editor, no mutation.",
+      "limits": "Native guarded save; not all Kendo signatures."
     }
   }
 }

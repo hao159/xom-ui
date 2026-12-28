@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.31)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.32)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 64 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 498 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 69 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 494 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 63 | 56 | 22 | 6 | 147 |
+| grid | 64 | 56 | 21 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 316 | 246 | 31 | 23 | 616 |
+| **Tổng** | 317 | 246 | 30 | 23 | 616 |
 
 ## grid
 
@@ -42,14 +42,14 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [allowPaste](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowpaste) | Một phần / chuyển đổi | allowPaste · Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [altRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/autobind) | Có (native) | autoBind · Explicit deferred local/remote/virtual initial binding; read/refresh starts it. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [columnResizeHandleWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnresizehandlewidth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
-| configuration | [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns) | Một phần / chuyển đổi | columns · Cột đơn và template callback; nested header chưa. | Chỉ suite component, chưa có assertion riêng |
+| configuration | [columnResizeHandleWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnresizehandlewidth) | Có (native) | columnResizeHandleWidth · Actual 2–32px pointer/keyboard handle width; native default 9px. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Actual handle width measured 18px; pointer drag +36px changes column width and ArrowLeft subtracts 10px; invalid zero rejected. · Native 2–32px integer, default9; Chromium pointer/keyboard. |
+| configuration | [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns) | Một phần / chuyển đổi | columns · Cột đơn và template callback; nested header chưa. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Opt-in numericEditor column uses own numeric spinbutton text; raw column still uses native raw input and original exact 1.234567. · Partial nested column editor configuration; no arbitrary Kendo template API. |
 | configuration | [columnMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu) | Một phần / chuyển đổi | Menu native · Sort, condition/checkbox filter, columns, group, pin, auto-fit; chưa toàn bộ nested options. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [csv](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/csv) | Một phần / chuyển đổi | exportCsv · Xuất page/all local, remote window/page; chưa tùy chọn đầy đủ. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [contextMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/contextmenu) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datasource) | Một phần / chuyển đổi | dataSource · DataSource native hoặc mảng; không nhận Kendo DataSource/observable. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · Existing native instance supplies initial Pending filter; actual records and total agree with underlying snapshot. · Native DataSource, no Kendo observable object. |
 | configuration | [detailTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/detailtemplate) | Có (native) | detailTemplate · Nonvirtual detail callback trả text/Node hoặc async disposable content, nested Grid được hỗ trợ. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [editable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/editable) | Một phần / chuyển đổi | editable · Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu. | Chỉ suite component, chưa có assertion riêng |
+| configuration | [editable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/editable) | Một phần / chuyển đổi | editable · Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Actual incell Enter, inline row save and popup form save use same exact numeric value/validation path; invalid remains open. · Native editor subset; no arbitrary Kendo validator object. |
 | configuration | [encodeTitles](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/encodetitles) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
 | configuration | [excel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/excel) | Một phần / chuyển đổi | reports.exportGridExcel · Reports tải riêng; chưa mọi tùy chọn workbook. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [filterable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/filterable) | Một phần / chuyển đổi | filterMode / setColumnFilter · Menu, row, debounce và checkbox distinct local/server provider; chưa mọi nested options. | Chỉ suite component, chưa có assertion riêng |
@@ -94,7 +94,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [dataItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/dataitem) | Một phần / chuyển đổi | dataItem(id) · Theo ID ổn định / record đang tải, thay vì DOM/jQuery row. | Chỉ suite component, chưa có assertion riêng |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [disableEditing](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/disableediting) | Có (native) | disableEditing() · Tắt editor đã cấu hình; giữ staged drafts. | Chỉ suite component, chưa có assertion riêng |
-| methods | [editCell](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/editcell) | Một phần / chuyển đổi | editCell(id, field) · ID + field, nonvirtual, không DOM jQuery. | Chỉ suite component, chưa có assertion riêng |
+| methods | [editCell](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/editcell) | Một phần / chuyển đổi | editCell(id, field) · ID + field, nonvirtual, không DOM jQuery. | tests/grid-numeric.test.mjs :: remote numeric edit stages exact typed value, cancellation and mobile validation · Incell grid opens actual field editor in remote fixture, invalid precision never stages; exact numeric value staged. · Native typed ID/field; no jQuery cell object. |
 | methods | [editRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/editrow) | Một phần / chuyển đổi | editRow(id) · ID ổn định, row đã tải. | Chỉ suite component, chưa có assertion riêng |
 | methods | [enableEditing](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/enableediting) | Có (native) | enableEditing() · Mở lại editor đã cấu hình, không bỏ validation. | Chỉ suite component, chưa có assertion riêng |
 | methods | [expandGroup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/expandgroup) | Có (native) | expandGroup(path) · Typed group path conventional local/paged remote hoặc logical grouping. | Chỉ suite component, chưa có assertion riêng |
@@ -117,7 +117,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [saveAsExcel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveasexcel) | Một phần / chuyển đổi | reports.exportGridExcel · Module riêng. | Chỉ suite component, chưa có assertion riêng |
 | methods | [saveAsPDF](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveaspdf) | Một phần / chuyển đổi | reports.exportGridPdf · Module riêng. | Chỉ suite component, chưa có assertion riêng |
 | methods | [saveChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/savechanges) | Có (native) | saveChanges() · Commit lô local hoặc remote callback transaction; editor đang mở phải hoàn tất. | Chỉ suite component, chưa có assertion riêng |
-| methods | [saveRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saverow) | Có (native) | saveRow · Active editor validated save, returns staged/confirmed boolean; no synthetic batch receipt. | Chỉ suite component, chưa có assertion riêng |
+| methods | [saveRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saverow) | Có (native) | saveRow · Active editor validated save, returns staged/confirmed boolean; no synthetic batch receipt. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Programmatic saveRow returns false for incompatible original 12.345 with 2 decimal editor, no mutation. · Native guarded save; not all Kendo signatures. |
 | methods | [scrollToItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/scrolltoitem) | Một phần / chuyển đổi | scrollToIndex · Chỉ index virtual. | Chỉ suite component, chưa có assertion riêng |
 | methods | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/select) | Một phần / chuyển đổi | getSelection / setSelection / selectCells · Chọn hàng hoặc ô theo ID + field, page phẳng. | Chỉ suite component, chưa có assertion riêng |
 | methods | [selectedKeyNames](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/selectedkeynames) | Có (native) | selectedKeyNames() · Stable ID của selection, typed native; cell mode trả unique row IDs. | Chỉ suite component, chưa có assertion riêng |

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.31
+# Xóm UI Vanilla · API 0.3.0-alpha.32
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -270,3 +270,5 @@ Native Grid `content`, `footer`, `pager`: actual DOM scroll/tfoot và controller
 DatePicker/DateTimePicker tùy chọn `dateInput`, `autoCorrectParts`, `autoAdjust`, DatePicker `autoFill`. Mặc định nhập strict cũ không đổi. Xem [segmented date input](DATE-SEGMENTS.md).
 
 DatePicker/DateTimePicker `componentType:'classic'|'modern'`, DateTime `interval` number hoặc object minute-only; xem [modern date](DATE-MODERN.md).
+
+Grid `numericEditor` opt-in cho number column, giá trị gốc không bị làm tròn âm thầm. `columnResizeHandleWidth` điều chỉnh vùng kéo thực. Xem [Grid numeric](GRID-NUMERIC.md).

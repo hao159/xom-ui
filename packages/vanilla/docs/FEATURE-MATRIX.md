@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.31
+# Feature matrix — 0.3.0-alpha.32
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -107,3 +107,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.30: opt-in dateInput masks, correct calendar/time parts, absolute bounds clamp, DatePicker autofill on blur; six native date formats and 12/24h, actual Chromium desktop/mobile and DST regression.
 
 - Alpha.31: classic/modern calendar; time list numeric or hour/minute cadence, exact valid slots, no seconds, valid manual off-grid values.
+
+- Alpha.32: exact native numeric editor (opt-in), popup/inline/incell; configurable resize handle; old raw number input unchanged.

@@ -12,6 +12,7 @@ const N=(why)=>({status:'not-applicable',native:'',why});
 const rules={};
 function put(component,kind,status,list,why){for(const name of list.split(/\s+/).filter(Boolean))rules[[component,kind,name].join('.')]=status(name,why)}
 function map(component,kind,entries){for(const [key,value] of Object.entries(entries))rules[[component,kind,key].join('.')]=value}
+map('grid','configuration',{columnResizeHandleWidth:C('columnResizeHandleWidth','Actual 2–32px pointer/keyboard handle width; native default 9px.')});
 put('grid','configuration',C,'height persistSelection search sortable');
 map('grid','configuration',{columns:P('columns','Cột đơn và template callback; nested header chưa.'),groupable:P('groupable','Nhóm từ menu; chưa kéo vào group panel.'),reorderable:P('reorderable / rowReorderable','Pointer và keyboard cột/hàng local; remote row order và nested config còn thiếu.'),resizable:P('resizable','Resize cột/hàng nonvirtual, chưa mọi nested options.'),pageable:P('pageable','Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn.'),selectable:P('selectable','Chọn hàng theo ID hoặc vùng ô; phạm vi cell là page phẳng settled, chưa virtual/grouped.')});
 map('grid','configuration',{

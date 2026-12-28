@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.31",
+  "version": "0.3.0-alpha.32",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 316,
+    "native": 317,
     "partial": 246,
-    "gap": 31,
+    "gap": 30,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 64,
-    "componentSuiteOnly": 498
+    "namedTest": 69,
+    "componentSuiteOnly": 494
   },
   "rows": [
     {
@@ -213,11 +213,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnresizehandlewidth",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "columnResizeHandleWidth",
+      "why": "Actual 2–32px pointer/keyboard handle width; native default 9px.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
+      "assertion": "Actual handle width measured 18px; pointer drag +36px changes column width and ArrowLeft subtracts 10px; invalid zero rejected.",
+      "limits": "Native 2–32px integer, default9; Chromium pointer/keyboard."
     },
     {
       "name": "columns",
@@ -227,8 +229,10 @@
       "status": "partial",
       "native": "columns",
       "why": "Cột đơn và template callback; nested header chưa.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
+      "assertion": "Opt-in numericEditor column uses own numeric spinbutton text; raw column still uses native raw input and original exact 1.234567.",
+      "limits": "Partial nested column editor configuration; no arbitrary Kendo template API."
     },
     {
       "name": "columnMenu",
@@ -295,8 +299,10 @@
       "status": "partial",
       "native": "editable",
       "why": "Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
+      "assertion": "Actual incell Enter, inline row save and popup form save use same exact numeric value/validation path; invalid remains open.",
+      "limits": "Native editor subset; no arbitrary Kendo validator object."
     },
     {
       "name": "encodeTitles",
@@ -792,8 +798,10 @@
       "status": "partial",
       "native": "editCell(id, field)",
       "why": "ID + field, nonvirtual, không DOM jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-numeric.test.mjs :: remote numeric edit stages exact typed value, cancellation and mobile validation",
+      "assertion": "Incell grid opens actual field editor in remote fixture, invalid precision never stages; exact numeric value staged.",
+      "limits": "Native typed ID/field; no jQuery cell object."
     },
     {
       "name": "editRow",
@@ -1047,8 +1055,10 @@
       "status": "native",
       "native": "saveRow",
       "why": "Active editor validated save, returns staged/confirmed boolean; no synthetic batch receipt.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
+      "assertion": "Programmatic saveRow returns false for incompatible original 12.345 with 2 decimal editor, no mutation.",
+      "limits": "Native guarded save; not all Kendo signatures."
     },
     {
       "name": "scrollToItem",
