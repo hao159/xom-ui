@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.50",
+  "version": "0.3.0-alpha.51",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 325,
-    "partial": 266,
-    "gap": 2,
+    "partial": 268,
+    "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 98,
+    "namedTest": 100,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -160,11 +160,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/ai",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "ai.provider / title / placeholder / promptSuggestions",
+      "why": "Native toolbar/modal with caller-owned cancellable provider, metadata-only request, safe changed-query preview, explicit apply, source/query/binding fences. No proprietary service, assistant/window options or automatic model commands.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-smart.test.mjs :: Grid AI Assistant and SmartBox real browser metadata, search, explicit preview, HTTP one read and mobile modal",
+      "assertion": "Actual Chromium desktop/mobile toolbar assistant, caller provider request excludes hidden fields/records, click suggestion, literal response, changed-query preview, one real HTTP sort only on confirm. Separate test covers cancellation/stale/invalid/error/close.",
+      "limits": "Native provider callback and dialog, nonvirtual. No proprietary service or full nested assistant/window settings."
     },
     {
       "name": "allowCopy",
@@ -569,11 +571,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/smartbox",
       "component": "grid",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "smartBox.activeMode / searchSettings / aiAssistantSettings",
+      "why": "Unified native Search and optional AIAssistant modal, no duplicate toolbar search, prompt suggestions and explicit confirmed query. No semantic search/history or all proprietary nested options.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-smart.test.mjs :: SmartBox provider abort stale response, invalid response, error retry, source replacement and explicit mode switch",
+      "assertion": "Actual SmartBox modal normal search filters local rows without provider, no duplicate search; switches mode in second suite and aborts stale request, retries invalid/provider errors, closes on source replacement.",
+      "limits": "Native Search/AIAssistant subset, no semantic search/history/proprietary service. Chromium mobile emulation."
     },
     {
       "name": "sortable",

@@ -53,3 +53,27 @@ export function planGridAI<T>(response:unknown,columns:readonly GridAIColumn<T>[
  if(patch.offset===undefined)patch.offset=0;
  return {query:{...structuredClone(before),...structuredClone(patch)},patch,fields:[...fields],message:typeof root.message==='string'?root.message:''};
 }
+
+/** The application owns the provider, transport and credentials. */
+export type GridAIProvider<T>=(request:GridAIRequest<T>,signal:AbortSignal)=>Promise<unknown>;
+export interface GridAIOptions<T>{provider:GridAIProvider<T>;title?:string;placeholder?:string;promptSuggestions?:readonly string[]}
+export type GridSmartBoxMode='Search'|'AIAssistant';
+export interface GridSmartBoxOptions<T>{activeMode?:GridSmartBoxMode;placeholder?:string;searchSettings?:{enabled?:boolean};aiAssistantSettings?:GridAIOptions<T>|false}
+export function normalizeGridAI<T>(v:unknown):GridAIOptions<T>|undefined{
+ if(v===undefined||v===false)return;
+ const a=object(v,['provider','title','placeholder','promptSuggestions']);
+ if(typeof a.provider!=='function')throw Error('AI requires an explicit provider');
+ for(const k of ['title','placeholder'] as const)if(a[k]!==undefined&&(typeof a[k]!=='string'||!(a[k] as string).trim()||(a[k] as string).length>200))throw Error('Invalid AI label');
+ const prompts=a.promptSuggestions===undefined?undefined:array(a.promptSuggestions,8).map(v=>{if(typeof v!=='string'||!v.trim()||v.length>2000)throw Error('Invalid AI suggestion');return v});
+ return {provider:a.provider as GridAIProvider<T>,title:a.title as string|undefined,placeholder:a.placeholder as string|undefined,promptSuggestions:prompts};
+}
+export function normalizeGridSmartBox<T>(v:unknown,ai:GridAIOptions<T>|undefined):{mode:GridSmartBoxMode;search:boolean;ai?:GridAIOptions<T>;placeholder?:string}|undefined{
+ if(v===undefined||v===false)return;
+ const a=object(v,['activeMode','placeholder','searchSettings','aiAssistantSettings']);let search=true;
+ if(a.searchSettings!==undefined){const s=object(a.searchSettings,['enabled']);if(s.enabled!==undefined&&typeof s.enabled!=='boolean')throw Error('Invalid SmartBox search mode');search=s.enabled!==false}
+ const provider=a.aiAssistantSettings===undefined?ai:normalizeGridAI<T>(a.aiAssistantSettings);
+ const mode=a.activeMode??(search?'Search':'AIAssistant');
+ if(mode!=='Search'&&mode!=='AIAssistant'||mode==='Search'&&!search||mode==='AIAssistant'&&!provider)throw Error('SmartBox mode unavailable');
+ if(a.placeholder!==undefined&&(typeof a.placeholder!=='string'||!a.placeholder.trim()||a.placeholder.length>200))throw Error('Invalid SmartBox placeholder');
+ return {mode,search,ai:provider,placeholder:a.placeholder as string|undefined};
+}

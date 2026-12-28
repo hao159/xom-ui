@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.50'){
+export function nativeCatalog(files,version='0.3.0-alpha.51'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1529,3 +1529,20 @@ typeDesc.GridAIResponse='Structured commands and optional literal message; never
 typeDesc.GridAIPreview='Detached query preview and single-use explicitly confirmed apply function.';
 add('Grid',`getAIRequest¦Build metadata-only request; no network; caller owns provider.¦¦console.log(grid.getAIRequest('Sort by amount'));
 handleAIResponse¦Validate native read-only commands and return a preview. Apply only after user reviews.¦¦const preview = grid.handleAIResponse({commands:[{kind:'sort',sort:[{field:'id',dir:'asc'}]}]}); console.log(preview.query);`);
+
+// Alpha.51 explicit-provider AI dialog and SmartBox search mode.
+specs.find(c=>c.id==='grid').types.push('GridAIProvider','GridAIOptions','GridSmartBoxOptions','GridSmartBoxMode');
+typeDesc.GridAIProvider='Async caller-owned provider with metadata-only request and AbortSignal.';
+typeDesc.GridAIOptions='Explicit provider, labels and prompt examples; no implicit service.';
+typeDesc.GridSmartBoxOptions='Native search and optional explicit-provider assistant mode.';
+typeDesc.GridSmartBoxMode='Search or AIAssistant; SemanticSearch is not implemented.';
+add('GridOptions',`ai¦Explicit application provider enabling a native query assistant toolbar/dialog.¦false¦ai:{provider:async (request,signal)=>({commands:[{kind:'sort',sort:[{field:'id',dir:'asc'}]}]})}
+smartBox¦Native search and optional explicit AI provider through one modal; no semantic search.¦false¦smartBox:{activeMode:'Search',searchSettings:{enabled:true}}`);
+add('GridAIOptions',`provider¦Caller-owned async provider; receives metadata-only request and cancellation signal.¦¦provider:async (request,signal)=>({commands:[{kind:'sort',sort:[{field:'id',dir:'asc'}]}]})
+title¦Literal dialog title.¦Trợ lý AI¦title:'Query assistant'
+placeholder¦Prompt input placeholder.¦undefined¦placeholder:'Ask about orders'
+promptSuggestions¦Up to eight literal prompt examples; clicking fills input without submitting.¦undefined¦promptSuggestions:['Sort by amount']`);
+add('GridSmartBoxOptions',`activeMode¦Initial enabled mode; Search or AIAssistant.¦first enabled¦activeMode:'Search'
+placeholder¦Literal shared input hint.¦undefined¦placeholder:'Search orders'
+searchSettings¦Optional enabled switch for native search.¦{enabled:true}¦searchSettings:{enabled:true}
+aiAssistantSettings¦Optional own explicit provider config or false; omitted reuses ai config.¦undefined¦aiAssistantSettings:false`);

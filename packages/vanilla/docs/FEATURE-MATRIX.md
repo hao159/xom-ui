@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.50
+# Feature matrix — 0.3.0-alpha.51
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -134,3 +134,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Grid stacked data layout and settings (partial): original owned row/card surface, safe responsive width tracks, view switch preserves data/UID/pager/filter/edit/group/detail, local and HTTP browser tests. Virtual, pin, cell range, row reorder and manual row resizing in stacked remain unsupported.
 
 - AI helper methods: partial; native read-only query preview, explicit apply, no provider UI or proprietary command protocol.
+
+- AI Assistant and SmartBox: partial, native search/provider modes, explicit query preview and abort fencing; no semantic search or proprietary service protocol.

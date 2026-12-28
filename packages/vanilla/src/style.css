@@ -300,3 +300,14 @@ dialog.xv-adaptive-content-only>.xv-column-menu .xv-input{font-size:16px;min-hei
 .xv-grid[data-xv-layout="stacked"]>.xv-grid-scroll>.xv-table>tfoot{position:relative;padding:0 8px 8px}
 .xv-grid[data-xv-layout="stacked"]>.xv-grid-scroll>.xv-table>tfoot>tr>td:not([data-field]){display:none}
 .xv-grid[data-xv-layout="stacked"] .xv-loading-panel{max-width:100%;height:auto}
+
+/* Native query assistant — theme tokens are inherited from the owning Grid. */
+dialog.xv-grid-ai-dialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(var(--xv-ai-height,100dvh) - 24px);padding:16px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+.xv-grid-ai-dialog .xv-dialog-header h2{font-size:17px;margin:0}
+.xv-ai-content{display:grid;gap:12px;min-width:0}.xv-ai-modes{display:flex;gap:6px;flex-wrap:wrap}.xv-ai-modes[hidden],.xv-ai-suggestions[hidden],.xv-ai-preview[hidden],.xv-ai-actions [hidden]{display:none}
+.xv-ai-mode[aria-pressed=true]{color:var(--xv-accent);border-color:var(--xv-accent);font-weight:600}.xv-ai-hint,.xv-ai-status{font-size:13px;line-height:1.5;margin:0;color:var(--xv-muted)}.xv-ai-prompt{resize:vertical;min-height:86px;width:100%;box-sizing:border-box;font:inherit;padding:10px}
+.xv-ai-suggestions{display:flex;flex-wrap:wrap;gap:6px}.xv-ai-suggestion{font-size:12px;max-width:100%;white-space:normal;text-align:left}
+.xv-ai-preview{min-width:0;border:1px solid var(--xv-border);border-radius:10px;padding:12px;background:var(--xv-surface)}.xv-ai-message{overflow-wrap:anywhere;margin:6px 0;font-size:13px}.xv-ai-query{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;padding:8px;margin:0;font-size:12px;border:1px solid var(--xv-border);border-radius:6px}
+.xv-ai-actions{flex-wrap:wrap;margin-top:14px}
+@media(max-width:768px){dialog.xv-grid-ai-dialog{position:fixed;inset:auto 0 var(--xv-ai-bottom,0px);margin:0 auto;max-width:100%;width:100%;max-height:calc(var(--xv-ai-height,100dvh) - 8px);border-radius:18px 18px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom))}.xv-grid-ai-dialog .xv-btn{min-height:44px}.xv-ai-prompt{font-size:16px}.xv-ai-query{max-height:30dvh}}
+.xv-ai-summary{font-size:13px;line-height:1.5;margin:8px 0;padding-left:20px;overflow-wrap:anywhere}.xv-ai-details{font-size:12px;color:var(--xv-muted)}.xv-ai-details>summary{cursor:pointer;padding:4px 0}.xv-ai-details .xv-ai-query{margin-top:6px;color:var(--xv-text)}

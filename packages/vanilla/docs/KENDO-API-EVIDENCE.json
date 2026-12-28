@@ -686,6 +686,20 @@
       "test": "Grid public AI helpers metadata-only request, validated additive query, explicit apply and rejection in Chromium",
       "assertion": "Real Chromium local additive filter, sorted IDs, aggregate, explicit single apply, invalid/hidden/wrong-type/duplicate rejection and stale/veto/destroy guard; separate HTTP test checks one actual request.",
       "limits": "Native closed read-only query command protocol; preview explicit apply, nonvirtual, no automatic model actions, export, selection or column mutations."
+    },
+    "grid.configuration.ai": {
+      "status": "partial",
+      "file": "tests/grid-smart.test.mjs",
+      "test": "Grid AI Assistant and SmartBox real browser metadata, search, explicit preview, HTTP one read and mobile modal",
+      "assertion": "Actual Chromium desktop/mobile toolbar assistant, caller provider request excludes hidden fields/records, click suggestion, literal response, changed-query preview, one real HTTP sort only on confirm. Separate test covers cancellation/stale/invalid/error/close.",
+      "limits": "Native provider callback and dialog, nonvirtual. No proprietary service or full nested assistant/window settings."
+    },
+    "grid.configuration.smartBox": {
+      "status": "partial",
+      "file": "tests/grid-smart.test.mjs",
+      "test": "SmartBox provider abort stale response, invalid response, error retry, source replacement and explicit mode switch",
+      "assertion": "Actual SmartBox modal normal search filters local rows without provider, no duplicate search; switches mode in second suite and aborts stale request, retries invalid/provider errors, closes on source replacement.",
+      "limits": "Native Search/AIAssistant subset, no semantic search/history/proprietary service. Chromium mobile emulation."
     }
   }
 }

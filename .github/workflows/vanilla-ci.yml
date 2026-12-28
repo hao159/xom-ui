@@ -45,6 +45,7 @@ jobs:
       - run: npm run test:grid-loaders
       - run: npm run test:grid-row-templates
       - run: npm run test:grid-ai
+      - run: npm run test:grid-smart
       - run: npm run test:grid-adaptive
       - run: npm run test:grid-stacked
       - run: npm run test:choice-paging
