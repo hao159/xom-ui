@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.61",
+  "version": "0.3.0-alpha.62",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -354,7 +354,7 @@
       "component": "grid",
       "status": "partial",
       "native": "groupable",
-      "why": "Nhóm từ menu; chưa kéo vào group panel.",
+      "why": "Nhóm từ menu hoặc opt-in groupPanel: actual header drag/drop, reorder group chips, direction, remove and mobile add/action; preserves current descriptor and onGroup veto. Nested Kendo groupable options still partial.",
       "evidenceLevel": "component-suite-only",
       "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
     },

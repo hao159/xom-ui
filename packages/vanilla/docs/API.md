@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.61
+# Xóm UI Vanilla · API 0.3.0-alpha.62
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -376,3 +376,30 @@ values are unavailable. No hidden read-all, stale writes or auto resend.
 keys in those operations, not a net-difference calculation. Subscriptions fire
 initially and on DataSource changes (including page/loading), returning an
 unsubscribe function. Raw object assignments do not mutate the source.
+
+### Group panel (Alpha.62)
+
+```js
+const grid = createGrid('#orders', {
+  dataSource: source,
+  columns: [
+    { field: 'city', title: 'Thành phố' },
+    { field: 'status', title: 'Trạng thái' },
+    { field: 'amount', title: 'Số tiền', groupable: false }
+  ],
+  groupable: true,
+  groupPanel: true,
+  onGroup: e => { if (e.group.length > 2) e.preventDefault(); }
+});
+```
+
+The opt-in panel supports dragging a visible groupable header onto the panel,
+dragging an existing chip before another chip, direction toggles, removal,
+and a compact accessible chooser plus move buttons for touch/keyboard. Existing
+group aggregate descriptors are preserved when reordering or changing direction.
+The ordinary menu grouping stays available. Each action follows the existing
+atomic query pipeline, including `onGroup` veto, offline/draft locks and
+server-side grouping/aggregate/paging. A stale drag cannot target another
+source/grid, and duplicate group fields are not appended. No new implicit
+server capability: remote providers still implement the documented group
+contract. Existing toolbar appearance is unchanged unless enabled.

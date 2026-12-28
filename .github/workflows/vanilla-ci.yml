@@ -35,6 +35,7 @@ jobs:
       - run: npm run test:parity
       - run: npm run test:partial-cancel
       - run: npm run test:record-handle
+      - run: npm run test:group-panel
       - run: npm run test:remote-batch
       - run: npm run test:cells
       - run: npm run test:fill

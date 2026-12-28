@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.61'){
+export function nativeCatalog(files,version='0.3.0-alpha.62'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1609,3 +1609,6 @@ touchedFields¦Top-level fields present in pending operations, not a net-value d
 available¦True while the exact UID can access a current verified row/draft.
 uid¦Opaque retired-on-replacement runtime identity.
 id¦Typed stable row identity.`);
+
+// Alpha.62 drag/drop group panel.
+add('GridOptions',`groupPanel¦Opt-in draggable header-to-group panel with group chips, order/direction controls, explicit mobile chooser, onGroup veto and consistent server descriptors.¦false¦groupPanel:true`);
