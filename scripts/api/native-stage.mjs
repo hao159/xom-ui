@@ -11,7 +11,7 @@ export async function loadNativeBuild(root){
  const nativeRoot=resolve(override||join(root,'packages','vanilla'));
  try{await stat(join(nativeRoot,'package.json'))}catch(error){if(!override&&error.code==='ENOENT')return null;throw error}
  const pkg=JSON.parse(await readFile(join(nativeRoot,'package.json'),'utf8'));
- if(pkg.name!=='@hao159/xom-ui-vanilla'||pkg.version!=='0.3.0-alpha.5')throw Error('Unexpected native preview version; update and verify API catalogue before publishing');
+ if(pkg.name!=='@hao159/xom-ui-vanilla'||pkg.version!=='0.3.0-alpha.6')throw Error('Unexpected native preview version; update and verify API catalogue before publishing');
  const required=[...runtimeFiles.map(f=>'dist/'+f),...declarationFiles.map(f=>'dist/'+f+'.d.ts'),'dist/index.d.ts','demo/index.html','demo/app.js','demo/fixture.mjs','demo/classic.html','demo/parity.html','demo/parity.js','demo/cells.html','demo/server.mjs','LICENSE','NOTICE',...Object.values(nativeDocFiles).map(f=>'docs/'+f)];
  async function gather(dir){const result=[];for(const ent of await readdir(join(nativeRoot,dir),{withFileTypes:true}))ent.isDirectory()?result.push(...await gather(dir+'/'+ent.name)):result.push(dir+'/'+ent.name);return result}
  required.push(...await gather('dist/report-licenses'));

@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.5'){
+export function nativeCatalog(files,version='0.3.0-alpha.6'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -755,3 +755,14 @@ getSelectedCellData¦Giá trị gốc typed, gồm remote draft overlay.¦¦cons
 selectionText¦TSV cho một vùng chữ nhật liên tục, quote tab/newline và bảo vệ công thức.¦¦console.log(grid.selectionText());
 copySelectionToClipboard¦Clipboard write từ thao tác người dùng; yêu cầu browser permission.¦¦await grid.copySelectionToClipboard();
 pasteSelection¦Dán TSV từ ô active, validate toàn lô trước applyBatch.¦¦await grid.pasteSelection('An\\t100');`);
+// Alpha.6 fill, selected export and runtime editing.
+add('GridOptions',`allowFill¦Bật fill handle lặp typed values xuống/phải; yêu cầu multiple cell selection và editable.¦false¦allowFill:true
+onPaste¦Callback trước atomic stage, trả false để hủy; cell IDs/fields đã validate.¦¦onPaste:cells=>cells.length<10000`);
+add('Grid',`fillSelectionTo¦Lặp mẫu typed từ vùng liên tục xuống/phải; không đổi formula string, Date hay kiểu số qua TSV.¦¦await grid.fillSelectionTo({id:4,field:'name'},'down');
+selectedKeyNames¦Stable ID của rows hoặc unique row IDs của selection ô.¦¦console.log(grid.selectedKeyNames());
+getSelectedData¦Full cloned records và đúng metadata columns đã chọn; không tự tải row remote chưa có.¦¦console.log(grid.getSelectedData());
+exportSelectedToCSV¦CSV có headers của đúng cột/hàng đã chọn; bảo vệ formula strings.¦¦console.log(grid.exportSelectedToCSV());
+disableEditing¦Tắt editor đã cấu hình, giữ pending batch, không cho giữa editor.¦¦grid.disableEditing();
+enableEditing¦Bật lại editor đã cấu hình; không bỏ validation.¦¦grid.enableEditing();
+addRow¦Mở create editor nếu local hoặc remote có contract hợp lệ.¦¦grid.addRow();
+removeRow¦Mở dialog xác nhận xóa row đã tải theo ID.¦¦grid.removeRow(1);`);

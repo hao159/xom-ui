@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.5
+# Feature matrix — 0.3.0-alpha.6
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -60,3 +60,8 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Cell selection page phẳng: stable IDs/fields, rectangle, pointer drag, Shift+keyboard, append.
 - Clipboard: contiguous TSV, typed validation, atomic local/remote batch, error no partial write (không hỗ trợ virtual/grouped/cross-page).
 - Test Chromium desktop/mobile emulation, Ctrl+C/V thật trên Chromium localhost với quyền clipboard và simulated ClipboardEvent bổ sung; chưa xác minh clipboard trên điện thoại.
+
+## Alpha.6
+- Fill handle lặp typed values xuống/phải, preview, Escape, mobile fallback; không tự suy diễn series.
+- Selected CSV + optional XLSX/PDF scope selection, strict available records/columns; no remote fetch-all.
+- onPaste veto, runtime disable/enable editor, public add/remove row (modal confirmation).

@@ -6,7 +6,7 @@
 import {createExcel as excel,createPdf as pdf,saveExcel as downloadExcel,savePdf as downloadPdf} from './report-engine.js';
 import type {GridColumn} from './grid.js';
 
-export type ReportScope = 'page'|'all';
+export type ReportScope = 'page'|'all'|'selection';
 export interface ReportColumn<T extends object> {
   field:string; title?:string; hidden?:boolean; width?:number|string;
   exportable?:boolean|{excel?:boolean;pdf?:boolean};
@@ -46,11 +46,13 @@ function reportColumns<T extends object>(columns:readonly GridColumn<T>[]):Repor
 export async function exportGridExcel<T extends object>(grid:ExportGrid<T>, options:ExcelOptions&{scope?:ReportScope;columns?:ReportColumn<T>[]}={}):Promise<Uint8Array>{
   const {scope='page',columns:override,...rest}=options;
   const data=await grid.getExportData({scope});
+  if(scope==='selection'&&override?.some(c=>!data.columns.some(s=>s.field===c.field)))throw Error('Selected report columns must be selected');
   return saveExcel({...rest,rows:data.rows,columns:override??reportColumns(data.columns)});
 }
 export async function exportGridPdf<T extends object>(grid:ExportGrid<T>, options:PdfOptions&{scope?:ReportScope;columns?:ReportColumn<T>[]}={}):Promise<Uint8Array>{
   const {scope='page',columns:override,...rest}=options;
   const data=await grid.getExportData({scope});
+  if(scope==='selection'&&override?.some(c=>!data.columns.some(s=>s.field===c.field)))throw Error('Selected report columns must be selected');
   return savePdf({...rest,rows:data.rows,columns:override??reportColumns(data.columns)});
 }
 /** Register optional report actions with a grid that supports custom toolbar actions. */
