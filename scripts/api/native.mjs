@@ -27,6 +27,7 @@ query¦Bản sao descriptor query hiện tại.¦¦console.log(ds.query);
 rows¦Bản sao toàn bộ hàng local; throw khi remote.¦¦if (!ds.remote) console.log(ds.rows);
 subscribe¦Đăng ký listener trạng thái, gọi ngay và sau thay đổi. Trả unsubscribe.¦¦const unsub = ds.subscribe(state => console.log(state.loading,state.total));\nunsub();
 read¦Tính lại local hoặc gọi remote provider; hủy request cũ, bỏ stale response. Lỗi provider đi vào snapshot.error.¦¦const state=await ds.read(); if(state.error) console.error(state.error);
+readQuery¦Independent full descriptors, bounded, validates own-property paths and leaves committed snapshot unchanged.¦¦await ds.readQuery({...ds.query,offset:0,take:20});
 readWindow¦Đọc offset/take độc lập, không ghi snapshot. 0-based offset, take 1–10000; hỗ trợ AbortSignal.¦¦const result=await ds.readWindow(100,25,new AbortController().signal);
 setQuery¦Gộp descriptors; filter/sort/group/take đổi tự reset offset 0 trừ khi chỉ định offset.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦read:false đổi descriptor không tải, dành cho window consumer.
 filter¦Đổi filter và reset page; Promise trả snapshot.¦¦await ds.filter({field:'name',operator:'contains',value:'An'});
@@ -312,7 +313,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.15'){
+export function nativeCatalog(files,version='0.3.0-alpha.16'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -931,7 +932,7 @@ filter¦contains/startswith/endswith/eq, native matching and paged descriptor.¦
 ignoreCase¦Case-insensitive matching and remote flag.¦true¦ignoreCase:false
 onFiltering¦Cancellable query callback before request/debounce.¦¦onFiltering:q=>q.term!=='block'`);
 add('ChoiceSourceOptions',`items¦Native Choice array, optional bounded seed for remote.
-dataSource¦Native raw record array.
+dataSource¦Native raw record array or DataSource instance, local live or bounded independent remote.
 dataTextField¦Label path.
 dataValueField¦ID path.
 dataDisabledField¦Disabled boolean path.
@@ -1047,3 +1048,13 @@ reason¦bind/change/destroy/source.`);
 add('ChoiceWidget',`subscribeValue¦Listen to actual value/metadata updates even silent setValue; unsubscribe.¦¦const off=widget.subscribeValue(v=>console.log(v));off();
 getRecord¦Cloned retained local record by ID or selected row.¦¦console.log(widget.getRecord());
 getCascadeFilter¦Current typed relation descriptor or null.¦¦console.log(widget.getCascadeFilter());`);
+
+// Alpha.16: shared native DataSource choices; no shared Grid query mutation.
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceDataSourcePaging');
+add('ChoiceOptions',`dataSourcePaging¦Bounded remote DataSource adapter options, captured base scope.¦pageSize 50¦dataSourcePaging:{pageSize:20,scroll:true}`);
+add('ChoiceSourceOptions',`dataSourcePaging¦Adapter page size, optional scroll and index mapper. Only remote DataSource.¦¦dataSourcePaging:{pageSize:20}`);
+add('ChoiceDataSourcePaging',`pageSize¦Maximum rows per read: 1–200.¦50¦pageSize:20
+scroll¦Revision-checked logical scrolling.¦false¦scroll:{maxPages:4}
+locateValue¦Optional index mapping callback; same revision as adapter queries.¦¦locateValue:async(value,q,s)=>({index:null,revision:q.revision})
+autoLocate¦Locate chosen ID on open when mapper exists.¦true¦autoLocate:false`);
+add('ChoiceWidget',`getDataSource¦Bound native DataSource instance (caller owns it), or undefined for array/provider.¦¦console.log(widget.getDataSource());`);

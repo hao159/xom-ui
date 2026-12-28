@@ -71,3 +71,10 @@ const parentChoice=createDropDownList('#parent-choice',{dataSource:[{id:0,name:'
 const childChoice=createDropDownList('#child-choice',{cascadeFrom:parentChoice,cascadeFromField:'region',cascadeFromParentField:'region.key',dataSource:[{id:1,name:'Child',region:'region'}],dataValueField:'id',dataTextField:'name',onCascade:(e:ChoiceCascadeEvent)=>{void e.parentValue}});
 const cascadeFilter:ChoiceCascadeFilter|null=childChoice.getCascadeFilter();void cascadeFilter;
 const stopChoice=parentChoice.subscribeValue(value=>{const id:number|string|null=value;void id;});stopChoice();
+
+// Alpha.16: a native typed source can be shared by the Grid and choice widgets.
+const sharedChoiceSource = new DataSource({data:[{id:1,name:'Tea'}]});
+const sharedChoice = createDropDownList('#choice-source',{dataSource:sharedChoiceSource,dataTextField:'name',dataValueField:'id',value:1});
+sharedChoice.setDataSource(sharedChoiceSource);
+sharedChoice.getDataSource();
+void sharedChoiceSource.readQuery({...sharedChoiceSource.query,offset:0,take:20});
