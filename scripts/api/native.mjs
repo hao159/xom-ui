@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.63'){
+export function nativeCatalog(files,version='0.3.0-alpha.64'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1615,3 +1615,15 @@ add('GridOptions',`groupPanel¦Opt-in draggable header-to-group panel with group
 
 // Alpha.63 nested visual column headers (flat exports and leaf operations).
 add('GridOptions',`columns¦Leaf field definitions or recursive title/columns groups; native row/col spans, bounded depth, leaves preserve ordering and pinning, stacked breadcrumbs.¦required¦columns:[{title:'Customer',columns:['name','city']},'amount']`);
+
+// Alpha.64 bounded group resize and visibility.
+add('Grid',`getColumnGroups¦Detached declared band hierarchy with instance-local IDs and current visible segments.¦¦grid.getColumnGroups()
+resizeColumnGroup¦Resize visible adjustable leaves to a bounded total nominal width and return achieved width; hidden/fixed leaves stay unchanged.¦¦grid.resizeColumnGroup(1,520)
+showColumnGroup¦Atomically show/hide all leaves in a declared group, never hide last visible leaf.¦true¦grid.showColumnGroup(1,false)`);
+add('GridColumnGroupState',`id¦Instance-local stable group ID.
+title¦Literal group label.
+parentId¦Parent group ID or null for top level.
+fields¦All declared leaf fields in current layout order.
+visibleFields¦Visible leaf fields in actual display order.
+width¦Nominal sum of visible leaf widths.
+segments¦Contiguous visible pin/order segments.`);

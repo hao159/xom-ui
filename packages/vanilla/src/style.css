@@ -326,3 +326,8 @@ dialog.xv-grid-ai-dialog{width:min(560px,calc(100vw - 24px));max-width:calc(100v
 .xv-column-band>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xv-table thead th.xv-th[rowspan]{vertical-align:middle}
 .xv-stacked-band{display:block;font-size:11px;color:var(--xv-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.xv-table thead .xv-column-band{position:relative;padding-inline-end:12px}
+.xv-band-resizer{position:absolute;inset-block:3px;inset-inline-end:0;width:9px;cursor:col-resize;touch-action:none;z-index:3}
+.xv-band-resizer::after{content:'';position:absolute;inset-block:3px;inset-inline-end:3px;width:1px;background:var(--xv-border)}
+.xv-band-resizer:hover::after,.xv-band-resizer:focus-visible::after{background:var(--xv-accent);width:2px}

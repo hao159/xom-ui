@@ -194,3 +194,7 @@ const bands:GridOptions<Order>={dataSource:source,columns:['id',{title:'Khách',
 createGrid('#bands',bands);
 // @ts-expect-error header bands support only title and columns, not leaf field options
 createGrid<Order>('#invalid-band',{dataSource:source,columns:[{title:'A',field:'id',columns:['name']}]});
+
+const typedGroups=createGrid<Order>('#typed-groups',bands);
+const groupState:import('../dist/index.js').GridColumnGroupState<Order>|undefined=typedGroups.getColumnGroups()[0];
+if(groupState){const achieved:number=typedGroups.resizeColumnGroup(groupState.id,400);const changed:boolean=typedGroups.showColumnGroup(groupState.id,false);void achieved;void changed;}

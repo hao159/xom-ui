@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.63
+# Xóm UI Vanilla · API 0.3.0-alpha.64
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -431,5 +431,33 @@ not cause the spanning group label to cover unpinned columns. Leaf resize,
 sort, filter, group, editing and layout state remain leaf-based, with
 explicit headers links for data cells. The stacked layout shows the group
 breadcrumb on each leaf header. Export remains flat, not a multi-row
-report header. Group-level hide/resize, templates, custom group header
-commands and runtime group-structure mutation are not implemented.
+report header. Group-level templates, arbitrary custom group header commands and runtime
+group-structure mutation are not implemented. See the group operations below.
+
+### Group resize and visibility (Alpha.64)
+
+```js
+const customer = grid.getColumnGroups().find(g => g.title === 'Khách hàng');
+grid.resizeColumnGroup(customer.id, 520);
+grid.showColumnGroup(customer.id, false);
+grid.showColumnGroup(customer.id, true);
+```
+
+- `getColumnGroups()`: detached descriptors with an instance-local stable ID,
+  parent ID, name, current ordered leaf fields, visible fields, nominal width
+  and contiguous pin/order segments. Do not store IDs across Grid instances;
+  resolve by your own configured hierarchy. Existing `getLayout()` persists
+  each leaf width/pin/visibility, and restoring it reconstructs the bands.
+- `resizeColumnGroup(id, width)`: distribute a requested nominal total among
+  visible resizable leaves, respecting each min/max and fixed leaf. Returns
+  achieved width after constraints. In stacked or globally disabled resize
+  mode it leaves the group unchanged. Width is the layout total, not the extra
+  pixels from stretching a table to a larger host. Hidden leaves are untouched.
+- Actual group edge supports mouse/touch drag and Arrow keys (10 px),
+  Home/End (minimum/maximum). A split band handle affects only its contiguous
+  visible segment, never pinned leaves in a separate segment. Distribute
+  equally with capacity redistribution; update geometry once per step,
+  then issue existing per-leaf resize events.
+- `showColumnGroup(id, visible)`: one layout update with per-leaf show/hide
+  events. Refuses to hide the last visible column or change a blocked draft;
+  returns false. Works in stacked mode. No new server read.

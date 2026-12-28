@@ -812,6 +812,13 @@
       "test": "actual Chromium drag column, reorder group chips, direction, mobile add and veto; remote HTTP grouped paging",
       "assertion": "Desktop header drag and mobile chooser apply ordered group descriptors, onGroup veto preserves query, real HTTP remote total 100k.",
       "limits": "Native controls and bounded supported grouping; not all Kendo nested groupable options."
+    },
+    "grid.configuration.resizable": {
+      "status": "partial",
+      "file": "tests/group-resize.test.mjs",
+      "test": "group resize pointer and keyboard, fixed leaves and bounds, split pin segment, atomic hide/show and layout state",
+      "assertion": "Actual pointer/keyboard adjusts group width with fixed id, leaf min/max; split pinned segment leaves city unchanged.",
+      "limits": "Native group resize and leaf callbacks; not every proprietary nested resize option."
     }
   }
 }

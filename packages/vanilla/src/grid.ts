@@ -54,6 +54,8 @@ interface DetailSession<T>{id:RowId;key:string;row:T;tr:HTMLTableRowElement;host
 export type RowPin='top'|'bottom';
 /** A visual header band; leaf fields retain their own layout and operations. */
 export interface GridColumnGroup<T extends object>{field?:never;title:string;columns:readonly GridColumnDefinition<T>[]}
+/** Instance-local stable group identifiers describe the declared hierarchy, not DOM positions. */
+export interface GridColumnGroupState<T extends object>{id:number;title:string;parentId:number|null;fields:Path<T>[];visibleFields:Path<T>[];width:number;segments:Path<T>[][]}
 export type GridColumnDefinition<T extends object>=GridColumn<T>|Path<T>|GridColumnGroup<T>;
 type HeaderBand={id:number;title:string};
 export interface GridColumnChange<T>{field:Path<T>;oldIndex?:number;newIndex?:number;oldWidth?:number;width?:number;side?:ColumnPin}
@@ -344,12 +346,49 @@ export class Grid<T extends object>{
     const band=path[d],prev=paths[i-1];const continued=i>0&&cols[i-1].pinned===cols[i].pinned&&prev.length>d&&prev[d].id===band.id;
     const row=rows[d];let cell:HTMLTableCellElement;
     if(continued){cell=row.cells[row.cells.length-1];cell.colSpan++;this.bandCells.get(cell)!.push(cols[i].field)}
-    else{cell=el('th','xv-column-band');cell.scope='colgroup';cell.id=uid('xv-band');cell.colSpan=1;const label=el('span','',band.title);label.title=band.title;cell.append(label);row.append(cell);this.bandCells.set(cell,[cols[i].field])}
+    else{cell=el('th','xv-column-band');cell.scope='colgroup';cell.id=uid('xv-band');cell.dataset.xvGroupId=String(band.id);cell.colSpan=1;const label=el('span','',band.title);label.title=band.title;cell.append(label);row.append(cell);this.bandCells.set(cell,[cols[i].field])}
     ancestorIds.push(cell.id);
    }
    const leaf=cells[i];leaf.id=uid('xv-leaf');leaf.rowSpan=depth+1-path.length;if(ancestorIds.length)leaf.setAttribute('headers',ancestorIds.join(' '));this.bandHeaderIds.set(cols[i].field,[...ancestorIds,leaf.id].join(' '));rows[path.length].append(leaf);
   }
   if(cells.length>cols.length){const action=cells.at(-1)!;action.rowSpan=depth+1;rows[0].append(action)}
+  if(this.columnsResizable())for(const [cell,fields] of this.bandCells)this.addBandResizer(cell,fields);
+ }
+ private groupLeaves(id:number){if(!Number.isSafeInteger(id)||id<1)throw Error('Unknown column group');const cols=this.columns.filter(c=>this.headerBands.get(c.field)?.some(b=>b.id===id));if(!cols.length)throw Error('Unknown column group');return cols}
+ /** Detached group hierarchy; IDs stay stable for the lifetime of this Grid instance. */
+ getColumnGroups():GridColumnGroupState<T>[]{
+  const groups=new Map<number,GridColumnGroupState<T>>();
+  for(const c of this.columns){const path=this.headerBands.get(c.field)??[];path.forEach((b,i)=>{let g=groups.get(b.id);if(!g){g={id:b.id,title:b.title,parentId:path[i-1]?.id??null,fields:[],visibleFields:[],width:0,segments:[]};groups.set(b.id,g)}g.fields.push(c.field)})}
+  for(const c of this.visible())for(const b of this.headerBands.get(c.field)??[]){const g=groups.get(b.id)!;g.visibleFields.push(c.field);g.width+=c.width}
+  // Derive segments even in stacked mode; no dependence on a live DOM.
+  const visible=this.visible();for(const g of groups.values()){let segment:Path<T>[]|undefined,last=-2,side:ColumnPin= false;for(let i=0;i<visible.length;i++){const c=visible[i];if(!g.visibleFields.includes(c.field))continue;if(!segment||last!==i-1||side!==c.pinned){segment=[];g.segments.push(segment)}segment.push(c.field);last=i;side=c.pinned}}
+  return [...groups.values()].sort((a,b)=>a.id-b.id);
+ }
+ /** Show/hide a declared group in one layout update; at least one leaf must remain visible. */
+ showColumnGroup(id:number,visible=true):boolean{
+  if(typeof visible!=='boolean')throw Error('Invalid group visibility');if(this.destroyed||this.blockDraft())return false;const cols=this.groupLeaves(id),changed=cols.filter(c=>c.hidden===visible);if(!changed.length)return true;
+  if(!visible&&this.visible().every(c=>cols.includes(c)))return false;
+  for(const c of changed)c.hidden=!visible;this.buildHeader();for(const c of changed)this.columnEvent(visible?this.opts.onColumnShow:this.opts.onColumnHide,{field:c.field});return true;
+ }
+ private bandBounds(cols:Column<T>[],base=cols.map(c=>c.width)){const min=cols.map((c,i)=>c.resizable===false?base[i]:c.minWidth),max=cols.map((c,i)=>c.resizable===false?base[i]:c.maxWidth);return {min,max,lo:min.reduce((a,b)=>a+b,0),hi:max.reduce((a,b)=>a+b,0),width:base.reduce((a,b)=>a+b,0)}}
+ private fitColumnWidths(cols:Column<T>[],width:number,base=cols.map(c=>c.width)):number{
+  if(!Number.isFinite(width))throw Error('Invalid group width');const b=this.bandBounds(cols,base),target=clamp(Math.round(width),b.lo,b.hi),values=[...base];let diff=target-b.width;
+  // Equal-pixel distribution among adjustable leaves, redistributing clamped shares.
+  while(Math.abs(diff)>1e-7){const grow=diff>0,active=values.map((v,i)=>grow?b.max[i]-v:v-b.min[i]).map((room,i)=>({room,i})).filter(x=>x.room>1e-7);if(!active.length)break;const step=Math.max(1,Math.floor(Math.abs(diff)/active.length));for(const {i,room} of active){const delta=Math.min(Math.abs(diff),room,step);values[i]+=grow?delta:-delta;diff+=grow?-delta:delta;if(Math.abs(diff)<=1e-7)break}}
+  this.commitColumnWidths(cols.map((c,i)=>({c,width:values[i]})));return values.reduce((a,b)=>a+b,0);
+ }
+ /** Resize all currently visible leaves of a declared group; hidden and non-resizable leaves are unchanged. */
+ resizeColumnGroup(id:number,width:number):number{
+  if(!Number.isFinite(width))throw Error('Invalid group width');const cols=this.groupLeaves(id).filter(c=>!c.hidden),current=cols.reduce((a,c)=>a+c.width,0);if(this.destroyed||this.blockDraft()||!this.columnsResizable())return current;return this.fitColumnWidths(cols,width);
+ }
+ private refreshBandResizers(){for(const [cell,fields] of this.bandCells){const handle=cell.querySelector<HTMLElement>('.xv-band-resizer');if(!handle)continue;const cols=fields.map(f=>this.columns.find(c=>c.field===f)!).filter(Boolean),b=this.bandBounds(cols);handle.setAttribute('aria-valuemin',String(b.lo));handle.setAttribute('aria-valuemax',String(b.hi));handle.setAttribute('aria-valuenow',String(b.width))}}
+ private addBandResizer(cell:HTMLTableCellElement,fields:Path<T>[]){
+  const cols=fields.map(f=>this.columns.find(c=>c.field===f)!).filter(Boolean);if(!cols.some(c=>c.resizable!==false&&c.maxWidth>c.minWidth))return;
+  const handle=el('span','xv-band-resizer');handle.tabIndex=0;handle.setAttribute('role','separator');handle.setAttribute('aria-orientation','vertical');handle.setAttribute('aria-label','Đổi độ rộng nhóm '+(cell.querySelector('span')?.textContent??'')+' · '+cols.map(c=>c.title).join(', '));cell.append(handle);
+  const valid=()=>!this.destroyed&&cell.isConnected&&!this.blockDraft()&&this.columnsResizable();
+  const bounds=this.bandBounds(cols);handle.setAttribute('aria-valuemin',String(bounds.lo));handle.setAttribute('aria-valuemax',String(bounds.hi));handle.setAttribute('aria-valuenow',String(bounds.width));
+  handle.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||!valid())return;e.preventDefault();e.stopPropagation();const b=this.bandBounds(cols);this.fitColumnWidths(cols,e.key==='Home'?b.lo:e.key==='End'?b.hi:b.width+(e.key==='ArrowRight'?10:-10))});
+  handle.addEventListener('pointerdown',e=>{if(e.button!==0||!valid())return;e.preventDefault();e.stopPropagation();this.closeMenus();const epoch=this.cellEpoch,origin=e.clientX,base=cols.map(c=>c.width),sum=base.reduce((a,b)=>a+b,0);handle.setPointerCapture(e.pointerId);const move=(ev:PointerEvent)=>{if(ev.pointerId===e.pointerId&&this.cellEpoch===epoch&&valid())this.fitColumnWidths(cols,sum+ev.clientX-origin,base)};const stop=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',stop);handle.removeEventListener('pointercancel',stop);handle.removeEventListener('lostpointercapture',stop)};handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);handle.addEventListener('lostpointercapture',stop)});
  }
  private alignEmptyState(){const empty=this.body?.querySelector<HTMLElement>(':scope > tr > td > .xv-empty');if(empty)empty.style.setProperty('--xv-grid-empty-shift',Math.max(0,this.scroll.scrollLeft)+'px')}
  private applyViewportWidth(){if(this.scroll){this.element.style.setProperty('--xv-grid-empty-width',Math.max(1,this.scroll.clientWidth-24)+'px');this.alignEmptyState()}}
@@ -387,7 +426,12 @@ export class Grid<T extends object>{
   if(mode==='stacked')this.element.dataset.xvLayout='stacked';else{delete this.element.dataset.xvLayout;delete this.element.dataset.xvStackedCols;this.element.style.removeProperty('--xv-stacked-tracks');this.table.removeAttribute('role');if(this.opts.cellSelection)this.table.setAttribute('role','grid');for(const section of [this.head,this.body,this.foot])section.removeAttribute('role')}
   this.buildHeader();this.schedule();
  }
- private setWidth(c:Column<T>,w:number){if(this.dataLayoutMode==='stacked')throw Error('Column resizing is unavailable in stacked layout');const oldWidth=c.width;if(!Number.isFinite(w))throw Error('Invalid column width');c.width=clamp(Math.round(w),c.minWidth,c.maxWidth);for(const col of this.colgroup.querySelectorAll('col'))if(col.dataset.field===c.field)col.style.width=`${c.width}px`;this.resizeTable();for(const th of this.head.querySelectorAll<HTMLElement>('th[data-field]'))if(th.dataset.field===c.field)th.querySelector('[role=separator]')?.setAttribute('aria-valuenow',String(c.width));this.applyPinned();this.applyRowPins();if(oldWidth!==c.width)this.columnEvent(this.opts.onColumnResize,{field:c.field,oldWidth,width:c.width})}
+ private commitColumnWidths(changes:{c:Column<T>;width:number}[]){
+  const events:GridColumnChange<T>[]=[],byField=new Map<Path<T>,number>();for(const {c,width} of changes){const oldWidth=c.width;if(width!==oldWidth){c.width=width;byField.set(c.field,width);events.push({field:c.field,oldWidth,width})}}
+  if(!events.length)return;for(const col of this.colgroup.querySelectorAll('col')){const w=byField.get(col.dataset.field as Path<T>);if(w!==undefined)col.style.width=w+'px'}this.resizeTable();for(const th of this.head.querySelectorAll<HTMLElement>('th[data-field]')){const w=byField.get(th.dataset.field as Path<T>);if(w!==undefined)th.querySelector('[role=separator]')?.setAttribute('aria-valuenow',String(w))}
+  this.refreshBandResizers();this.applyPinned();this.applyRowPins();for(const event of events)this.columnEvent(this.opts.onColumnResize,event);
+ }
+ private setWidth(c:Column<T>,w:number){if(this.dataLayoutMode==='stacked')throw Error('Column resizing is unavailable in stacked layout');if(!Number.isFinite(w))throw Error('Invalid column width');this.commitColumnWidths([{c,width:clamp(Math.round(w),c.minWidth,c.maxWidth)}])}
  resizeColumn(field:Path<T>,width:number){const c=this.columns.find(c=>c.field===field);if(!c)throw new Error('Unknown column');this.setWidth(c,width)}
  autoFit(field:Path<T>){if(this.dataLayoutMode==='stacked')throw Error('Column auto-fit is unavailable in stacked layout');const c=this.columns.find(c=>c.field===field);if(!c)return;const ctx=document.createElement('canvas').getContext('2d');if(!ctx)return;ctx.font=getComputedStyle(this.table).font||'14px sans-serif';let max=ctx.measureText(c.title).width+60;for(const tr of this.body.rows){const td=[...tr.cells].find(td=>td.dataset.field===field);if(td)max=Math.max(max,ctx.measureText(td.textContent??'').width+25+td.querySelectorAll('.xv-detail-toggle,.xv-row-pin-button,.xv-row-drag').length*32)}this.setWidth(c,max)}
  autoFitColumn(field:Path<T>):void{if(!this.columns.some(c=>c.field===field))throw Error('Unknown column');this.autoFit(field)}
