@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.10
+# Xóm UI Vanilla · API 0.3.0-alpha.11
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -212,3 +212,7 @@ if (source.hasChanges()) await source.sync(); // local only
 ## Alpha.4
 
 [Remote batch](REMOTE-BATCH.md): revision, callback commitBatch, requestId bất biến, khay draft và save/cancel theo trạng thái. DataSource.getPendingTransaction/recoverRemoteTransaction dùng để phục hồi giao dịch chưa xác nhận do ứng dụng lưu rõ ràng.
+
+## Schema và HTTP transport (Alpha.11)
+
+`DataSourceOptions.schema` cung cấp envelope selectors/parse, model fields và validation; `DataSourceOptions.transport.read` khai báo GET/POST JSON + parameterMap, AbortSignal. `RecordSchema` native tạo/kiểm tra snapshot record. Xem [DATA-SCHEMA.md](DATA-SCHEMA.md).

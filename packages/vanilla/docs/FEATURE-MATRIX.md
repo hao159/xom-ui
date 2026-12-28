@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.10
+# Feature matrix — 0.3.0-alpha.11
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -81,3 +81,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 ## Alpha.10
 - DataSource.create, initial page, data/fetch/skip/aggregates/add/indexed insert, local atomic external push.
 - Typed requestStart veto, requestEnd paired, error/change/sync/push, cancellation/reentry/concurrent fetch/verified receipt.
+
+| Native schema + HTTP GET/POST read | Có một phần migration | Strict typed model/data selectors, defaults/readonly/validation, atomic local/remote staging, loopback 100k và Chromium; chưa Observable Model/CRUD transport toàn bộ |

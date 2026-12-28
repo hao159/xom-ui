@@ -1,4 +1,4 @@
-# Ma trận API Kendo → Xóm UI Vanilla (Alpha.4)
+# Ma trận API Kendo → Xóm UI Vanilla (Alpha.11)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
@@ -190,14 +190,14 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [offlineStorage](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/offlinestorage) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [page](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/page) | Có (native) | page / page(n) · Initial page và typed getter/setter. |
 | configuration | [pageSize](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/pagesize) | Có (native) | pageSize · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [schema](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/schema) | Một phần / chuyển đổi | idField + read contract · Chưa model observable và schema parser. |
+| configuration | [schema](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/schema) | Một phần / chuyển đổi | DataSchema + RecordSchema · Response parse/selectors, typed scalar model, defaults/required/nullable/readonly/validation/ID; chưa observable model và logical groups schema. |
 | configuration | [serverAggregates](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serveraggregates) | Một phần / chuyển đổi | read response aggregates · Server tính toàn tập đã lọc. |
 | configuration | [serverFiltering](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverfiltering) | Một phần / chuyển đổi | read callback + Query · Server tự filter. |
 | configuration | [serverGrouping](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/servergrouping) | Một phần / chuyển đổi | read + groupedRead · Contract typed, logical range riêng. |
 | configuration | [serverPaging](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverpaging) | Một phần / chuyển đổi | read callback + Query · Server tự xử lý offset/take. |
 | configuration | [serverSorting](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serversorting) | Một phần / chuyển đổi | read callback + Query · Server tự sort. |
 | configuration | [sort](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/sort) | Có (native) | sort · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [transport](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/transport) | Một phần / chuyển đổi | read callback · HTTP provider, chưa transport schema/mutation config. |
+| configuration | [transport](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/transport) | Một phần / chuyển đổi | transport.read \| read callback · GET/POST JSON, URLSearchParams, parameterMap, headers, abort; mutation vẫn commitBatch contract hoặc callbacks, chưa toàn bộ CRUD config. |
 | configuration | [type](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/type) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | methods | [add](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/add) | Có (native) | add(row) · Stable ID local hoặc staged remote batch. |
 | methods | [aggregate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregate) | Có (native) | aggregate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -701,5 +701,5 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 1. Remote batch transaction đã có pha Alpha.4 cho paged Grid; còn virtual batch, nested transport/model contract và production integration.
 2. Advanced Grid: cell range/copy/paste/drag-fill, detail/hierarchy, row pin/reorder, drag column group, events cancellable, menu checkbox distinct.
 3. Widgets: remote-paged option list/value mapping, cascading, template DOM an toàn, input masks/parse formats, locale accessibility.
-4. DataSource schema/model/transport adapters, lifecycle events, state query lưu có version và validation; không tự tạo SQL từ field client.
+4. DataSource schema/HTTP read đã có Alpha.11; mở rộng model lifecycle/CRUD, offline, state query lưu có version và validation; không tự tạo SQL từ field client.
 5. Firefox/WebKit, bàn phím, screen reader và thiết bị thật. Phải có test hồi quy trước khi đánh dấu hỗ trợ.

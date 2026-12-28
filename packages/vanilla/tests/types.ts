@@ -35,3 +35,12 @@ const lifecycleRows = lifecycleSource.data();
 const lifecycleSkip:number=lifecycleSource.skip();
 stopLifecycle();
 void lifecycleRows; void lifecycleSkip;
+
+import {RecordSchema,type DataSchema,type DataModel,type HttpReadOptions} from '../dist/index.js';
+type TypedInvoice={id:number;amount:number;paid:boolean;date:Date};
+const typedModel:DataModel<TypedInvoice>={id:'id',fields:{id:{type:'number',required:true},amount:{type:'number',validate:(value,row)=>typeof value==='number'&&row.amount>=0},paid:{type:'boolean',defaultValue:false},date:{type:'date'}}};
+const typedSchema:DataSchema<TypedInvoice>={model:typedModel,data:'payload.rows',total:r=>(r as {count:number}).count};
+const typedHttp:HttpReadOptions<TypedInvoice>={url:'/orders',method:'GET',parameterMap:q=>({skip:q.offset,take:q.take,sort:q.sort})};
+const typedDs=new DataSource<TypedInvoice>({schema:typedSchema,transport:{read:typedHttp}});
+const typedModelRecord:TypedInvoice=new RecordSchema<TypedInvoice>({model:typedModel}).create({id:1,amount:1,date:new Date()});
+const typedDate:Date|undefined=typedDs.get(1)?.date;void typedDate;void typedModelRecord;

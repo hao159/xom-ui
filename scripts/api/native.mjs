@@ -312,7 +312,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.10'){
+export function nativeCatalog(files,version='0.3.0-alpha.11'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -879,3 +879,40 @@ requestStart¦Cancellable remote request.
 requestEnd¦Exactly one event per started logical request.
 sync¦Verified commit.
 push¦Local external update.`);
+
+// Alpha.11 DataSource schema + declarative read transport.
+specs.find(c=>c.id==='datasource').types.push('DataSchema','DataModel','DataField','SchemaSelector','HttpReadOptions','DataTransport');
+specs.find(c=>c.id==='datasource').classes.push('RecordSchema');
+add('DataSourceOptions',`schema¦Optional response envelope and typed record model.¦¦schema:{model:{id:'id',fields:{amount:{type:'number',required:true}}}}
+transport¦Declarative HTTP read with GET/POST, parameterMap, headers and AbortSignal; exclusive with read callback.¦¦transport:{read:{url:'/api/orders',method:'POST'}}`);
+add('DataSchema',`parse¦Transform response before selectors.¦¦parse:r=>r.payload
+data¦Own-property path or selector callback for record array.¦data¦data:'payload.rows'
+total¦Verified count, number not inferred from length.¦total¦total:'payload.total'
+aggregates¦Aggregate metadata selector.¦aggregates¦aggregates:'payload.summary'
+groups¦Paged group tree selector, leaf IDs match page.¦groups¦groups:'payload.groups'
+revision¦Authoritative revision selector.¦revision¦revision:'payload.revision'
+errors¦Optional application error selector.¦¦errors:'errors'
+model¦Model metadata and typed field rules.¦¦model:{id:'id',fields:{id:{type:'number'}}}`);
+add('DataModel',`id¦Stable ID field/path; conflicts with different idField rejected.¦id¦id:'id'
+fields¦Top-level field config keyed by field name.¦¦fields:{amount:{type:'number',required:true}}`);
+add('DataField',`type¦string/number/boolean/date; strict scalar conversion.¦¦type:'number'
+required¦Missing undefined rejected.¦false¦required:true
+nullable¦Explicit null allowed only if true.¦false¦nullable:true
+readOnly¦Scalar cannot change on existing user mutation.¦false¦readOnly:true
+defaultValue¦Cloned value used on create, not remote load.¦¦defaultValue:false
+parse¦Idempotent custom field parser; normalized by type.¦¦parse:v=>String(v).trim()
+validate¦True or error message/false on cloned field and full row.¦¦validate:v=>typeof v==='number'&&v>=0`);
+add('HttpReadOptions',`url¦HTTP(S) relative in browser or absolute; no embedded credentials, hash or redirect.¦¦url:'/api/orders'
+method¦GET or POST JSON.¦GET¦method:'POST'
+headers¦Explicit Fetch headers.¦¦headers:{'Accept':'application/json'}
+credentials¦Fetch credentials policy.¦same-origin¦credentials:'omit'
+parameterMap¦Map cloned query to plain object; GET URL params or POST JSON.¦¦parameterMap:q=>({skip:q.offset,take:q.take})`);
+add('DataTransport',`read¦Declarative HTTP read config.¦¦read:{url:'/api/orders',method:'POST'}`);
+add('RecordSchema',`constructor¦Independent model/response adapter.¦¦const schema=new RecordSchema({model:{id:'id',fields:{amount:{type:'number'}}}});
+idField¦Stable id path resolved from model or idField.
+hasModel¦True if model explicitly configured.
+create¦Normalize new record and explicit defaults.¦¦const row=schema.create({id:1,amount:10});
+load¦Normalize loaded record, no create defaults.¦¦const row=schema.load({id:1,amount:'10'});
+rows¦Validate and normalize array, duplicate model IDs rejected.¦¦const rows=schema.rows([{id:1,amount:'10'}]);
+update¦Normalize changed fields, validate whole record, enforce readonly and ID.¦¦const next=schema.update({id:1,amount:10},{amount:20});
+response¦Normalize read response with query context; DataSource also verifies page length.¦¦const result=schema.response({data:[{id:1,amount:'10'}],total:1},ds.query);`);
