@@ -8,14 +8,14 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 |---|---:|---:|---:|---:|---:|
 | grid | 61 | 55 | 25 | 6 | 147 |
 | datasource | 29 | 22 | 9 | 0 | 60 |
-| datepicker | 21 | 13 | 10 | 1 | 45 |
-| datetimepicker | 24 | 15 | 9 | 1 | 49 |
-| dropdownlist | 27 | 21 | 17 | 5 | 70 |
-| multiselect | 31 | 23 | 16 | 4 | 74 |
-| autocomplete | 21 | 20 | 17 | 3 | 61 |
-| combobox | 31 | 22 | 19 | 3 | 75 |
+| datepicker | 21 | 15 | 8 | 1 | 45 |
+| datetimepicker | 24 | 17 | 7 | 1 | 49 |
+| dropdownlist | 28 | 23 | 14 | 5 | 70 |
+| multiselect | 32 | 25 | 13 | 4 | 74 |
+| autocomplete | 22 | 22 | 14 | 3 | 61 |
+| combobox | 32 | 24 | 16 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 272 | 199 | 122 | 23 | 616 |
+| **Tổng** | 276 | 211 | 106 | 23 | 616 |
 
 ## grid
 
@@ -249,7 +249,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/animation) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/ariatemplate) | Có (native) | ARIATemplate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autoadjust) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [autoCorrectParts](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/autocorrectparts) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -269,7 +269,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/messages) | Một phần / chuyển đổi | messages · Localized native labels; not all Telerik message keys. |
 | configuration | [min](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/min) | Có (native) | min · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [month](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/month) | Một phần / chuyển đổi | month.content / empty / weekNumber · Native cloned Node or text typed context; not proprietary template strings. |
-| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/popup) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/popup) | Một phần / chuyển đổi | popup.width/maxHeight/origin/position · Viewport fitting and point alignment; no arbitrary appendTo or configurable collision. |
 | configuration | [weekNumber](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/weeknumber) | Có (native) | weekNumber · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/parseformats) | Một phần / chuyển đổi | parseFormats · Strict fixed whitelist, primary wins, conflicting alternative results rejected; not every Kendo date format. |
 | configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/rounded) | Có (native) | rounded · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -301,7 +301,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/animation) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [ARIATemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/ariatemplate) | Có (native) | ARIATemplate · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autoadjust) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [autoCorrectParts](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/autocorrectparts) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -322,7 +322,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/messages) | Một phần / chuyển đổi | messages · Localized native labels; not all Telerik message keys. |
 | configuration | [min](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/min) | Có (native) | min · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [month](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/month) | Một phần / chuyển đổi | month.content / empty / weekNumber · Native cloned Node or text typed context; not proprietary template strings. |
-| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/popup) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/popup) | Một phần / chuyển đổi | popup.width/maxHeight/origin/position · Viewport fitting and point alignment; no arbitrary appendTo or configurable collision. |
 | configuration | [weekNumber](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/weeknumber) | Có (native) | weekNumber · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/parseformats) | Một phần / chuyển đổi | parseFormats · Strict fixed whitelist, primary wins, conflicting alternative results rejected; not every Kendo date format. |
 | configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/rounded) | Có (native) | rounded · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -361,9 +361,9 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/animation) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/autobind) | Một phần / chuyển đổi | autoBind · Explicit eager binding; open refreshes, native default false. |
-| configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/autowidth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/autowidth) | Có (native) | autoWidth · Fit currently loaded nonvirtual options, capped viewport; not available on virtual list. |
 | configuration | [cascadeFrom](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/cascadefrom) | Có (native) | cascadeFrom · Native parent widget link; typed parent key, programmatic changes, cancellation, clear/disable. |
 | configuration | [cascadeFromField](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/cascadefromfield) | Có (native) | cascadeFromField · Own-property local relationship or explicit remote cascade descriptor. |
 | configuration | [cascadeFromParentField](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/cascadefromparentfield) | Có (native) | cascadeFromParentField · Retained raw local parent field path; typed relation. |
@@ -386,7 +386,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/messages) | Một phần / chuyển đổi | messages · Custom Vietnamese/other labels for current native states; not all Kendo keys. |
 | configuration | [minLength](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/minlength) | Có (native) | minLength · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [noDataTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/nodatatemplate) | Có (native) | noDataTemplate · Safe Node/text custom empty content. |
-| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/popup) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/popup) | Một phần / chuyển đổi | popup.width/maxHeight/origin/position · Viewport fitting and point alignment; no arbitrary appendTo or configurable collision. |
 | configuration | [optionLabel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/optionlabel) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [optionLabelTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/optionlabeltemplate) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
@@ -438,10 +438,10 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/animation) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autobind) | Một phần / chuyển đổi | autoBind · Explicit eager binding; open refreshes, native default false. |
 | configuration | [autoClose](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autoclose) | Có (native) | autoClose · Close after successful list selection/deselection. |
-| configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autowidth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autowidth) | Có (native) | autoWidth · Fit currently loaded nonvirtual options, capped viewport; not available on virtual list. |
 | configuration | [clearButton](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/clearbutton) | Có (native) | clearButton · Native clear button, change event and readonly guard. |
 | configuration | [checkboxes](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/checkboxes) | Có (native) | checkboxes · Selected option checkmark with listbox aria-selected. |
 | configuration | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/datasource) | Có (native) | dataSource / dataSourcePaging · Native array or DataSource instance; live local rows, bounded independent remote query, no shared Grid query mutation; external owner. Kendo observable/config objects not accepted. |
@@ -466,7 +466,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [maxSelectedItems](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/maxselecteditems) | Một phần / chuyển đổi | maxSelected · Giới hạn số IDs native. |
 | configuration | [noDataTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/nodatatemplate) | Có (native) | noDataTemplate · Safe Node/text custom empty content. |
 | configuration | [placeholder](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/placeholder) | Có (native) | placeholder · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/popup) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/popup) | Một phần / chuyển đổi | popup.width/maxHeight/origin/position · Viewport fitting and point alignment; no arbitrary appendTo or configurable collision. |
 | configuration | [headerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/headertemplate) | Một phần / chuyển đổi | headerTemplate · Static safe Node/text or callback; no Kendo template context. |
 | configuration | [itemTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/itemtemplate) | Một phần / chuyển đổi | itemTemplate · Safe Node/text projected Choice. |
 | configuration | [prefixOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/prefixoptions) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
@@ -517,8 +517,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/animation) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/autowidth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
+| configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/autowidth) | Có (native) | autoWidth · Fit currently loaded nonvirtual options, capped viewport; not available on virtual list. |
 | configuration | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/datasource) | Có (native) | dataSource / dataSourcePaging · Native array or DataSource instance; live local rows, bounded independent remote query, no shared Grid query mutation; external owner. Kendo observable/config objects not accepted. |
 | configuration | [clearButton](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/clearbutton) | Có (native) | clearButton · Native clear button, change event and readonly guard. |
 | configuration | [dataTextField](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/datatextfield) | Có (native) | dataTextField · Own-property path cho native record source hoặc mapChoices(). |
@@ -539,7 +539,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [minLength](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/minlength) | Có (native) | minLength · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [noDataTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/nodatatemplate) | Có (native) | noDataTemplate · Safe Node/text custom empty content. |
 | configuration | [placeholder](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/placeholder) | Có (native) | placeholder · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/popup) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/popup) | Một phần / chuyển đổi | popup.width/maxHeight/origin/position · Viewport fitting and point alignment; no arbitrary appendTo or configurable collision. |
 | configuration | [prefixOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/prefixoptions) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/rounded) | Có (native) | rounded · Control corner radius variant. |
 | configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/size) | Có (native) | size · Widget size small/medium/large, responsive CSS. |
@@ -586,9 +586,9 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [adaptiveMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivemode) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivetitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [adaptiveSubtitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivesubtitle) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
-| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/animation) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [animation](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/animation) | Một phần / chuyển đổi | animation · Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects. |
 | configuration | [autoBind](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/autobind) | Một phần / chuyển đổi | autoBind · Explicit eager binding; open refreshes, native default false. |
-| configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/autowidth) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [autoWidth](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/autowidth) | Có (native) | autoWidth · Fit currently loaded nonvirtual options, capped viewport; not available on virtual list. |
 | configuration | [cascadeFrom](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadefrom) | Có (native) | cascadeFrom · Native parent widget link; typed parent key, programmatic changes, cancellation, clear/disable. |
 | configuration | [cascadeFromField](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadefromfield) | Có (native) | cascadeFromField · Own-property local relationship or explicit remote cascade descriptor. |
 | configuration | [cascadeFromParentField](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/cascadefromparentfield) | Có (native) | cascadeFromParentField · Retained raw local parent field path; typed relation. |
@@ -615,7 +615,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [minLength](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/minlength) | Có (native) | minLength · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [noDataTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/nodatatemplate) | Có (native) | noDataTemplate · Safe Node/text custom empty content. |
 | configuration | [placeholder](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/placeholder) | Có (native) | placeholder · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
-| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/popup) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
+| configuration | [popup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/popup) | Một phần / chuyển đổi | popup.width/maxHeight/origin/position · Viewport fitting and point alignment; no arbitrary appendTo or configurable collision. |
 | configuration | [prefixOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/prefixoptions) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. |
 | configuration | [readonly](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/readonly) | Có (native) | readonly · Đã có hành vi native; không cam kết kiểu tham số jQuery. |
 | configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/rounded) | Có (native) | rounded · Control corner radius variant. |

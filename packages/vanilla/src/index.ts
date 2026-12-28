@@ -3,6 +3,6 @@ export * from "./grouped-window.js";
 export * from './grid.js';
 export * from './widgets.js';
 export * from './numeric.js';
-export {setTheme,getTheme,resetTheme,type Theme,type ThemeOptions,type ThemeState,type Host} from './dom.js';
+export {setTheme,getTheme,resetTheme,type Theme,type ThemeOptions,type ThemeState,type Host,type PopupPoint,type PopupOptions,type PopupAnimation,type PopupWidgetOptions} from './dom.js';
 
 export * from './distinct.js';

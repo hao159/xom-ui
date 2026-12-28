@@ -152,3 +152,7 @@
 .xv-numeric>.xv-control{flex-wrap:nowrap}.xv-numeric>.xv-control>.xv-input{flex:1 1 0;min-width:0}.xv-number-adornment{display:flex;align-items:center;align-self:stretch;flex-shrink:0;max-width:35%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--xv-muted);padding-inline:7px;font-size:12px}.xv-number-prefix.xv-number-separator{border-right:1px solid var(--xv-border)}.xv-number-suffix.xv-number-separator{border-left:1px solid var(--xv-border)}.xv-number-stepper>.xv-btn{min-width:24px;padding-inline:5px}
 
 .xv-number-stepper{padding:0 1px 0 2px;align-items:center}.xv-number-stepper>.xv-btn{height:calc(var(--xv-control) - 4px)}@media(max-width:600px){.xv-number-stepper>.xv-btn{min-width:34px}}
+
+/* Opt-in fit-content choices: constrain long labels to the available viewport. */
+.xv-popup[data-xv-auto-width=true] .xv-option{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xv-popup[inert]{pointer-events:none}

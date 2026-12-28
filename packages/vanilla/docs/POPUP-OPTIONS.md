@@ -1,0 +1,19 @@
+# Popup — vị trí, kích thước và chuyển động
+
+Dùng chung cho DatePicker, DateTimePicker, DropDownList, MultiSelect, AutoComplete và ComboBox. Demo: `demo/popup-options.html`.
+
+```js
+const picker = createDropDownList('#country', {
+  items: [{value:1,label:'Việt Nam'},{value:2,label:'Một tên địa phương rất dài'}],
+  autoWidth:true,
+  popup:{origin:'bottom right',position:'top right',maxHeight:300},
+  animation:{open:{effects:'fadeIn',duration:100},close:{effects:'fadeOut',duration:80}}
+});
+```
+
+- `popup.width` / `maxHeight`: số CSS pixel trong khoảng 32–10000, tự giới hạn theo viewport; mặc định theo anchor và khoảng trống.
+- `origin` là điểm neo trên control; `position` là điểm của popup gắn vào neo. Mỗi giá trị gồm trục dọc top/center/bottom và trục ngang left/center/right. Tự fit vào viewport, lật lên/xuống khi đủ chỗ.
+- `autoWidth` (bốn choice): dùng chiều rộng nội dung đã tải, tối thiểu rộng bằng control và không vượt viewport; nhãn bị cắt với ellipsis khi quá dài. Không đo toàn bộ server hoặc danh sách virtual. Width khai báo rõ được ưu tiên.
+- `animation:false` hoặc bỏ qua: tức thời. Tùy chọn `open`, `close` riêng, false hoặc cấu hình duration 0–1000ms và hiệu ứng fadeIn/fadeOut. Đóng logic, ARIA và bỏ tương tác ngay; phần nhìn mờ dần. Mở lại hủy animation cũ. Tôn trọng prefers-reduced-motion.
+- Scroll bên ngoài và resize đóng popup, vẫn kế thừa theme trong control. Không dùng jQuery. Không phải toàn bộ API Popup Kendo: chưa appendTo/portal tùy ý, collision tùy biến, slide/zoom effects, adaptive dialog hay đầy đủ hỗ trợ ancestor transform.
+- Từ chối option không hợp lệ trước khi gắn DOM; không silently bỏ qua ngoại trừ autoWidth bị vô hiệu ở virtual list.
