@@ -41,6 +41,7 @@ jobs:
       - run: npm run test:distinct
       - run: npm run test:datasource
       - run: npm run test:schema
+      - run: npm run test:odata
       - run: npm run test:choice-paging
       - run: npm run test:choice-range
       - run: npm run test:choice-mapper

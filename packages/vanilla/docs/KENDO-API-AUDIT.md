@@ -1,15 +1,15 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.44)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.45)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 86 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 87 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 493 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
 | grid | 70 | 58 | 13 | 6 | 147 |
-| datasource | 30 | 29 | 1 | 0 | 60 |
+| datasource | 30 | 30 | 0 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
 | dropdownlist | 34 | 31 | 0 | 5 | 70 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 324 | 255 | 14 | 23 | 616 |
+| **Tổng** | 324 | 256 | 13 | 23 | 616 |
 
 ## grid
 
@@ -200,7 +200,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [serverSorting](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serversorting) | Một phần / chuyển đổi | read callback + Query · Server tự sort. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [sort](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/sort) | Có (native) | sort · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [transport](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/transport) | Một phần / chuyển đổi | transport.read \| read callback · GET/POST JSON, URLSearchParams, parameterMap, headers, abort; mutation vẫn commitBatch contract hoặc callbacks, chưa toàn bộ CRUD config. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [type](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/type) | Chưa có | Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận. | — |
+| configuration | [type](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/type) | Một phần / chuyển đổi | type: odata / odata-v4 · Native read-only collection GET: count, paging, sort, typed filters and model validation; not OData CRUD, group/aggregate, server-driven continuation or SignalR. | tests/odata.test.mjs :: OData v2 and v4 real HTTP paging, escaped filters, invalid descriptors and truncated pages · Actual HTTP records $skip/$top, version-specific count and escaped string function; validates nested Date/boolean expression and rejects unsupported shapes without network. · Read-only flat OData v2/v4, exact page count, no CRUD, server grouping/aggregate, nextLink traversal or SignalR; separate Chromium Grid test. |
 | methods | [add](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/add) | Có (native) | add(row) · Stable ID local hoặc staged remote batch. | Chỉ suite component, chưa có assertion riêng |
 | methods | [aggregate](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregate) | Có (native) | aggregate · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [aggregates](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/aggregates) | Có (native) | aggregates() · Cloned aggregate metadata của verified snapshot. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · ds.aggregates().amount.sum equals 2100000 on initial Pending page. · Fixture server aggregate. |

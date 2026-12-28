@@ -602,6 +602,13 @@
       "test": "offlineData complete marked snapshot setter is atomic, validated and survives reload to real HTTP",
       "assertion": "Real HTTP: getter create/update/destroy tombstones, atomic setter replacing prior draft, exact baseline rows and markers, schema readOnly/validation/omission/duplicate/unknown rejection, quota no partial change, reload preserves markers, reconnect one commit with only changed fields and no marker transmitted. Typed Date/undefined and actual Grid marker import desktop/mobile tested separately.",
       "limits": "Explicit offlineEdits, exact complete cached flat page only, unattempted draft replacement; no implicit deletion or arbitrary offline full-dataset replacement, no proprietary Kendo transport."
+    },
+    "datasource.configuration.type": {
+      "status": "partial",
+      "file": "tests/odata.test.mjs",
+      "test": "OData v2 and v4 real HTTP paging, escaped filters, invalid descriptors and truncated pages",
+      "assertion": "Actual HTTP records $skip/$top, version-specific count and escaped string function; validates nested Date/boolean expression and rejects unsupported shapes without network.",
+      "limits": "Read-only flat OData v2/v4, exact page count, no CRUD, server grouping/aggregate, nextLink traversal or SignalR; separate Chromium Grid test."
     }
   }
 }

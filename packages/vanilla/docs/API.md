@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.44
+# Xóm UI Vanilla · API 0.3.0-alpha.45
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -296,3 +296,19 @@ DataSource `offlineStorage`, `online()`, `offlineData()`, `clearOfflineData()`: 
 DataSource `offlineEdits`, `offlineJournal`, `hasOfflineChanges()`, `canEditOffline()`: [optional durable atomic offline commands](OFFLINE.md).
 
 DataSource `offlineData(rows)` replaces the complete unattempted marked offline snapshot; `offlineView()` returns only the visible merged stale records. [Marker and journal contract](OFFLINE.md).
+
+### Native OData collection read (Alpha.45)
+
+```js
+const source = createDataSource({
+  type: 'odata-v4', // 'odata' for v2
+  transport: { read: '/odata/Orders' },
+  pageSize: 25,
+  schema: { model: { id: 'id', fields: { id: { type: 'number' } } } }
+});
+await source.read();
+```
+
+Reads send GET, `$skip`, `$top`, `$orderby`, `$filter`, and v4 `$count=true` or v2 `$inlinecount=allpages`. Responses must have exact requested page cardinality and a safe non-negative integer filtered count. Only fixed v4 `value/@odata.count` (or v4.01 `@count`) and v2 `d.results/__count` envelopes are accepted; use `schema.model` to normalize row fields. Unknown types, raw OData query parameters embedded in the URL, custom parameterMap, POST, write/batch options, group/aggregate descriptors and strictType are rejected. No automatic nextLink traversal, metadata discovery, CRUD, SignalR, revision or server continuation. Date filters represent UTC DateTimeOffset (not v2 Edm.DateTime or v4 Edm.Date); v2 numeric filters limited to Int32 because descriptor has no EDM type. Strings use escaped apostrophes and percent encoding, case-insensitive text uses tolower with server collation. Non-null guards preserve native null exclusion for ordered comparisons and string functions; service-specific collation/EDM types may differ. V2 date fields returning legacy /Date(...)/ need an explicit model parser. The caller's service remains responsible for stable ordering, auth and query validation. Use an explicit custom provider for unsupported protocols.
+
+Protocol references: [OData v2 URI conventions](https://www.odata.org/documentation/odata-version-2-0/uri-conventions/), [OASIS v4.01 URL conventions](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html). Independent implementation; local HTTP fixture verifies the supported subset, not a certification against arbitrary production servers.

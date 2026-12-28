@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.44'){
+export function nativeCatalog(files,version='0.3.0-alpha.45'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1463,3 +1463,9 @@ canEditOffline¦Whether exact cached baseline is valid and offline edits can be 
 typeDesc.OfflineDataState='Native compatibility state marker: create, update, or destroy.';
 typeDesc.OfflineDataRecord='Detached offline record with optional __state__ marker; no marker is sent to server.';
 add('DataSource',`offlineView¦Detached merged stale view; excludes deletions and includes created rows, without compatibility tombstones.¦¦console.log(ds.offlineView());`);
+
+// Alpha.45 original OData collection adapters.
+specs.find(c=>c.id==='datasource').types.push('DataSourceType');
+typeDesc.DataSourceType='Explicit read-only OData collection protocol, odata (v2) or odata-v4.';
+add('DataSourceOptions',`type¦Native OData v2/v4 read-only GET adapter, exact counts and bounded pages; no CRUD, grouping or SignalR. Requires transport.read, optional schema.model.¦undefined¦type:'odata-v4',transport:{read:'/odata/Orders'}`);
+add('DataTransport',`read¦HTTP read URL string or configuration object; type selects native OData collection mapping.¦¦read:'/odata/Orders'`);

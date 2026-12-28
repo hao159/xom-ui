@@ -149,3 +149,9 @@ const display:Order[]=offline.offlineView();
 void replaced;void display;
 // @ts-expect-error unsupported marker
 offline.offlineData([{id:1,name:'A',amount:1,created:new Date(),status:'Mới',__state__:'delete'}]);
+
+const odataSource=new DataSource<Order>({type:'odata-v4',transport:{read:'/odata/Orders'},schema:{model:{id:'id'}}});
+const odata2=new DataSource<Order>({type:'odata',transport:{read:{url:'/odata/Orders',method:'GET'}}});
+void odataSource;void odata2;
+// @ts-expect-error SignalR not yet supported by native type
+new DataSource<Order>({type:'signalr',transport:{read:'/hub'}});

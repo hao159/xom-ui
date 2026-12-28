@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.44",
+  "version": "0.3.0-alpha.45",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
     "native": 324,
-    "partial": 255,
-    "gap": 14,
+    "partial": 256,
+    "gap": 13,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 86,
+    "namedTest": 87,
     "componentSuiteOnly": 493
   },
   "rows": [
@@ -1924,11 +1924,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/type",
       "component": "datasource",
-      "status": "gap",
-      "native": "",
-      "why": "Chưa triển khai hoặc chưa có kiểm thử đủ để xác nhận.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "partial",
+      "native": "type: odata / odata-v4",
+      "why": "Native read-only collection GET: count, paging, sort, typed filters and model validation; not OData CRUD, group/aggregate, server-driven continuation or SignalR.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/odata.test.mjs :: OData v2 and v4 real HTTP paging, escaped filters, invalid descriptors and truncated pages",
+      "assertion": "Actual HTTP records $skip/$top, version-specific count and escaped string function; validates nested Date/boolean expression and rejects unsupported shapes without network.",
+      "limits": "Read-only flat OData v2/v4, exact page count, no CRUD, server grouping/aggregate, nextLink traversal or SignalR; separate Chromium Grid test."
     },
     {
       "name": "add",
