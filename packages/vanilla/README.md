@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.54 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.55 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.54.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.55.tgz
 ```
 
 ```ts
@@ -127,3 +127,5 @@ Alpha.52: [Server / client operations](docs/SERVER-OPERATIONS.md), 5 flag, bound
 Alpha.53: [Mixed server filter/sort/aggregates](docs/SERVER-OPERATIONS.md), bounded HTTP và server authority, không lọc lại/tính tổng từ một trang.
 
 Alpha.54: [Bounded server group tree](docs/SERVER-OPERATIONS.md) với full group counts, provider order và phân trang client.
+
+Alpha.55: [Strict server-paged group / aggregate metadata](docs/SERVER-OPERATIONS.md); detail focus does not override newer navigation.

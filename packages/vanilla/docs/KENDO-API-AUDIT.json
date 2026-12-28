@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.54",
+  "version": "0.3.0-alpha.55",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -1875,7 +1875,7 @@
       "component": "datasource",
       "status": "partial",
       "native": "serverAggregates",
-      "why": "Server aggregate response if serverFiltering also enabled, requested metadata shape validated; otherwise local full filtered collection aggregate, not page sum. Unsupported server-paged partial modes rejected.",
+      "why": "Server-paged and bounded server aggregates validate requested fields, count bounds and numeric/typed scalar shape; bounded mode requires serverFiltering. Provider values authoritative; no page-sum substitution.",
       "evidenceLevel": "named-test",
       "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
       "assertion": "Server global aggregate 70.125 kept authoritative; missing and nonfinite result fails closed; local group subtotal50; browser HTTP global sum1560000, independent read separate.",
@@ -1901,7 +1901,7 @@
       "component": "datasource",
       "status": "partial",
       "native": "serverGrouping / groupedRead",
-      "why": "Server group contract or bounded complete server grouping with required server filtering/sorting, validated full tree and provider order, full counts/subtotals and page-only leaves. Client virtual and server-paged partial modes unsupported.",
+      "why": "Paged server group contract validated paths, stable unique IDs, page leaves/order, bounded counts and requested subtotals; bounded complete server groups require filter/sort and full verified tree; server-paged partial modes unsupported.",
       "evidenceLevel": "named-test",
       "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
       "assertion": "Client grouping after server-shaped rows keeps provider order inside group, subtotal 50 and page leaves only, no HTTP; browser groups mixed rows.",

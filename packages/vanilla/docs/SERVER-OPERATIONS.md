@@ -74,3 +74,15 @@ await source.page(2); // full verified tree is cached, no new request
 - Requires serverFiltering/serverSorting so the entire filtered and sorted collection is represented by the grouped response. At most 32 grouping levels; cap still 1–9999. Server returns all rows and full group tree with the requested descriptors, exact complete group counts, node aggregates and leaves matching canonical IDs/records and path. Missing, duplicate, wrong field/path/count/subtotal metadata or changed record fails closed. Schema-normalized group leaves use the canonical verified data row. Empty full result may have an empty group tree.
 - Group order follows the provider's tree, not local re-sort. Snapshot/view shows only groups intersecting the selected page but preserves full group counts and validated subtotals. Global aggregates are server-owned when enabled; otherwise calculated over the complete verified collection.
 - Group changes trigger one bounded read (wire key includes groups). Local page changes and equivalent independent reads reuse the verified tree. Independent different query does not commit. No server-paged mixed mode, write, offline, OData or virtual/logical grouping claim. Five server APIs remain partial relative to full Kendo support.
+
+## Alpha.55: strict server-paged response
+
+Server-side read returns exactly the requested record page. Group queries must return a group tree whose leaves are exactly the page records, in flat data order; use stable unique IDs. Each group node follows the requested field/depth, leaf values match their full path, no duplicate groups/records, counts >= visible leaves and <= parent or filtered total; sibling counts cannot exceed the parent. Requested aggregate fields/operations are mandatory, count bounded, sum finite, average finite or null, min/max scalar. Where the complete result fits on the page, group counts must be exact. The provider's global and per-group aggregate values are authoritative (not recomputed from the page); semantic verification of hidden records requires backend tests.
+
+```js
+import { queryServerPage } from '@hao159/xom-ui-vanilla';
+// Reference in-memory backend/fixture only; production must use authorized database queries.
+const response = queryServerPage(authorizedRows, query);
+```
+
+Applies to all-server default and explicit flags, including batch read and schema-normalized data. Invalid response clears the settled page, count and aggregate metadata; retry is explicit, independent reads do not commit, stale completions do not overwrite a new query. Legacy widget compatibility and unsupported mixed server-paged operations remain unchanged. Schema-normalized group leaves use canonical verified records. Frozen Kendo matrix remains partial.

@@ -1,4 +1,4 @@
-import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {fileURLToPath} from 'node:url';import {resolve} from 'node:path';import {createHash} from 'node:crypto';import {queryLocal,makeGroups} from '../dist/index.js';
+import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {fileURLToPath} from 'node:url';import {resolve} from 'node:path';import {createHash} from 'node:crypto';import {queryLocal,queryServerPage,makeGroups} from '../dist/index.js';
 const fields=new Set(['id','name','amount','city']),cities=['Hà Nội','Đà Nẵng','TP. HCM'];
 const initial=()=>Array.from({length:60},(_,i)=>({id:i+1,name:'Đơn '+(i+1),amount:100*(i+1),city:cities[i%3]}));
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -37,7 +37,7 @@ export function startBatchServer(port=0){
    const url=new URL(req.url,'http://localhost');
    if(req.method==='POST'&&url.pathname==='/api/batch/rows'){
      const q=await body(req);if(!Number.isSafeInteger(q.offset)||q.offset<0||!Number.isSafeInteger(q.take)||q.take<1||q.take>1000||!Array.isArray(q.sort)||!Array.isArray(q.group)||!Array.isArray(q.aggregate))throw Error('Invalid query');
-     const result=queryLocal(rows,q);if(q.group.length)result.groups=makeGroups(result.data,q.group);return json(res,200,{...result,revision:token()});
+     const result=queryServerPage(rows,q);return json(res,200,{...result,revision:token()});
    }
    if(req.method==='POST'&&url.pathname==='/api/batch/commit'){
      const r=await body(req);if(url.searchParams.has('delay'))await new Promise(r=>setTimeout(r,120));
