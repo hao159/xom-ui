@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.52'){
+export function nativeCatalog(files,version='0.3.0-alpha.53'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1549,12 +1549,12 @@ aiAssistantSettings¦Optional own explicit provider config or false; omitted reu
 
 // Alpha.52 explicit execution flags and bounded complete collection.
 specs.find(c=>c.id==='datasource').types.push('DataSourceServerOperations');
-typeDesc.DataSourceServerOperations='Readonly effective server vs local execution flags; all-server or bounded all-client remote collection.';
+typeDesc.DataSourceServerOperations='Readonly effective server/client flags; server-paged or bounded complete mixed collection.';
 add('DataSourceOptions',`serverPaging¦Remote page requests by default; false requires a bounded complete remote collection and local projections.¦remote:true / local:false¦serverPaging:false
-serverFiltering¦Same effective execution mode as serverPaging; mixed operation flags currently rejected.¦serverPaging¦serverFiltering:true
-serverSorting¦Same effective execution mode as serverPaging.¦serverPaging¦serverSorting:true
+serverFiltering¦Bounded complete mode can independently choose server filtering; server authority preserved.¦serverPaging¦serverFiltering:true
+serverSorting¦Bounded complete mode can independently choose server sorting; provider order preserved.¦serverPaging¦serverSorting:true
 serverGrouping¦All-server group provider or bounded local full counts and page leaves.¦serverPaging¦serverGrouping:true
-serverAggregates¦Server aggregate contract or local calculation over verified full filtered set.¦serverPaging¦serverAggregates:true
+serverAggregates¦Server aggregate contract when serverFiltering true, otherwise local calculation over verified full filtered set.¦serverPaging¦serverAggregates:true
 clientReadLimit¦Required on remote serverPaging:false; integer 1–9999, request limit+1 and verify full count.¦undefined¦clientReadLimit:1000`);
 add('DataSource',`serverOperations¦Readonly effective execution flags.¦¦console.log(ds.serverOperations);
 clientReadLimit¦Configured complete remote collection cap or undefined.¦¦console.log(ds.clientReadLimit);`);

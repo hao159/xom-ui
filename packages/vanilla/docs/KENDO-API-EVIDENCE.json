@@ -704,37 +704,107 @@
     "datasource.configuration.serverPaging": {
       "status": "partial",
       "file": "tests/server-operations.test.mjs",
-      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Explicit all-server and bounded all-client flags; full wire offset0/take limit+1, client page no read, cap and truncated fail closed; separate Chromium HTTP pager verifies mode switch.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "test": "Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Verified complete server-shaped collection with bounded wire cap+1, local paging no reread, server-filter/sort changes re-read, independent read no commit; Chrome HTTP mixed modes plus all-server pager.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     "datasource.configuration.serverSorting": {
       "status": "partial",
       "file": "tests/server-operations.test.mjs",
-      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Bounded complete collection sorted descending on all rows, page exact IDs 12/11/10 and 9/8/7; browser column sort no extra HTTP.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "test": "Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Provider deliberately orders asc request in reverse; local projection preserves authority and group stable ordering, local filter no HTTP. Browser mixed sort causes one HTTP request.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     "datasource.configuration.serverFiltering": {
       "status": "partial",
       "file": "tests/server-operations.test.mjs",
-      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Full collection filter amount>4 total8, browser text search and total5 with no extra read; rejects mixed flags.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "test": "Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Provider accent-insensitive filter retains Đà despite exact local eq Da, no re-filter; server-filter change refetch, Date/string wire keys distinct and veto clears wrong snapshot; browser filter/local sort request counts.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     "datasource.configuration.serverGrouping": {
       "status": "partial",
       "file": "tests/server-operations.test.mjs",
-      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Full group count4 and subtotal32; page contains exactly three group leaves; real Chromium group projection contains five rows only.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "test": "Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Client grouping after server-shaped rows keeps provider order inside group, subtotal 50 and page leaves only, no HTTP; browser groups mixed rows.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     "datasource.configuration.serverAggregates": {
       "status": "partial",
       "file": "tests/server-operations.test.mjs",
+      "test": "Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Server global aggregate 70.125 kept authoritative; missing and nonfinite result fails closed; local group subtotal50; browser HTTP global sum1560000, independent read separate.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
+    },
+    "datasource.methods.at": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
       "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Sum78 full source then 68 filtered (not page sum); independent query sum78 without altering current view; Chromium compares HTTP-loaded collection full filter sum.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "assertion": "at(11) resolves ID12 from verified complete source while view has three rows.",
+      "limits": "Remote paged index is only loaded page; not observable model."
+    },
+    "datasource.methods.get": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "get(12) resolves amount12 before paging, but server-paged source get(12) returns undefined.",
+      "limits": "Typed stable ID local or verified loaded source; no implicit server lookup."
+    },
+    "datasource.methods.indexOf": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "indexOf(12) equals 11 in complete collection, stable source rather than current projection.",
+      "limits": "Typed ID instead of Kendo Model object."
+    },
+    "datasource.methods.data": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "data().length12, view three, filtered query does not drop local full cache; mixed test data subset3, server-paged length3.",
+      "limits": "Read-only remote; local replacement only, no ObservableArray."
+    },
+    "datasource.methods.view": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Exact sorted page IDs12,11,10 and 9,8,7; group three leaves, full group count4 and subtotal32.",
+      "limits": "Native detached projection, group scope differs from proprietary ObservableArray."
+    },
+    "datasource.methods.read": {
+      "status": "native",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Explicit refresh produces second real provider call, cache queries do not; request veto and stale refresh in separate test.",
+      "limits": "Native promise/snapshot, not jQuery Deferred; no Kendo object."
+    },
+    "datasource.methods.sort": {
+      "status": "native",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Sort amount descending on verified full cache, page exact IDs and no provider request. Mixed test server sort sent to wire.",
+      "limits": "Native typed descriptors; comparator not arbitrary Kendo callback."
+    },
+    "datasource.methods.group": {
+      "status": "native",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Group category with aggregate, exact group count/subtotal and page leaves.",
+      "limits": "Native group descriptors and projection; no proprietary Model."
+    },
+    "datasource.methods.aggregate": {
+      "status": "native",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Set average and read back descriptor plus result8.5 for filtered full collection, restore sum, no HTTP.",
+      "limits": "Native typed aggregate descriptors."
+    },
+    "datasource.methods.query": {
+      "status": "partial",
+      "file": "tests/server-operations.test.mjs",
+      "test": "Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "setQuery with reordered object keys no duplicate remote read; readQuery independent server shape returns total4, current snapshot unchanged.",
+      "limits": "Native getter/setQuery, not Kendo query method."
     }
   }
 }

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.52
+# Feature matrix — 0.3.0-alpha.53
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -138,3 +138,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - AI Assistant and SmartBox: partial, native search/provider modes, explicit query preview and abort fencing; no semantic search or proprietary service protocol.
 
 - Five server flags: native all-server or bounded complete client collection, partial mixed mode.
+
+- Alpha.53 mixed flags: bounded server filtering/sorting and global server aggregates (requires server filtering), local page/group. Server-paged partial unsupported.

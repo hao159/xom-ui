@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.52",
+  "version": "0.3.0-alpha.53",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 105,
-    "componentSuiteOnly": 488
+    "namedTest": 115,
+    "componentSuiteOnly": 478
   },
   "rows": [
     {
@@ -1875,11 +1875,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "serverAggregates",
-      "why": "Explicit mode, server aggregate response or client aggregate over verified full filtered collection, not page sum. Mixed modes rejected.",
+      "why": "Server aggregate response if serverFiltering also enabled, requested metadata shape validated; otherwise local full filtered collection aggregate, not page sum. Unsupported server-paged partial modes rejected.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Sum78 full source then 68 filtered (not page sum); independent query sum78 without altering current view; Chromium compares HTTP-loaded collection full filter sum.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Server global aggregate 70.125 kept authoritative; missing and nonfinite result fails closed; local group subtotal50; browser HTTP global sum1560000, independent read separate.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     {
       "name": "serverFiltering",
@@ -1888,11 +1888,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "serverFiltering",
-      "why": "Explicit mode, all-server Query or client filter entire verified collection; no partial page filtering. Mixed modes rejected.",
+      "why": "Independently select server filtering or client filter entire verified collection; server semantics authoritative, no page-only filter. Server-paged partial operations rejected.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Full collection filter amount>4 total8, browser text search and total5 with no extra read; rejects mixed flags.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Provider accent-insensitive filter retains Đà despite exact local eq Da, no re-filter; server-filter change refetch, Date/string wire keys distinct and veto clears wrong snapshot; browser filter/local sort request counts.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     {
       "name": "serverGrouping",
@@ -1901,11 +1901,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "serverGrouping / groupedRead",
-      "why": "Explicit mode, all-server group contract or client grouping full counts/subtotals and page leaves; mixed and client virtual not supported.",
+      "why": "Server group contract or client grouping full counts/subtotals and page leaves in bounded mixed collection. Server-grouped complete collection and client virtual not supported.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Full group count4 and subtotal32; page contains exactly three group leaves; real Chromium group projection contains five rows only.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Client grouping after server-shaped rows keeps provider order inside group, subtotal 50 and page leaves only, no HTTP; browser groups mixed rows.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     {
       "name": "serverPaging",
@@ -1914,11 +1914,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "serverPaging / clientReadLimit",
-      "why": "Explicit all-server or bounded fully verified client collection, client paging no reread. Mixed modes rejected, no implicit fetch-all.",
+      "why": "Explicit all-server or bounded fully verified collection with mixed filter/sort/global aggregate; page local, no implicit fetch-all. Server-paged partial operations rejected.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Explicit all-server and bounded all-client flags; full wire offset0/take limit+1, client page no read, cap and truncated fail closed; separate Chromium HTTP pager verifies mode switch.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Verified complete server-shaped collection with bounded wire cap+1, local paging no reread, server-filter/sort changes re-read, independent read no commit; Chrome HTTP mixed modes plus all-server pager.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     {
       "name": "serverSorting",
@@ -1927,11 +1927,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "serverSorting",
-      "why": "Explicit mode, all-server Query or local typed sort on complete collection; mixed modes rejected.",
+      "why": "Independently select server sort or client sort for bounded complete collection. Server order preserved and changes refetch; local group stable order. Server-paged partial operations rejected.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Bounded complete collection sorted descending on all rows, page exact IDs 12/11/10 and 9/8/7; browser column sort no extra HTTP.",
-      "limits": "Native original all-server or bounded all-client remote collection; mixed modes rejected. Client collection read-only, no OData, offline/batch or virtual Grid. No proprietary parameter mapping."
+      "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "Provider deliberately orders asc request in reverse; local projection preserves authority and group stable ordering, local filter no HTTP. Browser mixed sort causes one HTTP request.",
+      "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     {
       "name": "sort",
@@ -1987,8 +1987,10 @@
       "status": "native",
       "native": "aggregate",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Set average and read back descriptor plus result8.5 for filtered full collection, restore sum, no HTTP.",
+      "limits": "Native typed aggregate descriptors."
     },
     {
       "name": "aggregates",
@@ -2010,9 +2012,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "at(index)",
-      "why": "Local source hoặc remote page đã tải.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Local source, remote page đã tải, hoặc verified bounded server-selected complete collection.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "at(11) resolves ID12 from verified complete source while view has three rows.",
+      "limits": "Remote paged index is only loaded page; not observable model."
     },
     {
       "name": "cancelChanges",
@@ -2032,9 +2036,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "data() / data(rows)",
-      "why": "Local source clone and replacement; remote loaded page only.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Local source clone/replacement; remote loaded page or verified bounded server-selected complete collection, read-only.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "data().length12, view three, filtered query does not drop local full cache; mixed test data subset3, server-paged length3.",
+      "limits": "Read-only remote; local replacement only, no ObservableArray."
     },
     {
       "name": "fetch",
@@ -2068,8 +2074,10 @@
       "status": "partial",
       "native": "get(id)",
       "why": "Local source hoặc remote page đã tải, không fetch toàn DB.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "get(12) resolves amount12 before paging, but server-paged source get(12) returns undefined.",
+      "limits": "Typed stable ID local or verified loaded source; no implicit server lookup."
     },
     {
       "name": "getByUid",
@@ -2092,8 +2100,10 @@
       "status": "native",
       "native": "group",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Group category with aggregate, exact group count/subtotal and page leaves.",
+      "limits": "Native group descriptors and projection; no proprietary Model."
     },
     {
       "name": "hasChanges",
@@ -2114,8 +2124,10 @@
       "status": "partial",
       "native": "indexOf(id)",
       "why": "Theo stable ID thay vì observable Model.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "indexOf(12) equals 11 in complete collection, stable source rather than current projection.",
+      "limits": "Typed ID instead of Kendo Model object."
     },
     {
       "name": "insert",
@@ -2243,8 +2255,10 @@
       "status": "partial",
       "native": "query getter / setQuery",
       "why": "Typed descriptor, không method Kendo.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
+      "assertion": "setQuery with reordered object keys no duplicate remote read; readQuery independent server shape returns total4, current snapshot unchanged.",
+      "limits": "Native getter/setQuery, not Kendo query method."
     },
     {
       "name": "read",
@@ -2254,8 +2268,10 @@
       "status": "native",
       "native": "read",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Explicit refresh produces second real provider call, cache queries do not; request veto and stale refresh in separate test.",
+      "limits": "Native promise/snapshot, not jQuery Deferred; no Kendo object."
     },
     {
       "name": "remove",
@@ -2287,8 +2303,10 @@
       "status": "native",
       "native": "sort",
       "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Sort amount descending on verified full cache, page exact IDs and no provider request. Mixed test server sort sent to wire.",
+      "limits": "Native typed descriptors; comparator not arbitrary Kendo callback."
     },
     {
       "name": "sync",
@@ -2332,9 +2350,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "view()",
-      "why": "Snapshot page hoặc group tree; scope group local khác Kendo.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Snapshot page or group tree, complete mixed groups full count/subtotal and page leaves; not arbitrary Kendo observable collection.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
+      "assertion": "Exact sorted page IDs12,11,10 and 9,8,7; group three leaves, full group count4 and subtotal32.",
+      "limits": "Native detached projection, group scope differs from proprietary ObservableArray."
     },
     {
       "name": "change",

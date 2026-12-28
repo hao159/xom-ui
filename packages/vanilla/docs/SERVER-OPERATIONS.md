@@ -36,4 +36,24 @@ await source.page(2); // no HTTP read; full collection already verified
 - `read()` tải lại, hủy request cũ; thao tác client trên collection đã tải không gửi request, không phát requestStart/End giả. Các event mạng thực dùng wire query. Filter, sort, aggregate áp dụng toàn tập, paging đúng. Group count/subtotal tính toàn nhóm đã lọc; projection chỉ chứa bản ghi của trang. Independent readQuery từ collection settled không thay đổi query/state.
 - data(), rows, at/get/indexOf/getByUid dùng toàn collection verified, bản sao; UID giữ qua các trang. view()/snapshot.data là projection trang; grouped view trả nhóm có lá trong trang. Refresh lỗi không giữ số liệu chính thức; retry rõ. RequestStart veto giữ tập đã xác minh nếu truy vấn không đổi.
 - Read-only remote: không client mutation, batch, offline, OData, virtual Grid, logical group paging; các chế độ server cũ không đổi. Hiện chưa đổi mặc định export remote hoặc distinct options; chúng vẫn có contract riêng. Mọi quyền truy cập do backend thực thi.
-- Đối chiếu public API [paging](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverpaging), [filtering](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverfiltering), [sorting](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serversorting), [grouping](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/servergrouping), [aggregates](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serveraggregates). Native độc lập, tất cả 5 API còn partial do mixed semantics.
+- Đối chiếu public API [paging](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverpaging), [filtering](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serverfiltering), [sorting](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serversorting), [grouping](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/servergrouping), [aggregates](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/serveraggregates). Native độc lập, tất cả 5 API còn partial do mixed semantics và phạm vi chưa tương đương toàn bộ.
+
+
+## Alpha.53: mixed có kiểm chứng
+
+```js
+const source = DataSource.create({
+  transport: {read:{url:'/api/catalog',method:'POST'}},
+  serverPaging:false, clientReadLimit:500,
+  serverFiltering:true, serverSorting:false,
+  serverGrouping:false, serverAggregates:true,
+  aggregate:[{field:'amount',aggregate:'sum'}],
+  pageSize:25
+});
+```
+
+- Có thể bật serverFiltering, serverSorting độc lập khi serverPaging:false. Wire vẫn offset0, take=cap+1; chỉ gửi filter/sort/aggregate đã bật server. Cache đúng tập server-selected đã xác minh, key canonical phân biệt Date với ISO string; đổi shape server thì tải mới, client-only query/page reuse, không giả vờ lấy số liệu từ một trang.
+- Không lọc lại kết quả server bằng collation JS, không sắp xếp lại cột đã do server xử lý. Nhóm local xếp thứ tự nhóm và giữ ổn định thứ tự server trong nhóm. `data()` trả tập server-selected; filter client không cắt cache. UID lưu cho bản ghi còn thuộc tập đã xác minh.
+- Global serverAggregates:true yêu cầu serverFiltering:true để đúng tập lọc. Kiểm tra đủ metadata requested, count hợp lệ trong tổng, finite numeric sum/average, min/max scalar; dùng giá trị provider, không tự sửa sai số/locale. Group subtotal là client trên tập đầy đủ. Server grouping trong bounded complete mode chưa hỗ trợ.
+- Independent readQuery với wire giống cache sử dụng local, khác wire thực hiện bounded independent request không thay state/cache. Lỗi, abort và requestStart veto không được xác nhận dữ liệu thuộc query sai.
+- Cấm serverPaging:true với server operation false, vì thao tác trên một trang không thể cho toàn bộ tổng đúng. Không hỗ trợ client mixed write, offline, OData, virtual Grid hay serverGrouping cho bounded mode. Xem [lưu ý mixed operations chính thức](https://www.telerik.com/kendo-jquery-ui/documentation/framework/datasource/datasource-operations).
