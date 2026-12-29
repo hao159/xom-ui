@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.115'){
+export function nativeCatalog(files,version='0.3.0-alpha.116'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1057,6 +1057,7 @@ scrollToIndex¦Request logical zero-based position in an open settled baseline.�
 
 // Alpha.14 selected index mapping and choice control options.
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceLocateResult','ChoiceContent','ChoiceTemplate','ChoiceMessages','ChoiceBulkEvent','ChoiceSelectingEvent');
+specs.find(c=>c.id==='multiselect').types.push('ChoiceSelectAllChangeEvent');
 add('ChoicePageOptions',`locateValue¦Selected ID to logical index; same revision required and loaded row verified.¦¦locateValue:async(value,q,s)=>({index:null,revision:q.revision})
 autoLocate¦Locate dropdown/multi selected ID when popup opens, only under empty term.¦true with locateValue¦autoLocate:false`);
 add('ChoiceLocateResult',`index¦Logical zero-based index or null if not present.
@@ -1079,8 +1080,9 @@ add('MultiSelectOptions',`autoClose¦Close after successful list select/deselect
 tagTemplate¦Selected Choice Node/text renderer.¦¦tagTemplate:item=>item.label
 onDeselect¦Cancellable explicit deselect callback.¦¦onDeselect:item=>item.value!==1
 checkboxes¦Show native checkmark in options.¦false¦checkboxes:true
-selectAll¦Show select/deselect loaded items only.¦false¦selectAll:true
-onSelectAllChange¦Loaded scope bulk event.¦¦onSelectAllChange:e=>console.log(e.ids)`);
+selectAll¦Show sticky loaded-scope bulk header, checked/mixed state with checkboxes, never fetch all.¦false¦selectAll:true
+selectAllChange¦Canonical cancellable header activation before default selection; sender and this are the MultiSelect, checked, explicit loaded scope/count, default availability.¦¦selectAllChange(e){if(!e.defaultAvailable)e.preventDefault()}
+onSelectAllChange¦Legacy post-commit loaded scope bulk event; direct selectAllLoaded also emits this, not the pre-event.¦¦onSelectAllChange:e=>console.log(e.ids)`);
 add('ChoiceMessages',`noData¦Empty message.
 loading¦Loading message.
 retry¦Retry button.
@@ -1088,7 +1090,16 @@ clear¦Clear action label.
 open¦Open action label.
 remove¦Prefix for chip removal.
 pagePrev¦Previous page button.
-pageNext¦Next page button.`);
+pageNext¦Next page button.
+selectAll¦Custom select header label; loaded count appended.`);
+add('ChoiceSelectAllChangeEvent',`sender¦Actual MultiSelect instance.
+checked¦Requested next checked state before mutation.
+scope¦Always loaded; no fetch-all.
+loadedCount¦Number of eligible loaded items.
+selectedCount¦Number of eligible loaded items already selected.
+defaultAvailable¦Whether bounded default operation is allowed.
+defaultPrevented¦Whether default action was vetoed.
+preventDefault¦Cancel default selection; custom setValue remains available.`);
 add('ChoiceBulkEvent',`selected¦True for select, false for deselect.
 ids¦Changed typed IDs.
 loadedCount¦Eligible loaded options count.`);

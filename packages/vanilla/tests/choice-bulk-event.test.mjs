@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import sp from '@sparticuz/chromium';
+import {startServer} from '../demo/server.mjs';
+
+test('MultiSelect selectAllChange is an atomic cancellable loaded-scope header event on desktop and touch',{timeout:180000},async()=>{
+ const {server,url}=await startServer();let browser;
+ try{
+ browser=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+  const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/choices.html');
+  await p.evaluate(async()=>{
+   const x=await import('/dist/index.js'),root=document.querySelector('main');root.replaceChildren();const host=document.createElement('section');host.id='bulkcase';host.style.maxWidth='420px';root.append(host);window.bulkcase={x,host,log:[],queries:[],bad:[],mode:'accept'};
+   window.mountBulk=({remote,cap=4,values=[99,1],checkboxes=true}={})=>{
+    const c=bulkcase;c.w?.destroy();c.log=[];c.queries=[];c.mode='accept';
+    const items=[{value:1,label:'Number'},{value:'1',label:'String'},{value:2,label:'Disabled',disabled:true},{value:3,label:'Three'}];
+    const source=remote?{paged:{pageSize:20,...(remote==='range'?{scroll:{itemHeight:44,maxHeight:176,maxPages:4}}:{}),read:async(q,signal)=>{c.queries.push(q);const r=await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:q.offset,take:q.take,filter:q.filter,ignoreCase:q.ignoreCase}),{signal});return r.json()}}}:{items};
+    c.w=x.createMultiSelect(host,{...source,value:values,checkboxes,selectAll:true,maxSelected:cap,selectAllChange:function(e){
+     c.log.push(['pre',e.checked,e.loadedCount,e.selectedCount,e.defaultAvailable,this.value()]);
+     if(this!==c.w||e.sender!==this||e.scope!=='loaded'||!Object.isFrozen(e)||e.defaultPrevented)c.bad.push('event');
+     if(c.mode==='veto'){e.preventDefault();if(!e.defaultPrevented)c.bad.push('veto')}
+     if(c.mode==='false')return false;
+     if(c.mode==='custom'){e.preventDefault();this.setValue([99,3])}
+     if(c.mode==='replace'){this.setItems([{value:7,label:'New'}])}
+     if(c.mode==='commit')this.setValue([777]);
+     if(c.mode==='nested'&&this.selectAllLoaded())c.bad.push('nested');
+     if(c.mode==='close')this.close();
+     if(c.mode==='throw')throw new Error('expected bulk veto');
+    },onSelect:i=>{c.log.push(['select',i.value]);return c.mode!=='upstream'||i.value!==3},onDeselect:i=>{c.log.push(['remove',i.value]);return c.mode!=='downstream'||i.value!=='1'},onChange:(v,e)=>c.log.push(['change',v,e.source]),onSelectAllChange:e=>{c.log.push(['post',e.selected,[...e.ids],e.loadedCount]);e.ids.push(999)},onError:e=>c.log.push(['error',String(e)])});
+   }
+  });
+  const h=p.locator('#bulkcase'),input=h.locator('input.xv-input'),header=h.locator('.xv-choice-bulk button'),select=h.getByRole('button',{name:'Mở danh sách'}),action=l=>mobile?l.tap():l.click(),value=()=>p.evaluate(()=>bulkcase.w.value()),log=()=>p.evaluate(()=>bulkcase.log.splice(0)),mode=m=>p.evaluate(m=>bulkcase.mode=m,m);
+  const mount=async opts=>{await p.evaluate(o=>mountBulk(o),opts);await action(select);await header.waitFor({state:'visible'});if(opts?.remote==='range')await p.waitForFunction(()=>bulkcase.w.getRangeState()?.settled);else if(opts?.remote)await p.waitForFunction(()=>bulkcase.w.getPageState().settled)};
+  await mount({});assert.equal(await header.getAttribute('aria-checked'),'mixed');assert.match(await header.innerText(),/3/);assert.match(await header.getAttribute('aria-description'),/Chỉ mục đã tải/);
+  const shape=await header.evaluate(e=>({role:e.role,mark:e.querySelector('.xv-choice-bulk-check').getBoundingClientRect().width,height:e.getBoundingClientRect().height,mixed:!!e.querySelector('.xv-bulk-mixed-mark')}));assert.equal(shape.role,'checkbox');assert.equal(shape.mark,18);assert(shape.height>=(mobile?44:36));assert(shape.mixed);
+  await mode('veto');await action(header);assert.deepEqual(await log(),[['pre',true,3,1,true,[99,1]]]);assert.deepEqual(await value(),[99,1]);
+  await mode('false');await action(header);assert.deepEqual(await log(),[['pre',true,3,1,true,[99,1]]]);
+  await mode('upstream');await action(header);assert.deepEqual(await log(),[['pre',true,3,1,true,[99,1]],['select','1'],['select',3]]);assert.deepEqual(await value(),[99,1]);
+  await mode('accept');await input.focus();await input.press('Tab');assert(await header.evaluate(e=>document.activeElement===e));await header.press('Space');assert.deepEqual(await value(),[99,1,'1',3]);assert.deepEqual(await log(),[['pre',true,3,1,true,[99,1]],['select','1'],['select',3],['change',[99,1,'1',3],'bulk'],['post',true,['1',3],3]]);assert.equal(await header.getAttribute('aria-checked'),'true');assert(await header.evaluate(e=>document.activeElement===e));
+  await mode('downstream');await header.press('Enter');assert.deepEqual(await log(),[['pre',false,3,3,true,[99,1,'1',3]],['remove',1],['remove','1']]);assert.deepEqual(await value(),[99,1,'1',3]);
+  await mode('accept');await header.press('Enter');assert.deepEqual(await value(),[99]);assert.deepEqual(await log(),[['pre',false,3,3,true,[99,1,'1',3]],['remove',1],['remove','1'],['remove',3],['change',[99],'bulk'],['post',false,[1,'1',3],3]]);assert.equal(await header.getAttribute('aria-checked'),'false');await header.press('Shift+Tab');assert(await input.evaluate(e=>document.activeElement===e));
+  assert(await p.evaluate(()=>bulkcase.w.selectAllLoaded()));assert(!(await log()).some(e=>e[0]==='pre'));assert.deepEqual(await value(),[99,1,'1',3]);
+  await mount({cap:2});assert(!await header.isDisabled());assert.equal(await header.getAttribute('data-xv-bulk-default'),'false');await action(header);assert.deepEqual(await log(),[['pre',true,3,1,false,[99,1]]]);assert.deepEqual(await value(),[99,1]);await mode('custom');await action(header);assert.deepEqual(await value(),[99,3]);assert.deepEqual(await log(),[['pre',true,3,1,false,[99,1]]]);
+  for(const m of ['commit','replace','close','throw','nested']){
+   await mount({});await mode(m);await action(header);const out=await log();assert.equal(out[0][0],'pre');
+   if(m==='nested'){assert.deepEqual(await value(),[99,1,'1',3]);assert.equal(out.filter(e=>e[0]==='pre').length,1);assert.equal(out.filter(e=>e[0]==='post').length,1)}
+   else {assert.deepEqual(await value(),m==='commit'?[777]:[99,1]);assert(!out.some(e=>e[0]==='post'))}
+  }
+  await mount({remote:'page',cap:20,values:[99999]});await mode('veto');await action(header);assert.deepEqual(await value(),[99999]);assert.equal(await p.evaluate(()=>bulkcase.queries.length),1);await log();await mode('accept');await action(header);const first=await value();assert.equal(first.length,20);assert(first.includes(1)&&first.includes('1')&&first.includes(99999)&&!first.includes(5));assert.equal(await p.evaluate(()=>bulkcase.queries.length),1);await log();await action(h.getByRole('button',{name:'Trang sau'}));await p.waitForFunction(()=>bulkcase.w.getPageState().settled&&bulkcase.w.getPageState().offset===20);await action(header);assert.deepEqual(await value(),first);assert.equal((await log())[0][4],false);assert.equal(await p.evaluate(()=>bulkcase.queries.length),2);
+  await mount({remote:'range',cap:200,values:[99999],checkboxes:false});assert.equal(await header.getAttribute('role'),null);await p.evaluate(()=>bulkcase.w.scrollToIndex(80000));await p.waitForFunction(()=>bulkcase.w.getRangeState()?.settled&&bulkcase.w.dataItem(80000)?.value===80001);await header.waitFor({state:'visible'});
+  const scope=await p.evaluate(()=>bulkcase.w.items().map(e=>bulkcase.w.dataItem(e)).filter(i=>i&&!i.disabled).map(i=>i.value));assert(scope.includes(80001));assert(scope.length<120);await action(header);assert.deepEqual(new Set(await value()),new Set([99999,...scope]));assert.equal((await log())[0][2],scope.length);assert(await p.evaluate(()=>bulkcase.queries.length<=8&&bulkcase.queries.every(q=>q.take===20)));assert.deepEqual(await p.evaluate(()=>bulkcase.bad),[]);assert.deepEqual(errors,[]);await p.close();
+ }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});

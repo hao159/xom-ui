@@ -83,6 +83,7 @@ jobs:
       - run: npm run test:choice-header
       - run: npm run test:choice-footer
       - run: npm run test:choice-change
+      - run: npm run test:choice-bulk-event
       - run: npm run test:date-view
       - run: npm run test:date-keydown
       - run: npm run test:choice-adornments

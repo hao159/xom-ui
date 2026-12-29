@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.115",
+  "version": "0.3.0-alpha.116",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 414,
-    "partial": 179,
+    "native": 415,
+    "partial": 178,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 243,
-    "componentSuiteOnly": 350
+    "namedTest": 245,
+    "componentSuiteOnly": 348
   },
   "rows": [
     {
@@ -5009,9 +5009,11 @@
       "component": "multiselect",
       "status": "partial",
       "native": "selectAll / selectAllLoaded",
-      "why": "Explicit eligible loaded items only, no fetch-all.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Sticky accessible checked/mixed header, explicit eligible loaded items only, no fetch-all; scoped/capped remote selection differs.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-bulk-event.test.mjs :: MultiSelect selectAllChange is an atomic cancellable loaded-scope header event on desktop and touch",
+      "assertion": "Actual desktop/touch header activation with checked/sender/this, frozen pre-event, veto/custom handling; mixed/checked/unchecked and keyboard focus, typed ID, atomic item veto, stale source/reentry, cap, bounded 100k HTTP page and far range; no phantom selection or extra provider requests.",
+      "limits": "Native loaded eligible scope, bounded operation max 2000 and remote selected cap 200 including off-page IDs, never fetch-all; config remains partial. Canonical header event only; legacy post callback preserved. No physical mobile/cross-engine claim."
     },
     {
       "name": "size",
@@ -5252,11 +5254,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/selectallchange",
       "component": "multiselect",
-      "status": "partial",
-      "native": "onSelectAllChange",
-      "why": "Loaded-item scope only.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "selectAllChange",
+      "why": "Actual header activation checked/sender/this, pre-default cancellable, custom explicit selection, cap and stale/reentrant fences. Separate legacy post callback; direct API does not fire canonical header event.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-bulk-event.test.mjs :: MultiSelect selectAllChange is an atomic cancellable loaded-scope header event on desktop and touch",
+      "assertion": "Actual desktop/touch header activation with checked/sender/this, frozen pre-event, veto/custom handling; mixed/checked/unchecked and keyboard focus, typed ID, atomic item veto, stale source/reentry, cap, bounded 100k HTTP page and far range; no phantom selection or extra provider requests.",
+      "limits": "Native loaded eligible scope, bounded operation max 2000 and remote selected cap 200 including off-page IDs, never fetch-all; config remains partial. Canonical header event only; legacy post callback preserved. No physical mobile/cross-engine claim."
     },
     {
       "name": "deselect",

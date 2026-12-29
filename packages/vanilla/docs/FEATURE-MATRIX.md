@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.115
+# Feature matrix — 0.3.0-alpha.116
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -264,3 +264,5 @@ Authoritative local push batches: array insert and move with explicit numeric-ID
 DatePicker/DateTimePicker configuration.value: actual detached civil day/exact epoch-ms initialization, unchanged projected input and popup preserve hidden precision/DST fold, same-minute bounds and no-event initialization, default null, real desktop/touch and Grid filters/edits. Native config.value; seconds formats expanded but arbitrary timeFormat and interval.seconds remain partial.
 
 Positive finite NumericTextBox factor: exact canonical decimal BigInt product/division, one raw half-away/truncate quantization, signed bounds, localized full edit precision and unchanged raw/percent format; reject unrepresentable stored/edit values before commit. Actual desktop/touch, tiny/large factors and bounded HTTP Grid raw receipt; native in positive safe Number domain.
+
+Alpha.116: MultiSelect canonical pre-default header selectAllChange with sender/this, checked, cancellation/custom policy, atomic typed eligible scope, checked/mixed accessible keyboard/touch header, cap and reentry/source fences. Legacy post preserved. Actual 100k HTTP page/range stays bounded. Event native; selectAll config partial because loaded scope, never fetch-all.

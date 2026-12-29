@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.115
+# Xóm UI Vanilla · API 0.3.0-alpha.116
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1092,3 +1092,20 @@ Raw dùng decimals hiện có (0–12), mặc định round half-away-from-zero;
 Factor có thể nhỏ đến Number.MIN_VALUE hoặc lớn nếu cặp raw/edit cụ thể vẫn biểu diễn được chính xác trong miền safe Number. Kiểm tra cả hai giá trị trước commit; số gốc hoặc edit không thể bảo toàn canonical decimal, overflow/underflow, factor 0/âm/NaN/Infinity bị từ chối. Text edit locale không bị Intl cắt phần rất nhỏ; input localized tối đa 1024 ký tự, vẫn cấm exponent và grouping sai. Focus/blur không sửa và Grid lưu cột khác không làm thay đổi raw. Khi số gốc Grid không thể biểu diễn ở cấu hình editor, giữ chế độ chỉ đọc và không cho lưu mất precision. HTTP batch chỉ nhận raw đã xác minh, không gửi scaled value.
 
 Không dùng thư viện như Decimal mở rộng kiểu lưu DB; giá trị vẫn Number. Native factor bao phủ scale dương hữu hạn chính xác trong miền Number được nêu, không cam kết đối với scale âm/0 hoặc dữ liệu cố tình vượt miền.
+
+### MultiSelect selectAllChange (Alpha.116)
+
+```ts
+createMultiSelect('#customers', {
+  items, checkboxes: true, selectAll: true,
+  selectAllChange(e) {
+    if (!e.defaultAvailable) { e.preventDefault(); return; }
+    if (!e.checked && e.selectedCount > 10) e.preventDefault();
+  },
+  onSelectAllChange(e) { console.log(e.ids); }
+});
+```
+
+Canonical [selectAllChange](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/selectallchange) is synchronous and runs before the header's default select/deselect action. Both `this` and `sender` are the initialized widget. `checked` is the requested next state, not an already committed change. The immutable event exposes `scope:'loaded'`, eligible `loadedCount`, `selectedCount`, `defaultAvailable`, `defaultPrevented`; call `preventDefault()` or return false to veto. An explicit custom `this.setValue(...)` remains the caller's choice; stale default cannot overwrite it. Source replacement, close/destroy, changed selection or range, and callback exceptions abort default. Item-level veto makes the default batch atomic. No synthetic callback on programmatic `selectAllLoaded()`; existing `onSelectAllChange` remains post-commit.
+
+Header remains above the scrolling list; checkbox checked/mixed/unchecked, keyboard Space/Enter, focus navigation, and mobile hit area are accessible. Scope is eligible loaded records only: local filtered items, remote current page or verified rendered range, excluding disabled and preserving typed IDs and off-page selections. Maximum 2,000 eligible items per default bulk operation and remote selected cap 200 (or configured lower limit); `defaultAvailable:false` lets custom handlers explicitly respond without mutating. No implicit fetch-all, invented IDs, or selection of another provider revision. Remote/all scope configuration is partial, not full Kendo selectAll behavior. Chromium desktop and emulated touch actual interactions tested, not physical phone or screen reader.
