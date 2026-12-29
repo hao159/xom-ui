@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.119
+# Feature matrix — 0.3.0-alpha.120
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -272,3 +272,5 @@ Alpha.117: Grid rowReorder canonical pre/veto event, live owned row elements and
 Alpha.118: DateTimePicker interval native classic minute step and modern independent hour/minute/second cadence; zero/omitted per displayed units, dependent bounded 144 option DOM, actual desktop/touch draft and exact commit, gap/fold/bounds and unchanged precision. Native cadence, not proprietary wheel or freeform formats.
 
 Alpha.119: Grid canonical user-origin columnLock/Unlock events with actual leading frozen geometry, sender/this/detached metadata, lockable UI policy, responsive requested vs effective and layout persistence. Field/index direct APIs preserve legacy callbacks and canonical silence. No extra remote reads in ordinary/far virtual. Two event rows native; sticky methods/events remain partial, not equivalent proprietary model.
+
+Alpha.120: independent actual two-edge sticky columns retain original order, reverse release, native stickable field/index methods and user post events, fixed lock precedence, responsive suspension and persisted requested state. Legacy pin compatibility, actual desktop/touch and bounded far remote virtual. Nested headers/row/detail/stacked and column virtualization remain explicitly unsupported; no proprietary table copy.

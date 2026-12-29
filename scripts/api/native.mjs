@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.119'){
+export function nativeCatalog(files,version='0.3.0-alpha.120'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -564,7 +564,9 @@ editable¦true hoặc GridEditOptions: popup mặc định; inline/incell tùy c
 add('GridColumn',`
 pinned¦Yêu cầu pin trái, phải hoặc false. Effective pins có thể giảm trên viewport hẹp để giữ nội dung khả dụng.¦false¦pinned:'left'
 locked¦Freeze leading left region; explicit lock configuration exposes user lock/unlock menu. Responsive effective lock can suspend while requested state persists.¦false¦locked:true
-lockable¦False prevents user lock/unlock or pin menu changes; explicit programmatic API remains available.¦true¦lockable:false
+lockable¦False prevents user lock/unlock or pin menu changes; independent stickable policy remains.¦true¦lockable:false
+sticky¦Opt-in original-position two-edge sticky column, lock wins; responsive effective suspension.¦false¦sticky:true
+stickable¦Enable in-place sticky menu and API.¦false¦stickable:true
 wrap¦Cho text cell xuống dòng, phù hợp row thường và auto-fit. Virtual vẫn fixed-height.¦false¦wrap:true
 `);
 add('GridResizeOptions',`
@@ -697,7 +699,7 @@ add('GridDistinctSuggestionOptions',`minLength¦Số ký tự tối thiểu, 1�
 take¦Số mục tối đa mỗi truy vấn, 1–50.¦20`);
 add('GridSortOptions',`mode¦single hoặc multiple.¦single\nallowUnsort¦Cho cycle asc/desc/none.¦true`);
 add('GridSearchOptions',`fields¦Field names có trong columns; mặc định cột string filterable.\ndebounceMs¦Độ trễ tìm kiếm UI.¦300\nplaceholder¦Placeholder search box.`);
-add('GridColumnLayout',`field¦Field key hiện có.\nwidth¦Độ rộng pixel.\nhidden¦Trạng thái ẩn.\npinned¦left/right/false.`);
+add('GridColumnLayout',`field¦Field key hiện có.\nwidth¦Độ rộng pixel.\nhidden¦Trạng thái ẩn.\npinned¦left/right/false.\nsticky¦Optional independent in-place sticky state for opt-in layouts.`);
 add('GridLayout',`version¦Version schema layout.¦1\ncolumns¦Danh sách layout cột theo thứ tự.`);
 add('DateOptions',`readonly¦Cho xem nhưng không nhập/chọn UI.¦false¦readonly:true\nonOpen¦Callback khi popup mở.¦¦onOpen:()=>console.log('open')\nonClose¦Callback khi popup đóng.¦¦onClose:()=>console.log('close')`);
 add('DatePicker',`
@@ -833,7 +835,7 @@ getExpandedRows¦Stable IDs đang mở trong page hiện tại.¦¦console.log(g
 expandGroup¦Expand typed path conventional group hoặc remote grouped logical path.¦¦grid.expandGroup([{field:'city',value:'Hà Nội'}]);
 collapseGroup¦Collapse typed path; không thay đổi totals.¦¦grid.collapseGroup([{field:'city',value:'Hà Nội'}]);`);
 // Alpha.8 row pinning and pointer reorder.
-specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridColumnLockEvent','GridRowChange','GridPinnableOptions','GridReorderableOptions','GridRowReorderEvent');
+specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridColumnLockEvent','GridColumnStickyEvent','GridRowChange','GridPinnableOptions','GridReorderableOptions','GridRowReorderEvent');
 typeDesc.GridPinnableOptions='Typed persistent local row pin initialization, edge policy and detached row eligibility; page scope optional.';
 add('GridPinnableOptions',`top¦Initial unique typed top pin IDs (maximum 20 total).¦[]¦top:[1]
 bottom¦Initial unique typed bottom pin IDs, disjoint from top.¦[]¦bottom:[3]
@@ -857,8 +859,10 @@ columnLock¦Canonical post user lock event, sender/this and detached actual colu
 columnUnlock¦Canonical post user unlock event, sender/this and detached actual column metadata.¦¦columnUnlock(e){console.log(e.column.field)}
 onColumnLock¦Legacy post callback on lockColumn or actual lock menu.¦¦onColumnLock:e=>console.log(e.field)
 onColumnUnlock¦Legacy post callback on unlockColumn or actual unlock menu.¦¦onColumnUnlock:e=>console.log(e.field)
-onColumnStick¦Callback khi explicit stickColumn/menu.¦¦onColumnStick:e=>console.log(e.side)
-onColumnUnstick¦Callback khi explicit unstickColumn/menu.¦¦onColumnUnstick:e=>console.log(e.field)`);
+columnStick¦Canonical user-origin post in-place sticky event, sender/this and detached column.¦¦columnStick(e){console.log(e.column.field)}
+columnUnstick¦Canonical user-origin post release; declaration order preserved.¦¦columnUnstick(e){console.log(e.column.field)}
+onColumnStick¦Legacy post callback.¦¦onColumnStick:e=>console.log(e.field)
+onColumnUnstick¦Legacy post callback.¦¦onColumnUnstick:e=>console.log(e.field)`);
 add('GridReorderableOptions',`columns¦Enable column movement within current pin region.¦false
 rows¦Enable same-grid local selected row drag and keyboard movement.¦false`);
 add('GridRowReorderEvent',`sender¦Actual Grid instance.
@@ -880,6 +884,12 @@ side¦Pin top hoặc bottom, nếu có.
 oldIndex¦Source index trước reorder.
 newIndex¦Source index sau reorder.
 height¦Height sau manual resize.`);
+add('GridColumnStickyEvent',`sender¦Actual Grid instance.
+column¦Detached updated metadata.
+field¦Canonical field.
+sticky¦Requested sticky state.
+previousSticky¦Prior state.
+source¦User menu only.`);
 add('GridColumnLockEvent',`sender¦Actual Grid instance.
 column¦Detached updated column metadata, locked reflects requested freeze.
 field¦Canonical field key.
@@ -904,8 +914,8 @@ getPinnedRows¦Requested và effective side khi viewport đủ.¦¦console.log(g
 reorderRow¦Đổi thứ tự row trước/sau target cùng trang local, không group/sort/filter/batch/pin.¦¦await grid.reorderRow(1,2,'after');
 autoFitColumn¦Đo cột đang render.¦¦grid.autoFitColumn('name');
 autoFitColumns¦Đo danh sách cột hoặc tất cả visible.¦¦grid.autoFitColumns(['name','amount']);
-stickColumn¦Native sticky pin trái/phải.¦¦grid.stickColumn('name','left');
-unstickColumn¦Bỏ sticky pin.¦¦grid.unstickColumn('name');`);
+stickColumn¦Opt-in stickable column sticks at either edge without changing order, field/index; legacy grids retain edge pin.¦¦grid.stickColumn('name');
+unstickColumn¦Release opt-in sticky or legacy pin by field/index.¦¦grid.unstickColumn('name');`);
 // Alpha.9 distinct typed facet filter.
 specs.find(c=>c.id==='grid').types.push('DistinctValue','DistinctItem','DistinctQuery','DistinctResult','DistinctRead');
 add('GridOptions',`distinctFilters¦Bật checkbox value menu cho local columns; remote chỉ khi column.distinct provider.¦false¦distinctFilters:true

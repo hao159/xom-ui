@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.119",
+  "version": "0.3.0-alpha.120",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 418,
-    "partial": 175,
+    "native": 422,
+    "partial": 171,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 249,
-    "componentSuiteOnly": 344
+    "namedTest": 253,
+    "componentSuiteOnly": 340
   },
   "rows": [
     {
@@ -1249,11 +1249,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/stickcolumn",
       "component": "grid",
-      "status": "partial",
-      "native": "stickColumn(field,side)",
-      "why": "Native sticky pin dùng chung pin model; không phân biệt Telerik locked/sticky internals.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "stickColumn(fieldOrIndex)",
+      "why": "Opt-in stickable column retains declaration order and clamps both edges, lock wins; programmatic changes preserve legacy behavior in non-opt-in grids.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-sticky-columns.test.mjs :: independent in-place sticky columns clamp both edges, release in reverse and preserve fixed pins on desktop and touch",
+      "assertion": "Actual forward/reverse horizontal geometry on desktop and touch, fixed leading column and multiple sticky column alignment with head/filter/body; order retained, user post events sender/this/detached column, direct index/field silent canonical, sticky state persistence and lock precedence, responsive suspension, 100k virtual no extra read.",
+      "limits": "Native opt-in flat headers without row/detail templates or stacked mode. Grouped first sticky suspended, no column virtualization. Responsive effective sticky may suspend; legacy non-opt-in stick method preserves edge-pin behavior. No physical touch or cross-engine claim."
     },
     {
       "name": "unlockColumn",
@@ -1282,11 +1284,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/unstickcolumn",
       "component": "grid",
-      "status": "partial",
-      "native": "unstickColumn(field)",
-      "why": "Bỏ sticky pin, model native thống nhất.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "unstickColumn(fieldOrIndex)",
+      "why": "Releases independent sticky state without moving column; opt-in policy and legacy compatibility.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-sticky-columns.test.mjs :: independent in-place sticky columns clamp both edges, release in reverse and preserve fixed pins on desktop and touch",
+      "assertion": "Actual forward/reverse horizontal geometry on desktop and touch, fixed leading column and multiple sticky column alignment with head/filter/body; order retained, user post events sender/this/detached column, direct index/field silent canonical, sticky state persistence and lock precedence, responsive suspension, 100k virtual no extra read.",
+      "limits": "Native opt-in flat headers without row/detail templates or stacked mode. Grouped first sticky suspended, no column virtualization. Responsive effective sticky may suspend; legacy non-opt-in stick method preserves edge-pin behavior. No physical touch or cross-engine claim."
     },
     {
       "name": "beforeEdit",
@@ -1431,11 +1435,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnstick",
       "component": "grid",
-      "status": "partial",
-      "native": "onColumnStick",
-      "why": "Explicit stickColumn/menu sticky pin.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "columnStick / onColumnStick",
+      "why": "Actual user in-place sticky action, post sender/this/detached metadata, programmatic silence, legacy callback preserved.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-sticky-columns.test.mjs :: independent in-place sticky columns clamp both edges, release in reverse and preserve fixed pins on desktop and touch",
+      "assertion": "Actual forward/reverse horizontal geometry on desktop and touch, fixed leading column and multiple sticky column alignment with head/filter/body; order retained, user post events sender/this/detached column, direct index/field silent canonical, sticky state persistence and lock precedence, responsive suspension, 100k virtual no extra read.",
+      "limits": "Native opt-in flat headers without row/detail templates or stacked mode. Grouped first sticky suspended, no column virtualization. Responsive effective sticky may suspend; legacy non-opt-in stick method preserves edge-pin behavior. No physical touch or cross-engine claim."
     },
     {
       "name": "columnUnlock",
@@ -1455,11 +1461,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunstick",
       "component": "grid",
-      "status": "partial",
-      "native": "onColumnUnstick",
-      "why": "Explicit unstickColumn/menu.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "columnUnstick / onColumnUnstick",
+      "why": "Actual user release of in-place sticky, post sender/this/detached metadata, programmatic silence, legacy callback preserved.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-sticky-columns.test.mjs :: independent in-place sticky columns clamp both edges, release in reverse and preserve fixed pins on desktop and touch",
+      "assertion": "Actual forward/reverse horizontal geometry on desktop and touch, fixed leading column and multiple sticky column alignment with head/filter/body; order retained, user post events sender/this/detached column, direct index/field silent canonical, sticky state persistence and lock precedence, responsive suspension, 100k virtual no extra read.",
+      "limits": "Native opt-in flat headers without row/detail templates or stacked mode. Grouped first sticky suspended, no column virtualization. Responsive effective sticky may suspend; legacy non-opt-in stick method preserves edge-pin behavior. No physical touch or cross-engine claim."
     },
     {
       "name": "csvExport",

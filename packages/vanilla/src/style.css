@@ -394,3 +394,9 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
 @media(pointer:coarse){.xv-time-lane-list>.xv-date-time-slot{min-height:44px}}
 
 .xv-column-lock-mark{position:absolute;inset-inline-start:2px;top:1px;display:grid;place-items:center;color:var(--xv-accent);background:var(--xv-alt);border-radius:3px;width:13px;height:13px;pointer-events:none}.xv-column-lock-mark svg{width:12px;height:12px}
+
+.xv-table :is(th,td)[data-xv-sticky=true]{position:sticky!important;background:var(--xv-surface);z-index:1}
+.xv-table thead :is(th,td)[data-xv-sticky=true]{z-index:4;background:var(--xv-alt)}
+.xv-table .xv-filter-row th[data-xv-sticky=true]{background:var(--xv-surface)}
+.xv-table tfoot td[data-xv-sticky=true]{z-index:3;background:var(--xv-alt)}
+.xv-table tbody tr[aria-selected=true] td[data-xv-sticky=true]{background:color-mix(in srgb,var(--xv-accent),var(--xv-surface) 83%)}

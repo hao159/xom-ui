@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.119",
+  "version": "0.3.0-alpha.120",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -60,6 +60,7 @@
     "test:fill": "node --test --test-concurrency=1 tests/fill.test.mjs",
     "test:detail": "node --test --test-concurrency=1 tests/detail.test.mjs tests/grid-group-events.test.mjs",
     "test:row-reorder": "node --test --test-concurrency=1 tests/grid-row-reorder.test.mjs",
+    "test:sticky-columns": "node --test --test-concurrency=1 tests/grid-sticky-columns.test.mjs",
     "test:column-lock": "node --test --test-concurrency=1 tests/grid-column-lock.test.mjs",
     "test:layout": "node --test --test-concurrency=1 tests/layout.test.mjs",
     "test:distinct": "node --test --test-concurrency=1 tests/distinct.test.mjs",

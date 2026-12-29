@@ -1743,6 +1743,34 @@
       "test": "canonical columnLock and columnUnlock are user-origin fixed leading column events on desktop and touch",
       "assertion": "Actual user column menu desktop keyboard and touch, sender/this, detached metadata, fixed leading head/filter/body geometry while horizontal scroll; lockable false cannot use pin bypass, stale/no-op/programmatic/state restore silent canonical, legacy post retained, narrow responsive suspension/recovery, ordinary and far 100k remote window no extra reads.",
       "limits": "Native CSS frozen leading region; responsive effective lock may suspend while requested metadata remains. Native canonical event is user menu only, no jQuery object; proprietary separate locked/sticky tables not cloned. Sticky APIs remain partial. Emulated touch, not physical device."
+    },
+    "grid.methods.stickColumn": {
+      "status": "native",
+      "file": "tests/grid-sticky-columns.test.mjs",
+      "test": "independent in-place sticky columns clamp both edges, release in reverse and preserve fixed pins on desktop and touch",
+      "assertion": "Actual forward/reverse horizontal geometry on desktop and touch, fixed leading column and multiple sticky column alignment with head/filter/body; order retained, user post events sender/this/detached column, direct index/field silent canonical, sticky state persistence and lock precedence, responsive suspension, 100k virtual no extra read.",
+      "limits": "Native opt-in flat headers without row/detail templates or stacked mode. Grouped first sticky suspended, no column virtualization. Responsive effective sticky may suspend; legacy non-opt-in stick method preserves edge-pin behavior. No physical touch or cross-engine claim."
+    },
+    "grid.methods.unstickColumn": {
+      "status": "native",
+      "file": "tests/grid-sticky-columns.test.mjs",
+      "test": "independent in-place sticky columns clamp both edges, release in reverse and preserve fixed pins on desktop and touch",
+      "assertion": "Actual forward/reverse horizontal geometry on desktop and touch, fixed leading column and multiple sticky column alignment with head/filter/body; order retained, user post events sender/this/detached column, direct index/field silent canonical, sticky state persistence and lock precedence, responsive suspension, 100k virtual no extra read.",
+      "limits": "Native opt-in flat headers without row/detail templates or stacked mode. Grouped first sticky suspended, no column virtualization. Responsive effective sticky may suspend; legacy non-opt-in stick method preserves edge-pin behavior. No physical touch or cross-engine claim."
+    },
+    "grid.events.columnStick": {
+      "status": "native",
+      "file": "tests/grid-sticky-columns.test.mjs",
+      "test": "independent in-place sticky columns clamp both edges, release in reverse and preserve fixed pins on desktop and touch",
+      "assertion": "Actual forward/reverse horizontal geometry on desktop and touch, fixed leading column and multiple sticky column alignment with head/filter/body; order retained, user post events sender/this/detached column, direct index/field silent canonical, sticky state persistence and lock precedence, responsive suspension, 100k virtual no extra read.",
+      "limits": "Native opt-in flat headers without row/detail templates or stacked mode. Grouped first sticky suspended, no column virtualization. Responsive effective sticky may suspend; legacy non-opt-in stick method preserves edge-pin behavior. No physical touch or cross-engine claim."
+    },
+    "grid.events.columnUnstick": {
+      "status": "native",
+      "file": "tests/grid-sticky-columns.test.mjs",
+      "test": "independent in-place sticky columns clamp both edges, release in reverse and preserve fixed pins on desktop and touch",
+      "assertion": "Actual forward/reverse horizontal geometry on desktop and touch, fixed leading column and multiple sticky column alignment with head/filter/body; order retained, user post events sender/this/detached column, direct index/field silent canonical, sticky state persistence and lock precedence, responsive suspension, 100k virtual no extra read.",
+      "limits": "Native opt-in flat headers without row/detail templates or stacked mode. Grouped first sticky suspended, no column virtualization. Responsive effective sticky may suspend; legacy non-opt-in stick method preserves edge-pin behavior. No physical touch or cross-engine claim."
     }
   }
 }

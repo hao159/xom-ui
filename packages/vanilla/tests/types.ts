@@ -487,3 +487,7 @@ createGrid<Order>('#reorder',{dataSource:source,columns:['id'],selectable:'multi
 import type {GridColumnLockEvent} from '../dist/index.js';
 const frozenGrid=createGrid<Order>('#frozen',{dataSource:source,columns:[{field:'id',locked:true,lockable:false},{field:'name',lockable:true}],columnLock(e:GridColumnLockEvent<Order>){const locked:boolean=e.locked; this.getColumns(); e.sender.getColumns(); e.column.field;void locked},columnUnlock(e){e.previousLocked;}});
 frozenGrid.lockColumn(1);frozenGrid.unlockColumn('name');
+
+import type {GridColumnStickyEvent} from '../dist/index.js';
+const stickyGrid=createGrid<Order>('#sticky',{dataSource:source,columns:[{field:'id',locked:true},{field:'name',sticky:true,stickable:true}],columnStick(e:GridColumnStickyEvent<Order>){this.getStickyColumns();e.sender.getStickyColumns();e.column.field;},columnUnstick(e){e.previousSticky;}});
+stickyGrid.stickColumn(1);stickyGrid.unstickColumn('name');

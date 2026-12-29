@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.119
+# Xóm UI Vanilla · API 0.3.0-alpha.120
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1159,3 +1159,26 @@ grid.unlockColumn(1);
 The [columnLock](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnlock) and [columnUnlock](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunlock) callbacks run after an actual user column-menu lock/unlock, with `this` and `sender` equal to the Grid. `column` is detached updated column metadata, `field` identifies it, `locked` and `previousLocked` record the requested leading-region state, `source:'menu'`. Event frozen; mutating detached column data cannot affect the Grid. Explicit `locked`, `lockable` or canonical callbacks activate lock/unlock menu labels and a compact lock marker. `lockable:false` keeps the column in its configured region during user interactions, including generic pin menu actions. Direct API remains available; `lockColumn(fieldOrIndex)` and `unlockColumn(fieldOrIndex)` accept field or zero-based canonical leaf index, including hidden columns. Existing `onColumnLock/Unlock` post callbacks fire on explicit successful API and respective menu action; canonical callbacks do not fire on API, restore, no-op or resize.
 
 Leading frozen columns stay in view through horizontal scroll, head/filter/body aligned. Native responsive policy can suspend **effective** freeze on narrow screens to retain readable body; requested lock remains in column metadata and saved layout and returns automatically when room allows. No change to rows, selection, aggregates or queries and no extra remote read, even far virtual window. No Kendo separate-table implementation copied, no cross-grid state. Old `pinned`-only grids retain Ghim menu and legacy stick callbacks; native sticky methods still share legacy pin model, remain partial. Actual Chromium desktop keyboard/pointer, emulated touch, local/remote/100k virtual proof.
+
+### Grid independent sticky columns (Alpha.120)
+
+```ts
+const grid = createGrid('#orders', {
+  dataSource, columns: [
+    {field:'id',width:90,locked:true},
+    {field:'customer',width:280},
+    {field:'amount',width:140,sticky:true,stickable:true},
+    {field:'status',width:180,stickable:true}
+  ],
+  columnStick(e) { console.log(e.column.field); },
+  columnUnstick(e) { console.log(e.column.field); }
+});
+grid.stickColumn('status');
+grid.unstickColumn(2);
+```
+
+[Sticky columns](https://www.telerik.com/kendo-jquery-ui/documentation/controls/grid/columns/sticky-columns) retain normal declaration order and scroll with the other data columns until the left or right viewport edge; scrolling back releases the column to its original position. Independent native two-sided CSS constraints stack multiple sticky columns between fixed legacy pins. Locked/pinned takes precedence and clears sticky. Actual header/filter/body maintain alignment. Responsive effective stickiness may suspend to retain at least 96px body; requested state persists through resizing and saved layout. `getStickyColumns()` reports visible requested/effective columns without pretending an eligible column is currently at an edge.
+
+Opt-in `sticky`, `stickable` or canonical callbacks enable the distinct native model. `stickable:true` permits programmatic and menu change; initially sticky without stickable stays configured. `stickColumn(fieldOrIndex)` and `unstickColumn(fieldOrIndex)` accept canonical leaf index or field, never move the column. Non-opt-in grids preserve previous legacy edge-pin methods including side. User-only `columnStick` and `columnUnstick` are post events with actual sender/this, detached column, sticky/previousSticky and source menu. Legacy post callback remains, no canonical event during programmatic operation, restore or responsive suspension. `lockable` concerns the separate locked region, not stickability. No queries or writes, including remote virtual scrolling.
+
+Native support uses flat column headers, excludes row/detail templates and stacked layout, suspends first grouped sticky column, does not implement column virtualization or proprietary nested header/menu behavior. Actual desktop and touch emulation measured; no physical device or cross-engine claim.

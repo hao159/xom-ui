@@ -47,6 +47,7 @@ jobs:
       - run: npm run test:detail
       - run: npm run test:layout
       - run: npm run test:column-lock
+      - run: npm run test:sticky-columns
       - run: npm run test:row-reorder
       - run: npm run test:distinct
       - run: npm run test:datasource
