@@ -55,8 +55,8 @@ export type GridNumericEditorOptions=Pick<NumericTextBoxOptions,'min'|'max'|'ste
 export type ColumnType='string'|'number'|'boolean'|'date'|'datetime';
 export type GridFilterMode='none'|'row'|'menu'|'both';
 /** Ordered native condition operators and labels; existing single-condition default is retained. */
-export interface GridDistinctSuggestionOptions{minLength?:number;take?:number}
-export interface GridFilterOptions{mode?:GridFilterMode;extra?:boolean;operators?:Partial<Record<ColumnType,Partial<Record<FilterOperator,string>>>>;/** Opt-in bounded condition-menu suggestions for string columns with a distinct source. Explicit items/suggestions take precedence. */distinctSuggestions?:GridDistinctSuggestionOptions|false}
+export interface GridDistinctSuggestionOptions{/** Defaults to menu for backwards compatibility. */mode?:'menu'|'row'|'both';minLength?:number;take?:number}
+export interface GridFilterOptions{mode?:GridFilterMode;extra?:boolean;operators?:Partial<Record<ColumnType,Partial<Record<FilterOperator,string>>>>;/** Opt-in bounded menu/row suggestions for string columns with a distinct source. Explicit items/suggestions take precedence. */distinctSuggestions?:GridDistinctSuggestionOptions|false}
 
 export interface GridColumn<T extends object>{columns?:never;numericEditor?:GridNumericEditorOptions;distinct?:boolean|DistinctRead<T>;field:Path<T>;title?:string;width?:number;minWidth?:number;maxWidth?:number;hidden?:boolean;pinned?:ColumnPin;locked?:boolean;wrap?:boolean;sortable?:boolean;filterable?:boolean;groupable?:boolean;resizable?:boolean;editable?:boolean;required?:boolean;type?:ColumnType;items?:readonly Choice[];suggestions?:(term:string,signal:AbortSignal)=>Promise<Choice[]>;format?:(value:unknown,row:T)=>string;render?:(value:unknown,row:T)=>Node|string;}
 export interface MutationContext{requestId:string;kind:'create'|'update'|'delete'}
@@ -245,7 +245,7 @@ function textValue(value:unknown,type:ColumnType='string'):string{if(value==null
 const columnsFilter:Record<ColumnType, [FilterOperator,string][]>= {string:[['contains','Chứa'],['eq','Bằng'],['neq','Khác'],['startswith','Bắt đầu bằng'],['endswith','Kết thúc bằng'],['doesnotcontain','Không chứa'],['isempty','Rỗng'],['isnotempty','Không rỗng']],number:[['eq','Bằng'],['neq','Khác'],['gt','Lớn hơn'],['gte','Lớn hơn hoặc bằng'],['lt','Nhỏ hơn'],['lte','Nhỏ hơn hoặc bằng']],boolean:[['eq','Bằng'],['neq','Khác']],date:[['eq','Bằng'],['gt','Sau'],['gte','Từ ngày'],['lt','Trước'],['lte','Đến ngày']],datetime:[['eq','Bằng'],['gt','Sau'],['gte','Từ'],['lt','Trước'],['lte','Đến']]};
 const unaryFilterOps=new Set<FilterOperator>(['isnull','isnotnull','isempty','isnotempty']);
 const filterColumnTypes=new Set<ColumnType>(['string','number','boolean','date','datetime']);
-function normalizeGridFilter(value:boolean|GridFilterOptions|undefined,legacy?:GridFilterMode):{mode:GridFilterMode;extra:boolean;operators:Record<ColumnType,[FilterOperator,string][]>;distinctSuggestions?:{minLength:number;take:number}}{
+function normalizeGridFilter(value:boolean|GridFilterOptions|undefined,legacy?:GridFilterMode):{mode:GridFilterMode;extra:boolean;operators:Record<ColumnType,[FilterOperator,string][]>;distinctSuggestions?:{minLength:number;take:number;mode:'menu'|'row'|'both'}}{
  const modes=['none','row','menu','both'];if(legacy!==undefined&&!modes.includes(legacy))throw Error('Invalid Grid filterMode');
  if(value!==undefined&&typeof value!=='boolean'&&(!stateObject(value)||Object.keys(value).some(k=>!['mode','extra','operators','distinctSuggestions'].includes(k))))throw Error('Invalid Grid filterable');
  const opt:GridFilterOptions=typeof value==='object'?value:{};
@@ -258,12 +258,13 @@ function normalizeGridFilter(value:boolean|GridFilterOptions|undefined,legacy?:G
   if(!stateObject(raw)||!Object.keys(raw).length||Object.keys(raw).length>allowed.size)throw Error('Invalid Grid filter operators for '+type);
   operators[type]=Object.entries(raw).map(([op,label])=>{if(!allowed.has(op as FilterOperator)||typeof label!=='string'||!label.trim()||label.length>120||[...label].some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127))throw Error('Invalid Grid filter operator '+type+' '+op);return [op as FilterOperator,label]});
  }
- let distinctSuggestions:{minLength:number;take:number}|undefined;
+ let distinctSuggestions:{minLength:number;take:number;mode:'menu'|'row'|'both'}|undefined;
  if(opt.distinctSuggestions!==undefined&&opt.distinctSuggestions!==false){
-  const config=opt.distinctSuggestions;if(!stateObject(config)||Object.keys(config).some(k=>!['minLength','take'].includes(k)))throw Error('Invalid Grid distinct suggestions');
-  const minLength=config.minLength===undefined?2:config.minLength,take=config.take===undefined?20:config.take;
+  const config=opt.distinctSuggestions;if(!stateObject(config)||Object.keys(config).some(k=>!['minLength','take','mode'].includes(k)))throw Error('Invalid Grid distinct suggestions');
+  const minLength=config.minLength===undefined?2:config.minLength,take=config.take===undefined?20:config.take,mode=config.mode===undefined?'menu':config.mode;
+  if(mode!=='menu'&&mode!=='row'&&mode!=='both')throw Error('Invalid Grid distinct suggestions mode');
   if(typeof minLength!=='number'||!Number.isSafeInteger(minLength)||minLength<1||minLength>200||typeof take!=='number'||!Number.isSafeInteger(take)||take<1||take>50)throw Error('Invalid Grid distinct suggestions limits');
-  distinctSuggestions={minLength,take};
+  distinctSuggestions={minLength,take,mode};
  }
  return {mode,extra:opt.extra===true,operators,distinctSuggestions}
 }
@@ -728,7 +729,34 @@ export class Grid<T extends object>{
  private syncHeader(){for(const th of this.head.querySelectorAll<HTMLTableCellElement>('th[data-field]')){const field=th.dataset.field;const item=this.snapshot.query.sort.find(s=>s.field===field);th.setAttribute('aria-sort',item?item.dir==='asc'?'ascending':'descending':'none');const title=th.querySelector('.xv-column-label');title?.querySelector('svg')?.remove();if(item)title?.append(icon(item.dir==='asc'?'sortAsc':'sortDesc'));th.classList.toggle('xv-filtered',this.filterMap.has(field!))}}
  private readonly filterConfig:ReturnType<typeof normalizeGridFilter>;
  private primitiveFilter(c:Column<T>,raw:string):Primitive{if(c.type==='number')return raw.trim()&&Number.isFinite(+raw)?+raw:undefined;if(c.type==='boolean')return raw==='true'?true:raw==='false'?false:undefined;if(c.type==='date'||c.type==='datetime')return parseDate(raw,'dd/MM/yyyy',c.type==='datetime')??undefined;return raw;}
- private buildInlineFilter(host:HTMLElement,c:Column<T>){const f=this.filterMap.get(c.field);const current=f&&!('filters' in f)?f.value:undefined;const allowed=this.filterConfig.operators[c.type].filter(([op])=>!unaryFilterOps.has(op)),preferred=c.type==='string'?'contains':'eq',operator=allowed.find(([op])=>op===preferred)?.[0]??allowed[0]?.[0];if(!operator){host.append(el('span','xv-muted','Dùng bộ lọc menu'));return}const apply=(raw:string)=>{const value=this.primitiveFilter(c,raw);if(raw===''||value===undefined)this.setColumnFilter(c.field,null);else this.setColumnFilter(c.field,{field:c.field,operator,value});};const call=debounce(apply,this.opts.debounceMs??300);this.cancels.push(call.cancel);if(c.items||c.suggestions){const widget=createAutoComplete(host,{adaptiveMode:this.adaptiveMode,items:c.items,read:c.suggestions,value:current==null?'':textValue(current,c.type),label:`Lọc ${c.title}`,placeholder:'Lọc…',debounceMs:this.opts.debounceMs,onChange:raw=>call(raw)});widget.input.addEventListener('input',()=>call(widget.input.value));this.filterWidgets.push(widget);return}if(c.type==='date'||c.type==='datetime'){const fn=c.type==='date'?createDatePicker:createDateTimePicker;const w=fn(host,{adaptiveMode:this.adaptiveMode,value:current instanceof Date?current:null,label:`Lọc ${c.title}`,onChange:v=>this.setColumnFilter(c.field,v?{field:c.field,operator,value:v}:null)});this.filterWidgets.push(w);return}if(c.type==='boolean'){const w=createDropDownList(host,{adaptiveMode:this.adaptiveMode,items:[{label:'Tất cả',value:''},{label:'Có',value:'true'},{label:'Không',value:'false'}],value:current===undefined?'':String(current),label:`Lọc ${c.title}`,onChange:v=>call(String(v??''))});this.filterWidgets.push(w);return}const input=el('input','xv-input xv-filter-input');input.setAttribute('aria-label',`Lọc ${c.title}`);input.placeholder='Lọc…';input.value=current==null?'':textValue(current,c.type);if(c.type==='number')input.inputMode='decimal';let composing=false;input.addEventListener('compositionstart',()=>composing=true);input.addEventListener('compositionend',()=>{composing=false;call(input.value)});input.addEventListener('input',()=>{if(!composing)call(input.value)});host.append(input)}
+ private buildInlineFilter(host:HTMLElement,c:Column<T>){const f=this.filterMap.get(c.field);const current=f&&!('filters' in f)?f.value:undefined;const allowed=this.filterConfig.operators[c.type].filter(([op])=>!unaryFilterOps.has(op)),preferred=c.type==='string'?'contains':'eq',operator=allowed.find(([op])=>op===preferred)?.[0]??allowed[0]?.[0];if(!operator){host.append(el('span','xv-muted','Dùng bộ lọc menu'));return}const apply=(raw:string)=>{const value=this.primitiveFilter(c,raw);if(raw===''||value===undefined)this.setColumnFilter(c.field,null);else this.setColumnFilter(c.field,{field:c.field,operator,value});};const call=debounce(apply,this.opts.debounceMs??300);this.cancels.push(call.cancel);
+ const rowSuggestion=this.distinctFilterSuggestions(c,'row');
+ if(rowSuggestion){
+  // Separate filter debouncing from the suggestion read. The value selecting and
+  // native input paths may both fire; don't issue a second identical Grid read.
+  let active=true,composing=false,draft=current==null?'':textValue(current,c.type);
+  const submit=debounce((raw:string)=>{
+   if(!active||this.destroyed)return;const value=this.primitiveFilter(c,raw),next:Filter<T>|null=raw===''||value===undefined?null:{field:c.field,operator,value};
+   if(fingerprint(this.filterMap.get(c.field)??null)===fingerprint(next))return;
+   this.setColumnFilter(c.field,next);
+  },this.opts.debounceMs??300);
+  this.cancels.push(submit.cancel);
+  const edit=(raw:string)=>{if(!active)return;draft=raw;submit(raw)};
+  const widget=createAutoComplete(host,{...rowSuggestion,adaptiveMode:this.adaptiveMode,value:draft,label:`Lọc ${c.title}`,placeholder:'Lọc…',debounceMs:this.opts.debounceMs,clearButton:true,onChange:edit,onSelecting:event=>{
+   if(!rowSuggestion.onSelecting?.()){widget.close();this.report(Error('Bộ lọc đã thay đổi. Hãy tìm lại giá trị.'));return false}
+   if(typeof event.dataItem?.value!=='string')return false;
+   // Selecting a previously committed option may not emit onChange. Capture
+   // its verified value before the widget closes, then coalesce normal change.
+   edit(event.dataItem.value);return true
+  },onClose:()=>{if(active&&widget.value()!==draft)widget.setValue(draft)}});
+  widget.element.querySelector('.xv-choice-clear')?.addEventListener('click',()=>edit(''),{capture:true});
+  widget.input.addEventListener('compositionstart',()=>{composing=true;submit.cancel()});
+  widget.input.addEventListener('compositionend',()=>{composing=false;edit(widget.input.value)});
+  widget.input.addEventListener('input',e=>{if(!composing&&!(e instanceof InputEvent&&e.isComposing))edit(widget.input.value)});
+  this.filterWidgets.push({destroy:()=>{active=false;submit.cancel();widget.destroy()}});
+  return
+ }
+ if(c.items||c.suggestions){const widget=createAutoComplete(host,{adaptiveMode:this.adaptiveMode,items:c.items,read:c.suggestions,value:current==null?'':textValue(current,c.type),label:`Lọc ${c.title}`,placeholder:'Lọc…',debounceMs:this.opts.debounceMs,onChange:raw=>call(raw)});widget.input.addEventListener('input',()=>call(widget.input.value));this.filterWidgets.push(widget);return}if(c.type==='date'||c.type==='datetime'){const fn=c.type==='date'?createDatePicker:createDateTimePicker;const w=fn(host,{adaptiveMode:this.adaptiveMode,value:current instanceof Date?current:null,label:`Lọc ${c.title}`,onChange:v=>this.setColumnFilter(c.field,v?{field:c.field,operator,value:v}:null)});this.filterWidgets.push(w);return}if(c.type==='boolean'){const w=createDropDownList(host,{adaptiveMode:this.adaptiveMode,items:[{label:'Tất cả',value:''},{label:'Có',value:'true'},{label:'Không',value:'false'}],value:current===undefined?'':String(current),label:`Lọc ${c.title}`,onChange:v=>call(String(v??''))});this.filterWidgets.push(w);return}const input=el('input','xv-input xv-filter-input');input.setAttribute('aria-label',`Lọc ${c.title}`);input.placeholder='Lọc…';input.value=current==null?'':textValue(current,c.type);if(c.type==='number')input.inputMode='decimal';let composing=false;input.addEventListener('compositionstart',()=>composing=true);input.addEventListener('compositionend',()=>{composing=false;call(input.value)});input.addEventListener('input',()=>{if(!composing)call(input.value)});host.append(input)}
  private applyQuery(patch:Partial<Query<T>>,userEvent=true){
  if(!this.dataSource.online()||this.dataSource.hasOfflineChanges()){this.report(Error('Giải quyết dữ liệu ngoại tuyến trước khi đổi truy vấn'));return Promise.resolve(this.snapshot)}
  if(this.blockDraft()||this.destroyed||this.queryEventActive)return Promise.resolve(this.snapshot);
@@ -820,25 +848,28 @@ export class Grid<T extends object>{
   const sort=config.mode==='multiple'?current.filter(s=>s.field!==field):[];if(dir){const old=current.findIndex(s=>s.field===field);sort.splice(config.mode==='multiple'&&old>=0?old:sort.length,0,{field,dir})}if(dir===null&&config.mode!=='multiple'&&current[0]?.field!==field)return Promise.resolve(this.snapshot);return this.applyQuery({sort})}
  private toggleSort(field:Path<T>){const existing=this.snapshot.query.sort.find(s=>s.field===field),allow=typeof this.opts.sortable!=='object'||this.opts.sortable.allowUnsort!==false;void this.sortColumn(field,existing?.dir==='asc'?'desc':existing?.dir==='desc'&&allow?null:'asc')}
  private renderMenu(p:Popup,c:Column<T>){const node=p.node;node.replaceChildren();const main=()=>{this.clearMenuWidgets(p);node.replaceChildren();const block=el('div','xv-menu-list');const action=(label:string,fn:()=>void,ico?:string,section?:'sort'|'layout')=>{const b=button(label,fn,'xv-menu-action');if(ico)b.prepend(icon(ico));if(section)b.dataset.xvMenuSection=section;block.append(b)};if(this.opts.sortable!==false&&c.sortable!==false){action('Sắp xếp tăng',()=>{p.hide();void this.sortColumn(c.field,'asc')},'sortAsc','sort');action('Sắp xếp giảm',()=>{p.hide();void this.sortColumn(c.field,'desc')},'sortDesc','sort');if(typeof this.opts.sortable!=='object'||this.opts.sortable.allowUnsort!==false)action('Bỏ sắp xếp',()=>{p.hide();void this.sortColumn(c.field,null)},undefined,'sort')}if((this.filterMode==='menu'||this.filterMode==='both')&&c.filterable!==false)action('Bộ lọc ›',filter,'filter');if((this.filterMode==='menu'||this.filterMode==='both')&&this.distinctEnabled(c))action('Lọc theo giá trị ›',()=>this.renderDistinct(p,c,main),'filter');action('Cột hiển thị ›',chooseCols);if(this.dataLayoutMode!=='stacked'&&c.pinned!=='left')action('Ghim bên trái',()=>this.stickColumn(c.field,'left'),undefined,'layout');if(this.dataLayoutMode!=='stacked'&&c.pinned!=='right')action('Ghim bên phải',()=>this.stickColumn(c.field,'right'),undefined,'layout');if(c.pinned)action('Bỏ ghim',()=>this.unstickColumn(c.field),undefined,'layout');if(this.opts.groupable!==false&&c.groupable!==false)action(this.snapshot.query.group.some(g=>g.field===c.field)?'Bỏ nhóm':'Nhóm theo cột',()=>{p.hide();const group=this.snapshot.query.group;void this.applyQuery({group:group.some(g=>g.field===c.field)?group.filter(g=>g.field!==c.field):[...group,{field:c.field,dir:'asc'}]})});if(this.columnsResizable()&&c.resizable!==false)action('Tự vừa độ rộng',()=>{p.hide();this.autoFit(c.field)},undefined,'layout');if(this.opts.reorderable!==false){const siblings=this.columnModel.filter(x=>!x.hidden&&x.pinned===c.pinned),i=siblings.indexOf(c);if(i>0)action('Chuyển sang trái',()=>this.reorderColumn(c.field,this.columnModel.indexOf(siblings[i-1])),undefined,'layout');if(i<siblings.length-1)action('Chuyển sang phải',()=>this.reorderColumn(c.field,this.columnModel.indexOf(siblings[i+1])),undefined,'layout')}if(p.adaptiveAvailable){for(const [section,label,ico] of [['sort','Sắp xếp','sortAsc'],['layout','Bố trí cột','more']] as const){const actions=[...block.querySelectorAll<HTMLButtonElement>('[data-xv-menu-section="'+section+'"]')];if(!actions.length)continue;const open=button(label+' ›',()=>{back(label);const list=el('div','xv-menu-list');list.append(...actions);node.append(list);p.position()},'xv-menu-action');open.prepend(icon(ico));block.insertBefore(open,actions[0]);actions.forEach(action=>action.remove())}}node.append(block);if(p.open)p.position()};const back=(title:string)=>{node.replaceChildren();node.append(button(`‹ ${title}`,main,'xv-menu-action xv-menu-back'))};const chooseCols=()=>{back('Cột hiển thị');for(const x of this.columnModel){const label=el('label','xv-check-row');const check=el('input');check.type='checkbox';check.checked=!x.hidden;check.disabled=!x.hidden&&this.visible().length===1;check.addEventListener('change',()=>this.showColumn(x.field,check.checked));label.append(check,document.createTextNode(x.title));node.append(label)}p.position()};const filter=()=>{back(`Lọc ${c.title}`);this.renderConditionFilter(p,c)};main()}
- private conditionSuggestions(c:Column<T>){
+ private distinctFilterSuggestions(c:Column<T>,placement:'menu'|'row'){
   const config=this.filterConfig.distinctSuggestions;
-  if(!config||c.type!=='string'||c.items||c.suggestions||!this.distinctEnabled(c))return undefined;
+  if(!config||config.mode!=='both'&&config.mode!==placement||c.type!=='string'||c.items||c.suggestions||!this.distinctEnabled(c))return undefined;
+  let verifiedContext:string|undefined;
+  const context=()=>fingerprint([this.sourceEpoch,this.composedFilter(c.field)]);
   return {minLength:config.minLength,enforceMinLength:true,autoBind:false,read:async(term:string,signal:AbortSignal):Promise<Choice[]>=>{
    if(term.length<config.minLength||term.length>200||!term.trim())return [];
-   const epoch=this.sourceEpoch,source=this.dataSource,filter=fingerprint(this.composedFilter(c.field));
+   const epoch=this.sourceEpoch,source=this.dataSource,filter=fingerprint(this.composedFilter(c.field));verifiedContext=undefined;
    const result=await this.getDistinctValues(c.field,{term,offset:0,take:config.take},signal);
    signal.throwIfAborted();
    if(this.destroyed||this.sourceEpoch!==epoch||source!==this.dataSource||filter!==fingerprint(this.composedFilter(c.field)))throw Error('Bộ lọc đã thay đổi. Hãy tìm lại giá trị.');
    // Use exact raw strings; a provider label is only presentation, not the filter value.
+   verifiedContext=context();
    return result.items.flatMap(item=>typeof item.value==='string'&&item.value!==''?[{value:item.value,label:item.value}]:[]);
-  }};
+  },...(placement==='row'?{onSelecting:()=>verifiedContext===context()&&!this.destroyed}: {})};
  }
  private renderConditionFilter(p:Popup,c:Column<T>){
   type Leaf=Extract<Filter<T>,{operator:FilterOperator}>;
   const node=p.node,options=this.filterConfig.operators[c.type],current=this.filterMap.get(c.field),allowed=new Set(options.map(([op])=>op));
   const representable=(f:Filter<T>|undefined):f is Leaf=>!!f&&!('filters' in f)&&f.field===c.field&&allowed.has(f.operator)&&!this.distinctSelections.has(c.field);
   const simple=representable(current)?current:undefined,paired=this.filterConfig.extra&&current&&'filters' in current&&current.filters.length===2&&current.filters.every(representable)?current:undefined;
-  const host=el('div','xv-menu-filter');node.append(host);const distinctSuggestion=this.conditionSuggestions(c);
+  const host=el('div','xv-menu-filter');node.append(host);const distinctSuggestion=this.distinctFilterSuggestions(c,'menu');
   if(current&&!simple&&!paired)host.append(el('small','xv-muted','Bộ lọc hiện tại không biểu diễn được ở đây. Áp dụng điều kiện mới để thay thế, hoặc chọn Xóa lọc.'));
   const localWidgets:{destroy():void}[]=[];
   const condition=(parent:HTMLElement,previous:Leaf|undefined,second:boolean)=>{

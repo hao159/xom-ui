@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.96
+# Feature matrix — 0.3.0-alpha.97
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -217,7 +217,7 @@ Grid filterable vẫn partial: menu hai điều kiện typed AND/OR, nhãn toán
 
 ### Alpha.93
 
-Grid filterable vẫn partial: thêm opt-in autocomplete từ distinct local toàn bộ nguồn hoặc provider HTTP tường minh, giới hạn term/take, loại filter riêng cột, debounce/hủy stale, giữ draft và áp dụng tường minh. Chưa hỗ trợ auto-distinct row filter hoặc toàn bộ Kendo nested options.
+Grid filterable vẫn partial: thêm opt-in autocomplete từ distinct local toàn bộ nguồn hoặc provider HTTP tường minh, giới hạn term/take, loại filter riêng cột, debounce/hủy stale, giữ draft và áp dụng tường minh. Alpha.93 chưa hỗ trợ auto-distinct row filter; Alpha.97 thêm tùy chọn riêng. Nested Kendo options còn partial.
 
 ### Alpha.94
 
@@ -228,3 +228,7 @@ Choice dataBound — native sender/context; verified local/remote, paged/range b
 ### Alpha.96
 
 DatePicker/DateTimePicker/NumericTextBox change — actual sender/context and stable prior/current/source after committed changes, detached Date snapshots; no invalid/no-op/IME event. Existing silent programmatic APIs and explicit emit opt-in preserved. Chromium desktop/mobile-emulated actual keyboard/calendar/time/spin tests; not all physical/mobile browsers, date formats or Kendo model semantics.
+
+### Alpha.97
+
+Grid row distinct autocomplete — opt-in menu/row/both, mặc định menu; bounded typed raw string suggestions, explicit remote provider và filter context, live row debounce/clear/veto, giữ free text và chặn stale; menu vẫn draft + Áp dụng. Grid filterable vẫn partial, không fetch-all hoặc giả lập mọi cấu hình Kendo.

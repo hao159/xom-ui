@@ -367,3 +367,7 @@ createNumericTextBox('#numeric-change',{onChange(value,e:NumericChangeEvent){con
 // @ts-expect-error immutable event property
 e.previous=0;
 }});
+
+const inlineSuggested:GridOptions<Order>={dataSource:source,columns:[{field:'name',distinct:true}],filterable:{mode:'both',distinctSuggestions:{mode:'row',minLength:2,take:20}}};void inlineSuggested;
+// @ts-expect-error unsupported distinct suggestions placement
+const badInline:GridOptions<Order>={dataSource:source,columns:['name'],filterable:{distinctSuggestions:{mode:'none'}}};void badInline;

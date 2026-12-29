@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.96'){
+export function nativeCatalog(files,version='0.3.0-alpha.97'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -691,7 +691,7 @@ messages¦Nhãn text first/previous/next/last/refresh/itemsPerPage/page/of/displ
 add('GridFilterOptions',`mode¦none,row,menu,both; cùng filterMode.¦menu
 extra¦Hiện Thêm điều kiện và kết hợp Và/Hoặc trong menu.¦false¦extra:true
 operators¦Map kiểu cột → toán tử hợp lệ và nhãn text; thứ tự khai báo giữ nguyên.¦Mặc định tiếng Việt¦operators:{number:{gte:'Từ',lte:'Đến'}}
-distinctSuggestions¦Gợi ý giá trị khi nhập điều kiện cột string đã bật distinct; cần provider riêng nếu remote. Chỉ menu.¦false¦distinctSuggestions:{minLength:2,take:20}`);
+distinctSuggestions¦Gợi ý giá trị cột string đã bật distinct; cần provider riêng nếu remote. mode menu (mặc định), row hoặc both; row lọc live, menu giữ draft.¦false¦distinctSuggestions:{mode:"both",minLength:2,take:20}`);
 add('GridDistinctSuggestionOptions',`minLength¦Số ký tự tối thiểu, 1–200.¦2
 take¦Số mục tối đa mỗi truy vấn, 1–50.¦20`);
 add('GridSortOptions',`mode¦single hoặc multiple.¦single\nallowUnsort¦Cho cycle asc/desc/none.¦true`);

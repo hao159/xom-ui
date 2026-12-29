@@ -297,10 +297,10 @@
     },
     "grid.configuration.filterable": {
       "status": "partial",
-      "file": "tests/grid-filter-suggestions.test.mjs",
-      "test": "Grid bounded distinct condition autocomplete preserves filter drafts, debounce, stale abort, exact HTTP and desktop/touch",
-      "assertion": "Actual local/HTTP desktop/emulated touch condition menu suggests bounded raw distinct strings, excludes current column and preserves other filters, debounces typed requests, aborts stale or closed HTTP reads, preserves free-text draft and applies exactly once after veto. Prior A91 typed two-condition, unary and outside-scroll assertions remain in tests/grid-filter-conditions.test.mjs.",
-      "limits": "Opt-in for eligible string columns in condition menu, not automatic distinct row autocomplete; explicit remote provider required, bounded first page, no arbitrary nested predicates/templates or backend authorization."
+      "file": "tests/grid-row-suggestions.test.mjs",
+      "test": "Grid inline distinct autocomplete preserves live filtering, exact HTTP context, stale abort, selection and clear on desktop/touch",
+      "assertion": "Actual local/HTTP desktop/emulated touch row suggestions with bounded raw distinct strings and same-column exclusion; one live debounced filter per burst/selection, prior selected value replay, free text, clear, veto, IME, ignored-abort stale response and already-rendered stale context rejection, mode/explicit source precedence. A93 condition-menu and A91 two-condition typed unary/filter tests retained.",
+      "limits": "Opt-in menu/row/both for eligible string columns, explicit remote provider required, bounded first page; row live, menu explicit apply. No fetch-all, arbitrary nested predicates/templates, full Kendo config or production authorization."
     },
     "grid.configuration.pageable": {
       "status": "partial",

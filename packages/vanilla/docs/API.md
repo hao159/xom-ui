@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.96
+# Xóm UI Vanilla · API 0.3.0-alpha.97
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -715,7 +715,7 @@ const grid = new Grid('#orders', {
 });
 ```
 
-Chỉ cột string đã bật distinct (hoặc distinctFilters trên nguồn local). Remote cần callback distinct có hợp đồng DistinctRead, không tự quét trang hiện tại hoặc tải toàn bộ bảng. Gợi ý bỏ filter riêng cột đang mở nhưng giữ filter cơ sở, tìm kiếm và cột khác. Mặc định 2 ký tự, 20 mục, giới hạn 1–200 ký tự tối thiểu và 1–50 mục; không truy vấn term rỗng hoặc dài hơn 200 ký tự. Tự debounce theo debounceMs của Grid, hủy request cũ/đã đóng. Dùng giá trị chuỗi thực, không dùng nhãn trang trí làm dữ liệu lọc. items/suggestions khai báo riêng được ưu tiên. Không buộc chọn gợi ý; văn bản tự nhập giữ nguyên khi đóng popup và chỉ áp dụng khi bấm Áp dụng. Đây là gợi ý menu một trang có giới hạn, không thay thế checkbox distinct phân trang; chưa mở rộng auto-distinct sang row filter. Backend vẫn phải kiểm tra truy vấn và quyền.
+Chỉ cột string đã bật distinct (hoặc distinctFilters trên nguồn local). Remote cần callback distinct có hợp đồng DistinctRead, không tự quét trang hiện tại hoặc tải toàn bộ bảng. Gợi ý bỏ filter riêng cột đang mở nhưng giữ filter cơ sở, tìm kiếm và cột khác. Mặc định 2 ký tự, 20 mục, giới hạn 1–200 ký tự tối thiểu và 1–50 mục; không truy vấn term rỗng hoặc dài hơn 200 ký tự. Tự debounce theo debounceMs của Grid, hủy request cũ/đã đóng. Dùng giá trị chuỗi thực, không dùng nhãn trang trí làm dữ liệu lọc. items/suggestions khai báo riêng được ưu tiên. Không buộc chọn gợi ý; văn bản tự nhập giữ nguyên khi đóng popup và chỉ áp dụng khi bấm Áp dụng. Đây là gợi ý menu một trang có giới hạn, không thay thế checkbox distinct phân trang; từ Alpha.97 có tùy chọn row/both riêng (bên dưới). Backend vẫn phải kiểm tra truy vấn và quyền.
 
 
 ### Choice dataBound lifecycle (alpha.94)
@@ -758,3 +758,18 @@ const picker = createDatePicker('#date', {
 Date sources: `input` (valid Enter/blur/change), `calendar`, `today`, `time` (DateTimePicker), `programmatic`. Numeric sources: `input`, `spin-button`, `spin-keyboard`, `programmatic`. The native spin callback still follows a changed spin's value change; bounds/rounding/precision rules are unchanged. A valid clear emits null only if the committed value was non-null. No event for unchanged values, invalid uncommitted text, active composition, or disabled/read-only user edits. `value(newValue)` and `setValue(newValue)` remain silent; the existing native explicit `setValue(newValue,true)` emits once if changed, even during programmatic operation. Reentrant silent setters cannot rewrite an earlier event snapshot.
 
 Public migration references: [DatePicker change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/change), [DateTimePicker change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/change), [NumericTextBox change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/change). Native strict validation remains deliberately distinct from accepting invalid text into a Kendo observable model; these three top-level event rows describe the verified native committed-value lifecycle, not full format or model parity.
+
+### Alpha.97: inline distinct autocomplete
+
+```ts
+const grid = new Grid('#orders', {
+  dataSource: orders,
+  columns: [{field:'customer',distinct:true}],
+  filterable: {
+    mode:'both',
+    distinctSuggestions: {mode:'both', minLength:2, take:20}
+  }
+});
+```
+
+`distinctSuggestions.mode` nhận `'menu' | 'row' | 'both'`, mặc định `'menu'` để không đổi UI đang dùng. Nó không tự bật hàng lọc nếu `filterable.mode` không chứa row. Đối với cột string đã bật distinct, autocomplete row dùng cùng nguồn local đầy đủ hoặc remote `DistinctRead` tường minh. Giữ kiểu điều kiện live hiện có (ưu tiên contains, nếu cấu hình không cho phép thì operator hợp lệ đầu tiên); mỗi giá trị chỉ áp một lần qua debounce và `onFilter` có thể veto. Gõ tự do vẫn hợp lệ; chọn gợi ý dùng nguyên chuỗi thật, không phải nhãn tùy chỉnh. Khi đóng gợi ý không mất văn bản đang nhập; nút xóa chỉ xóa filter cột đó. Với remote, tìm gợi ý và đổi dữ liệu Grid là hai request độc lập; đọc gợi ý không tự áp filter, không fetch-all, không suy từ một trang chưa đầy đủ. Gợi ý stale bị hủy hoặc chặn chọn khi ngữ cảnh lọc/nguồn thay đổi. Các cột có items/suggestions tường minh vẫn ưu tiên cấu hình riêng. Menu giữ hành vi draft + Áp dụng; row vẫn live, không trộn hai cách. Chưa hỗ trợ mọi Kendo nested filter config, custom template/operator hoặc typed non-string distinct suggestions.

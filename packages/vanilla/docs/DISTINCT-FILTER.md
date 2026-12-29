@@ -35,3 +35,14 @@ const grid=new Grid('#orders',{
 Query gồm field, filter (loại own grid filter), term, offset, take. Server kiểm tra quyền/field/filter và typed equality tương tự main read contract; kết quả `{items:[{value:'Hà Nội',count:1234}],total:6}`. total là **số unique values khớp search**, không phải count records. Count theo toàn filtered scope; sort ổn định theo label + typed key, page đủ, không duplicate, count số nguyên dương. Dùng transaction/snapshot backend phù hợp nếu dữ liệu thay đổi đồng thời; client không giả đảm bảo snapshot xuyên các request. JSON date cần provider revive Date và backend decode field type cho filter strictType. Không chuyển date thành string ngầm. Request abort/epoch, debounce, retry khi lỗi; stale response không được render. Không dùng fetch-all để suy ra số liệu. Remote không cấu hình callback thì menu checkbox không xuất hiện, các filter điều kiện vẫn hoạt động.
 
 Demo `npm run demo` → `/demo/distinct.html` local và HTTP 100.000 records; static preview local only. Callback init/open dùng host native, onFilter có veto. Chromium test typed values, counts, search pages, abort/retry, exact server query, mouse/mobile và không overflow; không chứng nhận mọi nested Kendo options hoặc backend production.
+
+## Autocomplete trong hàng lọc (Alpha.97)
+
+```js
+filterable:{
+  mode:'both',
+  distinctSuggestions:{mode:'both',minLength:2,take:20}
+}
+```
+
+`distinctSuggestions.mode` là vị trí gợi ý (menu mặc định, row hoặc both), không phải vị trí filter của Grid. Cột chuỗi bật `distinct:true` trên local hoặc callback `DistinctRead` trên remote, giữ `items/suggestions` đã cấu hình riêng. Row tìm gợi ý có debounce, dùng chuỗi thật và vẫn lọc live theo operator hiện có; menu giữ bản nháp cho tới Áp dụng. Điều kiện từ cột khác/base/search được bảo toàn. Không có tự động quét toàn bộ bảng server. Ở row, đổi giá trị và đọc distinct là hai hoạt động riêng; chọn giá trị/nhập tự do/xóa đi qua cùng filter live, không phải request lặp vì vừa input vừa chọn. Dữ liệu gợi ý quá hạn hoặc ngữ cảnh đổi không được chọn. Hợp đồng server ở trên vẫn cần kiểm tra quyền và kiểu dữ liệu.

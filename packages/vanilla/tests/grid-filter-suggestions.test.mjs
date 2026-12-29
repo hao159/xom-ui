@@ -28,7 +28,20 @@ test('Grid bounded distinct condition autocomplete preserves filter drafts, debo
    });
    const press=l=>mobile?l.tap():l.click(),settled=()=>p.waitForFunction(()=>{const s=suggestDemo.ds.snapshot;return s.settled&&!s.loading});
    const menu=p.locator('.xv-menu-filter:visible'),value=()=>p.locator('input[aria-label="Giá trị lọc"]'),option=name=>p.getByRole('option',{name,exact:true}),open=async()=>{await press(p.getByRole('button',{name:'Menu Khách',exact:true}));await press(p.getByText('Bộ lọc ›',{exact:true}));await value().waitFor()};
-   const closeChoice=async(input)=>{if(mobile){const dialog=p.locator('dialog[open].xv-adaptive').last();if(await dialog.isVisible())await press(dialog.getByRole('button',{name:'Đóng',exact:true}))}else if(await input.getAttribute('aria-expanded')==='true')await input.press('Escape');assert.equal(await input.getAttribute('aria-expanded'),'false');assert(await menu.isVisible())};
+   const closeChoice=async(input)=>{
+    if(await input.getAttribute('aria-expanded')==='true'){
+     if(mobile){
+      // The column menu is itself an adaptive dialog. Close the actual
+      // owning choice dialog, not whichever top-level dialog happened to
+      // be last in DOM order during relocation.
+      const owner=await input.evaluate(node=>node.closest('dialog[open].xv-adaptive')?.getAttribute('aria-labelledby'));assert(owner);
+      const dialog=p.locator('dialog[open].xv-adaptive[aria-labelledby="'+owner+'"]');assert.equal(await dialog.getAttribute('data-xv-choice-mode'),'autocomplete');
+      await press(dialog.locator(':scope > header.xv-adaptive-header').getByRole('button',{name:'Đóng',exact:true}))
+     }else await input.press('Escape')
+    }
+    const label=await input.getAttribute('aria-label');await p.waitForFunction(label=>[...document.querySelectorAll('input[aria-label]')].some(node=>node.getAttribute('aria-label')===label&&node.getAttribute('aria-expanded')==='false'),label);
+    assert.equal(await input.getAttribute('aria-expanded'),'false');assert(await menu.isVisible())
+   };
    for(const remote of [false,true]){
     await p.evaluate(remote=>suggestDemo.mount(remote),remote);await settled();
     await p.evaluate(()=>suggestDemo.grid.setColumnFilter('status',{field:'status',operator:'eq',value:'Mới'}));await settled();
@@ -36,7 +49,9 @@ test('Grid bounded distinct condition autocomplete preserves filter drafts, debo
     const readCount=await p.evaluate(()=>suggestDemo.reads.length);
     await open();assert.equal(await value().inputValue(),'Trần Mai');assert.equal(await p.evaluate(()=>suggestDemo.lookups.length),0);
     await value().fill('N');assert.equal(await p.evaluate(()=>suggestDemo.lookups.length),0);
-    await value().fill('Ng');await value().fill('Ngu');await value().fill('Ng');await option('Nguyễn Hảo').waitFor();
+    // Simulate a single fast native input burst, not slow separate CDP
+    // commands whose round trips can exceed the debounce interval.
+    await value().evaluate(input=>{for(const term of ['Ng','Ngu','Ng']){input.value=term;input.dispatchEvent(new InputEvent('input',{bubbles:true,data:term,inputType:'insertText'}))}});await option('Nguyễn Hảo').waitFor();
     if(remote){
      const q=await p.evaluate(()=>suggestDemo.lookups);assert.deepEqual(q,[{field:'customer',term:'Ng',offset:0,take:5,filter:{logic:'and',filters:[{field:'id',operator:'lte',value:60},{field:'status',operator:'eq',value:'Mới'}]}}]);
      // Actual HTTP old response is allowed to finish despite abort; it must never replace newer options.
