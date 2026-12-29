@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.92'){
+export function nativeCatalog(files,version='0.3.0-alpha.93'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -630,7 +630,7 @@ add('Grid',`
 getExportData¦Trả rows/columns. Page thường phải settled; virtual dùng metadata cache riêng, chỉ xuất visible records đã tải, loại header/footer. all chỉ local.¦scope:page¦const {rows,columns}=await grid.getExportData({scope:'page'});¦Page chưa đọc, descriptor-only, pending, lỗi hoặc virtual range thiếu đều từ chối xuất; không giả file rỗng đã xác minh.
 `);
 // Alpha.3: independently authored migration-compatible behaviors.
-specs.find(c=>c.id==='grid').types.push('GridColumnLayout','GridLayout','GridPageOptions','GridSortOptions','GridSearchOptions','GridFilterOptions');
+specs.find(c=>c.id==='grid').types.push('GridColumnLayout','GridLayout','GridPageOptions','GridSortOptions','GridSearchOptions','GridFilterOptions','GridDistinctSuggestionOptions');
 specs.find(c=>c.id==='datasource').types.push('BatchOperation');
 specs.find(c=>c.id==='grid').summary='Grid native: server/grouped virtual, multi-sort, search, advanced pager, layout persistence, batch local, row resize, popup/inline/incell CRUD và exports.';
 add('DataSourceOptions',`batch¦Giữ baseline cục bộ để lưu/hủy toàn lô thay đổi; không bật với read provider remote.¦false¦batch:true`);
@@ -690,7 +690,10 @@ messages¦Nhãn text first/previous/next/last/refresh/itemsPerPage/page/of/displ
 `);
 add('GridFilterOptions',`mode¦none,row,menu,both; cùng filterMode.¦menu
 extra¦Hiện Thêm điều kiện và kết hợp Và/Hoặc trong menu.¦false¦extra:true
-operators¦Map kiểu cột → toán tử hợp lệ và nhãn text; thứ tự khai báo giữ nguyên.¦Mặc định tiếng Việt¦operators:{number:{gte:'Từ',lte:'Đến'}}`);
+operators¦Map kiểu cột → toán tử hợp lệ và nhãn text; thứ tự khai báo giữ nguyên.¦Mặc định tiếng Việt¦operators:{number:{gte:'Từ',lte:'Đến'}}
+distinctSuggestions¦Gợi ý giá trị khi nhập điều kiện cột string đã bật distinct; cần provider riêng nếu remote. Chỉ menu.¦false¦distinctSuggestions:{minLength:2,take:20}`);
+add('GridDistinctSuggestionOptions',`minLength¦Số ký tự tối thiểu, 1–200.¦2
+take¦Số mục tối đa mỗi truy vấn, 1–50.¦20`);
 add('GridSortOptions',`mode¦single hoặc multiple.¦single\nallowUnsort¦Cho cycle asc/desc/none.¦true`);
 add('GridSearchOptions',`fields¦Field names có trong columns; mặc định cột string filterable.\ndebounceMs¦Độ trễ tìm kiếm UI.¦300\nplaceholder¦Placeholder search box.`);
 add('GridColumnLayout',`field¦Field key hiện có.\nwidth¦Độ rộng pixel.\nhidden¦Trạng thái ẩn.\npinned¦left/right/false.`);

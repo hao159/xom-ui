@@ -55,7 +55,8 @@ export type GridNumericEditorOptions=Pick<NumericTextBoxOptions,'min'|'max'|'ste
 export type ColumnType='string'|'number'|'boolean'|'date'|'datetime';
 export type GridFilterMode='none'|'row'|'menu'|'both';
 /** Ordered native condition operators and labels; existing single-condition default is retained. */
-export interface GridFilterOptions{mode?:GridFilterMode;extra?:boolean;operators?:Partial<Record<ColumnType,Partial<Record<FilterOperator,string>>>>}
+export interface GridDistinctSuggestionOptions{minLength?:number;take?:number}
+export interface GridFilterOptions{mode?:GridFilterMode;extra?:boolean;operators?:Partial<Record<ColumnType,Partial<Record<FilterOperator,string>>>>;/** Opt-in bounded condition-menu suggestions for string columns with a distinct source. Explicit items/suggestions take precedence. */distinctSuggestions?:GridDistinctSuggestionOptions|false}
 
 export interface GridColumn<T extends object>{columns?:never;numericEditor?:GridNumericEditorOptions;distinct?:boolean|DistinctRead<T>;field:Path<T>;title?:string;width?:number;minWidth?:number;maxWidth?:number;hidden?:boolean;pinned?:ColumnPin;locked?:boolean;wrap?:boolean;sortable?:boolean;filterable?:boolean;groupable?:boolean;resizable?:boolean;editable?:boolean;required?:boolean;type?:ColumnType;items?:readonly Choice[];suggestions?:(term:string,signal:AbortSignal)=>Promise<Choice[]>;format?:(value:unknown,row:T)=>string;render?:(value:unknown,row:T)=>Node|string;}
 export interface MutationContext{requestId:string;kind:'create'|'update'|'delete'}
@@ -244,9 +245,9 @@ function textValue(value:unknown,type:ColumnType='string'):string{if(value==null
 const columnsFilter:Record<ColumnType, [FilterOperator,string][]>= {string:[['contains','Chứa'],['eq','Bằng'],['neq','Khác'],['startswith','Bắt đầu bằng'],['endswith','Kết thúc bằng'],['doesnotcontain','Không chứa'],['isempty','Rỗng'],['isnotempty','Không rỗng']],number:[['eq','Bằng'],['neq','Khác'],['gt','Lớn hơn'],['gte','Lớn hơn hoặc bằng'],['lt','Nhỏ hơn'],['lte','Nhỏ hơn hoặc bằng']],boolean:[['eq','Bằng'],['neq','Khác']],date:[['eq','Bằng'],['gt','Sau'],['gte','Từ ngày'],['lt','Trước'],['lte','Đến ngày']],datetime:[['eq','Bằng'],['gt','Sau'],['gte','Từ'],['lt','Trước'],['lte','Đến']]};
 const unaryFilterOps=new Set<FilterOperator>(['isnull','isnotnull','isempty','isnotempty']);
 const filterColumnTypes=new Set<ColumnType>(['string','number','boolean','date','datetime']);
-function normalizeGridFilter(value:boolean|GridFilterOptions|undefined,legacy?:GridFilterMode):{mode:GridFilterMode;extra:boolean;operators:Record<ColumnType,[FilterOperator,string][]>}{
+function normalizeGridFilter(value:boolean|GridFilterOptions|undefined,legacy?:GridFilterMode):{mode:GridFilterMode;extra:boolean;operators:Record<ColumnType,[FilterOperator,string][]>;distinctSuggestions?:{minLength:number;take:number}}{
  const modes=['none','row','menu','both'];if(legacy!==undefined&&!modes.includes(legacy))throw Error('Invalid Grid filterMode');
- if(value!==undefined&&typeof value!=='boolean'&&(!stateObject(value)||Object.keys(value).some(k=>!['mode','extra','operators'].includes(k))))throw Error('Invalid Grid filterable');
+ if(value!==undefined&&typeof value!=='boolean'&&(!stateObject(value)||Object.keys(value).some(k=>!['mode','extra','operators','distinctSuggestions'].includes(k))))throw Error('Invalid Grid filterable');
  const opt:GridFilterOptions=typeof value==='object'?value:{};
  if(opt.mode!==undefined&&!modes.includes(opt.mode)||opt.extra!==undefined&&typeof opt.extra!=='boolean')throw Error('Invalid Grid filterable option');
  const mode=value===false?'none':opt.mode??legacy??'menu';if(legacy!==undefined&&(value===false||opt.mode!==undefined)&&legacy!==mode)throw Error('Conflicting Grid filter modes');
@@ -257,7 +258,14 @@ function normalizeGridFilter(value:boolean|GridFilterOptions|undefined,legacy?:G
   if(!stateObject(raw)||!Object.keys(raw).length||Object.keys(raw).length>allowed.size)throw Error('Invalid Grid filter operators for '+type);
   operators[type]=Object.entries(raw).map(([op,label])=>{if(!allowed.has(op as FilterOperator)||typeof label!=='string'||!label.trim()||label.length>120||[...label].some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127))throw Error('Invalid Grid filter operator '+type+' '+op);return [op as FilterOperator,label]});
  }
- return {mode,extra:opt.extra===true,operators}
+ let distinctSuggestions:{minLength:number;take:number}|undefined;
+ if(opt.distinctSuggestions!==undefined&&opt.distinctSuggestions!==false){
+  const config=opt.distinctSuggestions;if(!stateObject(config)||Object.keys(config).some(k=>!['minLength','take'].includes(k)))throw Error('Invalid Grid distinct suggestions');
+  const minLength=config.minLength===undefined?2:config.minLength,take=config.take===undefined?20:config.take;
+  if(typeof minLength!=='number'||!Number.isSafeInteger(minLength)||minLength<1||minLength>200||typeof take!=='number'||!Number.isSafeInteger(take)||take<1||take>50)throw Error('Invalid Grid distinct suggestions limits');
+  distinctSuggestions={minLength,take};
+ }
+ return {mode,extra:opt.extra===true,operators,distinctSuggestions}
 }
 function toCsvCell(v:unknown,sanitize=true){let x=v instanceof Date?v.toISOString():v==null?'':String(v);if(sanitize&&typeof v==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(x))x="'"+x;return `"${x.replace(/"/g,'""')}"`}
 export function toCsv<T extends object>(rows:readonly T[],columns:readonly (GridColumn<T>|Path<T>)[],options:{delimiter?:string;sanitizeFormulas?:boolean}={}):string{const cols=columns.map(normalizeColumn).filter(c=>!c.hidden);const delimiter=options.delimiter??',';if(![',',';','\t'].includes(delimiter))throw new Error('Unsupported delimiter');return '\uFEFF'+[cols.map(c=>toCsvCell(c.title)).join(delimiter),...rows.map(row=>cols.map(c=>toCsvCell(getField(row,c.field),options.sanitizeFormulas!==false)).join(delimiter))].join('\r\n')}
@@ -812,12 +820,25 @@ export class Grid<T extends object>{
   const sort=config.mode==='multiple'?current.filter(s=>s.field!==field):[];if(dir){const old=current.findIndex(s=>s.field===field);sort.splice(config.mode==='multiple'&&old>=0?old:sort.length,0,{field,dir})}if(dir===null&&config.mode!=='multiple'&&current[0]?.field!==field)return Promise.resolve(this.snapshot);return this.applyQuery({sort})}
  private toggleSort(field:Path<T>){const existing=this.snapshot.query.sort.find(s=>s.field===field),allow=typeof this.opts.sortable!=='object'||this.opts.sortable.allowUnsort!==false;void this.sortColumn(field,existing?.dir==='asc'?'desc':existing?.dir==='desc'&&allow?null:'asc')}
  private renderMenu(p:Popup,c:Column<T>){const node=p.node;node.replaceChildren();const main=()=>{this.clearMenuWidgets(p);node.replaceChildren();const block=el('div','xv-menu-list');const action=(label:string,fn:()=>void,ico?:string,section?:'sort'|'layout')=>{const b=button(label,fn,'xv-menu-action');if(ico)b.prepend(icon(ico));if(section)b.dataset.xvMenuSection=section;block.append(b)};if(this.opts.sortable!==false&&c.sortable!==false){action('Sắp xếp tăng',()=>{p.hide();void this.sortColumn(c.field,'asc')},'sortAsc','sort');action('Sắp xếp giảm',()=>{p.hide();void this.sortColumn(c.field,'desc')},'sortDesc','sort');if(typeof this.opts.sortable!=='object'||this.opts.sortable.allowUnsort!==false)action('Bỏ sắp xếp',()=>{p.hide();void this.sortColumn(c.field,null)},undefined,'sort')}if((this.filterMode==='menu'||this.filterMode==='both')&&c.filterable!==false)action('Bộ lọc ›',filter,'filter');if((this.filterMode==='menu'||this.filterMode==='both')&&this.distinctEnabled(c))action('Lọc theo giá trị ›',()=>this.renderDistinct(p,c,main),'filter');action('Cột hiển thị ›',chooseCols);if(this.dataLayoutMode!=='stacked'&&c.pinned!=='left')action('Ghim bên trái',()=>this.stickColumn(c.field,'left'),undefined,'layout');if(this.dataLayoutMode!=='stacked'&&c.pinned!=='right')action('Ghim bên phải',()=>this.stickColumn(c.field,'right'),undefined,'layout');if(c.pinned)action('Bỏ ghim',()=>this.unstickColumn(c.field),undefined,'layout');if(this.opts.groupable!==false&&c.groupable!==false)action(this.snapshot.query.group.some(g=>g.field===c.field)?'Bỏ nhóm':'Nhóm theo cột',()=>{p.hide();const group=this.snapshot.query.group;void this.applyQuery({group:group.some(g=>g.field===c.field)?group.filter(g=>g.field!==c.field):[...group,{field:c.field,dir:'asc'}]})});if(this.columnsResizable()&&c.resizable!==false)action('Tự vừa độ rộng',()=>{p.hide();this.autoFit(c.field)},undefined,'layout');if(this.opts.reorderable!==false){const siblings=this.columnModel.filter(x=>!x.hidden&&x.pinned===c.pinned),i=siblings.indexOf(c);if(i>0)action('Chuyển sang trái',()=>this.reorderColumn(c.field,this.columnModel.indexOf(siblings[i-1])),undefined,'layout');if(i<siblings.length-1)action('Chuyển sang phải',()=>this.reorderColumn(c.field,this.columnModel.indexOf(siblings[i+1])),undefined,'layout')}if(p.adaptiveAvailable){for(const [section,label,ico] of [['sort','Sắp xếp','sortAsc'],['layout','Bố trí cột','more']] as const){const actions=[...block.querySelectorAll<HTMLButtonElement>('[data-xv-menu-section="'+section+'"]')];if(!actions.length)continue;const open=button(label+' ›',()=>{back(label);const list=el('div','xv-menu-list');list.append(...actions);node.append(list);p.position()},'xv-menu-action');open.prepend(icon(ico));block.insertBefore(open,actions[0]);actions.forEach(action=>action.remove())}}node.append(block);if(p.open)p.position()};const back=(title:string)=>{node.replaceChildren();node.append(button(`‹ ${title}`,main,'xv-menu-action xv-menu-back'))};const chooseCols=()=>{back('Cột hiển thị');for(const x of this.columnModel){const label=el('label','xv-check-row');const check=el('input');check.type='checkbox';check.checked=!x.hidden;check.disabled=!x.hidden&&this.visible().length===1;check.addEventListener('change',()=>this.showColumn(x.field,check.checked));label.append(check,document.createTextNode(x.title));node.append(label)}p.position()};const filter=()=>{back(`Lọc ${c.title}`);this.renderConditionFilter(p,c)};main()}
+ private conditionSuggestions(c:Column<T>){
+  const config=this.filterConfig.distinctSuggestions;
+  if(!config||c.type!=='string'||c.items||c.suggestions||!this.distinctEnabled(c))return undefined;
+  return {minLength:config.minLength,enforceMinLength:true,autoBind:false,read:async(term:string,signal:AbortSignal):Promise<Choice[]>=>{
+   if(term.length<config.minLength||term.length>200||!term.trim())return [];
+   const epoch=this.sourceEpoch,source=this.dataSource,filter=fingerprint(this.composedFilter(c.field));
+   const result=await this.getDistinctValues(c.field,{term,offset:0,take:config.take},signal);
+   signal.throwIfAborted();
+   if(this.destroyed||this.sourceEpoch!==epoch||source!==this.dataSource||filter!==fingerprint(this.composedFilter(c.field)))throw Error('Bộ lọc đã thay đổi. Hãy tìm lại giá trị.');
+   // Use exact raw strings; a provider label is only presentation, not the filter value.
+   return result.items.flatMap(item=>typeof item.value==='string'&&item.value!==''?[{value:item.value,label:item.value}]:[]);
+  }};
+ }
  private renderConditionFilter(p:Popup,c:Column<T>){
   type Leaf=Extract<Filter<T>,{operator:FilterOperator}>;
   const node=p.node,options=this.filterConfig.operators[c.type],current=this.filterMap.get(c.field),allowed=new Set(options.map(([op])=>op));
   const representable=(f:Filter<T>|undefined):f is Leaf=>!!f&&!('filters' in f)&&f.field===c.field&&allowed.has(f.operator)&&!this.distinctSelections.has(c.field);
   const simple=representable(current)?current:undefined,paired=this.filterConfig.extra&&current&&'filters' in current&&current.filters.length===2&&current.filters.every(representable)?current:undefined;
-  const host=el('div','xv-menu-filter');node.append(host);
+  const host=el('div','xv-menu-filter');node.append(host);const distinctSuggestion=this.conditionSuggestions(c);
   if(current&&!simple&&!paired)host.append(el('small','xv-muted','Bộ lọc hiện tại không biểu diễn được ở đây. Áp dụng điều kiện mới để thay thế, hoặc chọn Xóa lọc.'));
   const localWidgets:{destroy():void}[]=[];
   const condition=(parent:HTMLElement,previous:Leaf|undefined,second:boolean)=>{
@@ -828,7 +849,13 @@ export class Grid<T extends object>{
    const label=second?'Giá trị thứ hai':'Giá trị lọc';let read=()=>raw;
    if(c.type==='date'||c.type==='datetime'){const w=(c.type==='date'?createDatePicker:createDateTimePicker)(inputHost,{adaptiveMode:this.adaptiveMode,value:previous?.value instanceof Date?previous.value:null,label,onChange:v=>raw=v?formatDate(v,'dd/MM/yyyy',c.type==='datetime'):''});read=()=>w.input.value;localWidgets.push(w)}
    else if(c.type==='boolean'){const w=createDropDownList(inputHost,{adaptiveMode:this.adaptiveMode,items:[{value:'true',label:'Có'},{value:'false',label:'Không'}],value:raw==='Có'?'true':raw==='Không'?'false':raw,label});read=()=>String(w.value()??'');localWidgets.push(w)}
-   else if(c.suggestions||c.items){const w=createAutoComplete(inputHost,{adaptiveMode:this.adaptiveMode,read:c.suggestions,items:c.items,value:raw,label,debounceMs:this.opts.debounceMs});read=()=>w.input.value;localWidgets.push(w)}
+   else if(c.suggestions||c.items||distinctSuggestion){
+    // The condition owns an uncommitted draft, not the popup selection. Closing
+    // suggestions (e.g. clicking Apply) must not discard free text.
+    let active=true,w:ReturnType<typeof createAutoComplete>;
+    w=createAutoComplete(inputHost,{adaptiveMode:this.adaptiveMode,read:c.suggestions,items:c.items,...distinctSuggestion,value:raw,label,debounceMs:this.opts.debounceMs,onChange:v=>raw=v,onClose:()=>{if(active&&w.value()!==raw)w.setValue(raw)}});
+    w.input.addEventListener('input',()=>{raw=w.input.value});read=()=>raw;localWidgets.push({destroy:()=>{active=false;w.destroy()}})
+   }
    else {const input=el('input','xv-input');input.setAttribute('aria-label',label);input.value=raw;input.placeholder='Giá trị';if(c.type==='number')input.inputMode='decimal';read=()=>input.value;inputHost.append(input)}
    setUnary();return ():Filter<T>|undefined=>{const noValue=unaryFilterOps.has(op),text=read(),value=this.primitiveFilter(c,text);if(!noValue&&(text===''||value===undefined))return undefined;return {field:c.field,operator:op,...(!noValue?{value}:{}),...(previous?.ignoreCase!==undefined?{ignoreCase:previous.ignoreCase}:{}),...(previous?.strictType!==undefined?{strictType:previous.strictType}:{})}}
   };

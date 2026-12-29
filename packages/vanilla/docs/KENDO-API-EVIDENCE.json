@@ -297,10 +297,10 @@
     },
     "grid.configuration.filterable": {
       "status": "partial",
-      "file": "tests/grid-filter-conditions.test.mjs",
-      "test": "Grid typed two-condition menu AND/OR, operator labels, unary no-value, veto and exact real HTTP query on desktop and touch",
-      "assertion": "Actual local and HTTP desktop/emulated touch Grid: custom ordered operator labels, two conditions typed AND/OR, page reset and one HTTP read, independent base/status filters kept, invalid/veto no read, unary hides input/omits value, column-only clear, default one condition and invalid configuration guards. Separate nested wheel test confirms actual outside scroll closes dropdown after preventScroll focus fix.",
-      "limits": "Native filterMode and explicit bounded two-leaf menu; row default value operator, no arbitrary predicates, full nested Kendo templates or backend authorization."
+      "file": "tests/grid-filter-suggestions.test.mjs",
+      "test": "Grid bounded distinct condition autocomplete preserves filter drafts, debounce, stale abort, exact HTTP and desktop/touch",
+      "assertion": "Actual local/HTTP desktop/emulated touch condition menu suggests bounded raw distinct strings, excludes current column and preserves other filters, debounces typed requests, aborts stale or closed HTTP reads, preserves free-text draft and applies exactly once after veto. Prior A91 typed two-condition, unary and outside-scroll assertions remain in tests/grid-filter-conditions.test.mjs.",
+      "limits": "Opt-in for eligible string columns in condition menu, not automatic distinct row autocomplete; explicit remote provider required, bounded first page, no arbitrary nested predicates/templates or backend authorization."
     },
     "grid.configuration.pageable": {
       "status": "partial",

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.92
+# Xóm UI Vanilla · API 0.3.0-alpha.93
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -701,3 +701,18 @@ Mặc định một điều kiện. Bật extra để kết hợp hai điều ki
 `maxSelectedItems:2` is a compatible alias for `maxSelected:2`. Both names can be specified only if they agree. A non-negative safe integer limits the total selected typed IDs, including off-page selections. `maxSelectedItems:null` removes the application limit (local choices can select all eligible items); the existing independent remote safety cap of 200 IDs remains. Invalid or conflicting options and oversized initial/programmatic values throw before mutation, not after partial selection.
 
 At the cap, unselected options are visibly disabled with an accessible reason and cannot be activated by click/touch or keyboard. Selected eligible options and chips remain removable; deselection immediately restores availability. Disabled source items remain disabled. Loaded-page bulk selection remains atomic and cannot exceed the cap. This also applies to bounded remote pages and logical ranges; no entire-collection lookup is performed when enforcing the limit. Public migration reference: [MultiSelect maxSelectedItems](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/maxselecteditems). Remote null is deliberately not unbounded, so this audit row remains partial.
+
+### Alpha.93 — gợi ý điều kiện từ giá trị distinct
+
+```ts
+const grid = new Grid('#orders', {
+  dataSource: orders,
+  columns: [{ field: 'customer', distinct: true }],
+  filterable: {
+    mode: 'menu', extra: true,
+    distinctSuggestions: { minLength: 2, take: 20 }
+  }
+});
+```
+
+Chỉ cột string đã bật distinct (hoặc distinctFilters trên nguồn local). Remote cần callback distinct có hợp đồng DistinctRead, không tự quét trang hiện tại hoặc tải toàn bộ bảng. Gợi ý bỏ filter riêng cột đang mở nhưng giữ filter cơ sở, tìm kiếm và cột khác. Mặc định 2 ký tự, 20 mục, giới hạn 1–200 ký tự tối thiểu và 1–50 mục; không truy vấn term rỗng hoặc dài hơn 200 ký tự. Tự debounce theo debounceMs của Grid, hủy request cũ/đã đóng. Dùng giá trị chuỗi thực, không dùng nhãn trang trí làm dữ liệu lọc. items/suggestions khai báo riêng được ưu tiên. Không buộc chọn gợi ý; văn bản tự nhập giữ nguyên khi đóng popup và chỉ áp dụng khi bấm Áp dụng. Đây là gợi ý menu một trang có giới hạn, không thay thế checkbox distinct phân trang; chưa mở rộng auto-distinct sang row filter. Backend vẫn phải kiểm tra truy vấn và quyền.

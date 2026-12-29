@@ -343,3 +343,5 @@ const rangeFilterGrid:GridOptions<Order>={dataSource:source,columns:[{field:'amo
 
 createMultiSelect('#multi-limit',{maxSelectedItems:2,items:[{value:1,label:'One'}]});
 createMultiSelect('#multi-limit-null',{maxSelectedItems:null});
+
+const suggestFilterGrid:GridOptions<Order>={dataSource:source,columns:[{field:'customer',distinct:true}],filterable:{extra:true,distinctSuggestions:{minLength:2,take:20}}};void suggestFilterGrid;

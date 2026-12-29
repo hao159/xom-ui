@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.92",
+  "version": "0.3.0-alpha.93",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -61,7 +61,7 @@
     "test:detail": "node --test --test-concurrency=1 tests/detail.test.mjs",
     "test:layout": "node --test --test-concurrency=1 tests/layout.test.mjs",
     "test:distinct": "node --test --test-concurrency=1 tests/distinct.test.mjs",
-    "test:server-operations": "node --test --test-concurrency=1 tests/server-operations.test.mjs tests/remote-group-paging.test.mjs tests/grid-filter-conditions.test.mjs",
+    "test:server-operations": "node --test --test-concurrency=1 tests/server-operations.test.mjs tests/remote-group-paging.test.mjs tests/grid-filter-conditions.test.mjs tests/grid-filter-suggestions.test.mjs",
     "test:datasource": "node --test --test-concurrency=1 tests/datasource.test.mjs",
     "test:schema": "node --test --test-concurrency=1 tests/schema.test.mjs",
     "test:choice-paging": "node --test --test-concurrency=1 tests/choice-paging.test.mjs",
