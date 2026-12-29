@@ -368,3 +368,13 @@ dialog.xv-adaptive>.xv-popup .xv-options[data-xv-choice-height=true]:not(.xv-cho
 /* Opt-in component-width pager compaction; previous/next remain available. */
 .xv-pager-responsive{container-type:inline-size}
 @container (max-width:360px){.xv-pager-responsive .xv-page-edge,.xv-pager-responsive .xv-page-button:not([aria-current="page"]){display:none}}
+
+/* Optional second typed filter condition, using native widgets and stable row spacing. */
+.xv-grid-filter-extra{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:8px;border-top:1px solid var(--xv-border)}
+.xv-grid-filter-extra[hidden],.xv-menu-filter [hidden]{display:none}
+
+/* Keep nested filter controls within the compact column menu; intrinsic input
+   widths must not cause horizontal scrolling on pointer/focus changes. */
+.xv-menu-filter{grid-template-columns:minmax(0,1fr)}
+.xv-menu-filter .xv-condition-operator,.xv-menu-filter .xv-condition-value,.xv-menu-filter .xv-condition-logic{min-width:0}
+.xv-condition-value>.xv-input{box-sizing:border-box;max-width:100%}

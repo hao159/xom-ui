@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.90
+# Xóm UI Vanilla · API 0.3.0-alpha.91
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -684,3 +684,14 @@ The existing native default `contains` is preserved for compatibility. Explicit 
 ### Alpha.90: NumericTextBox restrictDecimals while typing
 
 With `restrictDecimals:true`, a cancellable non-composing text insertion that increases violations of the localized fractional precision is blocked before the input changes. The control respects the actual caret and selection, locale decimal/digit glyphs, and factor-adjusted edit precision; a zero-decimal field rejects its decimal separator. Replacing selected digits, editing integer digits or a sign, and repairing a pasted invalid value remain possible. The default false still permits typing extra digits and applies the existing round/truncate rules at commit. Pasting, composition and non-cancellable input remain subject to exact commit validation: excess precision is rejected with the prior numeric value preserved, never silently truncated. The feature implements the documented [Kendo NumericTextBox restrictDecimals behavior](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/restrictdecimals) independently. Chromium desktop keyboard/clipboard and mobile emulation were tested; a physical mobile keyboard/IME is not claimed.
+
+### Alpha.91 — điều kiện lọc cột
+
+```ts
+filterable: {
+  mode: 'menu', extra: true,
+  operators: { number: { gte: 'Từ', lte: 'Đến', isnull: 'Không có giá trị' } }
+}
+```
+
+Mặc định một điều kiện. Bật extra để kết hợp hai điều kiện cùng cột bằng Và/Hoặc. Nhãn hiển thị là text, toán tử hợp lệ theo kiểu cột, toán tử không cần giá trị ẩn input. Áp dụng giữ nguyên bộ lọc cơ sở và cột khác, về trang đầu và chỉ tải lại một lần; giá trị sai hoặc onFilter từ chối không tải. Xóa lọc chỉ xóa cột đang mở. filterable:false ẩn UI lọc, filterMode cũ vẫn tương thích; cấu hình mâu thuẫn bị từ chối. Row filter dùng toán tử có giá trị ưu tiên contains/eq hoặc toán tử đầu tiên. Menu chưa hỗ trợ biểu diễn cây điều kiện tùy ý, template và toàn bộ nested Kendo options; vẫn partial. Backend chịu trách nhiệm xác thực và phân quyền.

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.90
+# Feature matrix — 0.3.0-alpha.91
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -208,3 +208,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.89: explicit filter:none across the four choices, selectable loaded-prefix navigation or editable free text without per-keystroke requests; explicit native filtering operators retain bounded HTTP reads. Default contains preserved; unloaded remote typeahead is not supported.
 
 - Alpha.90: NumericTextBox restrictDecimals prevents excessive cancellable localized typing at the caret, including zero/factor precision; paste and IME still fail exact commit without data loss. Existing false/default rounding unchanged.
+
+### Alpha.91
+
+Grid filterable vẫn partial: menu hai điều kiện typed AND/OR, nhãn toán tử, unary, bảo toàn filter cột khác và veto; fixture HTTP desktop/mobile và kiểm tra cuộn ngoài thực tế. Không tuyên bố full Kendo nested filters.

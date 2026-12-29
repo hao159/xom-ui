@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.90",
+  "version": "0.3.0-alpha.91",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 199,
-    "componentSuiteOnly": 394
+    "namedTest": 200,
+    "componentSuiteOnly": 393
   },
   "rows": [
     {
@@ -350,10 +350,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/filterable",
       "component": "grid",
       "status": "partial",
-      "native": "filterMode / setColumnFilter",
-      "why": "Menu, row, debounce và checkbox distinct local/server provider; chưa mọi nested options.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "native": "filterable / filterMode / setColumnFilter",
+      "why": "Native mode, optional two same-column conditions AND/OR, ordered typed operator labels, unary no-value, row debounce and distinct local/server provider. Nested predicates/templates and full Kendo config remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-filter-conditions.test.mjs :: Grid typed two-condition menu AND/OR, operator labels, unary no-value, veto and exact real HTTP query on desktop and touch",
+      "assertion": "Actual local and HTTP desktop/emulated touch Grid: custom ordered operator labels, two conditions typed AND/OR, page reset and one HTTP read, independent base/status filters kept, invalid/veto no read, unary hides input/omits value, column-only clear, default one condition and invalid configuration guards. Separate nested wheel test confirms actual outside scroll closes dropdown after preventScroll focus fix.",
+      "limits": "Native filterMode and explicit bounded two-leaf menu; row default value operator, no arbitrary predicates, full nested Kendo templates or backend authorization."
     },
     {
       "name": "groupable",

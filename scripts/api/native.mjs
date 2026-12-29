@@ -111,6 +111,7 @@ height¦Chiều cao vùng Grid 160–2400 px.¦480¦height:480
 rowHeight¦Chiều cao cố định mỗi row (28–80 px).¦38¦rowHeight:42
 virtual¦Fixed-height virtual local/remote. true dùng defaults; object tùy chỉnh window.¦false¦virtual:{pageSize:100,maxPages:5,overscan:12,maxInFlight:2}¦Remote grouping chuyển về paging; không có logical grouped range protocol.
 filterMode¦none / row / menu / both; both bật đồng thời có chủ đích.¦menu¦filterMode:'row'
+filterable¦Boolean hoặc GridFilterOptions: mode, extra và danh sách operator có kiểu/nhãn, hai điều kiện menu AND/OR. Không trộn mode mâu thuẫn.¦menu / extra:false¦filterable:{mode:'menu',extra:true}
 debounceMs¦Độ trễ lọc text; IME-aware.¦300 ms¦filterMode:'row',debounceMs:350
 sortable¦Cho phép sort từ UI.¦true¦sortable:false
 groupable¦Cho phép group từ UI.¦true¦groupable:true
@@ -317,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.90'){
+export function nativeCatalog(files,version='0.3.0-alpha.91'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -628,7 +629,7 @@ add('Grid',`
 getExportData¦Trả rows/columns. Page thường phải settled; virtual dùng metadata cache riêng, chỉ xuất visible records đã tải, loại header/footer. all chỉ local.¦scope:page¦const {rows,columns}=await grid.getExportData({scope:'page'});¦Page chưa đọc, descriptor-only, pending, lỗi hoặc virtual range thiếu đều từ chối xuất; không giả file rỗng đã xác minh.
 `);
 // Alpha.3: independently authored migration-compatible behaviors.
-specs.find(c=>c.id==='grid').types.push('GridColumnLayout','GridLayout','GridPageOptions','GridSortOptions','GridSearchOptions');
+specs.find(c=>c.id==='grid').types.push('GridColumnLayout','GridLayout','GridPageOptions','GridSortOptions','GridSearchOptions','GridFilterOptions');
 specs.find(c=>c.id==='datasource').types.push('BatchOperation');
 specs.find(c=>c.id==='grid').summary='Grid native: server/grouped virtual, multi-sort, search, advanced pager, layout persistence, batch local, row resize, popup/inline/incell CRUD và exports.';
 add('DataSourceOptions',`batch¦Giữ baseline cục bộ để lưu/hủy toàn lô thay đổi; không bật với read provider remote.¦false¦batch:true`);
@@ -686,6 +687,9 @@ refresh¦Bật nút tải lại.
 responsive¦Compact theo chiều rộng pager ≤360px khi previousNext bật; giữ nút trước/sau.¦false¦responsive:true
 messages¦Nhãn text first/previous/next/last/refresh/itemsPerPage/page/of/display/empty/all; display {0},{1},{2}.¦¦messages:{display:'{0}–{1} / {2}'}
 `);
+add('GridFilterOptions',`mode¦none,row,menu,both; cùng filterMode.¦menu
+extra¦Hiện Thêm điều kiện và kết hợp Và/Hoặc trong menu.¦false¦extra:true
+operators¦Map kiểu cột → toán tử hợp lệ và nhãn text; thứ tự khai báo giữ nguyên.¦Mặc định tiếng Việt¦operators:{number:{gte:'Từ',lte:'Đến'}}`);
 add('GridSortOptions',`mode¦single hoặc multiple.¦single\nallowUnsort¦Cho cycle asc/desc/none.¦true`);
 add('GridSearchOptions',`fields¦Field names có trong columns; mặc định cột string filterable.\ndebounceMs¦Độ trễ tìm kiếm UI.¦300\nplaceholder¦Placeholder search box.`);
 add('GridColumnLayout',`field¦Field key hiện có.\nwidth¦Độ rộng pixel.\nhidden¦Trạng thái ẩn.\npinned¦left/right/false.`);
