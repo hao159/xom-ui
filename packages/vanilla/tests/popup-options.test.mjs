@@ -156,7 +156,8 @@ test('Native cancellable closing: calendar and choice lifecycle, selection commi
   await p.goto(url+'/demo/popup-options.html');
   await p.evaluate(async()=>{
    const m=await import('/dist/index.js');document.querySelector('#main').replaceChildren();
-   window.closing={widgets:{},events:[],posts:[],reads:[],changes:[],mode:'prevent',reenter:false};
+   window.closing={widgets:{},events:[],posts:[],reads:[],changes:[],geometry:[],mode:'prevent',reenter:false};
+   for(const kind of ['scroll','resize'])window.addEventListener(kind,e=>closing.geometry.push({kind,at:performance.now(),w:innerWidth,h:innerHeight,y:scrollY,target:e.target===document?'document':e.target===window?'window':e.target?.className}),true);
    for(const [name,factory] of Object.entries({date:m.createDatePicker,datetime:m.createDateTimePicker,drop:m.createDropDownList,multi:m.createMultiSelect,auto:m.createAutoComplete,combo:m.createComboBox})){
     const host=document.createElement('div');host.id='closing-'+name;host.style.cssText='margin:12px 0';document.querySelector('#main').append(host);
     const options={adaptiveMode:'auto',onClosing:e=>{
@@ -172,14 +173,29 @@ test('Native cancellable closing: calendar and choice lifecycle, selection commi
    }
   });
   const act=l=>mobile?l.tap():l.click();
+  // A forced resize intentionally closes a popup. Register before the viewport
+  // transition and wait for the browser's real resize/layout delivery; the
+  // next widget must not inherit a pending forced dismissal.
+  const resizeSettled=async size=>{
+   const old=p.viewportSize();if(old.width===size.width&&old.height===size.height)return;
+   await p.evaluate(()=>{window.__closeResize=new Promise(resolve=>window.addEventListener('resize',()=>requestAnimationFrame(()=>resolve(true)),{once:true}))});
+   await p.setViewportSize(size);
+   await p.waitForFunction(size=>innerWidth===size.width&&innerHeight===size.height,size);
+   assert.equal(await p.evaluate(()=>Promise.race([window.__closeResize,new Promise(resolve=>setTimeout(()=>resolve(false),3000))])),true,'actual resize event did not settle');
+  };
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
   for(const name of ['date','datetime','drop','multi','auto','combo']){
    const h=p.locator('#closing-'+name),pop=h.locator('.xv-popup'),input=h.locator('.xv-control>input.xv-input'),date=name==='date'||name==='datetime';
-   const state=()=>p.evaluate(name=>({open:closing.widgets[name].isOpen(),expanded:closing.widgets[name].input.getAttribute('aria-expanded'),events:closing.events,posts:closing.posts,reads:closing.reads.length}),name);
-   await p.evaluate(name=>{closing.mode='prevent';closing.events.length=closing.posts.length=closing.changes.length=closing.reads.length=0;closing.widgets[name].open();closing.reenter=true;closing.widgets[name].close()},name);
+   const state=()=>p.evaluate(name=>({open:closing.widgets[name].isOpen(),expanded:closing.widgets[name].input.getAttribute('aria-expanded'),events:closing.events,posts:closing.posts,reads:closing.reads.length,geometry:closing.geometry.slice(-10),w:innerWidth,h:innerHeight,y:scrollY,focus:document.activeElement?.outerHTML?.slice(0,180)}),name);
+   await p.evaluate(name=>{closing.mode='prevent';closing.geometry.length=0;closing.events.length=closing.posts.length=closing.changes.length=closing.reads.length=0;closing.widgets[name].open();closing.reenter=true;closing.widgets[name].close()},name);
    assert(await pop.isVisible());assert.deepEqual((await state()).events.map(e=>e.reason),['api']);
    if(name==='combo'){await p.waitForFunction(()=>closing.widgets.combo.getPageState().settled);assert.equal((await state()).reads,1)}
-   await input.press('Escape');
-   assert(await pop.isVisible());assert.deepEqual((await state()).events.map(e=>e.reason),['api','keyboard']);assert(await input.evaluate(e=>e===document.activeElement));
+   // locator.press can implicitly scroll its target, which intentionally
+   // triggers a separate forced scroll dismissal. Exercise real keyboard
+   // Escape on the already focused control without adding a scroll action.
+   await input.evaluate(e=>e.focus({preventScroll:true}));assert(await input.evaluate(e=>e===document.activeElement));
+   await p.keyboard.press('Escape');
+   if(!(await pop.isVisible()))assert.fail(JSON.stringify({name,mobile,afterEscape:await state()}));assert.deepEqual((await state()).events.map(e=>e.reason),['api','keyboard']);assert(await input.evaluate(e=>e===document.activeElement));
    if(mobile){await p.touchscreen.tap(10,10);assert(await pop.isVisible());assert.equal((await state()).events.at(-1).reason,'backdrop');await act(h.getByRole('button',{name:'Đóng',exact:true}));assert.equal((await state()).events.at(-1).reason,'dismiss-button')}
    else {await p.mouse.click(10,10);assert(await pop.isVisible());assert.equal((await state()).events.at(-1).reason,'outside');assert(await input.evaluate(e=>e===document.activeElement))}
    await p.evaluate(()=>closing.mode='false');
@@ -197,8 +213,8 @@ test('Native cancellable closing: calendar and choice lifecycle, selection commi
    await p.evaluate(name=>{closing.widgets[name].enable();closing.mode='prevent';closing.widgets[name].open();closing.events.length=closing.posts.length=0;closing.widgets[name].setReadonly(true)},name);
    st=await state();assert.equal(st.open,false);assert.deepEqual(st.events,[]);assert.deepEqual(st.posts,[{name,open:false}]);
    await p.evaluate(name=>{closing.widgets[name].setReadonly(false);closing.widgets[name].open();closing.events.length=closing.posts.length=0},name);
-   const old=p.viewportSize();await p.setViewportSize(mobile?{width:844,height:390}:{width:1270,height:900});await p.waitForFunction(name=>!closing.widgets[name].isOpen(),name);
-   st=await state();assert.deepEqual(st.events,[]);assert.deepEqual(st.posts,[{name,open:false}]);await p.setViewportSize(old);
+   const old=p.viewportSize();await resizeSettled(mobile?{width:844,height:390}:{width:1270,height:900});await p.waitForFunction(name=>!closing.widgets[name].isOpen(),name);
+   st=await state();assert.deepEqual(st.events,[]);assert.deepEqual(st.posts,[{name,open:false}]);await resizeSettled(old);
    await p.evaluate(name=>{closing.widgets[name].open();closing.mode='prevent';closing.events.length=closing.posts.length=0;closing.widgets[name].destroy()},name);
    st=await state();assert.equal(st.open,false);assert.deepEqual(st.events,[]);assert.deepEqual(st.posts,[{name,open:false}]);assert.equal(await pop.count(),0);
   }
