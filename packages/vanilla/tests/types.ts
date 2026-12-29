@@ -328,3 +328,6 @@ createDropDownList('#choice84',{onSelecting:(e:ChoiceSelectingEvent)=>{const nod
 import type {WidgetOpeningEvent,DatePicker} from '../dist/index.js';
 createDatePicker('#date85',{onOpening:(e:WidgetOpeningEvent<DatePicker>)=>{e.sender.value();e.preventDefault()}});
 createDropDownList('#choice85',{onOpening:e=>{e.sender.items();const view:'date'|'suggestions'=e.view;void view;return false}});
+
+createDatePicker('#date87',{onClosing:e=>{e.sender.value();if(e.reason==='keyboard')e.preventDefault()}});
+createDropDownList('#choice87',{onClosing:e=>{e.sender.items();return e.reason!=='api'}});

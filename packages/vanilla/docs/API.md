@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.86
+# Xóm UI Vanilla · API 0.3.0-alpha.87
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -649,3 +649,6 @@ DatePicker, DateTimePicker and all four choice widgets accept `onOpening(event)`
 ### Alpha.86: bounded remote logical group paging
 
 Opt in with `groupPaging:true, serverPaging:false, clientReadLimit:500`; verify the complete bounded remote collection and optional server group tree before computing logical header/record pages and aggregates. Existing typed expansion path and Grid pager work without a second HTTP request. True server-paged groupPaging and virtual combinations remain unsupported. [Ví dụ và contract](GROUP-PAGING.md).
+
+### Alpha.87: native cancellable closing event
+DatePicker, DateTimePicker, DropDownList, MultiSelect (autoClose), AutoComplete and ComboBox accept `onClosing(event)`. Use `event.preventDefault()` or return false to keep an open popup; `sender`, `view`, `reason` and `defaultPrevented` expose the actual lifecycle. Reasons distinguish API, toggle, keyboard, outside, mobile backdrop, dismiss button and selection. Existing `onClose()` runs only after actual closure. Veto keeps the existing popup and reads alive, but does not undo an already accepted selection or text edit: veto the selection separately with `onSelecting`. Disabling, making readonly, destroying, incompatible viewport resize, desktop page scrolling and cascade/reset teardown are non-vetoable safety transitions. A nested close inside onClosing is ignored; forced close from the callback still wins. DateTimePicker reports the combined date view; independent time view lifecycle remains partial. See public [DatePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/close) and [DateTimePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close); no jQuery runtime or copied implementation.

@@ -145,3 +145,64 @@ test('Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, re
   }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch',async()=>{
+ const {server,url}=await startServer();let b;
+ try{
+ b=await launch();
+ for(const mobile of [false,true]){
+  const p=await b.newPage(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{viewport:{width:1280,height:900}});
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(url+'/demo/popup-options.html');
+  await p.evaluate(async()=>{
+   const m=await import('/dist/index.js');document.querySelector('#main').replaceChildren();
+   window.closing={widgets:{},events:[],posts:[],reads:[],changes:[],mode:'prevent',reenter:false};
+   for(const [name,factory] of Object.entries({date:m.createDatePicker,datetime:m.createDateTimePicker,drop:m.createDropDownList,multi:m.createMultiSelect,auto:m.createAutoComplete,combo:m.createComboBox})){
+    const host=document.createElement('div');host.id='closing-'+name;host.style.cssText='margin:12px 0';document.querySelector('#main').append(host);
+    const options={adaptiveMode:'auto',onClosing:e=>{
+     const evt={name,sender:e.sender===closing.widgets[name],view:e.view,reason:e.reason,open:e.sender.isOpen(),expanded:e.sender.input.getAttribute('aria-expanded'),before:e.defaultPrevented};closing.events.push(evt);
+     if(closing.reenter){closing.reenter=false;e.sender.close()}
+     if(closing.mode==='prevent'){e.preventDefault();evt.after=e.defaultPrevented}
+     if(closing.mode==='false')return false;
+     if(closing.mode==='disable')e.sender.enable(false);
+    },onClose:()=>closing.posts.push({name,open:closing.widgets[name].isOpen()}),onChange:value=>closing.changes.push({name,value})};
+    if(name==='date'||name==='datetime')options.value=new Date(2028,1,29,10,30);
+    else{options.items=[{value:1,label:'Một'},{value:2,label:'Hai'}];if(name==='multi')options.autoClose=true;if(name==='combo'){delete options.items;options.paged={pageSize:20,read:async(q,signal)=>{closing.reads.push(q);const r=await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:String(q.offset),take:String(q.take),filter:q.filter}),{signal});return r.json()}}}}
+    closing.widgets[name]=factory(host,options);
+   }
+  });
+  const act=l=>mobile?l.tap():l.click();
+  for(const name of ['date','datetime','drop','multi','auto','combo']){
+   const h=p.locator('#closing-'+name),pop=h.locator('.xv-popup'),input=h.locator('.xv-control>input.xv-input'),date=name==='date'||name==='datetime';
+   const state=()=>p.evaluate(name=>({open:closing.widgets[name].isOpen(),expanded:closing.widgets[name].input.getAttribute('aria-expanded'),events:closing.events,posts:closing.posts,reads:closing.reads.length}),name);
+   await p.evaluate(name=>{closing.mode='prevent';closing.events.length=closing.posts.length=closing.changes.length=closing.reads.length=0;closing.widgets[name].open();closing.reenter=true;closing.widgets[name].close()},name);
+   assert(await pop.isVisible());assert.deepEqual((await state()).events.map(e=>e.reason),['api']);
+   if(name==='combo'){await p.waitForFunction(()=>closing.widgets.combo.getPageState().settled);assert.equal((await state()).reads,1)}
+   await input.press('Escape');
+   assert(await pop.isVisible());assert.deepEqual((await state()).events.map(e=>e.reason),['api','keyboard']);assert(await input.evaluate(e=>e===document.activeElement));
+   if(mobile){await p.touchscreen.tap(10,10);assert(await pop.isVisible());assert.equal((await state()).events.at(-1).reason,'backdrop');await act(h.getByRole('button',{name:'Đóng',exact:true}));assert.equal((await state()).events.at(-1).reason,'dismiss-button')}
+   else {await p.mouse.click(10,10);assert(await pop.isVisible());assert.equal((await state()).events.at(-1).reason,'outside');assert(await input.evaluate(e=>e===document.activeElement))}
+   await p.evaluate(()=>closing.mode='false');
+   if(name==='date'){await act(pop.locator('[data-date="2028-02-28"]'));assert.equal(await input.inputValue(),'28/02/2028');assert.equal(await pop.locator('[data-date="2028-02-28"]').getAttribute('aria-pressed'),'true')}
+   else if(!date){const option=pop.getByRole('option').first();await act(option);assert.equal(await p.evaluate(name=>closing.changes.filter(e=>e.name===name).length,name),1);}
+   else{await p.evaluate(name=>closing.widgets[name].close(),name)}
+   let st=await state();assert(st.open&&st.expanded==='true');assert.equal(st.posts.length,0);assert(st.events.every(e=>e.sender&&e.open&&!e.before&&e.expanded==='true'&&e.view===(date?'date':'suggestions')));assert(st.events.some(e=>e.after));
+   if(name!=='datetime')assert.equal(st.events.at(-1).reason,'selection');
+   if(name==='combo')assert.equal(st.reads,1);
+   await p.evaluate(name=>{closing.mode='allow';closing.widgets[name].close()},name);
+   assert(await pop.isHidden());st=await state();assert.deepEqual(st.posts,[{name,open:false}]);assert.equal(st.expanded,'false');
+   // Forced disable and destroy never get vetoed, including nested forced closure.
+   await p.evaluate(name=>{closing.widgets[name].open();closing.mode='disable';closing.events.length=closing.posts.length=0;closing.widgets[name].close()},name);
+   st=await state();assert.equal(st.open,false);assert.equal(st.events.length,1);assert.deepEqual(st.posts,[{name,open:false}]);assert(await input.isDisabled());
+   await p.evaluate(name=>{closing.widgets[name].enable();closing.mode='prevent';closing.widgets[name].open();closing.events.length=closing.posts.length=0;closing.widgets[name].setReadonly(true)},name);
+   st=await state();assert.equal(st.open,false);assert.deepEqual(st.events,[]);assert.deepEqual(st.posts,[{name,open:false}]);
+   await p.evaluate(name=>{closing.widgets[name].setReadonly(false);closing.widgets[name].open();closing.events.length=closing.posts.length=0},name);
+   const old=p.viewportSize();await p.setViewportSize(mobile?{width:844,height:390}:{width:1270,height:900});await p.waitForFunction(name=>!closing.widgets[name].isOpen(),name);
+   st=await state();assert.deepEqual(st.events,[]);assert.deepEqual(st.posts,[{name,open:false}]);await p.setViewportSize(old);
+   await p.evaluate(name=>{closing.widgets[name].open();closing.mode='prevent';closing.events.length=closing.posts.length=0;closing.widgets[name].destroy()},name);
+   st=await state();assert.equal(st.open,false);assert.deepEqual(st.events,[]);assert.deepEqual(st.posts,[{name,open:false}]);assert.equal(await pop.count(),0);
+  }
+  assert.deepEqual(errors,[]);await p.close();
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

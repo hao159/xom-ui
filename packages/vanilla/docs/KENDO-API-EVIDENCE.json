@@ -1316,6 +1316,48 @@
       "test": "Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
       "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open. Real 100k HTTP ComboBox one bounded request only when allowed; post-open callback close suppresses read.",
       "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
+    },
+    "datepicker.events.close": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
+    },
+    "datetimepicker.events.close": {
+      "status": "partial",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated. Combined date view, no independent time-popup lifecycle."
+    },
+    "dropdownlist.events.close": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
+    },
+    "multiselect.events.close": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
+    },
+    "autocomplete.events.close": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
+    },
+    "combobox.events.close": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
     }
   }
 }

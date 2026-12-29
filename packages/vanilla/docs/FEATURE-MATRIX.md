@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.86
+# Feature matrix — 0.3.0-alpha.87
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -198,3 +198,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.85: actual cancellable opening before new popup/request on choices and calendar, compatible post-open callback. DateTime's combined date view supported; separate time-popup contract not yet native.
 
 - Alpha.86 — remote bounded logical group paging: verified complete collection (up to caller cap 9999), optional server filtering/sorting/grouping/aggregates, exact logical totals and expandable headers without network reread; not true server-paged groupPaging, remains partial. See [guide](GROUP-PAGING.md).
+
+- Alpha.87: actual cancellable closing and post-close callbacks across calendar/choices, separate selection semantics, forced teardown remains non-vetoable; DateTime separate time view remains partial.

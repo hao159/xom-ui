@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.86",
+  "version": "0.3.0-alpha.87",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 381,
-    "partial": 212,
+    "native": 386,
+    "partial": 207,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 188,
-    "componentSuiteOnly": 405
+    "namedTest": 194,
+    "componentSuiteOnly": 399
   },
   "rows": [
     {
@@ -2969,11 +2969,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/close",
       "component": "datepicker",
-      "status": "partial",
-      "native": "onClose",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onClosing / onClose",
+      "why": "Synchronous native close veto through preventDefault or false, actual sender, view and dismissal reason; post notification only on closure. Selection commit is separate; forced teardown cannot be vetoed.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
     },
     {
       "name": "open",
@@ -3523,10 +3525,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close",
       "component": "datetimepicker",
       "status": "partial",
-      "native": "onClose",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "onClosing / onClose",
+      "why": "Cancellable combined date/time popup close; independent time-view lifecycle unsupported.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated. Combined date view, no independent time-popup lifecycle."
     },
     {
       "name": "open",
@@ -4288,11 +4292,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/close",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "onClose",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onClosing / onClose",
+      "why": "Synchronous native close veto through preventDefault or false, actual sender, view and dismissal reason; post notification only on closure. Selection commit is separate; forced teardown cannot be vetoed.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
     },
     {
       "name": "dataBound",
@@ -5119,11 +5125,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/close",
       "component": "multiselect",
-      "status": "partial",
-      "native": "onClose",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onClosing / onClose",
+      "why": "Synchronous native close veto through preventDefault or false, actual sender, view and dismissal reason; post notification only on closure. Selection commit is separate; forced teardown cannot be vetoed.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
     },
     {
       "name": "dataBound",
@@ -5846,11 +5854,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/close",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "onClose",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onClosing / onClose",
+      "why": "Synchronous native close veto through preventDefault or false, actual sender, view and dismissal reason; post notification only on closure. Selection commit is separate; forced teardown cannot be vetoed.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
     },
     {
       "name": "dataBound",
@@ -6702,11 +6712,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/close",
       "component": "combobox",
-      "status": "partial",
-      "native": "onClose",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onClosing / onClose",
+      "why": "Synchronous native close veto through preventDefault or false, actual sender, view and dismissal reason; post notification only on closure. Selection commit is separate; forced teardown cannot be vetoed.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
+      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
+      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
     },
     {
       "name": "dataBound",
