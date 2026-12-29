@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.78
+# Feature matrix — 0.3.0-alpha.79
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -182,3 +182,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.77: native index-first reorder / detached columns field, compact pager switches and bounded default page sizes; desktop and simulated mobile HTTP test. Full nested pageable parity remains partial.
 
 - Alpha.78: native user-only post-paint selection change (sender, actual rendered nodes, bounded aggregates), columnResize committed gestures with detached metadata/old/new width and cancel rollback; Chromium desktop/mobile fixture.
+
+- Alpha.79: native record-reference DataSource index/remove, stale/foreign handle checks and local push record inputs, actual local batch/atomic push and desktop/mobile HTTP verified mutation. Remote pushes remain unsupported.

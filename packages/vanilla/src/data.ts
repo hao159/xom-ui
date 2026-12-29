@@ -43,6 +43,10 @@ export interface RecordHandle<T extends object>{
  patch(values:Partial<T>):Promise<DataSnapshot<T>>;cancel():Promise<DataSnapshot<T>>;
  subscribe(listener:(state:RecordHandleState<T>,action:DataSourceChangeAction|'initial')=>void):()=>void;
 }
+/** Native reference inputs accept a typed ID, a plain record, or a live source-owned record handle. */
+export type DataRecordRef<T extends object>=RowId|T|RecordHandle<T>;
+const recordHandleOwners=new WeakMap<object,{owner:object;id:RowId;uid:string}>();
+const indexSnapshots=new WeakMap<object,{owner:object;record:object;id:RowId|undefined}>();
 const forbidden=new Set(['__proto__','constructor','prototype']);
 const clone=<V>(x:V):V=>structuredClone(x);
 /** Reads own properties only; no expressions or prototype traversal. */
@@ -441,6 +445,7 @@ function projectComplete<T>(rows:readonly T[],q:Query<T>,ops:Readonly<DataSource
  return {...result,aggregates:ops.serverAggregates?clone(aggregates??{}):result.aggregates,groups:result.groups?prune(result.groups):undefined,...(revision===undefined?{}:{revision})};
 }
 export class DataSource<T extends object>{
+ private readonly recordRefOwner={};
  private onlineState=true;private journalAdapter?:OfflineStorageAdapter;private journal?:OfflineJournal<T>;private journalRaw:string|null=null;private journalBusy=false;private editableOfflineBase=false;private offlineAdapter?:OfflineStorageAdapter;private offlineMemory?:OfflinePage<T>;private offlineIssue?:string;
  private groupTree:GroupResult<T>[]=[];private groupExpansion=new Map<string,LocalGroupPath<T>[]>();
  private automaticTask?:Promise<DataSnapshot<T>>;
@@ -683,11 +688,12 @@ export class DataSource<T extends object>{
  aggregates():AggregateValues{this.check();if(!this.state.settled)throw Error('Data page not settled');return clone(this.state.aggregates??{})}
  data():T[];
  data(rows:readonly T[]):Promise<DataSnapshot<T>>;
- data(rows?:readonly T[]){this.check();if(arguments.length)return this.replace(rows!);if(this.remote&&!this.state.settled)throw Error('Data page not settled');return clone([...(this.remote?(this.completeRows??this.state.data):this.source)])}
+ data(rows?:readonly T[]){this.check();if(arguments.length)return this.replace(rows!);if(this.remote&&!this.state.settled)throw Error('Data page not settled');return (this.remote?(this.completeRows??this.state.data):this.source).map(row=>this.indexSnapshot(row))}
  async fetch(callback?:(snapshot:DataSnapshot<T>)=>void):Promise<DataSnapshot<T>>{this.check();const result=this.state.settled?this.snapshot:await (this.pendingRead?.revision===this.revision?this.pendingRead.promise:this.read());if(result.settled&&!this.disposed)callback?.(clone(result));return result}
 
  /** Local: entire source index. Remote: index within the currently verified page. */
- at(index:number):T|undefined{this.check();if(!Number.isSafeInteger(index)||index<0)return undefined;const row=(this.remote?(this.state.settled?(this.completeRows??this.state.data):[]):this.source)[index];return row===undefined?undefined:clone(row)}
+ at(index:number):T|undefined{this.check();if(!Number.isSafeInteger(index)||index<0)return undefined;const row=(this.remote?(this.state.settled?(this.completeRows??this.state.data):[]):this.source)[index];return row===undefined?undefined:this.indexSnapshot(row)}
+ private indexSnapshot(row:T):T{const copy=clone(row);indexSnapshots.set(copy,{owner:this.recordRefOwner,record:row,id:this.id(row)});return copy}
  /** Opaque runtime identity associated with a unique typed record ID. */
  uidFor(id:RowId):string|undefined{
   this.check();if(this.remote&&!this.state.settled)return undefined;this.refreshUidIndex();if(!this.uidRecords!.has(id))return undefined;
@@ -695,7 +701,7 @@ export class DataSource<T extends object>{
  }
  /** Detached record for an issued UID; no server request and no off-page remote records. */
  getByUid(uid:string):T|undefined{
-  this.check();if(typeof uid!=='string'||this.remote&&!this.state.settled||!this.idByUid.has(uid))return undefined;this.refreshUidIndex();const id=this.idByUid.get(uid);if(id===undefined)return undefined;const row=this.uidRecords!.get(id);return row===undefined?undefined:clone(row)
+  this.check();if(typeof uid!=='string'||this.remote&&!this.state.settled||!this.idByUid.has(uid))return undefined;this.refreshUidIndex();const id=this.idByUid.get(uid);if(id===undefined)return undefined;const row=this.uidRecords!.get(id);return row===undefined?undefined:this.indexSnapshot(row)
  }
  /** Explicit native record handle; existing detached getters are unchanged.
   * The issued UID prevents a stale handle from targeting a replacement row.
@@ -719,7 +725,7 @@ export class DataSource<T extends object>{
    patch,cancel:()=>{current();return this.cancelChanges(id)},
    subscribe:listener=>{if(typeof listener!=='function')throw Error('Invalid record listener');this.check();const off=this.on('change',event=>listener(state(),event.action));try{listener(state(),'initial')}catch(e){this.listenerFailure(e)}return off}
   };
-  return Object.freeze(handle)
+  recordHandleOwners.set(handle,{owner:this.recordRefOwner,id,uid});return Object.freeze(handle)
  }
  private retireUid(id:RowId){const uid=this.uidById.get(id);if(uid!==undefined)this.idByUid.delete(uid);this.uidById.delete(id)}
  private clearUidIndex(){this.uidRecords=undefined;this.uidRows=undefined;this.uidById.clear();this.idByUid.clear()}
@@ -729,9 +735,21 @@ export class DataSource<T extends object>{
   for(const id of duplicates)records.delete(id);for(const id of this.uidById.keys())if(!records.has(id))this.retireUid(id);
   this.uidRecords=records;this.uidRows=rows
  }
- get(id:RowId):T|undefined{this.check();const rows=this.remote?(this.state.settled?(this.completeRows??this.state.data):[]):this.source;const matches=rows.filter(r=>this.id(r)===id);if(matches.length>1)throw Error('Duplicate row identity');return matches.length?clone(matches[0]):undefined}
- indexOf(id:RowId):number{this.check();const rows=this.remote?(this.state.settled?(this.completeRows??this.state.data):[]):this.source;const positions=rows.flatMap((r,i)=>this.id(r)===id?[i]:[]);if(positions.length>1)throw Error('Duplicate row identity');return positions[0]??-1}
- view():T[]|GroupResult<T>[]{this.check();if(!this.state.settled)throw Error('Data page not settled');return clone([...(this.state.groups??this.state.data)]) as T[]|GroupResult<T>[]}
+ get(id:RowId):T|undefined{this.check();const rows=this.remote?(this.state.settled?(this.completeRows??this.state.data):[]):this.source;const matches=rows.filter(r=>this.id(r)===id);if(matches.length>1)throw Error('Duplicate row identity');return matches.length?this.indexSnapshot(matches[0]):undefined}
+ private referenceId(ref:DataRecordRef<T>):RowId|undefined{
+  if(typeof ref==='string'||typeof ref==='number'&&Number.isFinite(ref))return ref;
+  if(!recordObject(ref))return undefined;
+  const handle=recordHandleOwners.get(ref);if(handle)return handle.owner===this.recordRefOwner&&this.getByUid(handle.uid)!==undefined?handle.id:undefined;
+  const snapshot=indexSnapshots.get(ref),id=this.id(ref as T);if(snapshot&&(snapshot.owner!==this.recordRefOwner||snapshot.id!==id))return undefined;
+  return id;
+ }
+ indexOf(ref:DataRecordRef<T>):number{
+  this.check();const rows=this.remote?(this.state.settled?(this.completeRows??this.state.data):[]):this.source;
+  const id=this.referenceId(ref);if(id===undefined){const snapshot=typeof ref==='object'&&ref!==null?indexSnapshots.get(ref):undefined;return snapshot?.owner===this.recordRefOwner&&snapshot.id===undefined&&this.id(ref as T)===undefined?rows.indexOf(snapshot.record as T):-1}
+  const positions=rows.flatMap((r,i)=>this.id(r)===id?[i]:[]);if(positions.length>1)throw Error('Duplicate row identity');return positions[0]??-1;
+ }
+ private mutationRefId(ref:DataRecordRef<T>):RowId{this.check();const id=this.referenceId(ref);if(id===undefined)throw Error('Invalid or unavailable record reference');return id}
+ view():T[]|GroupResult<T>[]{this.check();if(!this.state.settled)throw Error('Data page not settled');return this.state.groups?clone([...this.state.groups]):this.state.data.map(row=>this.indexSnapshot(row))}
  replace(rows:readonly T[]){this.check();if(this.automaticTask)throw Error('Automatic sync in progress');if(this.remote)throw new Error('replace is local-only');if(this.hasChanges())throw Error('Sync or cancel pending changes before replacing rows');if(!Array.isArray(rows)||rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw Error('Invalid replacement rows');const next=this.model?this.model.rows(rows):clone([...rows]);if(this.inPlaceSort){const target=writableSortArray(rows);if(effectiveSort(this.q).length)this.commitSortWriteback(this.q,target,next);else{this.source=next;this.pendingSortWriteback=false}this.sortTarget=target}else this.source=next;this.clearUidIndex();this.groupExpansion.clear();return this.performRead('replace')}
  id(row:T):RowId|undefined{const value=getField(row,this.idField);return typeof value==='string'||typeof value==='number'&&Number.isFinite(value)?value:undefined}
  hasTransportMutation(kind:TransportMutationKind){return !!this.transportMutators[kind]}
@@ -798,14 +816,14 @@ export class DataSource<T extends object>{
  private insertLocal(index:number,row:T,track:boolean,action:DataSourceChangeAction){if(!Number.isSafeInteger(index)||index<0||index>this.source.length||!row||typeof row!=='object'||Array.isArray(row))throw Error('Invalid indexed insert');const copy=this.model?this.model.create(row):clone(row),id=this.id(copy);if(!track&&id!==this.id(row))throw Error('Push identity must already be normalized');if(id===undefined||this.source.some(r=>this.id(r)===id))throw Error('Duplicate or missing row identity');if(track&&this.batchEnabled){if(this.batchLog.length>=10000)throw Error('Too many batch operations');this.batchBaseline??=[...this.source];this.batchLog.push({kind:'create',row:copy})}const next=[...this.source];next.splice(index,0,copy);this.source=next;return this.performRead(action)}
 
  update(id:RowId,patch:Partial<T>){return this.transportMutationEnabled?this.remoteMutation('update',id,patch):this.applyBatch([{kind:'update',id,patch}])}
- remove(id:RowId){return this.transportMutationEnabled?this.remoteMutation('destroy',id):this.applyBatch([{kind:'delete',id}])}
+ remove(ref:DataRecordRef<T>){const id=this.mutationRefId(ref);return this.transportMutationEnabled?this.remoteMutation('destroy',id):this.applyBatch([{kind:'delete',id}])}
  private pushGuard(){this.check();if(this.automaticTask)throw Error('Automatic sync in progress');if(this.remote)throw Error('Push changes require local source; remote must refresh authoritative data');if(this.hasChanges())throw Error('Cannot push while local batch has pending changes')}
  private pushRows(kind:'create'|'update',rows:T|readonly T[]){this.pushGuard();const list=Array.isArray(rows)?[...rows]:[rows as T];if(!list.length)return Promise.resolve(this.snapshot);const ids=list.map(r=>this.id(r));if(ids.some(id=>id===undefined)||new Set(ids).size!==ids.length)throw Error('Invalid push row identities');const ops:BatchOperation<T>[]=list.map((row,i)=>kind==='create'?{kind:'create',row}:{kind:'update',id:ids[i]!,patch:row});return this.applyLocal(ops,false,'push').then(result=>{this.fire('push',{kind,ids:ids as RowId[]});return result})}
  pushCreate(rows:T|readonly T[]){return this.pushRows('create',rows)}
  pushUpdate(rows:T|readonly T[]){return this.pushRows('update',rows)}
- pushDestroy(ids:RowId|readonly RowId[]){this.pushGuard();const list=Array.isArray(ids)?[...ids]:[ids as RowId];if(!list.length)return Promise.resolve(this.snapshot);if(new Set(list).size!==list.length)throw Error('Duplicate push IDs');return this.applyLocal(list.map(id=>({kind:'delete',id})),false,'push').then(result=>{this.fire('push',{kind:'destroy',ids:list});return result})}
+ pushDestroy(refs:DataRecordRef<T>|readonly DataRecordRef<T>[]){this.pushGuard();const list=(Array.isArray(refs)?[...refs]:[refs as DataRecordRef<T>]).map(ref=>this.mutationRefId(ref));if(!list.length)return Promise.resolve(this.snapshot);if(new Set(list).size!==list.length)throw Error('Duplicate push IDs');return this.applyLocal(list.map(id=>({kind:'delete',id})),false,'push').then(result=>{this.fire('push',{kind:'destroy',ids:list});return result})}
  pushInsert(index:number,row:T){this.pushGuard();return this.insertLocal(index,row,false,'push').then(result=>{this.fire('push',{kind:'insert',ids:[this.id(row)!]});return result})}
- pushMove(id:RowId,index:number){this.pushGuard();const old=this.indexOf(id);if(old<0||!Number.isSafeInteger(index)||index<0||index>=this.source.length)throw Error('Invalid push move');if(old===index)return Promise.resolve(this.snapshot);const next=[...this.source],[row]=next.splice(old,1);next.splice(index,0,row);this.source=next;return this.performRead('push').then(result=>{this.fire('push',{kind:'move',ids:[id]});return result})}
+ pushMove(ref:DataRecordRef<T>,index:number){this.pushGuard();const id=this.mutationRefId(ref),old=this.indexOf(id);if(old<0||!Number.isSafeInteger(index)||index<0||index>=this.source.length)throw Error('Invalid push move');if(old===index)return Promise.resolve(this.snapshot);const next=[...this.source],[row]=next.splice(old,1);next.splice(index,0,row);this.source=next;return this.performRead('push').then(result=>{this.fire('push',{kind:'move',ids:[id]});return result})}
  private operationId(op:BatchOperation<T>):RowId|undefined{return op.kind==='create'?this.id(op.row):op.id}
  hasChanges(id?:RowId):boolean{return id===undefined?this.batchLog.length>0:this.batchLog.some(op=>this.operationId(op)===id)}
  pendingCount(id?:RowId):number{return id===undefined?this.batchLog.length:this.batchLog.filter(op=>this.operationId(op)===id).length}

@@ -293,3 +293,8 @@ createGrid<Order>('#change78',{dataSource:source,columns:['id','name'],cellSelec
 
 import type {GridColumnResizeEvent} from '../dist/index.js';
 createGrid<Order>('#resize78',{dataSource:source,columns:['id','name'],onColumnResize:(e:GridColumnResizeEvent<Order>)=>{const n:number=e.newWidth;void n;e.sender.reorderColumn(0,e.column)}});
+
+import type {DataRecordRef} from '../dist/index.js';
+const ref79:DataRecordRef<Order>=source.at(0)!;source.indexOf(ref79);source.remove(ref79);source.pushDestroy([ref79,1]);source.pushMove(source.record(1)!,0);
+// @ts-expect-error boolean is not a record reference
+source.indexOf(true);

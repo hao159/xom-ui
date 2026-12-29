@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.78
+# Xóm UI Vanilla · API 0.3.0-alpha.79
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -37,7 +37,7 @@ unsub(); source.dispose();
 - `setQuery(patch, {read?: boolean})`: gộp query; `filter/sort/group/take` thay đổi tự reset offset 0 trừ khi truyền offset rõ; mặc định đọc; `read:false` đổi descriptor, xóa rows/total/groups/aggregates cũ và đặt settled=false; total=0 khi chưa settled không phải tổng dữ liệu xác minh. Dành cho consumer window.
 - `filter(f)`, `sort(sortDescriptors)`, `group(descriptors)`, `aggregate(descriptors)`, `page(pageNumber)` bắt đầu 1, `pageSize(size)` trả Promise snapshot.
 - `readWindow(offset,take,signal?)`: lấy cửa sổ độc lập, không ghi snapshot; offset theo 0, take 1–10000; server callback phải hỗ trợ hủy và trả số hàng chính xác. Xem REMOTE.
-- `replace(rows)`, `insert(row)`, `update(id, patch)`, `remove(id)`: chỉ local, trả Promise snapshot; insert yêu cầu id hiện hữu/không trùng; update không cho đổi id; update/remove từ chối id trùng thay vì chọn tùy tiện; lỗi ném nếu sai.
+- `replace(rows)` chỉ local. `insert(row)`, `update(id, patch)`, `remove(record | handle | id)` dùng local hoặc hợp đồng remote mutation/batch đã cấu hình, trả Promise snapshot; ID mutation phải ổn định và duy nhất (trừ server-generated create đã cấu hình); update không đổi ID; remove từ chối reference sai/retired/foreign.
 - `dispose()`: hủy request/subscriptions, không tái sử dụng instance.
 
 Filter operators: `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `contains`, `doesnotcontain`, `startswith`, `endswith`, `isnull`, `isnotnull`, `isempty`, `isnotempty`. `eq`/`neq` so sánh đúng kiểu; `ignoreCase` mặc định true với text. `Date` so theo timestamp; dữ liệu API JSON cần map ISO về Date theo schema ứng dụng. `count` đếm giá trị khác null/undefined, sum/average chỉ số hữu hạn, min/max primitive so sánh có ý nghĩa; không có giá trị hợp lệ trả `null` ngoại trừ sum/count là 0. Không hỗ trợ so sánh custom operators hoặc biểu thức executable, tránh eval.
@@ -617,3 +617,7 @@ grid.resumeBinding();
 
 - `onChange(e:GridSelectionChangeEvent<T>)`: chỉ phát khi user đổi selection (pointer, keyboard, drag), sau DOM paint; `e.sender.select()`, `e.elements` là TR/TD thực đã tải, ID/field typed; tùy chọn `e.cellAggregates` và `e.selectionSummary` nếu bật aggregate. Không phát từ API setter, veto hay no-op. Legacy callback vẫn hỗ trợ.
 - `onColumnResize(e:GridColumnResizeEvent<T>)`: width commit, `oldWidth`, `newWidth`/legacy `width`, `column` detached, `sender`. Kéo xem trực tiếp, chỉ phát sau nhả; Escape hoặc touch cancel rollback. Với band nhiều leaf, mỗi leaf thay đổi một event.
+
+### Native DataSource record references (Alpha.79)
+
+`indexOf(record | handle | id)`, `remove(record | handle | id)`, `pushDestroy(record/handle/id hoặc mảng)` và `pushMove(record | handle | id,index)` nhận `DataRecordRef<T>`. Ví dụ `ds.indexOf(ds.at(0))`, `await ds.remove(ds.record(1))`. Chỉ dùng stable typed ID cho mutation (số 1 khác chuỗi "1"). Snapshot do source trả được kiểm tra source/ID không bị sửa; object tự tạo theo ID là explicit reference. Handle có UID kiểm tra stale/retired và source ownership. Snapshot không phải handle, không bảo đảm phát hiện record cùng ID bị thay thế; dùng handle khi cần. No-ID snapshot từ at/data có thể index theo đúng row object gốc nhưng không được mutation. Remote chỉ index trong page đã xác minh hoặc bounded collection; mutation cần provider thực, không đọc toàn DB; push local không đánh dấu dirty, remote phải refresh.

@@ -751,11 +751,11 @@
       "limits": "Typed stable ID local or verified loaded source; no implicit server lookup."
     },
     "datasource.methods.indexOf": {
-      "status": "partial",
-      "file": "tests/server-operations.test.mjs",
-      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "indexOf(12) equals 11 in complete collection, stable source rather than current projection.",
-      "limits": "Typed ID instead of Kendo Model object."
+      "status": "native",
+      "file": "tests/datasource.test.mjs",
+      "test": "native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
+      "assertion": "Typed numeric/string records from at/data and live handle return canonical index; foreign snapshot/handle, altered ID and retired handle return -1; no-ID at/data record uses own reference identity and replacement invalidates.",
+      "limits": "Only verified loaded remote page or complete bounded collection, no proprietary ObservableObject; arbitrary no-ID detached clones not located."
     },
     "datasource.methods.data": {
       "status": "partial",
@@ -1022,6 +1022,27 @@
       "test": "column resize emits one committed old/new width per leaf, live preview, Escape and touch cancel rollback",
       "assertion": "Actual desktop mouse intermediate widths without callbacks, Escape restores old width, release emits once, keyboard, group per-changed-leaf, mobile touchCancel rollback and actual touch commit; sender/column/newWidth clone-safe.",
       "limits": "Native leaf and group visual band, per-leaf bounded widths; numeric widths, no proprietary widget event object."
+    },
+    "datasource.methods.remove": {
+      "status": "native",
+      "file": "tests/http-crud.test.mjs",
+      "test": "native record reference remove actual HTTP receipt and loaded page ownership on desktop and touch",
+      "assertion": "Actual desktop/mobile button calls remove(source-owned handle), one sync/read pair and committed receipt, row absent, retired handle/offpage snapshot rejected without request; two server writes total.",
+      "limits": "Stable IDs required; remote authoritative provider or atomic batch only, no legacy observable model."
+    },
+    "datasource.methods.pushDestroy": {
+      "status": "partial",
+      "file": "tests/datasource.test.mjs",
+      "test": "native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
+      "assertion": "Actual local record/handle inputs, typed IDs, atomic duplicate/missing rejection and no dirty writes.",
+      "limits": "Local authoritative source only; remote must refresh."
+    },
+    "datasource.methods.pushMove": {
+      "status": "partial",
+      "file": "tests/datasource.test.mjs",
+      "test": "native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
+      "assertion": "Actual local record/handle inputs, typed IDs, atomic duplicate/missing rejection and no dirty writes.",
+      "limits": "Local authoritative source only; remote must refresh."
     }
   }
 }

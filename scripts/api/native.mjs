@@ -40,7 +40,7 @@ replace¦Thay tập dữ liệu local và tính lại view. Remote không có AP
 id¦Trả string/number ID theo idField, hoặc undefined.¦¦console.log(ds.id(orders[0]));
 insert¦Thêm record local với id hợp lệ, không trùng.¦¦await ds.insert({id:3,name:'Chi',amount:100});
 update¦Sửa record local theo id; không cho đổi id.¦¦await ds.update(1,{amount:300});
-remove¦Xóa record local theo id.¦¦await ds.remove(2);
+remove¦Remove typed record, live source handle, or stable ID through local batch or configured remote transport.¦¦await ds.remove(ds.at(0));
 dispose¦Hủy request/listener và không tái sử dụng instance.¦¦ds.dispose();
 `);
 add('Query',`
@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.78'){
+export function nativeCatalog(files,version='0.3.0-alpha.79'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -592,7 +592,7 @@ getEditingState¦Trả active/mode/pending/fields của editor hiện tại.¦¦
 add('DataSource',`
 setQuery¦Gộp descriptor; filter/sort/group/take đổi reset offset 0 trừ khi truyền offset. read:false hủy đọc cũ, xóa data/total/groups/aggregates cũ thay vì trình bày dữ liệu stale.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦Với read:false snapshot trống chưa xác minh zero-results; consumer tiếp theo cần read hoặc readWindow theo descriptor mới.
 update¦Sửa record local theo stable ID; không cho đổi ID hoặc sửa tùy tiện khi ID trùng.¦¦await ds.update(1,{amount:300});
-remove¦Xóa record local theo stable ID; từ chối ID trùng thay vì xóa tùy tiện.¦¦await ds.remove(2);
+remove¦Native record, stable ID or live source handle. Local/batch, or configured verified remote mutation. Reject foreign/retired handles, altered snapshot ID, duplicate identity.¦¦await ds.remove(ds.at(0));
 read¦Tính lại local hoặc đọc provider; hủy request cũ, bỏ stale response, từ chối malformed/duplicate remote rows. Lỗi provider vào snapshot.error.¦¦const state=await ds.read(); if(state.error)console.error(state.error);
 `);
 add('DataSourceOptions',`idField¦Field nhận diện record, own-property dotted path; stable ID duy nhất để mutation và remote range nhất quán.¦id¦idField:'id'¦Mutation local từ chối ID trùng; response remote phải chứa các hàng có identity hợp lệ, không trùng.`);
@@ -636,7 +636,7 @@ add('DataSource',`
 batchEnabled¦True khi bật local batch.¦false¦console.log(ds.batchEnabled);
 at¦Bản sao row theo index local source hoặc page remote đã tải.¦¦console.log(ds.at(0));
 get¦Bản sao record theo stable ID. Remote chỉ page đã xác minh, không tự fetch. ID trùng bị từ chối.¦¦console.log(ds.get(1));
-indexOf¦Index stable ID trong source local hoặc remote page đang tải. -1 nếu thiếu.¦¦console.log(ds.indexOf(1));
+indexOf¦Canonical source index for record/handle/typed ID, verified loaded remote page or complete bounded collection only. Own no-ID at/data snapshot indexes by reference. -1 if absent/foreign/retired.¦¦console.log(ds.indexOf(ds.at(0)));
 view¦Bản sao page rows hoặc group tree khi dữ liệu settled.¦¦console.log(ds.view());
 total¦Tổng records đã xác minh; throw nếu read chưa settled.¦¦console.log(ds.total());
 totalPages¦Số trang theo tổng settled và pageSize.¦¦console.log(ds.totalPages());
@@ -891,7 +891,7 @@ add¦Append/create using stable ID; local or staged remote batch.¦¦await ds.ad
 insert¦Append with row or insert(index,row) local.¦¦await ds.insert(0,{id:4,name:'Dũng'});
 pushCreate¦Apply external local create atomically without draft.¦¦await ds.pushCreate({id:7,name:'Giang'});
 pushUpdate¦Update existing local ID atomically without draft.¦¦await ds.pushUpdate({id:1,name:'An mới'});
-pushDestroy¦Remove stable local IDs atomically.¦¦await ds.pushDestroy([1,2]);
+pushDestroy¦Remove local records/handles/IDs atomically without dirty sync. Remote must refresh authoritative source.¦¦await ds.pushDestroy([ds.at(0),2]);
 pushInsert¦Indexed external local insertion.¦¦await ds.pushInsert(0,{id:8,name:'Hà'});
 pushMove¦Move stable ID to source index, local only.¦¦await ds.pushMove(8,2);`);
 add('DataSourceRequestStart',`requestId¦Monotonic local request ID.
@@ -1637,8 +1637,9 @@ getLastMutationReceipt¦Last verified final receipt, cloned; uncertainty leaves 
 add('RecordSchema',`createDraft¦Validate and default non-ID fields; omit generated top-level identity (validated at receipt).¦¦const draft=schema.createDraft({name:'Order'});`);
 
 // Alpha.61 explicit native record handle.
-specs.find(c=>c.id==='datasource').types.push('RecordHandle','RecordHandleState');
+specs.find(c=>c.id==='datasource').types.push('RecordHandle','RecordHandleState','DataRecordRef');
 add('DataSource',`record¦Create a native handle for a unique typed ID in the verified source. UID retires on replacement, removal or leaving the verified remote page; get(id) remains detached.¦¦const row=ds.record(1);if(row) console.log(row.toJSON());`);
+typeDesc.DataRecordRef='Native typed RowId, plain record with configured ID, or a live source-owned RecordHandle. No proprietary observable model.';
 add('RecordHandle',`snapshot¦Detached state of a record with available/dirty/new/touched fields; no remote fetch.
 get¦Read safe own-property path from current row/draft; unavailable handle throws.
 toJSON¦Return detached row or fail if inaccessible or retired.
