@@ -11,6 +11,18 @@ export interface Aggregate<T>{field:Path<T>;aggregate:'count'|'sum'|'average'|'m
 export interface Group<T> extends Sort<T>{aggregates?:Aggregate<T>[]}
 export type AggregateValues = Record<string, Partial<Record<Aggregate<unknown>['aggregate'], Primitive>>>;
 export interface GroupResult<T>{field:Path<T>;value:Primitive;count:number;aggregates?:AggregateValues;items:T[]|GroupResult<T>[];hasSubgroups:boolean}
+/** Detached bounded child projection for a Grid group-row event. Never reads a provider or walks an unbounded group tree. */
+export interface BoundedGroupEventItems<T>{items?:T[]|GroupResult<T>[];itemsComplete:boolean}
+export function boundedGroupEventItems<T>(group:GroupResult<T>):BoundedGroupEventItems<T>{
+ let budget=256;
+ const visit=(node:GroupResult<T>):{records:number;complete:boolean}|undefined=>{
+  let records=0,complete=true;
+  if(node.items.length>budget)return undefined;
+  for(const item of node.items){if(--budget<0)return undefined;if(node.hasSubgroups){const child=visit(item as GroupResult<T>);if(!child)return undefined;records+=child.records;complete&&=child.complete}else records++}
+  return {records,complete:complete&&records===node.count}
+ };
+ const checked=visit(group);return checked?{items:clone(group.items),itemsComplete:checked.complete}:{itemsComplete:false}
+}
 export interface LocalGroupPath<T>{field:Path<T>;value:Primitive}
 export type GroupPageEntry<T>={kind:'group';path:LocalGroupPath<T>[];count:number;aggregates:AggregateValues;expanded:boolean}|{kind:'record';path:LocalGroupPath<T>[];data:T};
 export interface Query<T>{offset:number;take:number;sort:Sort<T>[];filter:Filter<T>|null;group:Group<T>[];aggregate:Aggregate<T>[]}
@@ -608,7 +620,7 @@ export class DataSource<T extends object>{
  getGroupPagingExpanded():LocalGroupPath<T>[][]{this.check();return clone([...this.groupExpansion.values()])}
  isGroupPagingExpanded(path:readonly LocalGroupPath<T>[]):boolean{this.check();return this.groupExpansion.has(localGroupPathKey(path))}
  /** Validate a logical expansion without changing the source; no records are returned. */
- inspectGroupPagingExpansion(path:readonly LocalGroupPath<T>[],expanded:boolean):{changed:boolean;count:number;aggregates?:AggregateValues}{
+ inspectGroupPagingExpansion(path:readonly LocalGroupPath<T>[],expanded:boolean,includeItems=false):{changed:boolean;count:number;aggregates?:AggregateValues;items?:T[]|GroupResult<T>[];itemsComplete?:boolean}{
   this.check();if(!this.groupPaging||!this.q.group.length||!this.state.settled||this.state.recordTotal===undefined)throw Error('Group paging not settled');
   if(!Array.isArray(path)||!path.length||path.length>this.q.group.length||typeof expanded!=='boolean')throw Error('Invalid group paging path');
   if(this.groupedPageRead){
@@ -617,14 +629,16 @@ export class DataSource<T extends object>{
    const changed=this.groupExpansion.has(key)!==expanded;if(changed&&expanded&&this.groupExpansion.size>=256)throw Error('Expanded groups limit reached');return {changed,count:entry.count,aggregates:clone(entry.aggregates)}
   }
   let nodes=this.groupTree,node:GroupResult<T>|undefined;for(let i=0;i<path.length;i++){const item=path[i];if(!item||item.field!==this.q.group[i].field)throw Error('Unknown group paging path');node=nodes.find(n=>localGroupPathKey([{field:n.field,value:n.value}])===localGroupPathKey([item]));if(!node)throw Error('Unknown group paging path');if(i<path.length-1&&!this.groupExpansion.has(localGroupPathKey(path.slice(0,i+1))))throw Error('Expand parent group first');nodes=node.hasSubgroups?node.items as GroupResult<T>[]:[]}
-  const key=localGroupPathKey(path),changed=this.groupExpansion.has(key)!==expanded;if(changed&&expanded&&this.groupExpansion.size>=10000)throw Error('Too many expanded groups');return {changed,count:node!.count,aggregates:node!.aggregates?clone(node!.aggregates):undefined}
+  const key=localGroupPathKey(path),changed=this.groupExpansion.has(key)!==expanded;if(changed&&expanded&&this.groupExpansion.size>=10000)throw Error('Too many expanded groups');return {changed,count:node!.count,aggregates:node!.aggregates?clone(node!.aggregates):undefined,...(includeItems?boundedGroupEventItems(node!):{})}
  }
- setGroupPagingExpanded(path:readonly LocalGroupPath<T>[],expanded:boolean):boolean{
+ /** Returns accepted intent; optional callback runs only for a verified committed expansion. */
+ setGroupPagingExpanded(path:readonly LocalGroupPath<T>[],expanded:boolean,onCommitted?:()=>void):boolean{
   if(!this.inspectGroupPagingExpansion(path,expanded).changed)return false;const key=localGroupPathKey(path);
-  if(this.groupedPageRead){const pending=new Map(this.groupExpansion);if(expanded)pending.set(key,clone([...path]));else for(const [id,p] of pending)if(localGroupPathKey(p.slice(0,path.length))===key)pending.delete(id);this.pendingGroupExpansion=pending;void this.performRead('query');return true}
+  if(this.groupedPageRead){const pending=new Map(this.groupExpansion);if(expanded)pending.set(key,clone([...path]));else for(const [id,p] of pending)if(localGroupPathKey(p.slice(0,path.length))===key)pending.delete(id);this.pendingGroupExpansion=pending;void this.performRead('query',onCommitted);return true}
   if(expanded){this.groupExpansion.set(key,clone([...path]))}else for(const [id,p] of this.groupExpansion)if(localGroupPathKey(p.slice(0,path.length))===key)this.groupExpansion.delete(id);
-  let result=this.projectGroupPage(this.q,this.groupTree,this.state.recordTotal!,this.state.aggregates);if(this.q.offset>=result.total&&this.q.offset>0){this.q.offset=result.total?Math.floor((result.total-1)/this.q.take)*this.q.take:0;result=this.projectGroupPage(this.q,this.groupTree,this.state.recordTotal!,this.state.aggregates)}this.set({...result,loading:false,settled:true,error:null},'query');return true
+  let result=this.projectGroupPage(this.q,this.groupTree,this.state.recordTotal!,this.state.aggregates);if(this.q.offset>=result.total&&this.q.offset>0){this.q.offset=result.total?Math.floor((result.total-1)/this.q.take)*this.q.take:0;result=this.projectGroupPage(this.q,this.groupTree,this.state.recordTotal!,this.state.aggregates)}const revision=this.revision;this.set({...result,loading:false,settled:true,error:null},'query');if(!this.disposed&&this.revision===revision&&this.isGroupPagingExpanded(path)===expanded)this.notifyGroupExpansionCommitted(onCommitted);return true
  }
+ private notifyGroupExpansionCommitted(callback?:()=>void){try{callback?.()}catch(error){this.listenerFailure(error)}}
  private commitSortWriteback(q:Query<T>,target=this.sortTarget,source=this.source){
   if(!target)return;validateIndependentQuery(q);const sort=effectiveSort(q);if(!sort.length){this.pendingSortWriteback=false;return}
   const original=writableSortArray(target),copies=clone(original),compareRows=rowComparator(sort),order=copies.map((_,i)=>i).sort((a,b)=>compareRows(copies[a],copies[b])),ordered=order.map(i=>original[i]),next=[...source].sort(compareRows);
@@ -633,7 +647,7 @@ export class DataSource<T extends object>{
   for(let i=0;i<ordered.length;i++)original[i]=ordered[i];this.source=next;this.pendingSortWriteback=false
  }
  read():Promise<DataSnapshot<T>>{return this.performRead('read')}
- private performRead(action:DataSourceChangeAction):Promise<DataSnapshot<T>>{const before=this.revision,promise=this.executeRead(action);if(this.remote&&this.revision===before+1&&!this.disposed){this.pendingRead={revision:this.revision,promise};void promise.then(()=>{if(this.pendingRead?.promise===promise)this.pendingRead=undefined},()=>{if(this.pendingRead?.promise===promise)this.pendingRead=undefined})}return promise}
+ private performRead(action:DataSourceChangeAction,onGroupExpansionCommitted?:()=>void):Promise<DataSnapshot<T>>{const before=this.revision,promise=this.executeRead(action,onGroupExpansionCommitted);if(this.remote&&this.revision===before+1&&!this.disposed){this.pendingRead={revision:this.revision,promise};void promise.then(()=>{if(this.pendingRead?.promise===promise)this.pendingRead=undefined},()=>{if(this.pendingRead?.promise===promise)this.pendingRead=undefined})}return promise}
  private completeWire(q:Query<T>):Query<T>{if(this.serverOperations.serverGrouping&&q.group.length>32)throw Error("Complete server group depth limit");return {offset:0,take:this.clientReadLimit!+1,sort:this.serverOperations.serverSorting?clone(q.sort):[],filter:this.serverOperations.serverFiltering?clone(q.filter):null,group:this.serverOperations.serverGrouping?clone(q.group):[],aggregate:this.serverOperations.serverAggregates?clone(q.aggregate):[]}}
  private async readComplete(wire:Query<T>,signal:AbortSignal):Promise<ReadResult<T>>{
   const loaded=await this.readWindowQuery(wire,signal,true);
@@ -660,8 +674,8 @@ export class DataSource<T extends object>{
   if(this.serverOperations.serverAggregates)loaded.aggregates=verifyAggregates(loaded.aggregates,wire.aggregate,loaded.total);
   return loaded;
  }
- private async executeRead(action:DataSourceChangeAction):Promise<DataSnapshot<T>>{this.check();if(this.onlineState&&this.journal)throw Error('Resolve offline changes before reading');const previous=this.request,id=++this.revision,ctl=new AbortController();this.request=ctl;previous?.abort();if(id!==this.revision||this.disposed)return this.snapshot;const q=this.query;if(!this.onlineState){this.showOffline(action);return this.snapshot}if(!this.remote){if(this.pendingSortWriteback&&(action==='read'||action==='query')){try{this.commitSortWriteback(q)}catch(e){const error=e instanceof Error?e:new Error(String(e));this.set({data:[],total:0,groups:undefined,groupPage:undefined,recordTotal:undefined,aggregates:undefined,revision:undefined,loading:false,settled:false,error},'error');throw error}}let result=this.localResult(q);if(q.offset>0&&q.offset>=result.total){this.q.offset=result.total?Math.floor((result.total-1)/q.take)*q.take:0;result=this.localResult(this.q)}this.set({...result,loading:false,settled:true,error:null},action);return this.snapshot}
- if(this.groupedPageRead&&q.group.length)return this.executeGroupedPage(q,id,ctl,action);
+ private async executeRead(action:DataSourceChangeAction,onGroupExpansionCommitted?:()=>void):Promise<DataSnapshot<T>>{this.check();if(this.onlineState&&this.journal)throw Error('Resolve offline changes before reading');const previous=this.request,id=++this.revision,ctl=new AbortController();this.request=ctl;previous?.abort();if(id!==this.revision||this.disposed)return this.snapshot;const q=this.query;if(!this.onlineState){this.showOffline(action);return this.snapshot}if(!this.remote){if(this.pendingSortWriteback&&(action==='read'||action==='query')){try{this.commitSortWriteback(q)}catch(e){const error=e instanceof Error?e:new Error(String(e));this.set({data:[],total:0,groups:undefined,groupPage:undefined,recordTotal:undefined,aggregates:undefined,revision:undefined,loading:false,settled:false,error},'error');throw error}}let result=this.localResult(q);if(q.offset>0&&q.offset>=result.total){this.q.offset=result.total?Math.floor((result.total-1)/q.take)*q.take:0;result=this.localResult(this.q)}this.set({...result,loading:false,settled:true,error:null},action);return this.snapshot}
+ if(this.groupedPageRead&&q.group.length)return this.executeGroupedPage(q,id,ctl,action,onGroupExpansionCommitted);
  const complete=this.clientReadLimit!==undefined,wire=complete?this.completeWire(q):q,wireKey=complete?completeDescriptorKey(wire):undefined;
  if(complete&&action==='query'&&this.completeRows&&this.completeWireKey===wireKey){
   const data=this.completeRows;try{let response=this.completeResult(data,q,this.completeRevision,this.completeAggregates,this.completeGroups);
@@ -673,7 +687,7 @@ export class DataSource<T extends object>{
  this.set(complete?{data:[],total:0,groups:undefined,groupPage:undefined,recordTotal:undefined,aggregates:undefined,revision:undefined,loading:true,settled:false,error:null}:{loading:true,settled:false,error:null},'loading');try{
  let loaded:ReadResult<T>|undefined,response:ReadResult<T>&Pick<DataSnapshot<T>,'groupPage'|'recordTotal'>;
  if(complete){loaded=await this.readComplete(wire,ctl.signal);if(id!==this.revision||ctl.signal.aborted||this.disposed){this.endRequest(token,'aborted');return this.snapshot}response=this.completeResult(loaded.data,q,loaded.revision,loaded.aggregates,loaded.groups);if(id===this.revision&&!ctl.signal.aborted&&!this.disposed&&q.offset>0&&q.offset>=response.total){this.q.offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;response=this.completeResult(loaded.data,this.q,loaded.revision,loaded.aggregates,loaded.groups)}}else response=await this.readWindowQuery(q,ctl.signal);if((this.remoteBatchEnabled||this.transportMutationEnabled)&&id===this.revision&&!this.disposed&&!ctl.signal.aborted&&q.offset>0&&q.offset>=response.total){const offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;this.q.offset=offset;response=await this.readWindowQuery({...q,offset},ctl.signal)}if(id===this.revision&&!this.disposed&&!ctl.signal.aborted){if(loaded){this.completeRows=loaded.data;this.completeRevision=loaded.revision;this.completeWireKey=wireKey;this.completeAggregates=loaded.aggregates;this.completeGroups=loaded.groups}this.state={...this.state,data:response.data,total:response.total,aggregates:response.aggregates,groups:response.groups,groupPage:response.groupPage,recordTotal:response.recordTotal,revision:response.revision,loading:false,settled:true,error:null,query:clone(this.q)};if(this.offlineStorageEnabled){this.cacheVerifiedPage(this.q,response);if(id===this.revision&&!this.disposed)this.state={...this.state,offline:false,cachedAt:undefined,offlineStorageError:this.offlineIssue}}this.endRequest(token,'success');if(id===this.revision&&!this.disposed)this.emit(action)}else this.endRequest(token,'aborted')}catch(e){if(id===this.revision&&!ctl.signal.aborted&&!this.disposed){const error=e instanceof Error?e:new Error(String(e));this.groupTree=[];this.state={...this.state,data:[],total:0,aggregates:undefined,groups:undefined,groupPage:undefined,recordTotal:undefined,revision:undefined,loading:false,settled:false,error,query:clone(this.q)};this.endRequest(token,'error',error);if(id===this.revision&&!this.disposed)this.emit('error')}else this.endRequest(token,'aborted')}return this.snapshot}
- private async executeGroupedPage(q:Query<T>,id:number,ctl:AbortController,action:DataSourceChangeAction):Promise<DataSnapshot<T>>{
+ private async executeGroupedPage(q:Query<T>,id:number,ctl:AbortController,action:DataSourceChangeAction,onGroupExpansionCommitted?:()=>void):Promise<DataSnapshot<T>>{
   const verifier=this.groupedPageVerifier!,token=this.startRequest('read',q,ctl.signal),current=()=>id===this.revision&&!this.disposed&&!ctl.signal.aborted;
   if(token.ended||!current()){if(!token.ended)this.endRequest(token,'aborted');if(id===this.revision&&!this.disposed){this.pendingGroupExpansion=undefined;if(!this.state.settled||JSON.stringify(this.state.query)!==JSON.stringify(q))this.set({data:[],total:0,aggregates:undefined,groups:undefined,groupPage:undefined,recordTotal:undefined,revision:undefined,loading:false,settled:false,error:null},action)}return this.snapshot}
   const expansion=action==='read'?new Map<string,LocalGroupPath<T>[]>():this.pendingGroupExpansion??new Map(this.groupExpansion);
@@ -695,7 +709,7 @@ export class DataSource<T extends object>{
    for(const e of result.rows){if(e.kind==='record'){data.push(e.data);entries.push(e)}else if(e.kind==='group')entries.push({...e,kind:'group',expanded:expandedKeys.has(groupPathKey(e.path))})}
    this.groupExpansion=expansion;this.pendingGroupExpansion=undefined;
    this.state={...this.state,data,total:result.total,recordTotal:result.recordTotal,groupPage:entries,groups:undefined,aggregates:result.aggregates,revision:result.revision,loading:false,settled:true,error:null,query:clone(this.q)};
-   this.endRequest(token,'success');if(current())this.emit(action)
+   this.endRequest(token,'success');if(current()){this.emit(action);if(current())this.notifyGroupExpansionCommitted(onGroupExpansionCommitted)}
   }catch(e){if(current()){const error=e instanceof Error?e:new Error(String(e));this.pendingGroupExpansion=undefined;this.state={...this.state,data:[],total:0,groups:undefined,groupPage:undefined,recordTotal:undefined,aggregates:undefined,revision:undefined,loading:false,settled:false,error,query:clone(this.q)};this.endRequest(token,'error',error);if(current())this.emit('error')}else this.endRequest(token,'aborted')}
   return this.snapshot
  }

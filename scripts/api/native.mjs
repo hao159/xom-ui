@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.98'){
+export function nativeCatalog(files,version='0.3.0-alpha.99'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -792,28 +792,38 @@ enableEditing¦Bật lại editor đã cấu hình; không bỏ validation.¦¦g
 addRow¦Mở create editor nếu local hoặc remote có contract hợp lệ.¦¦grid.addRow();
 removeRow¦Mở dialog xác nhận xóa row đã tải theo ID.¦¦grid.removeRow(1);`);
 // Alpha.7 detail rows and typed groups.
-specs.find(c=>c.id==='grid').types.push('GridDetailContent','GridDetailContext','GridDetailEvent','GridGroupPath','GridGroupExpansionSource','GridGroupExpansionIntent');
+specs.find(c=>c.id==='grid').types.push('GridDetailContent','GridDetailContext','GridDetailEvent','GridGroupPath','GridGroupExpansionSource','GridGroupExpansionIntent','GridGroupExpansionGroup');
 add('GridOptions',`detailTemplate¦Render text/Node hoặc async content + dispose trong Grid nonvirtual. AbortSignal hủy khi detail không còn current.¦Không có¦detailTemplate:(row,{signal})=>{signal.throwIfAborted();return 'Đơn '+row.id}
 onDetailInit¦Callback sau khi content current gắn vào DOM, nhận ID, row clone, host.¦¦onDetailInit:e=>console.log(e.id)
 onDetailExpand¦Callback khi mở detail theo ID.¦¦onDetailExpand:e=>console.log(e.id)
 onDetailCollapse¦Callback khi explicit thu gọn detail.¦¦onDetailCollapse:e=>console.log(e.id)
-onBeforeGroupExpand¦Cancellable before group expand (pointer, keyboard, programmatic); false or preventDefault, no fetch or state mutation.¦¦onBeforeGroupExpand:e=>{if(e.group&&e.group.count>100)e.preventDefault()}
-onBeforeGroupCollapse¦Cancellable before group collapse; veto preserves logical total, cache/revision and requests.¦¦onBeforeGroupCollapse:e=>{if(e.source==="keyboard")return false}
-onGroupExpand¦Callback typed group path sau expand.¦¦onGroupExpand:path=>console.log(path)
-onGroupCollapse¦Callback typed group path sau collapse.¦¦onGroupCollapse:path=>console.log(path)`);
+onBeforeGroupExpand¦Cancellable before group expand; actual sender/this, owned row and bounded associated group; false or preventDefault before any request/mutation.¦¦onBeforeGroupExpand:e=>{if(e.group&&e.group.count>100)e.preventDefault()}
+onBeforeGroupCollapse¦Cancellable before group collapse; sender/this, owned row, group and veto preserves logical total, cache/revision and requests.¦¦onBeforeGroupCollapse:e=>{if(e.source==="keyboard")return false}
+onGroupExpand¦Callback typed group path sau expand; ordinary server logical page chỉ sau commit xác minh.¦¦onGroupExpand:path=>console.log(path)
+onGroupCollapse¦Callback typed group path sau collapse; ordinary server logical page chỉ sau commit xác minh.¦¦onGroupCollapse:path=>console.log(path)`);
 add('GridDetailContext',`signal¦AbortSignal gắn với detail mount.
 id¦Stable row ID.`);
 add('GridDetailEvent',`id¦Stable row ID.
 row¦Bản sao master record.
 host¦Detail host nếu content đã mount.`);
-add('GridGroupExpansionIntent',`path¦Detached typed group path.
+add('GridGroupExpansionIntent',`sender¦Actual native Grid instance and regular callback this.
+path¦Detached typed group path.
 expanded¦Proposed expansion state.
 previousExpanded¦Prior state.
 source¦Pointer, keyboard/assistive activation or programmatic.
-mode¦Conventional, local logical group paging or remote grouped virtual.
-group¦Detached count/aggregates when verified metadata is available; omitted for uncached remote paths.
+mode¦Conventional, local/bounded/ordinary logical group paging or remote grouped virtual.
+group¦Associated detached typed group with bounded loaded items/completeness when available; omitted for uncached programmatic remote paths.
 element¦Native group row currently rendered if available.
+defaultPrevented¦Readonly veto state.
 preventDefault¦Synchronously veto before any expansion mutation/request.`);
+add('GridGroupExpansionGroup',`field¦Associated group field.
+value¦Typed group value.
+path¦Detached group path.
+count¦Verified record count.
+aggregates¦Requested group aggregates.
+hasSubgroups¦Whether another grouping level exists.
+items¦Optional detached loaded tree within 256 entries.
+itemsComplete¦True only for complete loaded subtree; false for subset or omission.`);
 add('GridGroupPath',`field¦Field của group descriptor.
 value¦Group value typed; local phân biệt Date, string, number, boolean/null/undefined.`);
 add('Grid',`expandRow¦Mở chi tiết ID đang tải và hiển thị, tối đa 100 expansions.¦¦grid.expandRow(1);

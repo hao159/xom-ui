@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.98
+# Xóm UI Vanilla · API 0.3.0-alpha.99
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -806,3 +806,25 @@ Local and legacy lookup `total` is the matching/returned list length; only the p
 The result is always rendered as literal text or a clone of a caller-created Node. No Kendo template-string compiler, HTML evaluation, or implicit collection-wide fetch is used. A reentrant callback that replaces the source cannot append obsolete output over a newer binding.
 
 Public migration references: [DropDownList footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/footertemplate), [MultiSelect footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/footertemplate), [ComboBox footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/footertemplate), [AutoComplete footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/footertemplate). Native template syntax deliberately uses text/Node rather than Kendo-specific markup; the four rows describe the verified native footer rendering lifecycle.
+
+### Alpha.99: sự kiện mở/thu nhóm
+
+```ts
+const grid = new Grid('#orders', {
+  dataSource, columns:['id','city','amount'],
+  onBeforeGroupExpand(e) {
+    console.log(this === e.sender, e.element, e.group?.field, e.group?.value);
+    if (e.group && e.group.count > 50000) e.preventDefault();
+  },
+  onBeforeGroupCollapse(e) {
+    if (e.source === 'keyboard') return false;
+  },
+  onGroupExpand(path) { console.log('Đã mở', path); }
+});
+```
+
+Native `onBeforeGroupExpand` / `onBeforeGroupCollapse` fire synchronously before the transition, with the actual Grid `sender` and regular callback context `this`, actual owned group-row HTMLTableRowElement for pointer/keyboard actions, typed detached `path` and associated `group` (field/value/path/count/aggregates/hasSubgroups). Use `preventDefault()` or return false to veto; `defaultPrevented` reflects the veto. Reentrant, replaced/destroyed source, removed row or changed query invalidates the request. Programmatic paths outside the rendered group window may omit row/group metadata.
+
+Already loaded conventional/local or bounded complete group children are detached only when their tree fits the 256-node/record budget; `itemsComplete` distinguishes a complete loaded subtree from a page subset or omitted items. Server logical group headers do not load records merely for an event. No proprietary jQuery group object, no fetch-all, no implied unread child data.
+
+The existing post callbacks retain their typed path argument. Conventional/local state transitions commit synchronously. In read-only ordinary server logical grouping (Alpha.95), the accepted boolean is intent only; post notification runs after that exact validated page/expansion is committed, never on veto, failed/stale/aborted read or disposed/replaced Grid. Remote grouped virtual post still refers to the local expansion state transition, not completion of future window fetches. Public Kendo migration references: [groupExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand) and [groupCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse), independently implemented native event semantics.

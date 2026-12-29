@@ -863,18 +863,18 @@
       "limits": "View state only, conventional loaded groups; not all Kendo configuration or remote logical/group-paging expansion."
     },
     "grid.events.groupExpand": {
-      "status": "partial",
-      "file": "tests/detail.test.mjs",
-      "test": "cancellable group expansion on conventional and local logical paging: UI, keyboard, programmatic and reentry",
-      "assertion": "Pointer and keyboard action, typed number/string path and aggregate metadata; programmatic veto/allow/no-op/invalid, cloned event, stale query/reentry and local group paging preserve logical total on veto.",
-      "limits": "Separate native before and retained after callbacks, native DOM/metadata, not jQuery event/group object or raw child data; synchronous only."
+      "status": "native",
+      "file": "tests/grid-group-events.test.mjs",
+      "test": "Native cancellable group row event sender, row, associated typed group and verified ordinary server post on desktop/touch",
+      "assertion": "Actual desktop and touch in six native modes: sender and regular callback context equal Grid, owned row, detached typed associated group/field/value/path/count/aggregates/hasSubgroups and bounded loaded children, nested leaf event, preventDefault/false veto/no request; ordinary 100k server expansion post only on exact verified committed response, no post on canceled/malformed/stale/disposed operation. Deterministic unit covers no-op and bounded tree; prior keyboard/programmatic/reentry in detail suite.",
+      "limits": "Native event contract, not jQuery object/raw proprietary model. Group items omitted when logical/unseen/over budget, itemsComplete signals actual completeness; programmatic uncached rows may omit element/group. Virtual post is expansion-state commit, not future range receipt."
     },
     "grid.events.groupCollapse": {
-      "status": "partial",
-      "file": "tests/detail.test.mjs",
-      "test": "real 100k HTTP conventional and grouped virtual expansion veto preserves requests, revision, cache and mobile touch",
-      "assertion": "Real mobile Chromium HTTP 100k conventional and grouped virtual collapse/expand veto, no extra read, revision/cache and totals unchanged, accepted read remains bounded at take 100.",
-      "limits": "Native DOM/metadata, no raw items; uncached remote path may omit group/element; mobile viewport not physical device."
+      "status": "native",
+      "file": "tests/grid-group-events.test.mjs",
+      "test": "Native cancellable group row event sender, row, associated typed group and verified ordinary server post on desktop/touch",
+      "assertion": "Actual root and nested collapse follows verified sender/context, owned row, detached group and pre-event veto; no request/mutation on veto, conventional/local/bounded/ordinary/virtual modes, old typed path post after committed ordinary page. Deterministic unit verifies exact successful collapse callback, no duplicate/no-op or aborted/disposed callback.",
+      "limits": "Native event contract, not jQuery/raw proprietary model. Bounded loaded children only, logical/unseen and over-budget omitted; uncached programmatic group/element optional. Virtual post is expansion-state commit."
     },
     "grid.configuration.width": {
       "status": "native",

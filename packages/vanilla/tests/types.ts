@@ -380,3 +380,6 @@ return total===null?'Tìm kiếm':String(total);
 }});
 createMultiSelect('#footer-node',{footerTemplate:()=>document.createElement('span')});
 createAutoComplete('#footer-static',{footerTemplate:'literal'});
+
+const groupEventGrid:GridOptions<Order>={columns:['name'],dataSource:source,onBeforeGroupExpand(e){const same=this===e.sender,el:HTMLTableRowElement|undefined=e.element,field=e.group?.field,complete=e.group?.itemsComplete;e.preventDefault();const veto:boolean=e.defaultPrevented;void [same,el,field,complete,veto]}};
+void groupEventGrid;

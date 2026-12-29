@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.98
+# Feature matrix — 0.3.0-alpha.99
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -236,3 +236,7 @@ Grid row distinct autocomplete — opt-in menu/row/both, mặc định menu; bou
 ### Alpha.98
 
 Reactive native footerTemplate for four choice controls: actual instance/context and verified filtered totals, separate loaded page/range, null unknown state, safe text/Node, source and request reactivity without paint-only duplicates. Real Chromium desktop/mobile-emulated local, 100k HTTP paged and range, stale cancellation, empty/error/gated, reentrant callback. No Kendo template evaluator or entire remote collection fetch.
+
+### Alpha.99
+
+Native group row expand/collapse pre-events expose sender/context, owned row, detached typed associated group, synchronous veto/defaultPrevented. Bounded loaded child tree with completeness flag, no unseen rows/fetch-all. Ordinary server logical group paging post fires only after exact verified committed expansion; invalid, stale, canceled, destroyed sources produce no post. Conventional, local logical, bounded complete remote, ordinary server logical and virtual modes exercised; no proprietary jQuery object or implicit full group collection.
