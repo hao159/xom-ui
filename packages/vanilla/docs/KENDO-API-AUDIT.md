@@ -1,23 +1,23 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.113)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.114)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 239 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 354 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 242 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 351 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
 | grid | 96 | 45 | 0 | 6 | 147 |
 | datasource | 33 | 27 | 0 | 0 | 60 |
-| datepicker | 32 | 12 | 0 | 1 | 45 |
-| datetimepicker | 34 | 14 | 0 | 1 | 49 |
+| datepicker | 33 | 11 | 0 | 1 | 45 |
+| datetimepicker | 35 | 13 | 0 | 1 | 49 |
 | dropdownlist | 44 | 21 | 0 | 5 | 70 |
 | multiselect | 51 | 19 | 0 | 4 | 74 |
 | autocomplete | 42 | 16 | 0 | 3 | 61 |
 | combobox | 49 | 23 | 0 | 3 | 75 |
 | numerictextbox | 30 | 5 | 0 | 0 | 35 |
-| **Tổng** | 411 | 182 | 0 | 23 | 616 |
+| **Tổng** | 413 | 180 | 0 | 23 | 616 |
 
 ## grid
 
@@ -277,7 +277,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/rounded) | Có (native) | rounded · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/size) | Có (native) | size · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [start](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/start) | Có (native) | start · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/value) | Một phần / chuyển đổi | value / setValue · Date\|null typed. | Chỉ suite component, chưa có assertion riêng |
+| configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/value) | Có (native) | value / setValue · Detached initial local calendar Date, default null, no initial event; valid civil day including midnight DST gaps, strict invalid/bounds/day exclusions. | tests/date-precision.test.mjs :: DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch · Actual desktop/touch initial Date normalizes civil day, clone mutation cannot alter widget, default null text, blocked/invalid init no attached DOM and no startup event; companion São Paulo midnight-gap test accepts real civil day. · Native local Gregorian calendar years 1–9999; DatePicker date-only, not timezone converter. Emulated mobile. |
 | methods | [close](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/close) | Có (native) | close · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [enable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/enable) | Có (native) | enable · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
@@ -331,8 +331,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/size) | Có (native) | size · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [start](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/start) | Có (native) | start · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [startTime](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/starttime) | Có (native) | startTime · Daily inclusive local minute, interactions with absolute bounds; overnight rejected. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [timeFormat](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/timeformat) | Một phần / chuyển đổi | timeFormat · Strict HH:mm / hh:mm tt / h:mm tt, main input and time editor; no seconds or arbitrary locale. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/value) | Một phần / chuyển đổi | value / setValue · Date\|null typed. | Chỉ suite component, chưa có assertion riêng |
+| configuration | [timeFormat](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/timeformat) | Một phần / chuyển đổi | timeFormat · Strict HH:mm / hh:mm tt / h:mm tt and corresponding seconds variants, main input/mask/time editor. Exact Date epoch-ms preserved on no-op; minute slots bounded. No arbitrary locale/custom patterns. | tests/date-precision.test.mjs :: DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch · Actual desktop/touch strict manual 12h seconds and time editor, invalid 60 seconds rejected, unchanged projected precision retained, full minute-slot list bounded at 1440; 24h DST companion case. · Six native minute/second clock patterns, ASCII AM/PM; interval minute slots, not all Kendo locale/custom formats or seconds wheel. |
+| configuration | [value](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/value) | Có (native) | value / setValue · Detached exact initial Date epoch milliseconds, default null; no-op visible projection and DST fold preserved, inclusive precise bounds; invalid initial Date rejected before popup DOM. | tests/date-precision.test.mjs :: DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch · Actual desktop/touch precise 45.789 seconds/ms survives constructor, mutating input/output Date, unchanged focus/blur/calendar/list selection, exact same-minute inclusive bounds and default null/required states. Companion actual DST fold/gap test and Grid reapply filter/unrelated edit preserve exact epoch ms. · Native local Gregorian years 1–9999, display configured minute/seconds; hidden precision retained only unchanged display/explicit Date or compatible calendar selection. Emulated mobile. |
 | methods | [close](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/close) | Có (native) | close(view?) · Closes only the identified open view; no argument closes active view. | tests/date-view.test.mjs :: independent DateTime date and time lifecycle, atomic view veto, keyboard and touch · Actual classic/modern desktop and touch calendar/clock, precise sender/context and view, atomic switch veto/notification, matching view method/no-op, actual slot selection, Escape/outside/backdrop, readonly/disable/destroy safety and strict date constraints. · Native single overlay with distinct active views; classic inline quick-time editor retained. Minute precision; Chromium mobile emulated, no physical device claim. |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [enable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/enable) | Có (native) | enable · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |

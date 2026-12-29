@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.113
+# Xóm UI Vanilla · API 0.3.0-alpha.114
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1054,3 +1054,21 @@ ds.on('push', function (e) {
 - `pushUpdate(rows)` strict: ID không có thì cả batch fail, mặc định tương thích cũ. `{upsert: true}` cho phép thêm ID chưa có (schema tạo record đầy đủ), update record có sẵn theo patch. `pushDestroy(refs)` xóa theo stable ID/record/handle; thiếu/trùng/stale/foreign từ chối cả batch. Empty batch và move không thay đổi thứ tự không phát push.
 - Event `DataSourcePushEvent<T>`: `this` và `sender` trỏ DataSource thực. `kind` giữ create/update/destroy/insert/move cũ, `type` là create/update/destroy và move native; insert thuộc type=create. `ids` và `items` snapshot tách rời cho mỗi listener (record trước khi xóa, record sau update/create), đúng thứ tự input; event chỉ sau local commit và xếp hàng theo thứ tự commit kể cả nested push từ change listener. Không đánh dấu dirty, không sync/POST, không phát request; sort/filter/group/aggregate/paging tính lại từ toàn nguồn và UID hiện hữu được bảo toàn.
 - Đang có DataSource batch draft hoặc automatic sync thì reject; draft còn nằm trong form Grid trước khi stage không thuộc DataSource, ứng dụng nên trì hoãn push khi `grid.getEditingState().active`. Callback schema làm thay đổi source trong bước chuẩn bị không được ghi đè. Không hỗ trợ suy đoán global aggregate/trang server hoặc ghi vào bounded remote collection; push notification từ WebSocket/SSE nên dùng `await remote.read()` để nhận snapshot có thẩm quyền. Native strict semantics khác vài hành vi tự thêm record Kendo mặc định, không phải ObservableModel/SignalR transport tương thích hoàn toàn.
+
+
+### Exact Date initialization and bounded seconds entry (Alpha.114)
+
+`value: Date | null` (mặc định null) không phát change lúc dựng widget. DatePicker giữ ngày lịch địa phương (chuẩn hóa về đầu ngày khả dụng, kể cả ngày chuyển DST không có 00:00). DateTimePicker clone **toàn bộ epoch millisecond**, không cắt giây/ms khi khởi tạo, cập nhật bằng Date, focus/blur, xác nhận đúng ngày/giờ đang hiển thị hoặc mở/đóng popup. `value()` trả Date mới; sửa object nguồn hoặc bản sao không đổi widget.
+
+```ts
+const picker = createDateTimePicker('#timestamp', {
+  value: new Date('2028-02-15T10:30:45.789Z'),
+  timeFormat: 'HH:mm:ss'
+});
+console.log(picker.value()?.toISOString()); // giữ chính xác 2028-02-15T10:30:45.789Z
+```
+
+- Default cũ `HH:mm`, `hh:mm tt`, `h:mm tt` vẫn giữ format phút, giờ địa phương. Thêm `HH:mm:ss`, `hh:mm:ss tt`, `h:mm:ss tt` cho nhập tay, mask `dateInput`, parseDate/formatDate và ô thời gian trong popup. AM/PM ASCII, năm Gregorian 0001–9999. Không phải bộ format tùy ý, không xử lý timezone chuyển đổi.
+- Nếu người dùng thay đổi text hiển thị, commit chính xác theo độ phân giải nhập (phút hoặc giây, phần không nhập về 0); nếu không thay đổi, giữ nguyên phần dưới độ phân giải và instant DST bị lặp. Chọn ngày khác bằng calendar giữ thời gian trước đó kể cả giây/ms khi khả dụng. Chọn phút/giây khác thì chỉ thời điểm mới theo thao tác đó được commit. Time slot vẫn tối đa 1440/phút mỗi ngày, `interval` và spinner theo phút (không render 86.400 slot giây); nhập tay giây hợp lệ riêng.
+- Min/max tuyệt đối inclusive tới ms; min/max cùng phút vẫn có ứng viên hợp lệ, giữ exact min/max thay vì làm tròn ra ngoài range. Khi hai instant cùng wall-clock do DST, Date được truyền vào giữ đúng instant; text mới ưu tiên occurrence sớm theo JavaScript local Date, chỉ chọn occurrence khác nếu ràng buộc hợp lệ xác định được. Giờ địa phương không tồn tại/rollover vẫn reject; DatePicker cho phép ngày thực có midnight gap nhưng từ chối ngày không tồn tại.
+- Grid filter menu lấy Date đã commit và validate thay vì parse lại chuỗi phút, popup editor giữ nguyên timestamp khi sửa cột khác. Initial invalid Date, type sai, blocked hoặc ngoài bounds reject trước khi gắn DOM popup. Thay đổi Date không hợp lệ sau init giữ state, null/default/required và disabled/readonly theo contract cũ. Config.value hai widget được kiểm thử riêng; `timeFormat` vẫn partial vì chưa hỗ trợ mọi locale/custom format.

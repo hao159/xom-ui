@@ -928,8 +928,8 @@ export class Grid<T extends object>{
    const selector=el('div','xv-condition-operator'),inputHost=el('div','xv-condition-value');parent.append(selector,inputHost);
    const setUnary=()=>{inputHost.hidden=unaryFilterOps.has(op);p.position()};
    const opWidget=createDropDownList(selector,{adaptiveMode:this.adaptiveMode,items:options.map(([value,label])=>({value,label})),value:op,label:second?'Điều kiện thứ hai':'Điều kiện lọc',onChange:v=>{if(v&&allowed.has(v as FilterOperator)){op=v as FilterOperator;setUnary()}}});localWidgets.push(opWidget);
-   const label=second?'Giá trị thứ hai':'Giá trị lọc';let read=()=>raw;
-   if(c.type==='date'||c.type==='datetime'){const w=(c.type==='date'?createDatePicker:createDateTimePicker)(inputHost,{adaptiveMode:this.adaptiveMode,value:previous?.value instanceof Date?previous.value:null,label,onChange:v=>raw=v?formatDate(v,'dd/MM/yyyy',c.type==='datetime'):''});read=()=>w.input.value;localWidgets.push(w)}
+   const label=second?'Giá trị thứ hai':'Giá trị lọc';let read=()=>raw,readDate:(()=>Date|undefined)|undefined;
+   if(c.type==='date'||c.type==='datetime'){const w=(c.type==='date'?createDatePicker:createDateTimePicker)(inputHost,{adaptiveMode:this.adaptiveMode,value:previous?.value instanceof Date?previous.value:null,label,onChange:v=>raw=v?formatDate(v,'dd/MM/yyyy',c.type==='datetime'):''});read=()=>w.input.value;readDate=()=>{w.input.dispatchEvent(new Event('change',{bubbles:true}));return w.valid()?w.value()??undefined:undefined};localWidgets.push(w)}
    else if(c.type==='boolean'){const w=createDropDownList(inputHost,{adaptiveMode:this.adaptiveMode,items:[{value:'true',label:'Có'},{value:'false',label:'Không'}],value:raw==='Có'?'true':raw==='Không'?'false':raw,label});read=()=>String(w.value()??'');localWidgets.push(w)}
    else if(c.suggestions||c.items||distinctSuggestion){
     // The condition owns an uncommitted draft, not the popup selection. Closing
@@ -939,7 +939,7 @@ export class Grid<T extends object>{
     w.input.addEventListener('input',()=>{raw=w.input.value});read=()=>raw;localWidgets.push({destroy:()=>{active=false;w.destroy()}})
    }
    else {const input=el('input','xv-input');input.setAttribute('aria-label',label);input.value=raw;input.placeholder='Giá trị';if(c.type==='number')input.inputMode='decimal';read=()=>input.value;inputHost.append(input)}
-   setUnary();return ():Filter<T>|undefined=>{const noValue=unaryFilterOps.has(op),text=read(),value=this.primitiveFilter(c,text);if(!noValue&&(text===''||value===undefined))return undefined;return {field:c.field,operator:op,...(!noValue?{value}:{}),...(previous?.ignoreCase!==undefined?{ignoreCase:previous.ignoreCase}:{}),...(previous?.strictType!==undefined?{strictType:previous.strictType}:{})}}
+   setUnary();return ():Filter<T>|undefined=>{const noValue=unaryFilterOps.has(op),text=read(),value=noValue?undefined:readDate?readDate():this.primitiveFilter(c,text);if(!noValue&&(text===''||value===undefined))return undefined;return {field:c.field,operator:op,...(!noValue?{value}:{}),...(previous?.ignoreCase!==undefined?{ignoreCase:previous.ignoreCase}:{}),...(previous?.strictType!==undefined?{strictType:previous.strictType}:{})}}
   };
   const first=condition(host,simple??(paired?.filters[0] as Leaf|undefined),false);
   let enabled=!!paired,logic:'and'|'or'=paired?.logic??'and',second:(()=>Filter<T>|undefined)|undefined;

@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.113",
+  "version": "0.3.0-alpha.114",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 411,
-    "partial": 182,
+    "native": 413,
+    "partial": 180,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 239,
-    "componentSuiteOnly": 354
+    "namedTest": 242,
+    "componentSuiteOnly": 351
   },
   "rows": [
     {
@@ -2864,11 +2864,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/value",
       "component": "datepicker",
-      "status": "partial",
+      "status": "native",
       "native": "value / setValue",
-      "why": "Date|null typed.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Detached initial local calendar Date, default null, no initial event; valid civil day including midnight DST gaps, strict invalid/bounds/day exclusions.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-precision.test.mjs :: DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch",
+      "assertion": "Actual desktop/touch initial Date normalizes civil day, clone mutation cannot alter widget, default null text, blocked/invalid init no attached DOM and no startup event; companion São Paulo midnight-gap test accepts real civil day.",
+      "limits": "Native local Gregorian calendar years 1–9999; DatePicker date-only, not timezone converter. Emulated mobile."
     },
     {
       "name": "close",
@@ -3405,20 +3407,24 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "timeFormat",
-      "why": "Strict HH:mm / hh:mm tt / h:mm tt, main input and time editor; no seconds or arbitrary locale.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Strict HH:mm / hh:mm tt / h:mm tt and corresponding seconds variants, main input/mask/time editor. Exact Date epoch-ms preserved on no-op; minute slots bounded. No arbitrary locale/custom patterns.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-precision.test.mjs :: DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch",
+      "assertion": "Actual desktop/touch strict manual 12h seconds and time editor, invalid 60 seconds rejected, unchanged projected precision retained, full minute-slot list bounded at 1440; 24h DST companion case.",
+      "limits": "Six native minute/second clock patterns, ASCII AM/PM; interval minute slots, not all Kendo locale/custom formats or seconds wheel."
     },
     {
       "name": "value",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/value",
       "component": "datetimepicker",
-      "status": "partial",
+      "status": "native",
       "native": "value / setValue",
-      "why": "Date|null typed.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Detached exact initial Date epoch milliseconds, default null; no-op visible projection and DST fold preserved, inclusive precise bounds; invalid initial Date rejected before popup DOM.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-precision.test.mjs :: DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch",
+      "assertion": "Actual desktop/touch precise 45.789 seconds/ms survives constructor, mutating input/output Date, unchanged focus/blur/calendar/list selection, exact same-minute inclusive bounds and default null/required states. Companion actual DST fold/gap test and Grid reapply filter/unrelated edit preserve exact epoch ms.",
+      "limits": "Native local Gregorian years 1–9999, display configured minute/seconds; hidden precision retained only unchanged display/explicit Date or compatible calendar selection. Emulated mobile."
     },
     {
       "name": "close",

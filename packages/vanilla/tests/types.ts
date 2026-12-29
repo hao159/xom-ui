@@ -456,3 +456,15 @@ const pushOptions:PushUpdateOptions={upsert:true};void pushSource.pushUpdate({id
 pushSource.on('push',function(e){const sender:typeof pushSource=this;const event:DataSourcePushEvent<{id:number;name:string}>=e;const name:string=event.items[0].name;void sender;void name;});
 // @ts-expect-error invalid upsert flag
 void pushSource.pushUpdate({id:9,name:'Nine'},{upsert:'yes'});
+
+// Exact Date initialization and bounded native seconds formats.
+import {type DateTimeFormat,type DateOptions,type DateTimeOptions} from '../dist/index.js';
+const preciseDateOptions:DateOptions={value:new Date(2028,1,15),format:'yyyy-MM-dd'};
+const preciseTimeFormat:DateTimeFormat='hh:mm:ss tt';
+const preciseTimeOptions:DateTimeOptions={value:new Date(2028,1,15,10,30,45,789),timeFormat:preciseTimeFormat,interval:15};
+createDatePicker('#date-precision',preciseDateOptions);
+createDateTimePicker('#time-precision',preciseTimeOptions);
+// @ts-expect-error arbitrary unimplemented time mask
+createDateTimePicker('#bad-precision',{timeFormat:'mm:ss.fff'});
+// @ts-expect-error initialization uses Date, not string
+createDatePicker('#bad-initial-date',{value:'2028-02-15'});

@@ -1673,6 +1673,27 @@
       "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
       "assertion": "Actual sender and callback this; detached per listener ids/items, pre-delete/post-update, create/insert type and native move, no-op/invalid no event, nested source change preserves committed event order.",
       "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport. Native move extension; no remote push subscription."
+    },
+    "datepicker.configuration.value": {
+      "status": "native",
+      "file": "tests/date-precision.test.mjs",
+      "test": "DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch",
+      "assertion": "Actual desktop/touch initial Date normalizes civil day, clone mutation cannot alter widget, default null text, blocked/invalid init no attached DOM and no startup event; companion São Paulo midnight-gap test accepts real civil day.",
+      "limits": "Native local Gregorian calendar years 1–9999; DatePicker date-only, not timezone converter. Emulated mobile."
+    },
+    "datetimepicker.configuration.value": {
+      "status": "native",
+      "file": "tests/date-precision.test.mjs",
+      "test": "DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch",
+      "assertion": "Actual desktop/touch precise 45.789 seconds/ms survives constructor, mutating input/output Date, unchanged focus/blur/calendar/list selection, exact same-minute inclusive bounds and default null/required states. Companion actual DST fold/gap test and Grid reapply filter/unrelated edit preserve exact epoch ms.",
+      "limits": "Native local Gregorian years 1–9999, display configured minute/seconds; hidden precision retained only unchanged display/explicit Date or compatible calendar selection. Emulated mobile."
+    },
+    "datetimepicker.configuration.timeFormat": {
+      "status": "partial",
+      "file": "tests/date-precision.test.mjs",
+      "test": "DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch",
+      "assertion": "Actual desktop/touch strict manual 12h seconds and time editor, invalid 60 seconds rejected, unchanged projected precision retained, full minute-slot list bounded at 1440; 24h DST companion case.",
+      "limits": "Six native minute/second clock patterns, ASCII AM/PM; interval minute slots, not all Kendo locale/custom formats or seconds wheel."
     }
   }
 }

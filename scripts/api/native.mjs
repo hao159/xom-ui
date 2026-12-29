@@ -178,7 +178,7 @@ exportCsv¦Promise trả CSV UTF-8 BOM; scope page hoặc all local; remote page
 destroy¦Gỡ event, popup, subscription, observer và source tự tạo. External DataSource tự dispose.¦¦grid.destroy();
 `);
 add('DateOptions',`
-value¦Ngày/giờ ban đầu, Date hoặc null.¦null¦value:new Date(2026,11,27)
+value¦Initial Date/null, detached. DatePicker local civil date; DateTimePicker preserves exact epoch millisecond including hidden precision and DST fold through no-op input.¦null¦value:new Date(2028,1,15,10,30,45,789)
 min¦Giới hạn ngày/thời điểm dưới.¦Không ràng buộc dưới nếu không đặt¦min:new Date(2026,0,1)
 max¦Giới hạn ngày/thời điểm trên.¦Không ràng buộc trên nếu không đặt¦max:new Date(2026,11,31)
 format¦Sáu pattern ngày strict; DateTime nối timeFormat.¦dd/MM/yyyy¦format:'dd/MM/yyyy'
@@ -271,7 +271,7 @@ const names=['DataSource','Grid','DatePicker','DateTimePicker','DropDownList','M
 const specs=[
  {id:'datasource',name:'DataSource',family:'Dữ liệu',summary:'Query source typed, local/remote callbacks, snapshot, subscriptions, native range cache.',option:['DataSourceOptions'],classes:['DataSource'],types:['Query','ReadResult','DataSnapshot','FilterLeaf','FilterGroup','Sort','Aggregate','Group','GroupResult','Filter','FilterOperator','AggregateValues','Path','Primitive','RowId','WindowStore'],funcs:['createDataSource','getField','compare','matches','summarize','makeGroups','queryLocal','validateIndependentQuery'],init:"const ds=createDataSource({data:orders,idField:'id',pageSize:25});\nawait ds.read();"},
  {id:'grid',name:'Grid',family:'Dữ liệu',summary:'Grid DOM TypeScript độc lập: filter row/menu, server paging, local/flat virtual, popup CRUD và CSV; không có row resize/XLSX/PDF.',option:['GridOptions'],classes:['Grid'],types:['GridColumn','GridEditOptions','ColumnType'],funcs:['createGrid','toCsv'],init:"const grid=createGrid('#orders',{dataSource:orders,columns:['id','name','amount'],filterMode:'row',debounceMs:300});"},
- ...names.slice(2,8).map(name=>{const date=name.includes('Date');return {id:name.toLowerCase(),name,family:'Biểu mẫu',summary:date?(name==='DatePicker'?'Calendar local, nhập tay strict, 6 ngày format.':'Calendar ngày giờ local đến phút, không phải timezone converter.'):(name==='MultiSelect'?'Chọn nhiều IDs, chips và lookup.':name==='DropDownList'?'Chọn một ID có tìm kiếm.':'Nhập text/gợi ý label, không phải selector ID.'),option:date?['DateOptions']:['ChoiceOptions',name==='DropDownList'?'DropDownListOptions':name==='MultiSelect'?'MultiSelectOptions':'TextChoiceOptions'],classes:date?(name==='DatePicker'?['DatePicker']:['DateTimePicker','DatePicker']):['ChoiceWidget'],types:date?['DateFormat','DateTimeOptions']:['Choice','ChoiceValue','ChoiceMode'],funcs:date?['create'+name,'formatDate','parseDate']:['create'+name],init:date?`const widget=create${name}('#picker',{format:'dd/MM/yyyy'});`:`const widget=create${name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],debounceMs:250});`}}),
+ ...names.slice(2,8).map(name=>{const date=name.includes('Date');return {id:name.toLowerCase(),name,family:'Biểu mẫu',summary:date?(name==='DatePicker'?'Calendar local, nhập tay strict, 6 ngày format.':'Calendar ngày giờ local, exact timestamp, nhập phút/giây, không phải timezone converter.'):(name==='MultiSelect'?'Chọn nhiều IDs, chips và lookup.':name==='DropDownList'?'Chọn một ID có tìm kiếm.':'Nhập text/gợi ý label, không phải selector ID.'),option:date?['DateOptions']:['ChoiceOptions',name==='DropDownList'?'DropDownListOptions':name==='MultiSelect'?'MultiSelectOptions':'TextChoiceOptions'],classes:date?(name==='DatePicker'?['DatePicker']:['DateTimePicker','DatePicker']):['ChoiceWidget'],types:date?['DateFormat','DateTimeOptions']:['Choice','ChoiceValue','ChoiceMode'],funcs:date?['create'+name,'formatDate','parseDate']:['create'+name],init:date?`const widget=create${name}('#picker',{format:'dd/MM/yyyy'});`:`const widget=create${name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],debounceMs:250});`}}),
  {id:'theme',name:'Theme & tokens',family:'Giao diện',summary:'8 palette sáng/tối theo host, CSS token --xv-* và density. Chưa auto system mode / get/resetTheme.',option:['ThemeOptions'],classes:[],types:['Theme','Host'],funcs:['setTheme'],init:"setTheme('#app',{preset:'shadcn',mode:'light',density:'compact'});"}
 ];
 const typeDesc={
@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.113'){
+export function nativeCatalog(files,version='0.3.0-alpha.114'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1240,7 +1240,7 @@ empty¦Verified total equals zero.`);
 // Alpha.20 strict date options.
 for(const c of specs.filter(v=>v.id==='datepicker'||v.id==='datetimepicker'))c.types.push('DateTimeFormat','CalendarView','CalendarCell','CalendarWeek','DateMessages','CalendarTemplates');
 Object.assign(typeDesc,{
- DateTimeFormat:'HH:mm hoặc hh:mm tt hoặc h:mm tt; AM/PM ASCII, giờ địa phương.',
+ DateTimeFormat:'HH:mm, HH:mm:ss, hh:mm tt, hh:mm:ss tt, h:mm tt, h:mm:ss tt. AM/PM ASCII; giờ địa phương; giữ epoch-ms khi không đổi giá trị hiển thị.',
  CalendarView:'month (ngày), year (tháng), decade (năm), century (thập kỷ).',
  CalendarCell:'Typed day context, cloned date, selected/disabled/special and inMonth.',
  CalendarWeek:'ISO week number and start of displayed row.',
@@ -1264,7 +1264,7 @@ ARIATemplate¦Return accessible label for day cells.¦formatted date¦ARIATempla
 onKeyDown¦Native date/time text input KeyboardEvent; false/preventDefault cancels internal key handling; IME ignored.¦¦onKeyDown:e=>{if(e.shiftKey&&e.key==='Enter')return false}
 `);
 add('DateTimeOptions',`
-timeFormat¦Input and popup time pattern, HH:mm/hh:mm tt/h:mm tt. Default preserves old 24h display.¦HH:mm¦timeFormat:'hh:mm tt'
+timeFormat¦Input and popup time pattern, HH:mm/hh:mm tt/h:mm tt and corresponding :ss variants. Default minute display unchanged; precise Date hidden milliseconds preserved on no-op; minute list <=1440.¦HH:mm¦timeFormat:'HH:mm:ss'
 startTime¦Inclusive lower daily local minute, ignores date portion; no overnight range.¦00:00¦startTime:new Date(2001,0,1,8,30)
 endTime¦Inclusive upper daily local minute, ignores date portion; absolute min/max still apply.¦23:59¦endTime:new Date(2001,0,1,17)
 `);
