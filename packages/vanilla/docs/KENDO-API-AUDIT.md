@@ -1,10 +1,10 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.114)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.115)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 242 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 351 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 243 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 350 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
@@ -16,8 +16,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | multiselect | 51 | 19 | 0 | 4 | 74 |
 | autocomplete | 42 | 16 | 0 | 3 | 61 |
 | combobox | 49 | 23 | 0 | 3 | 75 |
-| numerictextbox | 30 | 5 | 0 | 0 | 35 |
-| **Tổng** | 413 | 180 | 0 | 23 | 616 |
+| numerictextbox | 31 | 4 | 0 | 0 | 35 |
+| **Tổng** | 414 | 179 | 0 | 23 | 616 |
 
 ## grid
 
@@ -667,7 +667,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [culture](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/culture) | Có (native) | culture · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [decimals](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/decimals) | Có (native) | decimals · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [downArrowText](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/downarrowtext) | Có (native) | downArrowText · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [factor](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/factor) | Một phần / chuyển đổi | factor · Power-of-ten scaling from 1 to 10^12, exact safe-number guard. | Chỉ suite component, chưa có assertion riêng |
+| configuration | [factor](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/factor) | Có (native) | factor · General positive finite decimal factor: exact rational BigInt focused scale and divide/quantize once at raw precision, safe canonical Number for raw/edit. Unfocused raw/percent, step and signed bounds unchanged; reject zero/negative/nonfinite/unrepresentable. | tests/numeric-factor.test.mjs :: exact arbitrary positive decimal factor scaling, rational commit and localized UI on desktop and touch · Actual desktop/touch 3, 2.5, .25, signed half-away/truncate, raw percent vs scaled edit, localized Arabic/vi-VN, caret/IME, safe overflow/underflow and Number.MIN_VALUE exact edit; no-op raw unchanged. Companion independent extreme factor/rational expected-value test and real Grid local/HTTP raw receipt prove external model remains raw. · Native scale positive finite Number only; both raw and edit must preserve canonical decimal in safe range; raw precision 0–12 and explicit default round/truncate; reject zero, negative, NaN, Infinity. Emulated mobile, not physical IME. |
 | configuration | [fillMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/fillmode) | Có (native) | fillMode · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [format](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/format) | Một phần / chuyển đổi | format · Intl n/f/c/p with digits 0–12; explicit currency. No arbitrary Kendo custom patterns. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [inputMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/inputmode) | Có (native) | inputMode · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |

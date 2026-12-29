@@ -16,7 +16,7 @@ test('native numeric formats, precision, bounds, events and editable vs displaye
  const truncate=x.createNumericTextBox('#truncate',{value:-1.999,decimals:2,round:false,format:'f2'});
  const exact=x.createNumericTextBox('#exact',{value:9007199254740990,decimals:0,step:1,format:'n0'});
  const n=document.querySelector('#narrow');n.style.width='142px';x.createNumericTextBox(n,{value:12,size:'small',rounded:'none',fillMode:'flat',suffixOptions:{text:'kg'}});
- let invalid=0;for(const opt of [{spinner:true,spinners:false},{format:'bad'},{format:'c2'},{factor:3},{decimals:0,step:.001},{min:1.01,max:1.02,decimals:1},{value:9007199254740990,factor:100}])try{x.createNumericTextBox('#bad',opt)}catch{invalid++}
+ let invalid=0;for(const opt of [{spinner:true,spinners:false},{format:'bad'},{format:'c2'},{factor:0},{decimals:0,step:.001},{min:1.01,max:1.02,decimals:1},{value:9007199254740990,factor:100}])try{x.createNumericTextBox('#bad',opt)}catch{invalid++}
  window.num={x,cost,tax,strict,adjust,truncate,exact,events,keys,invalid};
  });
  assert.equal(await p.evaluate(()=>num.invalid),7);assert.equal(await p.locator('#bad .xv-widget').count(),0);

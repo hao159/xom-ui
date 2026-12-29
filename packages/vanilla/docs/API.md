@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.114
+# Xóm UI Vanilla · API 0.3.0-alpha.115
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1072,3 +1072,23 @@ console.log(picker.value()?.toISOString()); // giữ chính xác 2028-02-15T10:3
 - Nếu người dùng thay đổi text hiển thị, commit chính xác theo độ phân giải nhập (phút hoặc giây, phần không nhập về 0); nếu không thay đổi, giữ nguyên phần dưới độ phân giải và instant DST bị lặp. Chọn ngày khác bằng calendar giữ thời gian trước đó kể cả giây/ms khi khả dụng. Chọn phút/giây khác thì chỉ thời điểm mới theo thao tác đó được commit. Time slot vẫn tối đa 1440/phút mỗi ngày, `interval` và spinner theo phút (không render 86.400 slot giây); nhập tay giây hợp lệ riêng.
 - Min/max tuyệt đối inclusive tới ms; min/max cùng phút vẫn có ứng viên hợp lệ, giữ exact min/max thay vì làm tròn ra ngoài range. Khi hai instant cùng wall-clock do DST, Date được truyền vào giữ đúng instant; text mới ưu tiên occurrence sớm theo JavaScript local Date, chỉ chọn occurrence khác nếu ràng buộc hợp lệ xác định được. Giờ địa phương không tồn tại/rollover vẫn reject; DatePicker cho phép ngày thực có midnight gap nhưng từ chối ngày không tồn tại.
 - Grid filter menu lấy Date đã commit và validate thay vì parse lại chuỗi phút, popup editor giữ nguyên timestamp khi sửa cột khác. Initial invalid Date, type sai, blocked hoặc ngoài bounds reject trước khi gắn DOM popup. Thay đổi Date không hợp lệ sau init giữ state, null/default/required và disabled/readonly theo contract cũ. Config.value hai widget được kiểm thử riêng; `timeFormat` vẫn partial vì chưa hỗ trợ mọi locale/custom format.
+
+
+### General exact positive decimal factor (Alpha.115)
+
+```ts
+const amount = createNumericTextBox('#amount', {
+  value: 1234.56, factor: 0.25, decimals: 2,
+  step: 0.01, culture: 'vi-VN'
+});
+// Unfocused: 1.234,56. Focused: 308,64.
+amount.value(); // 1234.56, raw
+```
+
+`factor` nhận Number dương hữu hạn, default 1. Edit là raw nhân factor; khi commit chia chính xác bằng phân số thập phân BigInt. `format` (n/f/c/p) vẫn áp dụng giá trị raw khi blur; percent không nhân factor lần thứ hai. Setter số/chuỗi localized, min/max, step, spin event, submit Grid đều tính raw. Mọi bước nhân/chia và bound quantization dùng đơn vị thập phân nguyên, không nhân/chia floating point.
+
+Raw dùng decimals hiện có (0–12), mặc định round half-away-from-zero; `round:false` cắt về 0. Ví dụ factor 3, edit nhập 2, decimals 2 → raw 0,67 và edit vẽ lại 2,01 (hoặc raw 0,66 / edit 1,98 khi truncate). Đây là rounding đã cấu hình, không đổi âm thành dương, không làm tròn hai lần. `restrictDecimals` kiểm tra precision edit suy ra từ raw decimals và scale thập phân canonical của factor; khi paste/IME vượt precision thì reject như trước.
+
+Factor có thể nhỏ đến Number.MIN_VALUE hoặc lớn nếu cặp raw/edit cụ thể vẫn biểu diễn được chính xác trong miền safe Number. Kiểm tra cả hai giá trị trước commit; số gốc hoặc edit không thể bảo toàn canonical decimal, overflow/underflow, factor 0/âm/NaN/Infinity bị từ chối. Text edit locale không bị Intl cắt phần rất nhỏ; input localized tối đa 1024 ký tự, vẫn cấm exponent và grouping sai. Focus/blur không sửa và Grid lưu cột khác không làm thay đổi raw. Khi số gốc Grid không thể biểu diễn ở cấu hình editor, giữ chế độ chỉ đọc và không cho lưu mất precision. HTTP batch chỉ nhận raw đã xác minh, không gửi scaled value.
+
+Không dùng thư viện như Decimal mở rộng kiểu lưu DB; giá trị vẫn Number. Native factor bao phủ scale dương hữu hạn chính xác trong miền Number được nêu, không cam kết đối với scale âm/0 hoặc dữ liệu cố tình vượt miền.

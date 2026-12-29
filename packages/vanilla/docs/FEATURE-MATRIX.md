@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.114
+# Feature matrix — 0.3.0-alpha.115
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -262,3 +262,5 @@ Schema-aware inPlaceSort: local original mutable array remains raw references, w
 Authoritative local push batches: array insert and move with explicit numeric-ID disambiguation, opt-in upsert, typed detached push event sender/context/items/order, no dirty/sync, strict validation before commit, real desktop/touch filtered/grouped totals. Remote notifications still require authorized authoritative read (including bounded collection); Kendo push rows remain partial.
 
 DatePicker/DateTimePicker configuration.value: actual detached civil day/exact epoch-ms initialization, unchanged projected input and popup preserve hidden precision/DST fold, same-minute bounds and no-event initialization, default null, real desktop/touch and Grid filters/edits. Native config.value; seconds formats expanded but arbitrary timeFormat and interval.seconds remain partial.
+
+Positive finite NumericTextBox factor: exact canonical decimal BigInt product/division, one raw half-away/truncate quantization, signed bounds, localized full edit precision and unchanged raw/percent format; reject unrepresentable stored/edit values before commit. Actual desktop/touch, tiny/large factors and bounded HTTP Grid raw receipt; native in positive safe Number domain.

@@ -1694,6 +1694,13 @@
       "test": "DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch",
       "assertion": "Actual desktop/touch strict manual 12h seconds and time editor, invalid 60 seconds rejected, unchanged projected precision retained, full minute-slot list bounded at 1440; 24h DST companion case.",
       "limits": "Six native minute/second clock patterns, ASCII AM/PM; interval minute slots, not all Kendo locale/custom formats or seconds wheel."
+    },
+    "numerictextbox.configuration.factor": {
+      "status": "native",
+      "file": "tests/numeric-factor.test.mjs",
+      "test": "exact arbitrary positive decimal factor scaling, rational commit and localized UI on desktop and touch",
+      "assertion": "Actual desktop/touch 3, 2.5, .25, signed half-away/truncate, raw percent vs scaled edit, localized Arabic/vi-VN, caret/IME, safe overflow/underflow and Number.MIN_VALUE exact edit; no-op raw unchanged. Companion independent extreme factor/rational expected-value test and real Grid local/HTTP raw receipt prove external model remains raw.",
+      "limits": "Native scale positive finite Number only; both raw and edit must preserve canonical decimal in safe range; raw precision 0–12 and explicit default round/truncate; reject zero, negative, NaN, Infinity. Emulated mobile, not physical IME."
     }
   }
 }

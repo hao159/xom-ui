@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.114'){
+export function nativeCatalog(files,version='0.3.0-alpha.115'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1279,7 +1279,7 @@ Object.assign(typeDesc,{
 add('NumericTextBoxOptions',`
 format¦Format unfocused display, separate from edit value. n/f/c/p + digits 0–12.¦locale number¦format:'n2'
 currency¦ISO currency code required for c format.¦¦currency:'VND'
-factor¦Power of ten 1–10^12 for edit scale, bounds/step in stored units.¦1¦factor:100
+factor¦Positive finite decimal edit scale, exact BigInt rational product/division and raw precision quantization. Raw/visual safe canonical Number required; bounds/step and blur format stay raw.¦1¦factor:2.5
 round¦Half-away-from-zero or truncate toward zero.¦true¦round:false
 restrictDecimals¦Block excessive cancellable localized typing at the caret; reject excess paste/IME at exact commit, preserving previous value.¦false¦restrictDecimals:true
 autoAdjust¦Explicit opt-in clamp valid parsed values to representable bounds on user commit.¦false¦autoAdjust:true

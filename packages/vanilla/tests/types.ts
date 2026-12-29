@@ -468,3 +468,11 @@ createDateTimePicker('#time-precision',preciseTimeOptions);
 createDateTimePicker('#bad-precision',{timeFormat:'mm:ss.fff'});
 // @ts-expect-error initialization uses Date, not string
 createDatePicker('#bad-initial-date',{value:'2028-02-15'});
+
+// Decimal factor uses stored Number precision and only scales focused edit value.
+const factorNumeric=createNumericTextBox('#decimal-factor',{factor:2.5,decimals:2,step:.01,restrictDecimals:true,value:1.23});
+factorNumeric.value('1.25');const factorValue:number|null=factorNumeric.value();void factorValue;
+createNumericTextBox('#fraction-factor',{factor:.25});
+createNumericTextBox('#tiny-factor',{factor:Number.MIN_VALUE});
+// @ts-expect-error factor is a Number, not a localized string
+createNumericTextBox('#bad-factor',{factor:'2.5'});

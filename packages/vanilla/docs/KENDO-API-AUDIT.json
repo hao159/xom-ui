@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.114",
+  "version": "0.3.0-alpha.115",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 413,
-    "partial": 180,
+    "native": 414,
+    "partial": 179,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 242,
-    "componentSuiteOnly": 351
+    "namedTest": 243,
+    "componentSuiteOnly": 350
   },
   "rows": [
     {
@@ -6942,11 +6942,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/factor",
       "component": "numerictextbox",
-      "status": "partial",
+      "status": "native",
       "native": "factor",
-      "why": "Power-of-ten scaling from 1 to 10^12, exact safe-number guard.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "General positive finite decimal factor: exact rational BigInt focused scale and divide/quantize once at raw precision, safe canonical Number for raw/edit. Unfocused raw/percent, step and signed bounds unchanged; reject zero/negative/nonfinite/unrepresentable.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/numeric-factor.test.mjs :: exact arbitrary positive decimal factor scaling, rational commit and localized UI on desktop and touch",
+      "assertion": "Actual desktop/touch 3, 2.5, .25, signed half-away/truncate, raw percent vs scaled edit, localized Arabic/vi-VN, caret/IME, safe overflow/underflow and Number.MIN_VALUE exact edit; no-op raw unchanged. Companion independent extreme factor/rational expected-value test and real Grid local/HTTP raw receipt prove external model remains raw.",
+      "limits": "Native scale positive finite Number only; both raw and edit must preserve canonical decimal in safe range; raw precision 0–12 and explicit default round/truncate; reject zero, negative, NaN, Infinity. Emulated mobile, not physical IME."
     },
     {
       "name": "fillMode",
