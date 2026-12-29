@@ -345,3 +345,11 @@ createMultiSelect('#multi-limit',{maxSelectedItems:2,items:[{value:1,label:'One'
 createMultiSelect('#multi-limit-null',{maxSelectedItems:null});
 
 const suggestFilterGrid:GridOptions<Order>={dataSource:source,columns:[{field:'customer',distinct:true}],filterable:{extra:true,distinctSuggestions:{minLength:2,take:20}}};void suggestFilterGrid;
+
+import type {ChoiceDataBoundEvent} from '../dist/index.js';
+createMultiSelect('#binding',{onDataBound(items,event:ChoiceDataBoundEvent){const total:number=event.total;const same=this===event.sender;void [items,total,same,event.range,event.source];
+// @ts-expect-error immutable verified event snapshot
+event.total=0;
+// @ts-expect-error immutable event choice
+if(event.items[0])event.items[0].label='bad';
+}});

@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.93",
+  "version": "0.3.0-alpha.94",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 389,
-    "partial": 204,
+    "native": 393,
+    "partial": 200,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 201,
-    "componentSuiteOnly": 392
+    "namedTest": 205,
+    "componentSuiteOnly": 388
   },
   "rows": [
     {
@@ -4309,11 +4309,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/databound",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "onDataBound",
-      "why": "Verified current page/list sau lookup.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onDataBound(items,event)",
+      "why": "Actual sender and callback context on verified native list binding from supported sources. Immutable event snapshot, detached legacy items; accepted empty results emit, minLength/loading/stale/error/paint-only do not.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-databound.test.mjs :: native dataBound lifecycle on all four widgets, local, HTTP, paging and revision ranges",
+      "assertion": "Desktop and touch Chromium: real sender/this, eager/lazy local and source replacement/mutation, real HTTP, accepted empty, paged and verified revision ranges; no event for minLength, failed/stale/destroyed read or virtual paint-only; reentrant source replacement and click/tap. Legacy items detached.",
+      "limits": "Native projected Choice and event snapshot, no Kendo observable model. Remote query/page/window bounded; native autoBind default false. Not physical mobile or all browsers."
     },
     {
       "name": "filtering",
@@ -5146,11 +5148,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/databound",
       "component": "multiselect",
-      "status": "partial",
-      "native": "onDataBound",
-      "why": "Verified current page/list sau lookup.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onDataBound(items,event)",
+      "why": "Actual sender and callback context on verified native list binding from supported sources. Immutable event snapshot, detached legacy items; accepted empty results emit, minLength/loading/stale/error/paint-only do not.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-databound.test.mjs :: native dataBound lifecycle on all four widgets, local, HTTP, paging and revision ranges",
+      "assertion": "Desktop and touch Chromium: real sender/this, eager/lazy local and source replacement/mutation, real HTTP, accepted empty, paged and verified revision ranges; no event for minLength, failed/stale/destroyed read or virtual paint-only; reentrant source replacement and click/tap. Legacy items detached.",
+      "limits": "Native projected Choice and event snapshot, no Kendo observable model. Remote query/page/window bounded; native autoBind default false. Not physical mobile or all browsers."
     },
     {
       "name": "filtering",
@@ -5877,11 +5881,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/databound",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "onDataBound",
-      "why": "Verified current page/list sau lookup.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onDataBound(items,event)",
+      "why": "Actual sender and callback context on verified native list binding from supported sources. Immutable event snapshot, detached legacy items; accepted empty results emit, minLength/loading/stale/error/paint-only do not.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-databound.test.mjs :: native dataBound lifecycle on all four widgets, local, HTTP, paging and revision ranges",
+      "assertion": "Desktop and touch Chromium: real sender/this, eager/lazy local and source replacement/mutation, real HTTP, accepted empty, paged and verified revision ranges; no event for minLength, failed/stale/destroyed read or virtual paint-only; reentrant source replacement and click/tap. Legacy items detached.",
+      "limits": "Native projected Choice and event snapshot, no Kendo observable model. Remote query/page/window bounded; native autoBind default false. Not physical mobile or all browsers."
     },
     {
       "name": "filtering",
@@ -6737,11 +6743,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/databound",
       "component": "combobox",
-      "status": "partial",
-      "native": "onDataBound",
-      "why": "Verified current page/list sau lookup.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onDataBound(items,event)",
+      "why": "Actual sender and callback context on verified native list binding from supported sources. Immutable event snapshot, detached legacy items; accepted empty results emit, minLength/loading/stale/error/paint-only do not.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-databound.test.mjs :: native dataBound lifecycle on all four widgets, local, HTTP, paging and revision ranges",
+      "assertion": "Desktop and touch Chromium: real sender/this, eager/lazy local and source replacement/mutation, real HTTP, accepted empty, paged and verified revision ranges; no event for minLength, failed/stale/destroyed read or virtual paint-only; reentrant source replacement and click/tap. Legacy items detached.",
+      "limits": "Native projected Choice and event snapshot, no Kendo observable model. Remote query/page/window bounded; native autoBind default false. Not physical mobile or all browsers."
     },
     {
       "name": "filtering",

@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.93'){
+export function nativeCatalog(files,version='0.3.0-alpha.94'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1749,6 +1749,7 @@ enable¦Cho phép nhập/chọn từ UI ngay khi tạo; nghịch đảo disabled
 
 add('ChoiceOptions',`height¦Chiều cao tối đa danh sách gợi ý, 80–640 px nguyên; danh sách ngắn tự co. Giới hạn viewport, virtual.maxHeight hoặc paged.scroll.maxHeight nhỏ hơn được ưu tiên. Header/footer/pager không tính vào chiều cao list.¦Mặc định Xóm UI theo chế độ và viewport¦height:180`);
 
+add('ChoiceOptions',`onDataBound¦After verified native choice binding; legacy detached items first, immutable event second with sender/context, source, term, offset, total and range. Empty accepted results emit; stale, failed, gated and paint-only do not.¦¦onDataBound:function(items,e){console.log(this===e.sender,items.length,e.total)}`);
 add('ChoiceOptions',`onSelecting¦Before user selects a rendered choice or null label. Native cancellable event, return false or preventDefault; programmatic value/select do not fire. Existing onSelect(item) remains compatible.¦¦onSelecting:e=>{if(e.dataItem?.value===2)e.preventDefault()}`);
 add('ChoiceSelectingEvent',`item¦Actual owned native option HTMLElement (including null label).
 dataItem¦Detached Choice or null for option label.

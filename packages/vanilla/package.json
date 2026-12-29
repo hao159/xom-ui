@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.93",
+  "version": "0.3.0-alpha.94",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -81,6 +81,7 @@
     "test:choice-binding": "node --test --test-concurrency=1 tests/choice-binding.test.mjs",
     "test:choice-group": "node --test --test-concurrency=1 tests/choice-group.test.mjs",
     "test:choice-adornments": "node --test --test-concurrency=1 tests/choice-adornments.test.mjs",
+    "test:choice-databound": "node --test --test-concurrency=1 tests/choice-databound.test.mjs",
     "test:choice-search": "node --test --test-concurrency=1 tests/choice-search.test.mjs",
     "test:adaptive": "node --test --test-concurrency=1 tests/adaptive.test.mjs",
     "test:popup-options": "node --test --test-concurrency=1 tests/popup-options.test.mjs",

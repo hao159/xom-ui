@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.93
+# Xóm UI Vanilla · API 0.3.0-alpha.94
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -716,3 +716,22 @@ const grid = new Grid('#orders', {
 ```
 
 Chỉ cột string đã bật distinct (hoặc distinctFilters trên nguồn local). Remote cần callback distinct có hợp đồng DistinctRead, không tự quét trang hiện tại hoặc tải toàn bộ bảng. Gợi ý bỏ filter riêng cột đang mở nhưng giữ filter cơ sở, tìm kiếm và cột khác. Mặc định 2 ký tự, 20 mục, giới hạn 1–200 ký tự tối thiểu và 1–50 mục; không truy vấn term rỗng hoặc dài hơn 200 ký tự. Tự debounce theo debounceMs của Grid, hủy request cũ/đã đóng. Dùng giá trị chuỗi thực, không dùng nhãn trang trí làm dữ liệu lọc. items/suggestions khai báo riêng được ưu tiên. Không buộc chọn gợi ý; văn bản tự nhập giữ nguyên khi đóng popup và chỉ áp dụng khi bấm Áp dụng. Đây là gợi ý menu một trang có giới hạn, không thay thế checkbox distinct phân trang; chưa mở rộng auto-distinct sang row filter. Backend vẫn phải kiểm tra truy vấn và quyền.
+
+
+### Choice dataBound lifecycle (alpha.94)
+
+The four choice widgets (DropDownList, MultiSelect, ComboBox, AutoComplete) accept the native `onDataBound(items, event)` callback after a verified binding. Existing one-argument callbacks still receive a detached array of projected Choice objects. A regular function receives the actual widget as `this`, also available as `event.sender`.
+
+```js
+const widget = createDropDownList('#customers', {
+  items: [{ value: 1, label: 'An' }],
+  autoBind: true,
+  onDataBound(items, event) {
+    console.log(this === event.sender, items.length, event.total);
+  }
+});
+```
+
+The immutable event includes `items` (detached immutable snapshot), `source` (local, lookup, page or range), `term`, `offset`, `total`, and `range` (verified remote range metadata or null). Remote logical scrolling reports each accepted revision-consistent binding; `range.settled` distinguishes completely loaded visible ranges from ranges still receiving pages; event items contain verified visible choices, not skeletons or all server records. For local list/virtual data, total is the matched list length. Paged remote total is the verified server total. The old native default `autoBind:false` remains: open/search triggers lazy binding. Explicit eager binding and already-bound local source replacement or mutation also update the list, even closed. Unbound lazy local sources retain deferred list binding; remote DataSource queries remain independent of the shared Grid state. Actual accepted empty results emit; minimum length gating, failed/aborted/stale results, selection-only and virtual paint-only changes do not manufacture a binding. Listener errors use the existing error path.
+
+Migration reference: [DropDownList](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/databound), [MultiSelect](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/databound), [ComboBox](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/databound), [AutoComplete](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/databound). Native event shape deliberately keeps the original items argument and carries the sender in the second argument; it does not expose Kendo observable records or retrieve the entire remote collection.

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.93
+# Feature matrix — 0.3.0-alpha.94
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -218,3 +218,7 @@ Grid filterable vẫn partial: menu hai điều kiện typed AND/OR, nhãn toán
 ### Alpha.93
 
 Grid filterable vẫn partial: thêm opt-in autocomplete từ distinct local toàn bộ nguồn hoặc provider HTTP tường minh, giới hạn term/take, loại filter riêng cột, debounce/hủy stale, giữ draft và áp dụng tường minh. Chưa hỗ trợ auto-distinct row filter hoặc toàn bộ Kendo nested options.
+
+### Alpha.94
+
+Choice dataBound — native sender/context; verified local/remote, paged/range binding. Chromium desktop + emulated touch: source mutation, accepted empty, stale/error, reentry/destroy, no minLength or paint-only event. Native autoBind default and bounded remote modes unchanged.

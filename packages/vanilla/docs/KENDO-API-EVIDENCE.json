@@ -1407,6 +1407,34 @@
       "test": "MultiSelect nullable selection limit: accessible cap, off-page counts, keyboard and bounded ranges",
       "assertion": "Actual desktop/touch cap activation blocked, aria-disabled and accessible limit reason, keyboard deselect, typed identities distinct, invalid setter atomic, zero/null/same-alias/conflicting options. Remote 100k page counts off-page selected ID, chip removal restores option without reread; far range remains bounded at 20 rows/query.",
       "limits": "Native alias and local nullable limit; independent remote maximum200 IDs retained for provider safety, so remote null is not unbounded. Physical mobile not verified."
+    },
+    "dropdownlist.events.dataBound": {
+      "status": "native",
+      "file": "tests/choice-databound.test.mjs",
+      "test": "native dataBound lifecycle on all four widgets, local, HTTP, paging and revision ranges",
+      "assertion": "Desktop and touch Chromium: real sender/this, eager/lazy local and source replacement/mutation, real HTTP, accepted empty, paged and verified revision ranges; no event for minLength, failed/stale/destroyed read or virtual paint-only; reentrant source replacement and click/tap. Legacy items detached.",
+      "limits": "Native projected Choice and event snapshot, no Kendo observable model. Remote query/page/window bounded; native autoBind default false. Not physical mobile or all browsers."
+    },
+    "multiselect.events.dataBound": {
+      "status": "native",
+      "file": "tests/choice-databound.test.mjs",
+      "test": "native dataBound lifecycle on all four widgets, local, HTTP, paging and revision ranges",
+      "assertion": "Desktop and touch Chromium: real sender/this, eager/lazy local and source replacement/mutation, real HTTP, accepted empty, paged and verified revision ranges; no event for minLength, failed/stale/destroyed read or virtual paint-only; reentrant source replacement and click/tap. Legacy items detached.",
+      "limits": "Native projected Choice and event snapshot, no Kendo observable model. Remote query/page/window bounded; native autoBind default false. Not physical mobile or all browsers."
+    },
+    "combobox.events.dataBound": {
+      "status": "native",
+      "file": "tests/choice-databound.test.mjs",
+      "test": "native dataBound lifecycle on all four widgets, local, HTTP, paging and revision ranges",
+      "assertion": "Desktop and touch Chromium: real sender/this, eager/lazy local and source replacement/mutation, real HTTP, accepted empty, paged and verified revision ranges; no event for minLength, failed/stale/destroyed read or virtual paint-only; reentrant source replacement and click/tap. Legacy items detached.",
+      "limits": "Native projected Choice and event snapshot, no Kendo observable model. Remote query/page/window bounded; native autoBind default false. Not physical mobile or all browsers."
+    },
+    "autocomplete.events.dataBound": {
+      "status": "native",
+      "file": "tests/choice-databound.test.mjs",
+      "test": "native dataBound lifecycle on all four widgets, local, HTTP, paging and revision ranges",
+      "assertion": "Desktop and touch Chromium: real sender/this, eager/lazy local and source replacement/mutation, real HTTP, accepted empty, paged and verified revision ranges; no event for minLength, failed/stale/destroyed read or virtual paint-only; reentrant source replacement and click/tap. Legacy items detached.",
+      "limits": "Native projected Choice and event snapshot, no Kendo observable model. Remote query/page/window bounded; native autoBind default false. Not physical mobile or all browsers."
     }
   }
 }
