@@ -277,3 +277,6 @@ const insertGrid=createGrid<Order>('#insert',{dataSource:source,columns:['id','n
 insertGrid.setPasteMode(pasteMode);insertGrid.getPasteMode();insertGrid.pasteSelection('A\r\nB',pasteOptions);
 // @ts-expect-error unknown paste mode
 insertGrid.setPasteMode('append');
+
+import type {GridBindingWindow,GridBindingWindowEntry,GridBoundEvent} from '../dist/index.js';
+createGrid<Order>('#window-events',{dataSource:source,columns:['id','name'],onDataBinding:(e:GridBindingEvent<Order>)=>{const w:GridBindingWindow<Order>|undefined=e.window;if(w){const entry:GridBindingWindowEntry<Order>|undefined=w.entries[0];if(entry?.kind==='record'){const record:Order=entry.data;void record}if(!w.complete)e.preventDefault()}},onDataBound:(e:GridBoundEvent<Order>)=>{const n:number=e.window?.recordTotal??e.snapshot.total;void n}});

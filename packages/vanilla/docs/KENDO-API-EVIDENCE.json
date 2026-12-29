@@ -980,6 +980,20 @@
       "test": "actual replace and insert paste modes: selection overwrite, validated atomic creates, post-paste event and remote receipt retry",
       "assertion": "Actual post event contains detached typed affected items/type replace or insert/cells/phase; mutate event clone does not mutate records, validation/veto/duplicate failure emits no post; remote stage event, actual atomic server receipt retry and duplicate rejection.",
       "limits": "Native onPasted after successful local apply/remote stage (phase explicit), onPaste legacy pre-veto retained. A staged event does not claim database commit; no proprietary Kendo event object."
+    },
+    "grid.events.dataBinding": {
+      "status": "native",
+      "file": "tests/grid-events.test.mjs",
+      "test": "remote virtual verified dataBinding/dataBound windows, cancellation resume and actual grouped entries on desktop/mobile",
+      "assertion": "Real Chromium HTTP 100k flat/grouped ranges, detached window entries; veto hides stale DOM, cache-preserving resume at far target, stale reentry query ignores old veto, partial cache and verified empty/error, mobile group expand and veto.",
+      "limits": "Native event.window only remote virtual, source snapshot remains original DataSource snapshot; range changes/new accepted entries may fire even from cache, no event for placeholder-only/error."
+    },
+    "grid.events.dataBound": {
+      "status": "native",
+      "file": "tests/grid-events.test.mjs",
+      "test": "remote virtual verified dataBinding/dataBound windows, cancellation resume and actual grouped entries on desktop/mobile",
+      "assertion": "Real HTTP 100k flat/grouped before/after ranges, actual DOM row IDs/count matches record entries, cloned callback mutation safe; same-query refresh emits, unchanged resize no churn, empty and error distinct, partial cached entries not placeholders, grouped header/footer metadata and mobile resume.",
+      "limits": "Event reports actually rendered records including overscan; grouped rows are entries not record count. Remote partial range complete=false; not whole dataset or proprietary Kendo event object."
     }
   }
 }

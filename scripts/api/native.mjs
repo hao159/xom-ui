@@ -316,7 +316,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.75'){
+export function nativeCatalog(files,version='0.3.0-alpha.76'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -700,7 +700,7 @@ readonly¦Khóa input, trigger, remove chips nhưng cho thay value programmatic.
 onOpen¦Callback popup mở.¦¦onOpen:()=>console.log('open')
 onClose¦Callback popup đóng.¦¦onClose:()=>console.log('close')
 onSelect¦UI chọn item; return false để từ chối.¦¦onSelect:item=>!item.disabled
-onDataBound¦Callback sau lookup hiện tại hoàn tất, items đã tải.¦¦onDataBound:items=>console.log(items.length)
+onDataBound¦After accepted actual render; remote virtual event.window includes logical range, recordTotal, entries and complete flag; renderedRows counts actual record TRs.¦¦onDataBound:e=>console.log(e.renderedRows,e.window?.recordTotal??e.snapshot.total)
 onError¦Callback Error provider lookup.¦¦onError:error=>console.error(error.message)
 `);
 add('ChoiceWidget',`
@@ -1154,8 +1154,8 @@ add('GridOptions',`autoBind¦Default true; false defers local/remote/virtual bin
 onChanging¦Cancellable user row/cell selection, prior and proposed typed values; pointer/keyboard/drag.¦¦onChanging:e=>{if(e.kind==='row'&&e.selection.includes(1))e.preventDefault()}
 onNavigate¦Actual user focus movement to rendered row/cell; native element and typed ID.¦¦onNavigate:e=>console.log(e.id,e.field)
 onKeyDown¦Cancellable native key before internal body navigation or F2; ignores editors/nested controls.¦¦onKeyDown:e=>{if(e.key==='ArrowDown')return false}
-onDataBinding¦Before actual ordinary settled page/local virtual render; veto safely suspends display, not source mutation.¦¦onDataBinding:e=>{if(e.snapshot.total===0)return false}
-onDataBound¦After verified accepted page/local virtual render, no extra scroll/resize events.¦¦onDataBound:e=>console.log(e.renderedRows)`);
+onDataBinding¦Cancellable verified page or actual remote virtual render range before display; event.window has detached entries and complete flag. False/preventDefault suspends grid.¦¦onDataBinding:e=>{if(e.window&&!e.window.complete)e.preventDefault()}
+onDataBound¦After accepted actual render; remote virtual event.window includes logical range, recordTotal, entries and complete flag; renderedRows counts actual record TRs.¦¦onDataBound:e=>console.log(e.renderedRows,e.window?.recordTotal??e.snapshot.total)`);
 add('Grid',`isBindingDeferred¦Whether autoBind:false is waiting for first explicit load.¦¦console.log(grid.isBindingDeferred());
 isBindingPaused¦Whether latest accepted source is hidden by binding veto.¦¦console.log(grid.isBindingPaused());
 resumeBinding¦Re-evaluate latest accepted snapshot without new network request.¦¦grid.resumeBinding();`);
@@ -1671,7 +1671,7 @@ virtual¦Logical virtual mode.
 filtered¦Whether filter is applied.
 total¦Zero verified visible logical rows.`);
 
-specs.find(c=>c.id==='grid').types.push('GridSize','GridScrollToItemContext','GridItemIndexResolver','GridCopyOptions','GridMappedSelection','GridPasteMode','GridPasteOptions','GridPasteCreateContext','GridPastedEvent');
+specs.find(c=>c.id==='grid').types.push('GridSize','GridScrollToItemContext','GridItemIndexResolver','GridCopyOptions','GridMappedSelection','GridPasteMode','GridPasteOptions','GridPasteCreateContext','GridPastedEvent','GridBindingWindow','GridBindingWindowEntry');
 add('GridOptions',`size¦Small/medium/large per-Grid density and actual row/control geometry. Explicit rowHeight wins; touch controls retain 44px floor.¦theme/default¦size:'small'`);
 
 add('GridScrollToItemContext',`id¦Typed stable record ID.¦¦
@@ -1700,3 +1700,14 @@ add('GridPastedEvent',`type¦Replace or insert.¦¦
 items¦Detached affected records after successful apply/stage.¦¦
 cells¦Detached affected typed IDs and fields.¦¦
 phase¦Committed or staged; staged is not a server commit.¦¦`);
+
+add('GridBindingEvent',`window¦Verified remote virtual render window; omitted for ordinary and local virtual binding.¦undefined¦`);
+add('GridBoundEvent',`window¦Verified remote virtual render window accepted before rendering.¦undefined¦`);
+add('GridBindingWindow',`mode¦remoteFlat or remoteGrouped.¦¦
+start¦First logical index in attempted render range inclusive.¦¦
+end¦End logical index exclusive.¦¦
+total¦Logical count including group entries.¦¦
+recordTotal¦Record count from verified server response.¦¦
+revision¦Verified grouped revision, flat null.¦¦
+complete¦False when verified entries cover only part of render range; absent indices are placeholders.¦¦
+entries¦Detached verified actual records/group headers/footers; no placeholder records.¦¦`);

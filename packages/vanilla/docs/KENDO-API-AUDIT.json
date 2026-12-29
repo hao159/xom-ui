@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.75",
+  "version": "0.3.0-alpha.76",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 342,
-    "partial": 251,
+    "native": 344,
+    "partial": 249,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 140,
-    "componentSuiteOnly": 453
+    "namedTest": 142,
+    "componentSuiteOnly": 451
   },
   "rows": [
     {
@@ -1457,22 +1457,26 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databinding",
       "component": "grid",
-      "status": "partial",
+      "status": "native",
       "native": "onDataBinding",
-      "why": "Verified ordinary/local virtual page before render; veto safely suspends display (not stale interactive rows); remote window lifecycle not yet exposed.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Cancellable verified ordinary/local virtual binding or actual remote flat/grouped loaded render range; detached window entries, partial/empty explicit, stale callback fence and safe suspension/resume.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-events.test.mjs :: remote virtual verified dataBinding/dataBound windows, cancellation resume and actual grouped entries on desktop/mobile",
+      "assertion": "Real Chromium HTTP 100k flat/grouped ranges, detached window entries; veto hides stale DOM, cache-preserving resume at far target, stale reentry query ignores old veto, partial cache and verified empty/error, mobile group expand and veto.",
+      "limits": "Native event.window only remote virtual, source snapshot remains original DataSource snapshot; range changes/new accepted entries may fire even from cache, no event for placeholder-only/error."
     },
     {
       "name": "dataBound",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databound",
       "component": "grid",
-      "status": "partial",
+      "status": "native",
       "native": "onDataBound",
-      "why": "After actual ordinary/local virtual accepted render; empty handled, no placeholder/resize/scroll churn, remote window lifecycle not yet exposed.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "After accepted ordinary/local virtual or actual remote flat/grouped range render; exact record count, verified empty/partial/group entries, no placeholder-only/error or unchanged redraw events.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-events.test.mjs :: remote virtual verified dataBinding/dataBound windows, cancellation resume and actual grouped entries on desktop/mobile",
+      "assertion": "Real HTTP 100k flat/grouped before/after ranges, actual DOM row IDs/count matches record entries, cloned callback mutation safe; same-query refresh emits, unchanged resize no churn, empty and error distinct, partial cached entries not placeholders, grouped header/footer metadata and mobile resume.",
+      "limits": "Event reports actually rendered records including overscan; grouped rows are entries not record count. Remote partial range complete=false; not whole dataset or proprietary Kendo event object."
     },
     {
       "name": "detailCollapse",

@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.75)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.76)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 140 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 453 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 142 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 451 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 88 | 53 | 0 | 6 | 147 |
+| grid | 90 | 51 | 0 | 6 | 147 |
 | datasource | 30 | 30 | 0 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 342 | 251 | 0 | 23 | 616 |
+| **Tổng** | 344 | 249 | 0 | 23 | 616 |
 
 ## grid
 
@@ -146,8 +146,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [columnUnlock](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunlock) | Một phần / chuyển đổi | onColumnUnlock · Explicit unlockColumn. | Chỉ suite component, chưa có assertion riêng |
 | events | [columnUnstick](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunstick) | Một phần / chuyển đổi | onColumnUnstick · Explicit unstickColumn/menu. | Chỉ suite component, chưa có assertion riêng |
 | events | [csvExport](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/csvexport) | Có (native) | onCsvExport · Actual CSV save/toolbar callback: sender, mutable CSV and filename, synchronous preventDefault suppresses download. | tests/grid-export-events.test.mjs :: CSV export event customizes actual toolbar file, vetoes download and protects raw data · Actual toolbar download matches exact BOM, title, sanitized formula cell and filename. Veto no download; invalid and async callback rejects. · Native sender and mutable CSV; raw exportCsv/selected export does not emit. |
-| events | [dataBinding](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databinding) | Một phần / chuyển đổi | onDataBinding · Verified ordinary/local virtual page before render; veto safely suspends display (not stale interactive rows); remote window lifecycle not yet exposed. | Chỉ suite component, chưa có assertion riêng |
-| events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databound) | Một phần / chuyển đổi | onDataBound · After actual ordinary/local virtual accepted render; empty handled, no placeholder/resize/scroll churn, remote window lifecycle not yet exposed. | Chỉ suite component, chưa có assertion riêng |
+| events | [dataBinding](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databinding) | Có (native) | onDataBinding · Cancellable verified ordinary/local virtual binding or actual remote flat/grouped loaded render range; detached window entries, partial/empty explicit, stale callback fence and safe suspension/resume. | tests/grid-events.test.mjs :: remote virtual verified dataBinding/dataBound windows, cancellation resume and actual grouped entries on desktop/mobile · Real Chromium HTTP 100k flat/grouped ranges, detached window entries; veto hides stale DOM, cache-preserving resume at far target, stale reentry query ignores old veto, partial cache and verified empty/error, mobile group expand and veto. · Native event.window only remote virtual, source snapshot remains original DataSource snapshot; range changes/new accepted entries may fire even from cache, no event for placeholder-only/error. |
+| events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/databound) | Có (native) | onDataBound · After accepted ordinary/local virtual or actual remote flat/grouped range render; exact record count, verified empty/partial/group entries, no placeholder-only/error or unchanged redraw events. | tests/grid-events.test.mjs :: remote virtual verified dataBinding/dataBound windows, cancellation resume and actual grouped entries on desktop/mobile · Real HTTP 100k flat/grouped before/after ranges, actual DOM row IDs/count matches record entries, cloned callback mutation safe; same-query refresh emits, unchanged resize no churn, empty and error distinct, partial cached entries not placeholders, grouped header/footer metadata and mobile resume. · Event reports actually rendered records including overscan; grouped rows are entries not record count. Remote partial range complete=false; not whole dataset or proprietary Kendo event object. |
 | events | [detailCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailcollapse) | Có (native) | onDetailCollapse · Callback sau explicit collapse. | Chỉ suite component, chưa có assertion riêng |
 | events | [detailExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailexpand) | Có (native) | onDetailExpand · Callback khi state mở theo ID thay đổi. | Chỉ suite component, chưa có assertion riêng |
 | events | [detailInit](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/detailinit) | Có (native) | onDetailInit · Callback khi content current đã được render, gồm ID/row/host. | Chỉ suite component, chưa có assertion riêng |

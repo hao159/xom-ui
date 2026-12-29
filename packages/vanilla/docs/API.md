@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.75
+# Xóm UI Vanilla · API 0.3.0-alpha.76
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -593,3 +593,18 @@ await grid.pasteSelection('An\t120\r\nBình\t200', {mode:'insert',startField:'na
 - Insert tạo một record cho mỗi dòng TSV theo thứ tự cột hiển thị bắt đầu ở `startField` hoặc ô đang chọn; nếu bảng trống thì cột editable đầu tiên. `pasteCreate({index,fields,values})` cung cấp ID ổn định mới và default (hoặc fallback factory `editable.create` nếu mỗi lần gọi sinh ID riêng). Parse toàn payload trước factory, validate cột và callback nghiệp vụ, duplicate ID hoặc bất kỳ dòng sai thì không áp dụng một phần. Server remote phải có atomic batch/unique identity; duplicate ngoài page bị server từ chối cả giao dịch. Không tự sinh ID chưa được caller quy định, không insert tuần tự qua API riêng.
 - `onPaste(cells)` pre-veto cũ; `onPasted({type,items,cells,phase})` chỉ sau apply thành công; dữ liệu clone, phase staged trong batch chưa phải database commit. Không đổi semantics `saveChanges`/receipt retry/rollback. Factory synchronous; không thực hiện tác vụ phụ trong factory.
 - Giữ giới hạn TSV 1 MB/10.000 cells và page phẳng đã xác minh. Remote atomic batch, không virtual/grouped hoặc remote sequential writes. Clipboard keyboard/toolbar actual Chromium desktop/mobile giả lập, empty local, validation, veto, duplicate ngoài page, HTTP lost receipt retry payload y nguyên. Backend fixture, chưa xác minh điện thoại thật/production.
+
+## Alpha.76 — Vòng đời binding remote virtual
+```ts
+const grid = createGrid('#orders', {
+  dataSource: remoteSource, columns: ['id','customer'], virtual: true,
+  onDataBinding: e => { if (e.window && !canDisplay(e.window)) e.preventDefault(); },
+  onDataBound: e => console.log(e.renderedRows, e.window?.recordTotal ?? e.snapshot.total)
+});
+// Khi đã xử lý lý do veto:
+grid.resumeBinding();
+```
+- Event `snapshot` giữ nghĩa cũ: snapshot DataSource (remote virtual có thể chưa có page settled). Remote virtual riêng có `window: GridBindingWindow<T>`: mode remoteFlat/remoteGrouped, start/end logical [inclusive, exclusive], total logical, recordTotal, revision nhóm, complete và entries đã xác minh. Mỗi entry có index và kind record (data), group/footer (path/count/aggregates). Mọi phần là clone.
+- Chỉ phát trước khi render range có entry thật hoặc verified empty. Range có cache một phần vẫn có event với complete=false, chỉ entries đã tải; không biến placeholder thành dữ liệu. Bound event sau render có renderedRows đúng TR record (gồm overscan), nhóm header/footer không tính là record; empty dựa recordTotal. Không phát khi chỉ loader/placeholder/error, hoặc redraw cùng range/nội dung/generation. Range khác hoặc refresh cùng query có thể phát kể cả cache hit.
+- Veto đồng bộ tạm dừng hiển thị (xóa dòng tương tác cũ); resume quay về logical index đang chờ bằng cache đã xác minh, không fetch thêm nếu query/range không đổi. Query/source đổi trong callback làm quyết định stale bị bỏ; query đổi trong lúc pause sẽ load mới khi resume.
+- Chromium desktop/mobile, HTTP 100k flat/grouped, far-range veto/resume giữ cache/revision, clone safety, stale query reentry, refresh, empty/error, partial cache và group footer. Không coi callback là authorization server; không có dữ liệu toàn bộ hoặc Kendo proprietary event.
