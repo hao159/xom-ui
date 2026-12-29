@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.101
+# Xóm UI Vanilla · API 0.3.0-alpha.102
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -876,3 +876,22 @@ The calendar's previous no-argument open/close and boolean toggle API is retaine
 On a date↔time switch, preflight the old view's close and new view's open before changing visibility, focus or committed value. Either veto leaves the old view open and emits no post notification. Successful switches publish the old view's close then the new view's open; `popupView()` reflects the new view for those notifications. Reentrant view transitions during preflight and switch notifications are ignored; safety teardown (disable, readonly, dispose, forced viewport changes) still wins. User date selection is separate from view lifecycle: in modern mode a committed calendar date remains selected even if the subsequent automatic time-view transition is vetoed. Classic mode retains its inline quick time editor within the date view, while the direct clock and time list activation open the independent time view. Time selection uses the existing strict min/max, disabled dates, minute/DST validation and committed change event. Full arbitrary seconds/time-wheel behavior is not claimed.
 
 Public API migration references: [DateTimePicker open event](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/open), [close event](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close), [open method](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/open), [close method](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/close), [toggle method](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/toggle).
+
+### Alpha.102 — DatePicker and DateTimePicker keyboard interception
+
+The existing `onKeyDown(originalKeyboardEvent, context)` callback accepts an additive typed `DateKeydownEvent` second argument; the native `onKendoKeydown(context)` option also supports the documented widget keyboard interception contract. Both receive the actual widget as `this` and `context.sender`; if both are supplied they are called once each, in that order, for the same physical keystroke. The context exposes the original event, key/code, modifiers and actual input/date/time view.
+
+```ts
+createDateTimePicker('#appointment', {
+  onKendoKeydown(e) {
+    if (e.view === 'date' && e.key === 'ArrowRight') {
+      e.preventKendoKeydown = true; // preserve selection and calendar focus
+    }
+    if (e.key === 'F2') e.preventDefault(); // prevent browser default too
+  }
+});
+```
+
+`preventKendoKeydown=true` suppresses library handling while normally allowing ordinary browser behavior (e.g. typing in the input). `preventDefault()`, returning false, or the original event's `preventDefault()` also cancel the browser's default. Native activation of an owned button with Enter/Space and adaptive dismissal on Escape are themselves widget commands, so suppressing these commands additionally prevents that owned browser action. IME composition is not dispatched as a widget keyboard command. A callback exception fails closed. Navigation advances only actual keyboard focus, not the committed value. The calendar exposes one roving eligible cell per day/month/year/decade view; arrows skip disabled dates/periods, Home/End move to week/period edges, PageUp/PageDown move month/period (Shift extends day view by year), Ctrl+Up/Down move across calendar view levels, Enter/Space activate the actual focused cell. Searches for an eligible date are bounded; if there is no eligible target, focus remains unchanged and the user may navigate headers. Date and clock triggers, date cell commands, time field/list and popup dismissal are intercepted once, including adaptive mobile sheets, with native focus and existing committed-value validation retained.
+
+Migration references: [DatePicker kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/kendokeydown), [DateTimePicker kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/kendokeydown), [custom keyboard handling](https://www.telerik.com/kendo-jquery-ui/documentation/accessibility/custom-keyboard-navigation). Not a full WCAG or all-screen-reader compliance claim.

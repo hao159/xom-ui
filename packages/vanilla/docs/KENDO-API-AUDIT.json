@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.101",
+  "version": "0.3.0-alpha.102",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 406,
-    "partial": 187,
+    "native": 408,
+    "partial": 185,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 218,
-    "componentSuiteOnly": 375
+    "namedTest": 220,
+    "componentSuiteOnly": 373
   },
   "rows": [
     {
@@ -2999,11 +2999,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/kendokeydown",
       "component": "datepicker",
-      "status": "partial",
-      "native": "onKeyDown",
-      "why": "Cancellable text/date/time control key, IME ignored; not all keys in calendar views.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onKeyDown(original,context) / onKendoKeydown(context)",
+      "why": "Native captured keyboard event over actual input, calendar and clock, all calendar view cells, time input and slot list; actual sender and context, separate widget/default cancellation and IME suppression; roving date focus distinct from commit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-keydown.test.mjs :: native date keydown interceptor and keyboard calendar navigation on desktop and touch",
+      "assertion": "Actual desktop/390px touch keyboard events: previous callback and explicit alias once, sender/original event/context, flag allows browser typing versus preventDefault and false, vetoed day Enter, disabled day skip, four-level roving calendar, actual time slot arrows/Escape and committed value, IME suppression and mobile selection does not reopen.",
+      "limits": "Native keyboard command interception and bounded eligible-date navigation; physical mobile keyboard/IME and WCAG conformance not certified."
     },
     {
       "name": "options",
@@ -3562,11 +3564,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/kendokeydown",
       "component": "datetimepicker",
-      "status": "partial",
-      "native": "onKeyDown",
-      "why": "Cancellable text/date/time control key, IME ignored; not all keys in calendar views.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onKeyDown(original,context) / onKendoKeydown(context)",
+      "why": "Native captured keyboard event over actual input, calendar and clock, all calendar view cells, time input and slot list; actual sender and context, separate widget/default cancellation and IME suppression; roving date focus distinct from commit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-keydown.test.mjs :: native date keydown interceptor and keyboard calendar navigation on desktop and touch",
+      "assertion": "Actual desktop/390px touch keyboard events: previous callback and explicit alias once, sender/original event/context, flag allows browser typing versus preventDefault and false, vetoed day Enter, disabled day skip, four-level roving calendar, actual time slot arrows/Escape and committed value, IME suppression and mobile selection does not reopen.",
+      "limits": "Native keyboard command interception and bounded eligible-date navigation; physical mobile keyboard/IME and WCAG conformance not certified."
     },
     {
       "name": "dataSource",

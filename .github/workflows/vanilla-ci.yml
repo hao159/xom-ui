@@ -77,6 +77,7 @@ jobs:
       - run: npm run test:choice-footer
       - run: npm run test:choice-change
       - run: npm run test:date-view
+      - run: npm run test:date-keydown
       - run: npm run test:choice-adornments
       - run: npm run test:choice-group
       - run: npm run test:grid-source

@@ -398,3 +398,7 @@ createAutoComplete('#committed-text',{onChange(value,event:ChoiceChangeEvent<str
 import type {DatePopupView,DatePopupEvent} from '../dist/index.js';
 const dateViews=createDateTimePicker('#date-views',{onOpening(e){const same=this===e.sender;void same},onClosing(e){if(e.view==='time')e.preventDefault()},onOpen(e:DatePopupEvent){const view:DatePopupView=e.view;void [view,this===e.sender]},onClose(e){void e.view}});
 dateViews.open('time');dateViews.close('date');dateViews.toggle('time');dateViews.toggle(true);dateViews.open();dateViews.close();const dateView:DatePopupView|null=dateViews.popupView();const timeOpen:boolean=dateViews.isOpen('time');void [dateView,timeOpen];
+
+import type {DateKeydownEvent} from '../dist/index.js';
+createDatePicker('#date-keydown',{onKeyDown(original:KeyboardEvent,e:DateKeydownEvent){const same=this===e.sender&&e.originalEvent===original;void same;if(e.key==='ArrowRight')e.preventKendoKeydown=true},onKendoKeydown(e){const view:'input'|'date'|'time'=e.view;void view;if(e.altKey)e.preventDefault()}});
+createDateTimePicker('#date-time-keydown',{onKendoKeydown(e){if(e.key==='ArrowDown')e.preventKendoKeydown=true;void [e.keyCode,e.originalEvent,e.defaultPrevented,this===e.sender]}});
