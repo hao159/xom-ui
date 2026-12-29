@@ -4,8 +4,8 @@ import {getField,type DataSource,type Path,type RowId,type Query,type AggregateV
 export type GroupScalar=string|number|boolean|null;
 export type GroupPath<T>={field:Path<T>;value:GroupScalar}[];
 export type GroupedEntry<T>={kind:'group'|'footer';path:GroupPath<T>;count:number;aggregates:AggregateValues}|{kind:'record';path:GroupPath<T>;data:T};
-export interface GroupedReadRequest<T> extends Query<T>{expandedGroups:GroupPath<T>[];includeFooters:boolean;requestId:string;revision?:string}
-export interface GroupedReadResult<T>{offset:number;take:number;requestId:string;total:number;recordTotal:number;revision:string;aggregates:AggregateValues;rows:GroupedEntry<T>[]}
+export interface GroupedReadRequest<T> extends Query<T>{expandedGroups:GroupPath<T>[];includeFooters:boolean;requestId:string;revision?:string;/** Ordinary grouped-page restore: request proof for every saved expanded path. */verifyExpandedGroups?:true}
+export interface GroupedReadResult<T>{offset:number;take:number;requestId:string;total:number;recordTotal:number;revision:string;aggregates:AggregateValues;rows:GroupedEntry<T>[];/** Provider-confirmed path stats under this exact query and revision, only for explicit restore. */verifiedExpandedGroups?:{path:GroupPath<T>;count:number;aggregates:AggregateValues}[]}
 export type GroupedRead<T>=(request:GroupedReadRequest<T>,signal:AbortSignal)=>Promise<GroupedReadResult<T>>;
 export interface GroupedWindowOptions{pageSize?:number;maxPages?:number;maxInFlight?:number;maxExpandedGroups?:number;includeFooters?:boolean;requestTimeout?:number;maxRows?:number}
 const safe=(p:string)=>typeof p==='string'&&p.length>0&&p.length<=200&&p.split('.').every(s=>/^[\w$-]+$/.test(s)&&!['__proto__','constructor','prototype'].includes(s));
@@ -42,6 +42,30 @@ export class GroupedPageVerifier<T extends object>{
   if(q.includeFooters||q.take<1||q.take>1000||q.offset>Number.MAX_SAFE_INTEGER-q.take)fail('invalid ordinary grouped page bounds');
   const result=validateResponse(raw,q,this.source,Number.MAX_SAFE_INTEGER);
   if(this.baseline&&(this.baseline.revision!==result.revision||this.baseline.recordTotal!==result.recordTotal||signature(this.baseline.aggregates)!==signature(result.aggregates)))fail('recordTotal or global aggregates changed within revision');
+  if(q.verifyExpandedGroups){
+   // The provider must explicitly prove each requested path exists in this
+   // query/revision. No implicit acceptance of an off-page or deleted header.
+   const proofs=record(raw)?raw.verifiedExpandedGroups:undefined;
+   if(!Array.isArray(proofs)||proofs.length!==q.expandedGroups.length||proofs.length>256)fail('missing expanded group restore proof');
+   const wanted=new Set(q.expandedGroups.map(groupPathKey)),seen=new Map<string,{path:GroupPath<T>;count:number;aggregates:AggregateValues}>();
+   for(const proof of proofs){
+    if(!record(proof)||Object.keys(proof).some(k=>!['path','count','aggregates'].includes(k)))fail('invalid expanded group restore proof');
+    const path=validatePath(proof.path,q),key=groupPathKey(path),count=proof.count as number;
+    if(!wanted.has(key)||seen.has(key)||!Number.isSafeInteger(count)||count<1||count>result.recordTotal)fail('invalid expanded group restore proof');
+    const aggregates=aggregateValues(proof.aggregates,q.group[path.length-1].aggregates??[],count),prior=this.stats.get(key);
+    if(prior!==undefined&&prior!==signature([count,aggregates]))fail('restored group stats changed within revision');
+    const visible=result.rows.find(e=>e.kind==='group'&&groupPathKey(e.path)===key);
+    if(visible?.kind==='group'&&signature([visible.count,visible.aggregates])!==signature([count,aggregates]))fail('restored group proof conflicts with page');
+    seen.set(key,{path,count,aggregates});
+   }
+   const children=new Map<string,number>();
+   for(const {path,count} of seen.values()){
+    const parent=path.length>1?groupPathKey(path.slice(0,-1)):'';
+    if(parent&&!seen.has(parent))fail('restored group parent proof missing');
+    const sum=(children.get(parent)??0)+count;if(sum>(parent?seen.get(parent)!.count:result.recordTotal))fail('restored group counts exceed parent');children.set(parent,sum)
+   }
+   result.verifiedExpandedGroups=[...seen.values()];
+  }
   const expansion=this.expansion(q),expanded=new Set(q.expandedGroups.map(groupPathKey)),ids=new Map(result.rows.map((e,i)=>[this.identity(e),q.offset+i]));
   for(const {request:r,result:p} of this.recent.values()){
    if(this.expansion(r)!==expansion)continue;
@@ -56,7 +80,7 @@ export class GroupedPageVerifier<T extends object>{
  accept(q:GroupedReadRequest<T>,result:GroupedReadResult<T>){
   this.baseline={revision:result.revision,recordTotal:result.recordTotal,aggregates:structuredClone(result.aggregates)};
   const key=signature([this.expansion(q),q.offset,q.take]);this.recent.delete(key);this.recent.set(key,{request:structuredClone(q),result:structuredClone(result)});while(this.recent.size>5)this.recent.delete(this.recent.keys().next().value!);
-  for(const e of result.rows)if(e.kind==='group'){const k=groupPathKey(e.path);this.stats.delete(k);this.stats.set(k,signature([e.count,e.aggregates]));while(this.stats.size>2048)this.stats.delete(this.stats.keys().next().value!)}
+  for(const e of [...result.rows.filter(e=>e.kind==='group'),...(result.verifiedExpandedGroups??[]).map(p=>({...p,kind:'group' as const}))])if(e.kind==='group'){const k=groupPathKey(e.path);this.stats.delete(k);this.stats.set(k,signature([e.count,e.aggregates]));while(this.stats.size>2048)this.stats.delete(this.stats.keys().next().value!)}
  }
 }
 

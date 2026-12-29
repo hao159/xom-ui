@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.104",
+  "version": "0.3.0-alpha.105",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -936,11 +936,11 @@
       "component": "grid",
       "status": "partial",
       "native": "getOptions / getState",
-      "why": "Versioned safe view state incl. typed filters, layout, query, selection, conventional collapsed groups/page detail IDs; no executable or all runtime options.",
+      "why": "Versioned safe view state incl. typed filters, layout, query, selection, conventional collapsed groups/page detail IDs and verified nonvirtual logical expanded paths; no executable or all runtime options.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-state.test.mjs :: persist drill-down state: typed detail IDs, nested group paths, old snapshots and malformed state",
-      "assertion": "Version 1 JSON captures numeric and string row IDs independently and nested Date group paths, restores child detail DOM and checks stale state rejects without mutations.",
-      "limits": "View state only; no arbitrary executable options, child state, remote group-paging or logical group expansion."
+      "evidence": "tests/group-paging-state.test.mjs :: Persist logical group paging expanded state, typed paths, bounded HTTP proof and fail closed",
+      "assertion": "Actual Chromium desktop/touch saved nested expanded paths and restored off-page 100k server logical page in one 2-entry HTTP request with explicit path proof, exact global totals/aggregates, same rows, no ordinary read, no synthetic expansion events. Same-query veto/stale provider and invalid, missing/conflicting proof fail closed; local typed Date/number/string/null paths and missing path skips; bounded complete tree uses at most one cap-bounded read. Earlier ordinary grouped and conventional state fixtures retained.",
+      "limits": "Typed version-1 view state only; opt-in provider proof required for off-page ordinary grouped restore. No arbitrary executable options, child state, generalized Kendo wire, schema/CRUD/offline or remote virtual groupPaging combo; provider authoritative for unseen path existence."
     },
     {
       "name": "getSelectedData",
@@ -1219,11 +1219,11 @@
       "component": "grid",
       "status": "partial",
       "native": "setOptions / restoreState",
-      "why": "Validated view restore with one query, typed missing detail/group report, explicit shared source opt-in; not arbitrary runtime reconfiguration.",
+      "why": "Validated view restore with one query, typed missing detail/group report, verified logical expansion proof and shared source opt-in; not arbitrary runtime reconfiguration.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-state.test.mjs :: restore drill-down after actual 100k HTTP page read, report missing IDs and paths without fetch-all",
-      "assertion": "Restores valid detail ID and reports missing group/ID after exactly one actual HTTP 10-row read on mobile, no fetch-all.",
-      "limits": "View state only, conventional loaded groups; not all Kendo configuration or remote logical/group-paging expansion."
+      "evidence": "tests/group-paging-state.test.mjs :: Persist logical group paging expanded state, typed paths, bounded HTTP proof and fail closed",
+      "assertion": "Actual Chromium desktop/touch saved nested expanded paths and restored off-page 100k server logical page in one 2-entry HTTP request with explicit path proof, exact global totals/aggregates, same rows, no ordinary read, no synthetic expansion events. Same-query veto/stale provider and invalid, missing/conflicting proof fail closed; local typed Date/number/string/null paths and missing path skips; bounded complete tree uses at most one cap-bounded read. Earlier ordinary grouped and conventional state fixtures retained.",
+      "limits": "Typed version-1 view state only; opt-in provider proof required for off-page ordinary grouped restore. No arbitrary executable options, child state, generalized Kendo wire, schema/CRUD/offline or remote virtual groupPaging combo; provider authoritative for unseen path existence."
     },
     {
       "name": "showColumn",
@@ -1865,11 +1865,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "groupPaging",
-      "why": "Local and explicitly bounded complete remote logical group pagination. Verified full collection and server tree, collapsed headers count one, nested expansion shifts pages and logical total without network reread; separate record count/aggregates. Opt-in read-only ordinary server-paged logical range protocol with bounded requests and verified revision, nested expansion and aggregates. Schema/offline/CRUD, persisted expansions and virtual combination unsupported.",
+      "why": "Local and explicitly bounded complete remote logical group pagination. Verified full collection and server tree, collapsed headers count one, nested expansion shifts pages and logical total without network reread; separate record count/aggregates. Opt-in read-only ordinary server-paged logical range protocol with bounded requests and verified revision, nested expansion and aggregates. Typed persisted expanded paths with verified local/complete tree or explicit bounded ordinary server proof. Schema/offline/CRUD and virtual combination unsupported.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-group-page.test.mjs :: Actual server logical group pages on 100k HTTP records keep global aggregates, bounded reads, veto and desktop/touch",
-      "assertion": "Actual desktop/touch 100k HTTP logical pages with exact global/group oracle, nested expansion, page transitions, records and revision, veto and no ordinary grouped reads. Deterministic tests validate malformed and stale responses, bounded page size, cancellation and identity. A86 complete remote/local logical tests remain covered.",
-      "limits": "Ordinary read-only server-paged explicit logical protocol (1–1000 entries), local or bounded complete remote nonvirtual. No schema/CRUD/offline, virtual combination, persisted expansion or automatic Kendo wire compatibility; unseen rows not globally verified."
+      "evidence": "tests/group-paging-state.test.mjs :: Persist logical group paging expanded state, typed paths, bounded HTTP proof and fail closed",
+      "assertion": "Actual Chromium desktop/touch saved nested expanded paths and restored off-page 100k server logical page in one 2-entry HTTP request with explicit path proof, exact global totals/aggregates, same rows, no ordinary read, no synthetic expansion events. Same-query veto/stale provider and invalid, missing/conflicting proof fail closed; local typed Date/number/string/null paths and missing path skips; bounded complete tree uses at most one cap-bounded read. Earlier ordinary grouped and conventional state fixtures retained.",
+      "limits": "Typed version-1 view state only; opt-in provider proof required for off-page ordinary grouped restore. No arbitrary executable options, child state, generalized Kendo wire, schema/CRUD/offline or remote virtual groupPaging combo; provider authoritative for unseen path existence."
     },
     {
       "name": "inPlaceSort",

@@ -418,3 +418,8 @@ const alpha104Text: string = initialChoice.text("Hà Nội");
 const alpha104Lookup: Promise<boolean> = initialChoice.setText("Hà Nội");
 const alpha104ComboText: string = bindingCombo.text("Custom");
 void [alpha104Text, alpha104Lookup, alpha104ComboText];
+
+// Logical group paging persisted expansion, explicit verified commit callback.
+const alpha105Groups: GridStateGroupPath<Order>[] = savedGridState.expandedGroups ?? [];
+void alpha105Groups;
+void logicalRemote.setQuery({offset:0},{expandedGroups:[[{field:"status",value:"Pending"}]],onGroupRestoreCommitted:()=>{}});
