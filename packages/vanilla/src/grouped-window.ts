@@ -27,6 +27,39 @@ function validateResponse<T extends object>(raw:unknown,q:GroupedReadRequest<T>,
  for(let i=1;i<clean.length;i++)assertTransition(clean[i-1],clean[i],q,expanded);if(clean.length&&q.offset===0&&(clean[0].kind!=='group'||clean[0].path.length!==1))fail('logical stream must start with a root group');if(clean.length&&q.offset+clean.length===total){const last=clean.at(-1)!;if(q.includeFooters&&(last.path.length!==1||last.kind==='record'||last.kind==='group'&&expanded.has(groupPathKey(last.path))))fail('invalid end of logical stream');if(!q.includeFooters&&last.kind==='group'&&expanded.has(groupPathKey(last.path)))fail('expanded header missing child')}
  return {offset:q.offset,take:q.take,requestId:q.requestId,total,recordTotal,revision,aggregates,rows:clean};}
 
+/** Validation history for ordinary server logical pages. A small recent-page
+ * window detects conflicting overlaps and boundaries without materializing the dataset. */
+export class GroupedPageVerifier<T extends object>{
+ private baseline?:{revision:string;recordTotal:number;aggregates:AggregateValues};
+ private recent=new Map<string,{request:GroupedReadRequest<T>;result:GroupedReadResult<T>}>();
+ private stats=new Map<string,string>();
+ constructor(private source:DataSource<T>){}
+ get revision(){return this.baseline?.revision}
+ reset(){this.baseline=undefined;this.recent.clear();this.stats.clear()}
+ private expansion(q:GroupedReadRequest<T>){return signature(q.expandedGroups.map(groupPathKey).sort())}
+ private identity(e:GroupedEntry<T>){return e.kind==='record'?signature(['record',typeof this.source.id(e.data),this.source.id(e.data)]):signature([e.kind,groupPathKey(e.path)])}
+ verify(raw:unknown,q:GroupedReadRequest<T>){
+  if(q.includeFooters||q.take<1||q.take>1000||q.offset>Number.MAX_SAFE_INTEGER-q.take)fail('invalid ordinary grouped page bounds');
+  const result=validateResponse(raw,q,this.source,Number.MAX_SAFE_INTEGER);
+  if(this.baseline&&(this.baseline.revision!==result.revision||this.baseline.recordTotal!==result.recordTotal||signature(this.baseline.aggregates)!==signature(result.aggregates)))fail('recordTotal or global aggregates changed within revision');
+  const expansion=this.expansion(q),expanded=new Set(q.expandedGroups.map(groupPathKey)),ids=new Map(result.rows.map((e,i)=>[this.identity(e),q.offset+i]));
+  for(const {request:r,result:p} of this.recent.values()){
+   if(this.expansion(r)!==expansion)continue;
+   if(p.total!==result.total)fail('logical total changed for same expansion');
+   const end=q.offset+result.rows.length,priorEnd=r.offset+p.rows.length;
+   for(let i=0;i<p.rows.length;i++){const index=r.offset+i,e=p.rows[i],now=ids.get(this.identity(e));if(now!==undefined&&now!==index)fail('duplicate logical entry across pages');if(index>=q.offset&&index<end&&signature(e)!==signature(result.rows[index-q.offset]))fail('overlapping logical pages disagree')}
+   if(p.rows.length&&result.rows.length){if(priorEnd===q.offset)assertTransition(p.rows.at(-1)!,result.rows[0],q,expanded);if(end===r.offset)assertTransition(result.rows.at(-1)!,p.rows[0],q,expanded)}
+  }
+  for(const e of result.rows)if(e.kind==='group'){const prior=this.stats.get(groupPathKey(e.path)),now=signature([e.count,e.aggregates]);if(prior!==undefined&&prior!==now)fail('group count or subtotal changed within revision')}
+  return result
+ }
+ accept(q:GroupedReadRequest<T>,result:GroupedReadResult<T>){
+  this.baseline={revision:result.revision,recordTotal:result.recordTotal,aggregates:structuredClone(result.aggregates)};
+  const key=signature([this.expansion(q),q.offset,q.take]);this.recent.delete(key);this.recent.set(key,{request:structuredClone(q),result:structuredClone(result)});while(this.recent.size>5)this.recent.delete(this.recent.keys().next().value!);
+  for(const e of result.rows)if(e.kind==='group'){const k=groupPathKey(e.path);this.stats.delete(k);this.stats.set(k,signature([e.count,e.aggregates]));while(this.stats.size>2048)this.stats.delete(this.stats.keys().next().value!)}
+ }
+}
+
 /** Bounded page cache with revision handshake; no full result materialization on client. */
 export class GroupedWindowStore<T extends object>{
  readonly pageSize:number;readonly maxPages:number;readonly maxExpandedGroups:number;readonly includeFooters:boolean;private maxInFlight:number;private timeout:number;private maxRows:number;private pending=new Map<number,AbortController>();private pages=new Map<number,GroupedEntry<T>[]>();private expanded=new Map<string,GroupPath<T>>();private wanted=new Set<number>();private epoch=0;private sequence=0;private disposed=false;private requestRevision?:string;private meta?:{revision:string;total:number;recordTotal:number;aggregates:AggregateValues};private issue:Error|null=null;private baseline?:{revision:string;recordTotal:number;aggregateSignature:string};private groupSnapshots=new Map<string,string>();

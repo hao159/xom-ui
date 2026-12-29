@@ -18,7 +18,7 @@ Mặc định `false` giữ phân trang bản ghi. Khi bật và có group, mỗ
 - Giữ nhóm mở khi đổi trang, page size hoặc sort; lệnh filter/group và replace sẽ thu gọn. Khi mutate dữ liệu, nhóm không còn tồn tại bị loại khỏi danh sách mở. Không lưu trạng thái mở vào Grid state persistence.
 - `total()`/`totalPages()` là số dòng logic khi grouping active; khi bỏ nhóm quay về bản ghi. `readQuery`/`readWindow` vẫn là truy vấn độc lập theo bản ghi, không thay đổi mở nhóm. Trang hiện tại export chỉ bản ghi thật; all export local vẫn toàn bộ bản ghi đã lọc.
 - Hỗ trợ local hoặc remote **tập bản ghi đầy đủ có giới hạn**, Grid phân trang nonvirtual. Với remote phải khai báo `serverPaging:false`, `clientReadLimit` 1–9999. Request đầu tiên cần xác minh toàn bộ các bản ghi đã lọc, identity duy nhất, số lượng đúng; nếu có serverGrouping thì xác minh cây nhóm đầy đủ, đường dẫn và tổng nhóm. Mở/đóng nhóm, chuyển trang dùng tập đã xác minh, không request mạng mới. Không tính tổng tiền từ một trang thiếu dữ liệu. Khi lỗi hoặc tập quá giới hạn, không hiển thị số liệu chưa xác minh.
-- Server paging từng trang, virtual, batch/CRUD và offline của tập remote giới hạn vẫn không hỗ trợ. Grouped virtual remote có giao thức khác. `readQuery`/`readWindow` vẫn truy vấn bản ghi độc lập, remote export vẫn phạm vi đã hỗ trợ trước đó; không ngầm tải toàn DB để export. Cấu hình này vẫn partial.
+- Virtual, batch/CRUD và offline của tập remote giới hạn vẫn không hỗ trợ. Alpha.95 có đường đọc server-paged riêng bên dưới. Grouped virtual remote có giao thức khác. `readQuery`/`readWindow` vẫn truy vấn bản ghi độc lập, remote export vẫn phạm vi đã hỗ trợ trước đó; không ngầm tải toàn DB để export. Cấu hình này vẫn partial.
 
 Demo: `npm run demo` → `/demo/group-paging.html`. Có fixture 6 bản ghi và 2 cấp nhóm, thử mở nhóm, sang trang, lọc, bỏ nhóm, giao diện sáng/tối.
 
@@ -48,3 +48,28 @@ const ds = new DataSource({
 ```
 
 Provider phải chấp nhận request `offset: 0, take: 501` và trả đủ bản ghi đã lọc cùng cây nhóm/tổng; đọc không được giả lập cap bằng việc đổi `total`. Khi server lọc/nhóm/sort thay đổi, provider được gọi lại; trang và thao tác mở/thu không đổi wire query. Với toàn bộ xử lý client, tắt bốn server flags còn lại và trả đủ tập chưa lọc. Demo HTTP: `/demo/server-operations.html` → **Nhóm logic · client** hoặc **Nhóm logic · server**.
+
+
+## Server-paged logical groups (Alpha.95)
+
+```ts
+const post = async (path, query, signal) => {
+  const res = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(query), signal});
+  if (!res.ok) throw Error('HTTP '+res.status);
+  return res.json();
+};
+const ds = new DataSource({
+  groupPaging:true,
+  read:(q,s)=>post('/api/orders',q,s),
+  groupedPageRead:(q,s)=>post('/api/orders/grouped',q,s),
+  pageSize:20,
+  group:[{field:'city',dir:'asc',aggregates:[{field:'amount',aggregate:'sum'}]}],
+  aggregate:[{field:'amount',aggregate:'sum'}]
+});
+```
+
+Server owns filtered record ordering and the logical flattened stream. Return a **single bounded**, exact contiguous page of logical headers/records using the existing `GroupedReadRequest<T>` / `GroupedReadResult<T>` types. The request includes `offset,take,filter,sort,group,aggregate,expandedGroups,includeFooters:false,requestId,revision?`. Return matching `offset,take,requestId`, nonempty current stable revision, `total` logical count, `recordTotal` filtered physical record count, full requested aggregates, and `rows` (exact count). Root/group headers include path, count and requested group aggregates; records include full leaf path and stable typed ID. Path values are scalar (dates serialized consistently); never repeat headers on a new page or return footer entries. Fetch complete group totals on server, not from a partial page. Respect revision as a consistency fence; reject or signal stale state rather than silently changing records under the old revision.
+
+The client verifies response metadata, aggregates/types, paths/ancestors, typed identities, adjacent order and duplicate/overlapping recent pages, stores at most five recent bounded pages and 2048 group statistic signatures. It does not cryptographically prove an arbitrary server's totals or globally validate unseen rows. A revision or malformed response fails closed, clears displayed unverified results and requires explicit refresh for a new revision. `read()` resets revision/expansion, filter/group/sort/aggregate shape changes also reset, page/take and expand/collapse retain revision. Group expansion requires a currently visible header, limit 256 expanded paths. A veto before read makes no request. Requests abort on superseding query/disposal and time out after 15 seconds; no blind retry. A verified out-of-range logical page is clamped using one further bounded request.
+
+Read-only ordinary remote nonvirtual only: all five server-operation flags enabled, explicit ordinary read for ungrouped queries, no complete-collection mode, schema normalization, OData, batch/HTTP CRUD or offline. Page size 1–1000 strictly enforced. It never automatically fetches all row bodies. Explicit refresh is necessary after server updates; persisted expansions and groupPaging+virtual remain unsupported. Tests use a deterministic 100k HTTP fixture on Chromium desktop/touch, not production server or physical device.

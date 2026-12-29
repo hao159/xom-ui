@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.94'){
+export function nativeCatalog(files,version='0.3.0-alpha.95'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -370,7 +370,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.94'){
   for(const m of members)if(m.category==='types')m.related=members.filter(n=>n!==m&&n.source===m.name).map(n=>n.url);
   components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix','native-kendo-audit','native-remote-batch',...(c.id==='grid'?['native-reports']:[]),...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
  }
- return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup/inline/incell CRUD, column pin, row resize thường, date/numeric/choice controls và CSV, Reports độc lập. Chưa full Kendo API parity, grouped list paging từ server, tree-grid, remote virtual batch editing hay spreadsheet fill/copy; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
+ return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup/inline/incell CRUD, column pin, row resize thường, date/numeric/choice controls và CSV, Reports độc lập. Chưa full Kendo API parity, grouped list paging từ server chỉ hỗ trợ giao thức read-only riêng, tree-grid, remote virtual batch editing hay spreadsheet fill/copy; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
 }
 // Phase 2 draft metadata: assembled from current declarations/source, to be
 // revalidated against final integrated build, docs, and browser evidence.
@@ -1483,8 +1483,9 @@ add('DataSourceOptions',`autoSync¦Automatically sync each native mutation (loca
 add('DataSource',`autoSync¦Read-only automatic synchronization mode, no hidden retries after an ambiguous receipt.¦false¦console.log(ds.autoSync);`);
 
 // Alpha.41 local logical group paging.
-add('DataSourceOptions',`groupPaging¦Treat collapsed group headers and expanded descendants as logical items for local or bounded complete remote pagination; nonvirtual Grid only.¦false¦groupPaging:true`);
-add('DataSource',`groupPaging¦Read-only logical group pagination opt-in (local or verified bounded complete remote).¦false¦console.log(ds.groupPaging);
+add('DataSourceOptions',`groupPaging¦Treat collapsed group headers and expanded descendants as logical items for local, bounded complete remote, or explicit read-only logical server pagination; nonvirtual Grid only.¦false¦groupPaging:true
+groupedPageRead¦Explicit read-only logical server page provider; bounded exact revision/request/rows/aggregates, nonvirtual.¦Không có¦groupedPageRead:async(q,signal)=>{const r=await fetch("/api/orders/grouped",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(q),signal});if(!r.ok)throw Error("Grouped page");return r.json()}`);
+add('DataSource',`groupPaging¦Logical group pagination opt-in (local, verified bounded complete remote, or explicit read-only server protocol).¦false¦console.log(ds.groupPaging);
 getGroupPage¦Detached logical entries on current settled page.¦¦console.log(ds.getGroupPage());
 getGroupPagingExpanded¦Detached typed paths of expanded local logical groups.¦¦console.log(ds.getGroupPagingExpanded());
 isGroupPagingExpanded¦Whether a typed group path is expanded.¦¦console.log(ds.isGroupPagingExpanded([{field:'city',value:'Hà Nội'}]));

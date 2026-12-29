@@ -584,10 +584,10 @@
     },
     "datasource.configuration.groupPaging": {
       "status": "partial",
-      "file": "tests/remote-group-paging.test.mjs",
-      "test": "Actual Chromium Grid bounded remote group paging through HTTP, nested expansion, exact pager and fail-closed refresh",
-      "assertion": "Actual desktop/mobile HTTP for complete client and server trees, logical header/record pages, exact aggregate and count, expand/collapse/paging without new reads, filter/group transitions and fail-closed truncation. Focused unit tests verify typed paths, full server group validation, stable IDs, stale reads, malformed data, local existing regressions including 100k.",
-      "limits": "Local or bounded complete remote nonvirtual only (caller cap 9999). No true server-paged remote group paging wire protocol, virtual combination, remote batch/CRUD or persisted expansion state. View exposes visible records, groupPage logical entries."
+      "file": "tests/server-group-page.test.mjs",
+      "test": "Actual server logical group pages on 100k HTTP records keep global aggregates, bounded reads, veto and desktop/touch",
+      "assertion": "Actual desktop/touch 100k HTTP logical pages with exact global/group oracle, nested expansion, page transitions, records and revision, veto and no ordinary grouped reads. Deterministic tests validate malformed and stale responses, bounded page size, cancellation and identity. A86 complete remote/local logical tests remain covered.",
+      "limits": "Ordinary read-only server-paged explicit logical protocol (1–1000 entries), local or bounded complete remote nonvirtual. No schema/CRUD/offline, virtual combination, persisted expansion or automatic Kendo wire compatibility; unseen rows not globally verified."
     },
     "datasource.configuration.offlineStorage": {
       "status": "partial",

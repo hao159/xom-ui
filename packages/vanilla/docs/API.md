@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.94
+# Xóm UI Vanilla · API 0.3.0-alpha.95
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -289,7 +289,7 @@ DataSource `inPlaceSort` (default false): opt-in sort/group writeback to the ori
 
 DataSource `autoSync` (default false): native mutations automatically sync; remote requires explicit atomic provider and batch:true. [Verified receipt, retry and example](REMOTE-BATCH.md).
 
-DataSource `groupPaging`: local or explicitly bounded complete remote logical group pagination (nonvirtual; server-paged unsupported); [guide and demo](GROUP-PAGING.md). `recordTotal` is separate from logical `total`.
+DataSource `groupPaging`: local, explicitly bounded complete remote, or opt-in read-only server-paged logical groups via `groupedPageRead` (nonvirtual); [guide and demo](GROUP-PAGING.md). `recordTotal` is separate from logical `total`.
 
 DataSource `offlineStorage`, `online()`, `offlineData()`, `clearOfflineData()`: [read-only remote offline cache](OFFLINE.md), stale data explicitly unverified.
 
@@ -648,7 +648,7 @@ DatePicker, DateTimePicker and all four choice widgets accept `onOpening(event)`
 
 ### Alpha.86: bounded remote logical group paging
 
-Opt in with `groupPaging:true, serverPaging:false, clientReadLimit:500`; verify the complete bounded remote collection and optional server group tree before computing logical header/record pages and aggregates. Existing typed expansion path and Grid pager work without a second HTTP request. True server-paged groupPaging and virtual combinations remain unsupported. [Ví dụ và contract](GROUP-PAGING.md).
+Opt in with `groupPaging:true, serverPaging:false, clientReadLimit:500`; verify the complete bounded remote collection and optional server group tree before computing logical header/record pages and aggregates. Existing typed expansion path and Grid pager work without a second HTTP request. At Alpha.86 true server-paged groupPaging was unsupported; Alpha.95 adds a separate bounded read-only protocol. Virtual combination remains unsupported. [Ví dụ và contract](GROUP-PAGING.md).
 
 ### Alpha.87: native cancellable closing event
 DatePicker, DateTimePicker, DropDownList, MultiSelect (autoClose), AutoComplete and ComboBox accept `onClosing(event)`. Use `event.preventDefault()` or return false to keep an open popup; `sender`, `view`, `reason` and `defaultPrevented` expose the actual lifecycle. Reasons distinguish API, toggle, keyboard, outside, mobile backdrop, dismiss button and selection. Existing `onClose()` runs only after actual closure. Veto keeps the existing popup and reads alive, but does not undo an already accepted selection or text edit: veto the selection separately with `onSelecting`. Disabling, making readonly, destroying, incompatible viewport resize, desktop page scrolling and cascade/reset teardown are non-vetoable safety transitions. A nested close inside onClosing is ignored; forced close from the callback still wins. DateTimePicker reports the combined date view; independent time view lifecycle remains partial. See public [DatePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/close) and [DateTimePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close); no jQuery runtime or copied implementation.
@@ -735,3 +735,7 @@ const widget = createDropDownList('#customers', {
 The immutable event includes `items` (detached immutable snapshot), `source` (local, lookup, page or range), `term`, `offset`, `total`, and `range` (verified remote range metadata or null). Remote logical scrolling reports each accepted revision-consistent binding; `range.settled` distinguishes completely loaded visible ranges from ranges still receiving pages; event items contain verified visible choices, not skeletons or all server records. For local list/virtual data, total is the matched list length. Paged remote total is the verified server total. The old native default `autoBind:false` remains: open/search triggers lazy binding. Explicit eager binding and already-bound local source replacement or mutation also update the list, even closed. Unbound lazy local sources retain deferred list binding; remote DataSource queries remain independent of the shared Grid state. Actual accepted empty results emit; minimum length gating, failed/aborted/stale results, selection-only and virtual paint-only changes do not manufacture a binding. Listener errors use the existing error path.
 
 Migration reference: [DropDownList](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/databound), [MultiSelect](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/databound), [ComboBox](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/databound), [AutoComplete](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/databound). Native event shape deliberately keeps the original items argument and carries the sender in the second argument; it does not expose Kendo observable records or retrieve the entire remote collection.
+
+### Alpha.95: ordinary server-paged logical grouping
+
+Use `groupPaging:true, groupedPageRead: (request,signal)=>...` with an ordinary read-only remote DataSource (all server operations enabled). Each verified logical page is at most 1000 entries; no fetch-all. Header expansion changes logical total, not physical `recordTotal` or full filtered aggregates. Exact revision, request echo, typed IDs, path and recent-page overlap are checked before publishing; stale/failed read cannot publish a new page. [Contract and example](GROUP-PAGING.md#server-paged-logical-groups-alpha95). No implicit compatibility with Kendo wire format, schema/CRUD/offline, persisted expansion or virtual combination.

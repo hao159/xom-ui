@@ -353,3 +353,6 @@ event.total=0;
 // @ts-expect-error immutable event choice
 if(event.items[0])event.items[0].label='bad';
 }});
+
+const logicalRemote=new DataSource<Order>({groupPaging:true,pageSize:20,group:[{field:'status',dir:'asc'}],read:async()=>({data:[],total:0}),groupedPageRead:async(q,signal)=>{signal.throwIfAborted();return {offset:q.offset,take:q.take,requestId:q.requestId,revision:'fixture',total:0,recordTotal:0,aggregates:{},rows:[]}}});
+logicalRemote.getGroupPage();
