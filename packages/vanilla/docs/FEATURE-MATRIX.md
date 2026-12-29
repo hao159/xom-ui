@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.117
+# Feature matrix — 0.3.0-alpha.118
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -110,7 +110,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 
 - Alpha.30: opt-in dateInput masks, correct calendar/time parts, absolute bounds clamp, DatePicker autofill on blur; six native date formats and 12/24h, actual Chromium desktop/mobile and DST regression.
 
-- Alpha.31: classic/modern calendar; time list numeric or hour/minute cadence, exact valid slots, no seconds, valid manual off-grid values.
+- Alpha.31: classic/modern calendar; time list numeric or hour/minute cadence, exact valid minute slots, valid manual off-grid values; seconds lanes added in Alpha.118.
 
 - Alpha.32: exact native numeric editor (opt-in), popup/inline/incell; configurable resize handle; old raw number input unchanged.
 
@@ -261,10 +261,12 @@ Schema-aware inPlaceSort: local original mutable array remains raw references, w
 
 Authoritative local push batches: array insert and move with explicit numeric-ID disambiguation, opt-in upsert, typed detached push event sender/context/items/order, no dirty/sync, strict validation before commit, real desktop/touch filtered/grouped totals. Remote notifications still require authorized authoritative read (including bounded collection); Kendo push rows remain partial.
 
-DatePicker/DateTimePicker configuration.value: actual detached civil day/exact epoch-ms initialization, unchanged projected input and popup preserve hidden precision/DST fold, same-minute bounds and no-event initialization, default null, real desktop/touch and Grid filters/edits. Native config.value; seconds formats expanded but arbitrary timeFormat and interval.seconds remain partial.
+DatePicker/DateTimePicker configuration.value: actual detached civil day/exact epoch-ms initialization, unchanged projected input and popup preserve hidden precision/DST fold, same-minute bounds and no-event initialization, default null, real desktop/touch and Grid filters/edits. Native config.value; seconds formats expanded but arbitrary timeFormat remains partial; interval seconds added in Alpha.118.
 
 Positive finite NumericTextBox factor: exact canonical decimal BigInt product/division, one raw half-away/truncate quantization, signed bounds, localized full edit precision and unchanged raw/percent format; reject unrepresentable stored/edit values before commit. Actual desktop/touch, tiny/large factors and bounded HTTP Grid raw receipt; native in positive safe Number domain.
 
 Alpha.116: MultiSelect canonical pre-default header selectAllChange with sender/this, checked, cancellation/custom policy, atomic typed eligible scope, checked/mixed accessible keyboard/touch header, cap and reentry/source fences. Legacy post preserved. Actual 100k HTTP page/range stays bounded. Event native; selectAll config partial because loaded scope, never fetch-all.
 
 Alpha.117: Grid rowReorder canonical pre/veto event, live owned row elements and immutable typed IDs, page/full coordinate proof, native columns/rows object config, selected same-page local blocks via atomic pushMoveAt, legacy post/API retained; pointer, keyboard and emulated touch. No cross-grid, remote, group, virtual, off-page partial move. Both API rows remain partial.
+
+Alpha.118: DateTimePicker interval native classic minute step and modern independent hour/minute/second cadence; zero/omitted per displayed units, dependent bounded 144 option DOM, actual desktop/touch draft and exact commit, gap/fold/bounds and unchanged precision. Native cadence, not proprietary wheel or freeform formats.

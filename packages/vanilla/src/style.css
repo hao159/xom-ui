@@ -383,3 +383,12 @@ dialog.xv-adaptive>.xv-popup .xv-options[data-xv-choice-height=true]:not(.xv-cho
 /* Two explicit DateTime view triggers, compact desktop and reliable touch targets. */
 .xv-date[data-xv-date-time=true]>.xv-control>button[aria-expanded=true]{color:var(--xv-accent);background:var(--xv-alt)}
 @media(pointer:coarse){.xv-date[data-xv-date-time=true]>.xv-control{--xv-control:48px}.xv-date[data-xv-date-time=true]>.xv-control>button{min-width:44px;min-height:44px}}
+
+/* Explicit modern second cadence: three bounded independently scrolling lanes. */
+.xv-time-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 6px 6px}
+.xv-time-lane{display:flex;flex-direction:column;min-width:0;gap:5px}
+.xv-time-lane-label{font-size:12px;color:var(--xv-muted);text-align:center}
+.xv-time-lane-list{position:relative;display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:4px;border:1px solid var(--xv-border);border-radius:9px}
+.xv-time-lane-list>.xv-date-time-slot{padding:5px 2px;min-width:0;flex-shrink:0}
+dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
+@media(pointer:coarse){.xv-time-lane-list>.xv-date-time-slot{min-height:44px}}

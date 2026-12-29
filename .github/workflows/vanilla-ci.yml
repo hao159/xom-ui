@@ -97,6 +97,7 @@ jobs:
       - run: npm run test:grid-uid
       - run: npm run test:grid-numeric
       - run: npm run test:date-modern
+      - run: npm run test:date-second-interval
       - run: npm run test:date-segments
       - run: npm run test:approval-migration
       - run: npm run test:choice-separator

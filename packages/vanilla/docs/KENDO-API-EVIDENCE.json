@@ -447,14 +447,14 @@
       "file": "tests/date-modern.test.mjs",
       "test": "mobile adaptive modern tabs, bounded minute slots and nonexistent DST wall time",
       "assertion": "Mobile actual adaptive dialog with date/time tabs and time slot list, touch commits minute, closes and no horizontal overflow.",
-      "limits": "Original native modern minute precision, no Kendo wheel selector or seconds."
+      "limits": "Original native modern calendar and time UI; new bounded second lanes with explicit seconds cadence, not Kendo wheel selector."
     },
     "datetimepicker.configuration.interval": {
-      "status": "partial",
-      "file": "tests/date-modern.test.mjs",
-      "test": "classic numeric interval and modern hour/minute slots with real keyboard and off-grid entry",
-      "assertion": "Classic numeric15 lists bounded exact 525..660 slots, keyboard select; date changes max list. Modern hour2/minute20 has exact [520,600,620,640,720,740]; last day excludes >12:10, valid manual 12:10 accepted.",
-      "limits": "Minute precision only; nonzero seconds rejected. Numeric anchored midnight, object hour/minute cadence. Native list, not wheel."
+      "status": "native",
+      "file": "tests/date-second-interval.test.mjs",
+      "test": "modern second cadence uses bounded draft lanes and exact commit on desktop and touch",
+      "assertion": "Actual desktop/touch modern hour2/min10/sec15 dependent slots, dense 1 step has 144 actual DOM options, draft-only lane choices and exact one commit, same instant milliseconds, minute-only display and explicitly valid manual entry. Companion DST fold/gap and explicit zero/omitted defaults, legacy classic numeric15 and modern minute-only cases remain green.",
+      "limits": "Classic numeric 1–1440 minutes, modern hour0–23/minute0–59/second0–59; modern zero/omitted step per displayed units, explicit seconds default seconds display. Native dependent lists not proprietary time-wheel, no arbitrary format, physical device/cross-engine not tested."
     },
     "grid.configuration.columnResizeHandleWidth": {
       "status": "native",

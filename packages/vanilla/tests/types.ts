@@ -125,7 +125,6 @@ createDatePicker('#date',{dateInput:'yes'});
 import type {DateInterval,DateComponentType} from '../dist/index.js';
 const modernType:DateComponentType='modern', minuteCadence:DateInterval={hour:2,minute:20,second:0};
 createDateTimePicker('#time',{componentType:modernType,interval:minuteCadence});
-// @ts-expect-error nonzero seconds are not supported
 createDateTimePicker('#time',{componentType:'modern',interval:{second:1}});
 import type {GridNumericEditorOptions} from '../dist/index.js';
 const exactMoney:GridNumericEditorOptions={decimals:2,min:0,max:10000,restrictDecimals:true,culture:'vi-VN'};

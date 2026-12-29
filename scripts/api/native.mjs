@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.117'){
+export function nativeCatalog(files,version='0.3.0-alpha.118'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1453,12 +1453,12 @@ autoFill¦DatePicker only: fill wholly missing date portions from local today on
 for(const c of specs.filter(c=>c.id==='datepicker'||c.id==='datetimepicker'))c.types.push('DateComponentType');
 specs.find(c=>c.id==='datetimepicker').types.push('DateInterval');
 typeDesc.DateComponentType='classic (default) or original modern calendar and date/time panel.';
-typeDesc.DateInterval='Minute-precision modern hour/minute cadence; second must be 0 or absent.';
+typeDesc.DateInterval='Modern hour/minute/second cadence with bounded dependent lanes for actual second selection.';
 add('DateOptions',`componentType¦Classic calendar or original modern selected-date banner, transitions and time tabs.¦classic¦componentType:'modern'`);
-add('DateTimeOptions',`interval¦Actual time list cadence: number in minutes or modern hour/minute object; seconds unsupported.¦30 classic / 1 modern¦interval:15`);
+add('DateTimeOptions',`interval¦Actual native cadence: classic numeric minutes; modern hour/minute/second object, bounded dependent lanes, zero/omitted uses displayed units.¦30 classic / 0 modern¦interval:{hour:2,minute:10,second:15}`);
 add('DateInterval',`hour¦Hour cadence 0–23; 0 or absent means all hours.¦1¦hour:2
 minute¦Minute cadence 0–59; 0 or absent means every minute.¦1¦minute:15
-second¦Only zero supported; minute precision.¦0`);
+second¦Second cadence 0–59. Positive step shows seconds lanes; zero/absent uses dense seconds with seconds display, otherwise minute mode.¦0¦second:15`);
 
 // Alpha.32 exact opt-in grid number editor and resize handle.
 specs.find(c=>c.id==='grid').types.push('GridNumericEditorOptions');
