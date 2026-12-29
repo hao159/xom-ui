@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.67
+# Feature matrix — 0.3.0-alpha.68
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -160,3 +160,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.66 optional grouped PDF colSpan bands, fit-page width with vertical repeat headers, validation for oversize/incompatible horizontal paging, parsed PDF geometry and browser download/event/selection/remote page. Flat PDF still supports horizontal pagination; CSV remains flat. No Drawing Group parity.
 
 - Alpha.67 persisted Grid drill-down (partial): version-1-compatible typed detail IDs and nested collapsed conventional group paths, missing path/ID result, prevalidation, one bounded HTTP read, async child lifecycle. No remote grouped logical/group-paging expansion, arbitrary config or child state.
+
+- Alpha.68 cancellable group expand/collapse (partial Kendo event migration): before intent typed path/mode/source/cloned metadata and native DOM row, programmatic/pointer/keyboard veto across conventional (local/HTTP), local logical paging, remote logical virtual. Veto leaves revision/cache/request count intact, no synthetic post event; legacy path callback unchanged. No jQuery group object/raw items parity.

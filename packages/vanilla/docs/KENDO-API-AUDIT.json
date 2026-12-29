@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.67",
+  "version": "0.3.0-alpha.68",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 122,
-    "componentSuiteOnly": 471
+    "namedTest": 124,
+    "componentSuiteOnly": 469
   },
   "rows": [
     {
@@ -1551,10 +1551,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse",
       "component": "grid",
       "status": "partial",
-      "native": "onGroupCollapse",
-      "why": "Typed path sau đổi expansion; không event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "native": "onBeforeGroupCollapse / onGroupCollapse",
+      "why": "Cancellable typed intent before UI/programmatic collapse; no request, cache/revision preserved when veto; post callback retained; different event object/no raw items.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/detail.test.mjs :: real 100k HTTP conventional and grouped virtual expansion veto preserves requests, revision, cache and mobile touch",
+      "assertion": "Real mobile Chromium HTTP 100k conventional and grouped virtual collapse/expand veto, no extra read, revision/cache and totals unchanged, accepted read remains bounded at take 100.",
+      "limits": "Native DOM/metadata, no raw items; uncached remote path may omit group/element; mobile viewport not physical device."
     },
     {
       "name": "groupExpand",
@@ -1562,10 +1564,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand",
       "component": "grid",
       "status": "partial",
-      "native": "onGroupExpand",
-      "why": "Typed path sau đổi expansion; không event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "native": "onBeforeGroupExpand / onGroupExpand",
+      "why": "Cancellable typed intent before UI/programmatic expansion across conventional, local group paging and remote logical virtual; detached path/count/aggregates, native DOM, post callback retained; different event object/no raw items.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/detail.test.mjs :: cancellable group expansion on conventional and local logical paging: UI, keyboard, programmatic and reentry",
+      "assertion": "Pointer and keyboard action, typed number/string path and aggregate metadata; programmatic veto/allow/no-op/invalid, cloned event, stale query/reentry and local group paging preserve logical total on veto.",
+      "limits": "Separate native before and retained after callbacks, native DOM/metadata, not jQuery event/group object or raw child data; synchronous only."
     },
     {
       "name": "navigate",

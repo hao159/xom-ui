@@ -47,3 +47,27 @@ Callbacks chạy đồng bộ trước thao tác UI, nhận descriptor clone ho�
 ## Test
 
 `npm run test:grid-state` chạy Chromium desktop/mobile: lưu JSON và refresh trang, Date/typed IDs, distinct filter/cells, row heights/pins/virtual anchor, malformed state atomic reject, shared opt-in, pending batch guard; HTTP100k sort/group/page veto không request, khôi phục đúng một read; Alpha.67 kiểm thử khôi phục drill-down, nhóm lồng Date, ID 1 và "1", snapshot cũ, malformed state và HTTP 100k page10 chỉ một read, báo ID/path thiếu và touch mobile. Demo `demo/grid-state.html` qua server demo; static preview local. Sửa race đóng inline editor: trạng thái inactive chỉ được thấy cùng hàng không còn DOM editor cũ; kiểm thử phase3 F2 ngay sau Escape.
+
+## Alpha.68 — chặn mở và thu gọn nhóm
+
+`onBeforeGroupExpand` và `onBeforeGroupCollapse` là callback **đồng bộ trước thay đổi**; `return false` hoặc `event.preventDefault()` chặn cả tương tác UI và phương thức native. `onGroupExpand(path)` / `onGroupCollapse(path)` cũ vẫn là thông báo sau khi chấp nhận thay đổi, không chạy khi veto/no-op/đường dẫn sai. Không gọi callback khi khôi phục snapshot A67. Tham khảo [groupExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand) và [groupCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse), không dùng mã hay event object jQuery của Telerik.
+
+```js
+const grid = createGrid('#orders', {
+  columns:['id','city','amount'], dataSource:orders, groupable:true,
+  onBeforeGroupExpand(e) {
+    // Ví dụ chính sách UI: phải có quyền xem nhóm này.
+    if (!mayViewGroup(e.path)) e.preventDefault();
+  },
+  onBeforeGroupCollapse(e) {
+    if (e.source === 'keyboard' && shouldKeepOpen(e.path)) return false;
+  },
+  onGroupExpand(path) { console.log('Đã chấp nhận mở', path); }
+});
+```
+
+`GridGroupExpansionIntent`: typed detached `path`, `expanded`, `previousExpanded`, `source` (pointer, keyboard/assistive activation, programmatic), `mode` (conventional, groupPaging, remoteVirtual), `group` (count và aggregates clone nếu có dữ liệu đã kiểm tra), native `element` (tr đang hiển thị nếu có), `preventDefault`. Nếu gọi programmatic remote path chưa có trong cache thì metadata group/element có thể undefined; không tự fetch để tạo event. Không trả raw child records. Đây là UI policy, không thay thế quyền server.
+
+Veto giữ nguyên group expansion, logical total, focus, cache/revision/pending requests. Không mở parent nếu invalid, không phát callback cho path đã ở trạng thái đích. Phương thức `expandGroup/collapseGroup/setGroupExpanded` trả boolean: true khi chấp nhận đổi, false khi no-op/veto; remote accepted thay đổi intent trước khi tải, không khẳng định response đã xong. Callback không được reenter group transition, không dùng async Promise; nếu thay query/source đồng bộ trong callback thì intent trước đó bị hủy. Lỗi callback báo qua onError và hủy chuyển đổi.
+
+Kiểm thử thực tế Chromium: pointer/keyboard/programmatic, metadata typed ID/path, callback sửa clone không đổi dữ liệu, throw/reentry/query change, local logical pages, conventional HTTP và grouped virtual HTTP 100.000 bản ghi. Veto không thêm read, giữ revision/cache/logical total; mobile touch. Không claim tương thích event object Kendo/jQuery hoặc kiểm thử máy thật.

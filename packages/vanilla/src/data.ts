@@ -592,12 +592,16 @@ export class DataSource<T extends object>{
  getGroupPage():GroupPageEntry<T>[] {this.check();if(!this.state.settled)throw Error('Data page not settled');return clone([...(this.state.groupPage??[])])}
  getGroupPagingExpanded():LocalGroupPath<T>[][]{this.check();return clone([...this.groupExpansion.values()])}
  isGroupPagingExpanded(path:readonly LocalGroupPath<T>[]):boolean{this.check();return this.groupExpansion.has(localGroupPathKey(path))}
- setGroupPagingExpanded(path:readonly LocalGroupPath<T>[],expanded:boolean):boolean{
+ /** Validate a local logical expansion without changing the source; no records are returned. */
+ inspectGroupPagingExpansion(path:readonly LocalGroupPath<T>[],expanded:boolean):{changed:boolean;count:number;aggregates?:AggregateValues}{
   this.check();if(!this.groupPaging||!this.q.group.length||!this.state.settled||this.state.recordTotal===undefined)throw Error('Group paging not settled');
   if(!Array.isArray(path)||!path.length||path.length>this.q.group.length||typeof expanded!=='boolean')throw Error('Invalid group paging path');
-  let nodes=this.groupTree;for(let i=0;i<path.length;i++){const item=path[i];if(!item||item.field!==this.q.group[i].field)throw Error('Unknown group paging path');const node=nodes.find(n=>localGroupPathKey([{field:n.field,value:n.value}])===localGroupPathKey([item]));if(!node)throw Error('Unknown group paging path');if(i<path.length-1&&!this.groupExpansion.has(localGroupPathKey(path.slice(0,i+1))))throw Error('Expand parent group first');nodes=node.hasSubgroups?node.items as GroupResult<T>[]:[]}
-  const key=localGroupPathKey(path);if(this.groupExpansion.has(key)===expanded)return false;if(expanded){if(this.groupExpansion.size>=10000)throw Error('Too many expanded groups');this.groupExpansion.set(key,clone([...path]))}else for(const [id,p] of this.groupExpansion)if(localGroupPathKey(p.slice(0,path.length))===key)this.groupExpansion.delete(id);
-  let result=this.projectGroupPage(this.q,this.groupTree,this.state.recordTotal,this.state.aggregates);if(this.q.offset>=result.total&&this.q.offset>0){this.q.offset=result.total?Math.floor((result.total-1)/this.q.take)*this.q.take:0;result=this.projectGroupPage(this.q,this.groupTree,this.state.recordTotal,this.state.aggregates)}this.set({...result,loading:false,settled:true,error:null},'query');return true
+  let nodes=this.groupTree,node:GroupResult<T>|undefined;for(let i=0;i<path.length;i++){const item=path[i];if(!item||item.field!==this.q.group[i].field)throw Error('Unknown group paging path');node=nodes.find(n=>localGroupPathKey([{field:n.field,value:n.value}])===localGroupPathKey([item]));if(!node)throw Error('Unknown group paging path');if(i<path.length-1&&!this.groupExpansion.has(localGroupPathKey(path.slice(0,i+1))))throw Error('Expand parent group first');nodes=node.hasSubgroups?node.items as GroupResult<T>[]:[]}
+  const key=localGroupPathKey(path),changed=this.groupExpansion.has(key)!==expanded;if(changed&&expanded&&this.groupExpansion.size>=10000)throw Error('Too many expanded groups');return {changed,count:node!.count,aggregates:node!.aggregates?clone(node!.aggregates):undefined}
+ }
+ setGroupPagingExpanded(path:readonly LocalGroupPath<T>[],expanded:boolean):boolean{
+  if(!this.inspectGroupPagingExpansion(path,expanded).changed)return false;const key=localGroupPathKey(path);if(expanded){this.groupExpansion.set(key,clone([...path]))}else for(const [id,p] of this.groupExpansion)if(localGroupPathKey(p.slice(0,path.length))===key)this.groupExpansion.delete(id);
+  let result=this.projectGroupPage(this.q,this.groupTree,this.state.recordTotal!,this.state.aggregates);if(this.q.offset>=result.total&&this.q.offset>0){this.q.offset=result.total?Math.floor((result.total-1)/this.q.take)*this.q.take:0;result=this.projectGroupPage(this.q,this.groupTree,this.state.recordTotal!,this.state.aggregates)}this.set({...result,loading:false,settled:true,error:null},'query');return true
  }
  private commitSortWriteback(q:Query<T>,target=this.sortTarget,source=this.source){
   if(!target)return;validateIndependentQuery(q);const sort=effectiveSort(q);if(!sort.length){this.pendingSortWriteback=false;return}

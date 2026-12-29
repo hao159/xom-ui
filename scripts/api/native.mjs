@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.67'){
+export function nativeCatalog(files,version='0.3.0-alpha.68'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -404,7 +404,7 @@ maxRows¦Giới hạn logical rows (1–600000), còn giới hạn chiều cao v
 add('Grid',`
 addToolbarAction¦Đăng ký action toolbar custom; trả function detach.¦¦const detach=grid.addToolbarAction('Xuất báo cáo',()=>console.log('Export'));\ndetach();
 virtualState¦Chẩn đoán active/grouped/total/recordTotal/revision/expandedGroups/cache/inFlight/loading/error/rowHeight. Grouped total là logical slots.¦¦console.log(grid.virtualState());
-setGroupExpanded¦Mở/thu group path remote; anchorIndex tùy chọn giữ vị trí. Chỉ grouped remote đang hoạt động.¦Anchor ở viewport hiện tại¦grid.setGroupExpanded([{field:'city',value:'Huế'}],true);
+setGroupExpanded¦Mở/thu group path remote; anchorIndex tùy chọn giữ vị trí. Trả false nếu veto/no-op, true nếu accepted; không khẳng định đã nhận response. Chỉ grouped remote đang hoạt động.¦Anchor ở viewport hiện tại¦grid.setGroupExpanded([{field:'city',value:'Huế'}],true);
 getExpandedGroups¦Danh sách paths group mở đã clone.¦¦console.log(grid.getExpandedGroups());
 refresh¦Làm mới page hoặc cache virtual. Grouped refresh giữ expand, lấy revision mới.¦¦await grid.refresh();
 getExportData¦Trả rows/columns hữu hiệu; scope all chỉ local. Page thường dùng page hiện tại; virtual dùng viewport visible, loại group headers/footers và từ chối dữ liệu chưa đủ.¦scope:page¦const {rows,columns}=await grid.getExportData({scope:'page'});¦Không fetch-all remote. Nếu cache chưa settle, thử lại sau khi tải.
@@ -454,6 +454,7 @@ requestTimeout¦Timeout request 1000–60000ms.¦15000
 maxRows¦Tối đa logical rows 1–600000.¦500000
 `);
 add('GroupedWindowStore',`
+inspectExpansion¦Validate remote logical path/state and inspect cached count/aggregates without changing cache, revision or requests.¦¦console.log(groupedWindow.inspectExpansion([{field:'city',value:'Huế'}],true));
 constructor¦Tạo cache logical rows từ DataSource, groupedRead provider và notify callback.¦¦const groupedWindow=new GroupedWindowStore(ds,groupedRead,()=>console.log('loaded'),{pageSize:100,maxPages:5});
 pageSize¦Kích thước page cache logical slots.¦100
 maxPages¦Số cache pages tối đa.¦5
@@ -769,11 +770,13 @@ enableEditing¦Bật lại editor đã cấu hình; không bỏ validation.¦¦g
 addRow¦Mở create editor nếu local hoặc remote có contract hợp lệ.¦¦grid.addRow();
 removeRow¦Mở dialog xác nhận xóa row đã tải theo ID.¦¦grid.removeRow(1);`);
 // Alpha.7 detail rows and typed groups.
-specs.find(c=>c.id==='grid').types.push('GridDetailContent','GridDetailContext','GridDetailEvent','GridGroupPath');
+specs.find(c=>c.id==='grid').types.push('GridDetailContent','GridDetailContext','GridDetailEvent','GridGroupPath','GridGroupExpansionSource','GridGroupExpansionIntent');
 add('GridOptions',`detailTemplate¦Render text/Node hoặc async content + dispose trong Grid nonvirtual. AbortSignal hủy khi detail không còn current.¦Không có¦detailTemplate:(row,{signal})=>{signal.throwIfAborted();return 'Đơn '+row.id}
 onDetailInit¦Callback sau khi content current gắn vào DOM, nhận ID, row clone, host.¦¦onDetailInit:e=>console.log(e.id)
 onDetailExpand¦Callback khi mở detail theo ID.¦¦onDetailExpand:e=>console.log(e.id)
 onDetailCollapse¦Callback khi explicit thu gọn detail.¦¦onDetailCollapse:e=>console.log(e.id)
+onBeforeGroupExpand¦Cancellable before group expand (pointer, keyboard, programmatic); false or preventDefault, no fetch or state mutation.¦¦onBeforeGroupExpand:e=>{if(e.group&&e.group.count>100)e.preventDefault()}
+onBeforeGroupCollapse¦Cancellable before group collapse; veto preserves logical total, cache/revision and requests.¦¦onBeforeGroupCollapse:e=>{if(e.source==="keyboard")return false}
 onGroupExpand¦Callback typed group path sau expand.¦¦onGroupExpand:path=>console.log(path)
 onGroupCollapse¦Callback typed group path sau collapse.¦¦onGroupCollapse:path=>console.log(path)`);
 add('GridDetailContext',`signal¦AbortSignal gắn với detail mount.
@@ -781,6 +784,14 @@ id¦Stable row ID.`);
 add('GridDetailEvent',`id¦Stable row ID.
 row¦Bản sao master record.
 host¦Detail host nếu content đã mount.`);
+add('GridGroupExpansionIntent',`path¦Detached typed group path.
+expanded¦Proposed expansion state.
+previousExpanded¦Prior state.
+source¦Pointer, keyboard/assistive activation or programmatic.
+mode¦Conventional, local logical group paging or remote grouped virtual.
+group¦Detached count/aggregates when verified metadata is available; omitted for uncached remote paths.
+element¦Native group row currently rendered if available.
+preventDefault¦Synchronously veto before any expansion mutation/request.`);
 add('GridGroupPath',`field¦Field của group descriptor.
 value¦Group value typed; local phân biệt Date, string, number, boolean/null/undefined.`);
 add('Grid',`expandRow¦Mở chi tiết ID đang tải và hiển thị, tối đa 100 expansions.¦¦grid.expandRow(1);
@@ -1439,6 +1450,7 @@ add('DataSource',`groupPaging¦Read-only local logical group pagination opt-in.�
 getGroupPage¦Detached logical entries on current settled page.¦¦console.log(ds.getGroupPage());
 getGroupPagingExpanded¦Detached typed paths of expanded local logical groups.¦¦console.log(ds.getGroupPagingExpanded());
 isGroupPagingExpanded¦Whether a typed group path is expanded.¦¦console.log(ds.isGroupPagingExpanded([{field:'city',value:'Hà Nội'}]));
+inspectGroupPagingExpansion¦Validate logical group path and inspect detached count/aggregates without mutating source.¦¦console.log(ds.inspectGroupPagingExpansion([{field:"city",value:"Hà Nội"}],true));
 setGroupPagingExpanded¦Expand or collapse a typed group path; parent must be expanded, clamp page and reproject logical stream.¦¦ds.setGroupPagingExpanded([{field:'city',value:'Hà Nội'}],true);`);
 add('DataSnapshot',`recordTotal¦Filtered record count, independent of logical total during group paging.¦undefined
 groupPage¦Current logical group/record entries in local group paging.¦undefined`);

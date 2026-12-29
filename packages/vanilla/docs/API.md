@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.67
+# Xóm UI Vanilla · API 0.3.0-alpha.68
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -112,7 +112,7 @@ const grid = createGrid('#orders', {
 | `exportCsv({scope,delimiter,sanitizeFormulas})` | Promise string UTF-8 BOM. scope `'page'` (default) hoặc `'all'` local only. Remote virtual page lấy các leaf records đang nằm trong viewport đã tải, không header/footer. Báo lỗi nếu window chưa settled/incomplete. Delimiter `,` (default), `;`, tab; formula strings prefix `'` mặc định. Remote all phải làm ở server. |
 | `getExportData({scope?: page|all})` | Promise `{rows:T[],columns:GridColumn<T>[]}`; visible columns clone, local all filtered rows, page regular hoặc virtual viewport; reject remote all/stale/error/incomplete |
 | `addToolbarAction(label,handler)` | Thêm action tồn tại qua render; trả hàm deregister; handler có thể async; toolbar false thì không hiển thị |
-| `setGroupExpanded(path,expanded,anchorIndex?)`, `getExpandedGroups()` | Grouped remote: path `{field,value}[]`; expand parent trước, collapse dọn descendant; giữ anchor index khi nạp |
+| `setGroupExpanded(path,expanded,anchorIndex?)`, `getExpandedGroups()` | Grouped remote: path `{field,value}[]`; expand parent trước, collapse dọn descendant; giữ anchor index khi nạp; trả boolean accepted/no-op/veto |
 | `destroy()` | hủy subscription, owned source, popup, resize observer, listener và DOM; external source tự dispose |
 
 `toCsv(rows, columns, options?)` là helper đồng bộ không cần DOM. Trường không hiển thị không xuất. Export CSV tích hợp; Excel/XLSX và PDF qua module [Reports](REPORTS.md).
@@ -241,7 +241,7 @@ if (source.hasChanges()) await source.sync(); // local only
 
 ## Grid state and query events
 
-`getState/getOptions`, `restoreState/setOptions`, `saveState/loadState` lưu view an toàn (Alpha.67 gồm detail ID và nhóm thường thu gọn, báo mục thiếu; không fetch-all); `allowSharedQuery` cho shared native DataSource; `onSort/onGroup/onPage` cancellable trước thao tác Grid. Xem [GRID-STATE.md](GRID-STATE.md).
+`getState/getOptions`, `restoreState/setOptions`, `saveState/loadState` lưu view an toàn (Alpha.67 gồm detail ID và nhóm thường thu gọn, báo mục thiếu; không fetch-all); `allowSharedQuery` cho shared native DataSource; `onSort/onGroup/onPage` cancellable trước thao tác Grid. Alpha.68 thêm `onBeforeGroupExpand/onBeforeGroupCollapse` với path typed, metadata group, veto trước cả UI và phương thức; callback post-state cũ giữ nguyên. Xem [GRID-STATE.md](GRID-STATE.md).
 
 ## Grid editing lifecycle
 

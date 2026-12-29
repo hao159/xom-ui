@@ -208,3 +208,13 @@ void groupedExcelOptions;void reportGroup;
 
 const groupedPdfOptions:import('../dist/reports.js').PdfOptions={groupedHeaders:true,horizontalPageBreak:false,orientation:'landscape'};
 void groupedPdfOptions;
+
+import type {GridGroupExpansionIntent,GridGroupExpansionSource} from '../dist/index.js';
+const groupIntentGrid=createGrid<Order>('#group-intent',{dataSource:source,columns:['status','amount'],groupable:true,
+ onBeforeGroupExpand:(e:GridGroupExpansionIntent<Order>)=>{const activation:GridGroupExpansionSource=e.source;const count:number|undefined=e.group?.count;const element:HTMLTableRowElement|undefined=e.element;void activation;void count;void element;if(e.previousExpanded)e.preventDefault();},
+ onBeforeGroupCollapse:e=>e.mode!=='remoteVirtual'});
+const allowedGroup:boolean=groupIntentGrid.collapseGroup([{field:'status',value:'Mới'}]);
+const logicalGroup:boolean=grid.setGroupExpanded([{field:'name',value:'An'}],true);
+void allowedGroup;void logicalGroup;
+// @ts-expect-error group intent callbacks must be synchronous
+createGrid<Order>('#bad',{dataSource:source,columns:['status'],onBeforeGroupExpand:async()=>false});
