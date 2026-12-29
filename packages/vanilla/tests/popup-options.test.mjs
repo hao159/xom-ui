@@ -79,3 +79,69 @@ test('Alpha.83 explicit choice height, short lists, virtual scrolling, real HTTP
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+test('Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch',async()=>{
+ const {server,url}=await startServer();let b;
+ try{
+  b=await launch();
+  for(const mobile of [false,true]){
+   const p=await b.newPage(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{viewport:{width:1280,height:900}});
+   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(url+'/demo/popup-options.html');
+   await p.evaluate(async()=>{
+    const m=await import('/dist/index.js');document.querySelector('#main').replaceChildren();
+    window.a85={widgets:{},events:[],posts:[],reads:[],mode:'prevent',reenter:false,closePost:false};
+    for(const [name,factory] of Object.entries({date:m.createDatePicker,datetime:m.createDateTimePicker,drop:m.createDropDownList,multi:m.createMultiSelect,auto:m.createAutoComplete,combo:m.createComboBox})){
+     const host=document.createElement('div');host.id='a85-'+name;host.style.cssText='margin:12px 0';document.querySelector('#main').append(host);
+     const opts={adaptiveMode:'auto',onOpening:e=>{
+      const event={name,sender:e.sender===a85.widgets[name],view:e.view,opened:e.sender.isOpen(),before:e.defaultPrevented,expanded:e.sender.input.getAttribute('aria-expanded')};
+      a85.events.push(event);
+      if(a85.reenter){a85.reenter=false;e.sender.open()}
+      if(a85.mode==='prevent'){e.preventDefault();event.after=e.defaultPrevented}
+      if(a85.mode==='false')return false;
+      if(a85.mode==='disable')e.sender.enable(false);
+     },onOpen:()=>{a85.posts.push({name,opened:a85.widgets[name].isOpen()});if(a85.closePost)a85.widgets[name].close()}};
+     if(name==='date'||name==='datetime'){opts.value=new Date(2028,1,29,10,30)}
+     else{opts.delay=0;opts.items=[{value:1,label:'Một'},{value:2,label:'Hai'}];if(name==='combo'){delete opts.items;opts.paged={pageSize:20,read:async(q,signal)=>{a85.reads.push({...q});const r=await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:String(q.offset),take:String(q.take),filter:q.filter}),{signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}}}}
+     a85.widgets[name]=factory(host,opts);
+    }
+   });
+   const act=l=>mobile?l.tap():l.click();
+   for(const name of ['date','datetime','drop','multi','auto','combo']){
+    const host=p.locator('#a85-'+name),trigger=host.locator('.xv-control>button').last(),input=host.locator('.xv-control>input.xv-input'),date=name==='date'||name==='datetime';
+    await p.evaluate(name=>{a85.mode='prevent';a85.events.length=a85.posts.length=a85.reads.length=0;a85.widgets[name].open()},name);
+    assert.equal(await p.evaluate(()=>a85.events.length),1);assert.equal(await p.evaluate(()=>a85.posts.length),0);
+    assert.equal(await input.getAttribute('aria-expanded'),'false');assert(await host.locator('.xv-popup').isHidden());
+    await act(trigger);assert(await host.locator('.xv-popup').isHidden());
+    await p.evaluate(()=>{a85.mode='false'});
+    if(mobile){await input.tap()}else{await input.focus();await input.press(date?'Alt+ArrowDown':'ArrowDown')}
+    assert(await host.locator('.xv-popup').isHidden());
+    if(!date){
+     await input.fill('veto text');
+     if(name==='auto'||name==='combo'){assert.equal(await input.inputValue(),'veto text');await input.press('Enter');assert.equal(await p.evaluate(name=>a85.widgets[name].value(),name),'veto text')}
+     await p.evaluate(name=>a85.widgets[name].search('Mặt hàng 00002'),name);
+    }
+    assert.equal(await p.evaluate(()=>a85.reads.length),0);assert.equal(await p.evaluate(()=>a85.posts.length),0);
+    const events=await p.evaluate(()=>a85.events);assert(events.length>=3&&events.every(e=>e.sender&&!e.opened&&!e.before&&e.expanded==='false'&&e.view===(date?'date':'suggestions')));assert(events.some(e=>e.after===true));
+    // Callback can invalidate the attempt by disabling, and a nested open is ignored.
+    await p.evaluate(name=>{a85.mode='disable';a85.widgets[name].open()},name);
+    assert(await input.isDisabled());assert(await host.locator('.xv-popup').isHidden());
+    await p.evaluate(name=>{a85.mode='allow';a85.widgets[name].enable();a85.events.length=a85.posts.length=a85.reads.length=0;a85.reenter=true},name);
+    // Actual trigger after re-enable, nested open inside callback should not duplicate.
+    await act(trigger);await host.locator('.xv-popup').waitFor({state:'visible'});
+    assert.equal(await p.evaluate(()=>a85.events.length),1);assert.deepEqual(await p.evaluate(()=>a85.posts),[{name,opened:true}]);
+    assert.equal(await input.getAttribute('aria-expanded'),'true');
+    if(name==='combo'){await p.waitForFunction(()=>a85.widgets.combo.getPageState().settled);assert.equal(await p.evaluate(()=>a85.widgets.combo.getPageState().total),100000);assert.equal(await p.evaluate(()=>a85.reads.length),1)}
+    // Calling open while already open emits no lifecycle event.
+    await p.evaluate(name=>a85.widgets[name].open(),name);
+    assert.equal(await p.evaluate(()=>a85.events.length),1);
+    await p.evaluate(name=>a85.widgets[name].close(),name);
+   }
+   await p.evaluate(()=>{a85.events.length=a85.posts.length=a85.reads.length=0;a85.closePost=true;a85.widgets.combo.open()});
+   assert.equal(await p.evaluate(()=>a85.reads.length),0);assert.equal(await p.evaluate(()=>a85.widgets.combo.isOpen()),false);
+   assert.deepEqual(await p.evaluate(()=>a85.posts),[{name:'combo',opened:true}]);
+   assert.deepEqual(errors,[]);
+   assert.deepEqual(await p.evaluate(async()=>{const{createDatePicker,createDropDownList}=await import('/dist/index.js');const h=document.createElement('div');document.body.append(h);return[createDatePicker,createDropDownList].map(f=>{try{f(h,{onOpening:42});return false}catch{return h.childElementCount===0}})}),[true,true]);await p.close();
+  }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

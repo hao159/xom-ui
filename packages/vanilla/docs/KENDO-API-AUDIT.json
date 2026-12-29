@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.84",
+  "version": "0.3.0-alpha.85",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 376,
-    "partial": 217,
+    "native": 381,
+    "partial": 212,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 182,
-    "componentSuiteOnly": 411
+    "namedTest": 188,
+    "componentSuiteOnly": 405
   },
   "rows": [
     {
@@ -2980,11 +2980,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/open",
       "component": "datepicker",
-      "status": "partial",
-      "native": "onOpen",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onOpening / onOpen",
+      "why": "Cancellable synchronous native popup opening via preventDefault or false; actual sender, before display and user-driven request; existing post callback preserved.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
     },
     {
       "name": "kendoKeydown",
@@ -3532,10 +3534,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/open",
       "component": "datetimepicker",
       "status": "partial",
-      "native": "onOpen",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "onOpening / onOpen",
+      "why": "Cancellable combined calendar/time popup entry at date view; independent time dropdown/view opening event remains unsupported.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Combined calendar/time popup enters date view only; independent time-popup event unsupported."
     },
     {
       "name": "kendoKeydown",
@@ -4317,11 +4321,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/open",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "onOpen",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onOpening / onOpen",
+      "why": "Cancellable synchronous native popup opening via preventDefault or false; actual sender, before display and user-driven request; existing post callback preserved.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
     },
     {
       "name": "select",
@@ -5146,11 +5152,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/open",
       "component": "multiselect",
-      "status": "partial",
-      "native": "onOpen",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onOpening / onOpen",
+      "why": "Cancellable synchronous native popup opening via preventDefault or false; actual sender, before display and user-driven request; existing post callback preserved.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
     },
     {
       "name": "select",
@@ -5871,11 +5879,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/open",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "onOpen",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onOpening / onOpen",
+      "why": "Cancellable synchronous native popup opening via preventDefault or false; actual sender, before display and user-driven request; existing post callback preserved.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
     },
     {
       "name": "select",
@@ -6725,11 +6735,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/open",
       "component": "combobox",
-      "status": "partial",
-      "native": "onOpen",
-      "why": "Callback native không có event veto.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onOpening / onOpen",
+      "why": "Cancellable synchronous native popup opening via preventDefault or false; actual sender, before display and user-driven request; existing post callback preserved.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open. Real 100k HTTP ComboBox one bounded request only when allowed; post-open callback close suppresses read.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
     },
     {
       "name": "select",

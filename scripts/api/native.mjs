@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.84'){
+export function nativeCatalog(files,version='0.3.0-alpha.85'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1745,3 +1745,11 @@ dataItem¦Detached Choice or null for option label.
 sender¦Actual ChoiceWidget instance.
 defaultPrevented¦True if preventDefault was called.
 preventDefault¦Cancel selection synchronously, preserving current value and popup.`);
+
+for(const c of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('WidgetOpeningEvent');
+add('DateOptions',`onOpening¦Before native calendar opens, preventDefault or false cancels; actual sender. DateTime opens combined calendar/time at date view. Existing onOpen stays post-open.¦¦onOpening:e=>e.preventDefault()`);
+add('ChoiceOptions',`onOpening¦Before opening a closed suggestion list (open/search/typing/focus); preventDefault or false cancels opening and user-driven request, leaves free text input usable. Existing onOpen stays post-open.¦¦onOpening:e=>e.preventDefault()`);
+add('WidgetOpeningEvent',`sender¦Actual native widget instance.
+view¦date or suggestions; combined DateTime popup begins with date.
+defaultPrevented¦True after synchronous preventDefault.
+preventDefault¦Veto opening before visibility or user-driven read.`);

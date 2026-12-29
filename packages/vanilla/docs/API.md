@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.84
+# Xóm UI Vanilla · API 0.3.0-alpha.85
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -642,3 +642,6 @@ All four choice widgets accept integer `height:80..640` in pixels as a maximum s
 
 ### Alpha.84: native cancellable option selection event
 All four choices expose `onSelecting(event)` before a user activates a rendered option by mouse/touch or keyboard. Its `item` is the actual current native option node, `dataItem` is a detached projected Choice (or null for DropDownList's empty label), and `sender` is the widget. Call `preventDefault()` or return false to stop selecting. Existing `onSelect(item)` is preserved and still receives the detached Choice for data options only. Explicit programmatic `value` and `select` do not fire either user event. Source, selection or popup changes from a callback invalidate the old activation; reentrant activation is blocked. Bulk selection and deselection retain their existing independent APIs.
+
+### Alpha.85: native cancellable opening event
+DatePicker, DateTimePicker and all four choice widgets accept `onOpening(event)`, called synchronously before a closed popup opens via button, keyboard, adaptive focus or explicit open/search. The event contains the actual `sender`, `view` and `preventDefault()`/ `defaultPrevented`. Returning false also vetoes. Existing `onOpen()` remains a post-open notification. A veto suppresses popup visibility and new user-driven reads (but not separate eager binding or label resolution), and free text AutoComplete/ComboBox remain editable. A callback that disables, destroys or changes a choice selection/source invalidates the pending open; nested open calls are ignored. DateTimePicker's combined calendar/time control opens at date view; independent time-list view events remain partial.

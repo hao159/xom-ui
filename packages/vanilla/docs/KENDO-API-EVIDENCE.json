@@ -1274,6 +1274,48 @@
       "test": "Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range",
       "assertion": "Real verified 100k logical range far index80000, actual rendered DOM and projected record ID80001, veto preserves text then click/tap commits canonical label; bounded page size20.",
       "limits": "Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices."
+    },
+    "datepicker.events.open": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
+    },
+    "datetimepicker.events.open": {
+      "status": "partial",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Combined calendar/time popup enters date view only; independent time-popup event unsupported."
+    },
+    "dropdownlist.events.open": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
+    },
+    "multiselect.events.open": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
+    },
+    "autocomplete.events.open": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
+    },
+    "combobox.events.open": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
+      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open. Real 100k HTTP ComboBox one bounded request only when allowed; post-open callback close suppresses read.",
+      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Native popup only."
     }
   }
 }

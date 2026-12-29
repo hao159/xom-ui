@@ -324,3 +324,7 @@ createDropDownList('#choice83',{height:'180px'});
 
 import type {ChoiceSelectingEvent} from '../dist/index.js';
 createDropDownList('#choice84',{onSelecting:(e:ChoiceSelectingEvent)=>{const node:HTMLElement=e.item;const prevented:boolean=e.defaultPrevented;if(e.dataItem?.value===2)e.preventDefault();void node;void prevented;e.sender.items()}});
+
+import type {WidgetOpeningEvent,DatePicker} from '../dist/index.js';
+createDatePicker('#date85',{onOpening:(e:WidgetOpeningEvent<DatePicker>)=>{e.sender.value();e.preventDefault()}});
+createDropDownList('#choice85',{onOpening:e=>{e.sender.items();const view:'date'|'suggestions'=e.view;void view;return false}});
