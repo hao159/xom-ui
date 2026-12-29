@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.77
+# Feature matrix — 0.3.0-alpha.78
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -180,3 +180,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.76: native remote virtual dataBinding/dataBound windows with typed verified indexed entries incl. group/footer, partial/empty explicit, cancellable safe pause/resume and stale query fence, no identical redraw/placeholder-only/error event. Actual 100k flat/grouped Chromium HTTP.
 
 - Alpha.77: native index-first reorder / detached columns field, compact pager switches and bounded default page sizes; desktop and simulated mobile HTTP test. Full nested pageable parity remains partial.
+
+- Alpha.78: native user-only post-paint selection change (sender, actual rendered nodes, bounded aggregates), columnResize committed gestures with detached metadata/old/new width and cancel rollback; Chromium desktop/mobile fixture.

@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.77",
+  "version": "0.3.0-alpha.78",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 346,
-    "partial": 247,
+    "native": 348,
+    "partial": 245,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 144,
-    "componentSuiteOnly": 449
+    "namedTest": 146,
+    "componentSuiteOnly": 447
   },
   "rows": [
     {
@@ -1316,11 +1316,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/change",
       "component": "grid",
-      "status": "partial",
-      "native": "onSelectionChange",
-      "why": "IDs, không event object Kendo.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "onChange",
+      "why": "Committed user row/cell selection and deselection, sender, actual painted native elements, typed previous/current selection, optional bounded cell aggregates; no veto/programmatic/no-op events.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-events.test.mjs :: native post-selection change event reports actual painted row and cell DOM, veto, no synthetic programmatic events, and bounded virtual touch",
+      "assertion": "Actual pointer/keyboard/drag and mobile remote virtual touch; typed numeric/string IDs, prior/current, sender.select actual painted elements, clone-safe bounded aggregates, no programmatic/no-op/veto synthetic event or extra HTTP.",
+      "limits": "Native callbacks; cells current flat settled page, row virtual current rendered nodes only; not jQuery event context."
     },
     {
       "name": "changing",
@@ -1393,11 +1395,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnresize",
       "component": "grid",
-      "status": "partial",
+      "status": "native",
       "native": "onColumnResize",
-      "why": "Field + old/new widths sau thay đổi, pointer move có thể nhiều callbacks.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Committed leaf width change, sender, detached column, oldWidth/newWidth; pointer live preview emits once on release, cancel rollback; keyboard and explicit resize emit committed changes.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/group-resize.test.mjs :: column resize emits one committed old/new width per leaf, live preview, Escape and touch cancel rollback",
+      "assertion": "Actual desktop mouse intermediate widths without callbacks, Escape restores old width, release emits once, keyboard, group per-changed-leaf, mobile touchCancel rollback and actual touch commit; sender/column/newWidth clone-safe.",
+      "limits": "Native leaf and group visual band, per-leaf bounded widths; numeric widths, no proprietary widget event object."
     },
     {
       "name": "columnShow",

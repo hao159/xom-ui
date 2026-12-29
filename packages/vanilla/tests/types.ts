@@ -287,3 +287,9 @@ const reorder77=createGrid<Order>('#reorder77',{dataSource:source,columns:['id',
 reorder77.reorderColumn(0,reorder77.columns[1]);reorder77.reorderColumn(1,'id');reorder77.reorderColumn('name',0);
 // @ts-expect-error index-first overload requires a field string or column metadata
 reorder77.reorderColumn(0,{field:99});
+
+import type {GridSelectionChangeEvent} from '../dist/index.js';
+createGrid<Order>('#change78',{dataSource:source,columns:['id','name'],cellSelection:'multiple',onChange:(e:GridSelectionChangeEvent<Order>)=>{if(e.kind==='cell'){const cells:HTMLTableCellElement[]=e.elements;void cells;e.selection.map(c=>c.field)}else{const rows:HTMLTableRowElement[]=e.elements;void rows;e.selection.map(id=>typeof id)}e.sender.select()}});
+
+import type {GridColumnResizeEvent} from '../dist/index.js';
+createGrid<Order>('#resize78',{dataSource:source,columns:['id','name'],onColumnResize:(e:GridColumnResizeEvent<Order>)=>{const n:number=e.newWidth;void n;e.sender.reorderColumn(0,e.column)}});

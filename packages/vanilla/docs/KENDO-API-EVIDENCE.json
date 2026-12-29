@@ -1008,6 +1008,20 @@
       "test": "native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch",
       "assertion": "Actual current canonical ordered snapshot includes hidden city; modifying width and reversing snapshot does not mutate Grid; metadata passed to actual reorder.",
       "limits": "Leaf metadata snapshot, groups via getColumnGroups, caller-owned callbacks preserved."
+    },
+    "grid.events.change": {
+      "status": "native",
+      "file": "tests/grid-events.test.mjs",
+      "test": "native post-selection change event reports actual painted row and cell DOM, veto, no synthetic programmatic events, and bounded virtual touch",
+      "assertion": "Actual pointer/keyboard/drag and mobile remote virtual touch; typed numeric/string IDs, prior/current, sender.select actual painted elements, clone-safe bounded aggregates, no programmatic/no-op/veto synthetic event or extra HTTP.",
+      "limits": "Native callbacks; cells current flat settled page, row virtual current rendered nodes only; not jQuery event context."
+    },
+    "grid.events.columnResize": {
+      "status": "native",
+      "file": "tests/group-resize.test.mjs",
+      "test": "column resize emits one committed old/new width per leaf, live preview, Escape and touch cancel rollback",
+      "assertion": "Actual desktop mouse intermediate widths without callbacks, Escape restores old width, release emits once, keyboard, group per-changed-leaf, mobile touchCancel rollback and actual touch commit; sender/column/newWidth clone-safe.",
+      "limits": "Native leaf and group visual band, per-leaf bounded widths; numeric widths, no proprietary widget event object."
     }
   }
 }

@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.77'){
+export function nativeCatalog(files,version='0.3.0-alpha.78'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -811,7 +811,7 @@ getExpandedRows¦Stable IDs đang mở trong page hiện tại.¦¦console.log(g
 expandGroup¦Expand typed path conventional group hoặc remote grouped logical path.¦¦grid.expandGroup([{field:'city',value:'Hà Nội'}]);
 collapseGroup¦Collapse typed path; không thay đổi totals.¦¦grid.collapseGroup([{field:'city',value:'Hà Nội'}]);`);
 // Alpha.8 row pinning and pointer reorder.
-specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridRowChange');
+specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridRowChange');
 add('GridOptions',`pinnable¦Bật row pin top/bottom trong flat nonvirtual page; tối đa 20.¦false¦pinnable:true
 rowReorderable¦Tay nắm đổi source order local, flat unsorted/unfiltered nonbatch, không pin.¦false¦rowReorderable:true
 reorderable¦Bật column drag handle, keyboard/touch support trong cùng pin region.¦false¦reorderable:true
@@ -820,7 +820,7 @@ onRowUnpin¦Callback khi explicit unpin.¦¦onRowUnpin:e=>console.log(e.ids)
 onRowReorder¦Callback khi source order thay đổi.¦¦onRowReorder:e=>console.log(e.newIndex)
 onRowResize¦Callback height sau resize.¦¦onRowResize:e=>console.log(e.height)
 onColumnReorder¦Callback field và canonical old/new index.¦¦onColumnReorder:e=>console.log(e.field)
-onColumnResize¦Callback field và width đã đổi.¦¦onColumnResize:e=>console.log(e.width)
+onColumnResize¦Sau width commit: field, oldWidth/newWidth và legacy width, detached column, sender; preview không phát, cancel rollback.¦¦onColumnResize:e=>console.log(e.oldWidth,e.newWidth)
 onColumnHide¦Callback field explicit hide.¦¦onColumnHide:e=>console.log(e.field)
 onColumnShow¦Callback field explicit show.¦¦onColumnShow:e=>console.log(e.field)
 onColumnLock¦Callback khi gọi lockColumn, native left pin.¦¦onColumnLock:e=>console.log(e.field)
@@ -838,6 +838,12 @@ newIndex¦Canonical index sau reorder.
 oldWidth¦Width trước resize.
 width¦Width sau resize.
 side¦Native pin side.`);
+add('GridColumnResizeEvent',`field¦Resized leaf field.
+oldWidth¦Pixel width at beginning of committed resize.
+width¦Final width, legacy name.
+newWidth¦Final width alias.
+column¦Detached column configuration after resize.
+sender¦Actual Grid instance.`);
 add('Grid',`pinRows¦Ghim IDs đang tải, flat page, không đổi totals hay source; detail phải đóng.¦¦grid.pinRows([1,2],'top');
 unpinRows¦Bỏ ghim IDs.¦¦grid.unpinRows([1]);
 getPinnedRows¦Requested và effective side khi viewport đủ.¦¦console.log(grid.getPinnedRows());
@@ -1153,9 +1159,10 @@ retry¦True for uncertain transaction replay.
 preventDefault¦Veto sync without discarding pending drafts.`);
 
 // Alpha.19: interaction and verified binding lifecycle.
-specs.find(c=>c.id==='grid').types.push('GridInteractionSource','GridChangingEvent','GridNavigateEvent','GridKeyEvent','GridBindingEvent','GridBoundEvent');
+specs.find(c=>c.id==='grid').types.push('GridInteractionSource','GridChangingEvent','GridSelectionChangeEvent','GridNavigateEvent','GridKeyEvent','GridBindingEvent','GridBoundEvent');
 add('GridOptions',`autoBind¦Default true; false defers local/remote/virtual binding until explicit read or refresh.¦true¦autoBind:false
 onChanging¦Cancellable user row/cell selection, prior and proposed typed values; pointer/keyboard/drag.¦¦onChanging:e=>{if(e.kind==='row'&&e.selection.includes(1))e.preventDefault()}
+onChange¦Committed user selection after native DOM paint; sender, current/prior typed values, actual rendered selected nodes, optional bounded cell aggregates. No programmatic, veto or no-op events.¦¦onChange:e=>console.log(e.sender.select(),e.cellAggregates)
 onNavigate¦Actual user focus movement to rendered row/cell; native element and typed ID.¦¦onNavigate:e=>console.log(e.id,e.field)
 onKeyDown¦Cancellable native key before internal body navigation or F2; ignores editors/nested controls.¦¦onKeyDown:e=>{if(e.key==='ArrowDown')return false}
 onDataBinding¦Cancellable verified page or actual remote virtual render range before display; event.window has detached entries and complete flag. False/preventDefault suspends grid.¦¦onDataBinding:e=>{if(e.window&&!e.window.complete)e.preventDefault()}
@@ -1163,6 +1170,15 @@ onDataBound¦After accepted actual render; remote virtual event.window includes 
 add('Grid',`isBindingDeferred¦Whether autoBind:false is waiting for first explicit load.¦¦console.log(grid.isBindingDeferred());
 isBindingPaused¦Whether latest accepted source is hidden by binding veto.¦¦console.log(grid.isBindingPaused());
 resumeBinding¦Re-evaluate latest accepted snapshot without new network request.¦¦grid.resumeBinding();`);
+add('GridSelectionChangeEvent',`kind¦row or cell discriminant.
+previous¦Detached previous typed IDs or cells.
+selection¦Detached committed typed IDs or cells.
+source¦pointer, keyboard or drag.
+target¦Typed user target.
+sender¦Actual emitting Grid instance.
+elements¦Current painted native TR or TD nodes only.
+cellAggregates¦Optional calculated selection aggregate values when configured.
+selectionSummary¦Optional completeness and unloaded count for bounded selection aggregation.`);
 add('GridNavigateEvent',`id¦Stable typed record ID.
 field¦Rendered cell field or null for row focus.
 index¦Current rendered logical row index.

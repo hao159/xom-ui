@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.77
+# Xóm UI Vanilla · API 0.3.0-alpha.78
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -612,3 +612,8 @@ grid.resumeBinding();
 ### Pager layout (Alpha.77)
 
 `pageable:{numeric:false,previousNext:false,input:true,pageSizes:true,alwaysVisible:false}` giữ ô nhập trang và dropdown native; mặc định sizes 5/10/20/50/100, thêm size hiện tại. `alwaysVisible:false` chỉ ẩn sau khi tổng được xác minh nhỏ hơn pageSize, hiện lại khi đủ hoặc loading/error. Không tải toàn bộ dữ liệu bằng tùy chọn All. `grid.columns` cung cấp metadata leaf tách khỏi Grid (gồm cột ẩn), dùng `grid.reorderColumn(1,grid.columns[0])`; thay đổi metadata không sửa layout. Group metadata xem `getColumnGroups()`.
+
+### Grid selection và resize events (Alpha.78)
+
+- `onChange(e:GridSelectionChangeEvent<T>)`: chỉ phát khi user đổi selection (pointer, keyboard, drag), sau DOM paint; `e.sender.select()`, `e.elements` là TR/TD thực đã tải, ID/field typed; tùy chọn `e.cellAggregates` và `e.selectionSummary` nếu bật aggregate. Không phát từ API setter, veto hay no-op. Legacy callback vẫn hỗ trợ.
+- `onColumnResize(e:GridColumnResizeEvent<T>)`: width commit, `oldWidth`, `newWidth`/legacy `width`, `column` detached, `sender`. Kéo xem trực tiếp, chỉ phát sau nhả; Escape hoặc touch cancel rollback. Với band nhiều leaf, mỗi leaf thay đổi một event.
