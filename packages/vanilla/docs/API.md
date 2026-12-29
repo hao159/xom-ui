@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.74
+# Xóm UI Vanilla · API 0.3.0-alpha.75
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -576,3 +576,20 @@ await grid.copySelectionToClipboard(true); // header
 - `getSelectedData({mode:'mapped'})` trả DTO độc lập theo ID và object field-path → raw value của **chính các ô được chọn** (row mode lấy cột hiện). Không có cột ẩn, giá trị ô không chọn hoặc dữ liệu remote ngoài vùng render; không fetch. Không đổi kết quả export cũ của `getSelectedData()` (rows + columns).
 - `allowCopy: true` mặc định TSV; `allowCopy:{delimiter:','}` CSV; `delimeter` là alias migration, hai option không được mâu thuẫn. Ký tự phân cách an toàn, quote đúng, chuỗi dạng công thức được thêm dấu nháy. Cell rời copy theo hàng/cột có chọn, ô giao nhau không chọn để trống. `copySelectionToClipboard(true)` dùng header lá, Ctrl/Cmd+C không header. `selectionText(includeHeaders?,sparse?)` giữ mặc định cell rectangle, bật sparse=true để xem dạng rời. Giới hạn 10.000 giá trị/1 MB; clipboard cần quyền trình duyệt.
 - Chromium desktop/mobile (giả lập touch), clipboard API thật và Ctrl+C, bảo vệ dữ liệu ẩn, remote 100k phạm vi đã tải không thêm request. Chưa thử thiết bị thật/production backend, không mô phỏng Kendo proprietary Observable Model.
+
+## Alpha.75 — Paste đè/thêm và sự kiện hoàn tất
+```ts
+const grid = createGrid('#orders', {
+  dataSource: rows, columns: ['id','name','amount'], cellSelection:'multiple',
+  editable: true, allowPaste: true,
+  pasteCreate: ({index}) => ({id: allocateStableId(index), name:'', amount:0}),
+  onPaste: cells => cells.length <= 1000,
+  onPasted: e => console.log(e.type, e.phase, e.items)
+});
+grid.setPasteMode('insert');
+await grid.pasteSelection('An\t120\r\nBình\t200', {mode:'insert',startField:'name'});
+```
+- Toolbar native **Dán đè / Dán thêm**; replace mặc định. Một giá trị dán lên mọi ô đã chọn, parse/validate theo từng cột; nhiều giá trị dán từ góc trên trái vùng chữ nhật hoặc một ô được chọn. Không dán vào ID/read-only hoặc vượt biên page/cột.
+- Insert tạo một record cho mỗi dòng TSV theo thứ tự cột hiển thị bắt đầu ở `startField` hoặc ô đang chọn; nếu bảng trống thì cột editable đầu tiên. `pasteCreate({index,fields,values})` cung cấp ID ổn định mới và default (hoặc fallback factory `editable.create` nếu mỗi lần gọi sinh ID riêng). Parse toàn payload trước factory, validate cột và callback nghiệp vụ, duplicate ID hoặc bất kỳ dòng sai thì không áp dụng một phần. Server remote phải có atomic batch/unique identity; duplicate ngoài page bị server từ chối cả giao dịch. Không tự sinh ID chưa được caller quy định, không insert tuần tự qua API riêng.
+- `onPaste(cells)` pre-veto cũ; `onPasted({type,items,cells,phase})` chỉ sau apply thành công; dữ liệu clone, phase staged trong batch chưa phải database commit. Không đổi semantics `saveChanges`/receipt retry/rollback. Factory synchronous; không thực hiện tác vụ phụ trong factory.
+- Giữ giới hạn TSV 1 MB/10.000 cells và page phẳng đã xác minh. Remote atomic batch, không virtual/grouped hoặc remote sequential writes. Clipboard keyboard/toolbar actual Chromium desktop/mobile giả lập, empty local, validation, veto, duplicate ngoài page, HTTP lost receipt retry payload y nguyên. Backend fixture, chưa xác minh điện thoại thật/production.

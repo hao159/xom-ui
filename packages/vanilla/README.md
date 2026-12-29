@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.74 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.75 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.74.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.75.tgz
 ```
 
 ```ts
@@ -151,3 +151,5 @@ Alpha.58: [Server-generated identity](docs/HTTP-CRUD.md) with explicit typed rec
 - Alpha.73: `editCell(td)`, `editRow(tr)` từ DOM chính Grid hoặc ID phân kiểu; `closeCell()` validate rồi save/stage, `cancelRow()` hủy draft đang mở, giữ batch đã stage trước đó. Distant virtual popup cập nhật đúng row đã tải qua HTTP. [API](docs/API.md).
 
 - Alpha.74: `select(nativeRowsOrCells)` / `select()`, `getSelectedData({mode:"mapped"})`, `allowCopy:{delimiter:","}` và `copySelectionToClipboard(true)` copy dòng/ô thực đang chọn kèm header, ô rời chỉ copy giá trị đã chọn, không lộ cột ẩn hay fetch remote toàn bộ. [API](docs/API.md).
+
+- Alpha.75: paste Excel có chế độ **Dán đè / Dán thêm**, thay một giá trị trên nhiều ô đã chọn, create hàng loạt atomic bằng factory ID mới, event `onPasted` rõ staged/committed. Kiểm thử HTTP batch retry không trùng và duplicate remote không ghi một phần. [API](docs/API.md).

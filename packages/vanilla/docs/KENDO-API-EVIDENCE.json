@@ -966,6 +966,20 @@
       "test": "native DOM select and mapped selection clipboard copies only chosen values with headers and delimiter on desktop/mobile",
       "assertion": "Explicit mapped native sparse record fields, detached clone changed by caller cannot alter original; hidden/unselected fields absent, off-page empty, virtual row values verified with 100k actual HTTP and no fetch.",
       "limits": "Mapped mode explicit to preserve established export shape, typed id + flat field-path values rather than arbitrary Kendo Model. No data for persisted unloaded IDs."
+    },
+    "grid.configuration.allowPaste": {
+      "status": "native",
+      "file": "tests/cells.test.mjs",
+      "test": "actual replace and insert paste modes: selection overwrite, validated atomic creates, post-paste event and remote receipt retry",
+      "assertion": "Chromium actual Ctrl+V single overwrite sparse selection, rectangle anchors top-left, native toolbar Insert, invalid second row/veto/duplicate factory atomic abort, two new typed rows with defaults, empty source explicit field. Mobile touch + HTTP remote batch stage/create retry one receipt; unseen duplicate rejected all-or-nothing.",
+      "limits": "Flat settled page only, native editable cell selection; TSV paste payload, explicit synchronous stable-ID row factory, remote atomic batch only; no virtual/grouped or ordinary remote sequential writes."
+    },
+    "grid.events.paste": {
+      "status": "native",
+      "file": "tests/cells.test.mjs",
+      "test": "actual replace and insert paste modes: selection overwrite, validated atomic creates, post-paste event and remote receipt retry",
+      "assertion": "Actual post event contains detached typed affected items/type replace or insert/cells/phase; mutate event clone does not mutate records, validation/veto/duplicate failure emits no post; remote stage event, actual atomic server receipt retry and duplicate rejection.",
+      "limits": "Native onPasted after successful local apply/remote stage (phase explicit), onPaste legacy pre-veto retained. A staged event does not claim database commit; no proprietary Kendo event object."
     }
   }
 }

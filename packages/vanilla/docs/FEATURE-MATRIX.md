@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.74
+# Feature matrix — 0.3.0-alpha.75
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -174,3 +174,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.73: native editRow(rowOrId), editCell(td or ID/field), closeCell validated commit/stage and cancelRow active draft lifecycle; distant loaded remote virtual popup real HTTP, strict DOM ownership, no implicit remote lookup.
 
 - Alpha.74: native DOM select getter/setter, exact mapped selected field values, row/cell actual clipboard keyboard/API headers and configurable safe delimiter, sparse blank holes, no hidden/off-window values. Remote virtual row copy bounded; cell mode flat nonvirtual.
+
+- Alpha.75: native paste replace/insert toolbar and APIs, single value fills selected cells, rectangular top-left paste, atomic validated insert with caller ID/default factory, explicit onPasted detached type/items/cells/staged or committed; actual HTTP batch receipt retry and server duplicate rejection, flat settled page only.

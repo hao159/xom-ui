@@ -316,7 +316,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.74'){
+export function nativeCatalog(files,version='0.3.0-alpha.75'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -748,7 +748,7 @@ row¦Bản sao draft, null nếu delete hoặc chưa có đủ data để phục
 specs.find(c=>c.id==='grid').types.push('GridCell','GridCellRange');
 add('GridOptions',`cellSelection¦Bật single hoặc multiple cell mode; khác row selectable, chỉ grid nonvirtual page phẳng settled.¦false¦cellSelection:'multiple'
 allowCopy¦Enable native selected row/cell clipboard. true uses TSV; object delimiter/delimeter accepts one safe separator (e.g. comma). Formula strings sanitized.¦false¦allowCopy:{delimiter:','}
-allowPaste¦Cho phép Ctrl/Cmd+V và pasteSelection; editable, local hoặc remote batch atomic.¦false¦allowPaste:true
+allowPaste¦Enable native atomic clipboard replace/insert on flat editable cell selection. Toolbar mode switch, explicit stable-ID row factory for insert, remote atomic batch required.¦false¦allowPaste:true
 onCellSelectionChange¦Callback nhận bản sao IDs và fields được chọn.¦¦onCellSelectionChange:cells=>console.log(cells.length)`);
 add('GridCell',`id¦Stable row ID.
 field¦Field path của cột hiện hành.`);
@@ -762,7 +762,9 @@ cellIndex¦Index hiển thị của cột (0-based).¦¦console.log(grid.cellInd
 getSelectedCellData¦Giá trị gốc typed, gồm remote draft overlay.¦¦console.log(grid.getSelectedCellData());
 selectionText¦Generate bounded copy text without writing clipboard. Pass includeHeaders and sparse=true for non-contiguous cells. Row selection uses visible fields.¦¦console.log(grid.selectionText(true,true));
 copySelectionToClipboard¦Write actual selected row/cell values, optional visible leaf headers, sparse holes blank, safe quoting. Clipboard permission required.¦¦await grid.copySelectionToClipboard(true);
-pasteSelection¦Dán TSV từ ô active, validate toàn lô trước applyBatch.¦¦await grid.pasteSelection('An\\t100');`);
+getPasteMode¦Current replace/insert mode.¦¦console.log(grid.getPasteMode());
+setPasteMode¦Switch active paste mode. Insert requires synchronous row factory.¦¦grid.setPasteMode('insert');
+pasteSelection¦Apply bounded TSV paste in current mode or explicit mode + insert startField. Replace validates whole cell operation; insert atomically creates rows from caller factory.¦¦await grid.pasteSelection('New\t12',{mode:'insert',startField:'name'});`);
 // Alpha.6 fill, selected export and runtime editing.
 add('GridOptions',`allowFill¦Bật fill handle lặp typed values xuống/phải; yêu cầu multiple cell selection và editable.¦false¦allowFill:true
 onPaste¦Callback trước atomic stage, trả false để hủy; cell IDs/fields đã validate.¦¦onPaste:cells=>cells.length<10000`);
@@ -1669,7 +1671,7 @@ virtual¦Logical virtual mode.
 filtered¦Whether filter is applied.
 total¦Zero verified visible logical rows.`);
 
-specs.find(c=>c.id==='grid').types.push('GridSize','GridScrollToItemContext','GridItemIndexResolver','GridCopyOptions','GridMappedSelection');
+specs.find(c=>c.id==='grid').types.push('GridSize','GridScrollToItemContext','GridItemIndexResolver','GridCopyOptions','GridMappedSelection','GridPasteMode','GridPasteOptions','GridPasteCreateContext','GridPastedEvent');
 add('GridOptions',`size¦Small/medium/large per-Grid density and actual row/control geometry. Explicit rowHeight wins; touch controls retain 44px floor.¦theme/default¦size:'small'`);
 
 add('GridScrollToItemContext',`id¦Typed stable record ID.¦¦
@@ -1685,3 +1687,16 @@ add('GridCopyOptions',`delimiter¦One safe delimiter character, default tab.¦\t
 delimeter¦Migration alias for historical spelling; must agree if both supplied.¦¦delimeter:';'`);
 add('GridMappedSelection',`id¦Stable typed record ID.¦¦
 values¦Detached selected values keyed by visible column field path; sparse fields omitted.¦¦`);
+
+add('GridOptions',`pasteMode¦Initial replace/insert mode. Insert requires row factory.¦replace¦pasteMode:'replace'
+pasteCreate¦Synchronous per-row stable-ID/default factory, receiving relative index, fields and raw cell values.¦undefined¦pasteCreate:({index})=>({id:100+index,name:''})
+onPasted¦Post-success detached items/type/cells/phase after local apply or remote stage. Legacy onPaste veto remains before write.¦undefined¦onPasted:e=>console.log(e.type,e.phase,e.items)`);
+add('GridPasteOptions',`mode¦Explicit replace or insert for this call; default toolbar mode.¦undefined¦mode:'insert'
+startField¦First visible editable field for insert, defaults selected field or first writable in empty grid.¦undefined¦startField:'name'`);
+add('GridPasteCreateContext',`index¦Zero-based row index within pasted payload.¦¦
+fields¦Visible target field paths in order.¦¦
+values¦Detached raw strings for the new row.¦¦`);
+add('GridPastedEvent',`type¦Replace or insert.¦¦
+items¦Detached affected records after successful apply/stage.¦¦
+cells¦Detached affected typed IDs and fields.¦¦
+phase¦Committed or staged; staged is not a server commit.¦¦`);

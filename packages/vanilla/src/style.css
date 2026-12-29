@@ -353,3 +353,8 @@ dialog.xv-grid-ai-dialog{width:min(560px,calc(100vw - 24px));max-width:calc(100v
 @media (pointer:coarse){
  .xv-grid[data-xv-size]>.xv-pager .xv-control,.xv-grid[data-xv-size]>dialog :is(.xv-widget,.xv-input){--xv-control:44px}
 }
+
+/* Compact native paste-mode controls; visible without opening a browser default select. */
+.xv-paste-modes{display:inline-flex;gap:2px;align-items:center;flex-wrap:wrap}
+.xv-paste-modes .xv-btn[aria-pressed=true]{background:var(--xv-accent);color:var(--xv-on-accent);border-color:var(--xv-accent)}
+@media(pointer:coarse){.xv-paste-modes .xv-btn{min-height:44px}}

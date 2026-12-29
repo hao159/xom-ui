@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.74",
+  "version": "0.3.0-alpha.75",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 340,
-    "partial": 253,
+    "native": 342,
+    "partial": 251,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 138,
-    "componentSuiteOnly": 455
+    "namedTest": 140,
+    "componentSuiteOnly": 453
   },
   "rows": [
     {
@@ -186,11 +186,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowpaste",
       "component": "grid",
-      "status": "partial",
-      "native": "allowPaste",
-      "why": "Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "allowPaste / pasteMode / pasteCreate",
+      "why": "Native toolbar replace/insert modes, one-cell multi-selection overwrite, top-left rectangle paste, atomic typed create/replace local or remote batch, explicit row factory identity.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/cells.test.mjs :: actual replace and insert paste modes: selection overwrite, validated atomic creates, post-paste event and remote receipt retry",
+      "assertion": "Chromium actual Ctrl+V single overwrite sparse selection, rectangle anchors top-left, native toolbar Insert, invalid second row/veto/duplicate factory atomic abort, two new typed rows with defaults, empty source explicit field. Mobile touch + HTTP remote batch stage/create retry one receipt; unseen duplicate rejected all-or-nothing.",
+      "limits": "Flat settled page only, native editable cell selection; TSV paste payload, explicit synchronous stable-ID row factory, remote atomic batch only; no virtual/grouped or ordinary remote sequential writes."
     },
     {
       "name": "altRowTemplate",
@@ -1626,11 +1628,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/paste",
       "component": "grid",
-      "status": "partial",
-      "native": "onPaste",
-      "why": "Callback nhận IDs/fields đã validate và có thể veto trước atomic stage.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "onPasted / onPaste",
+      "why": "Native detached post-paste items/type/cells/phase after successful apply, preserves cancellable validated pre-paste hook; no post on invalid/veto/rejected apply.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/cells.test.mjs :: actual replace and insert paste modes: selection overwrite, validated atomic creates, post-paste event and remote receipt retry",
+      "assertion": "Actual post event contains detached typed affected items/type replace or insert/cells/phase; mutate event clone does not mutate records, validation/veto/duplicate failure emits no post; remote stage event, actual atomic server receipt retry and duplicate rejection.",
+      "limits": "Native onPasted after successful local apply/remote stage (phase explicit), onPaste legacy pre-veto retained. A staged event does not claim database commit; no proprietary Kendo event object."
     },
     {
       "name": "pdfExport",

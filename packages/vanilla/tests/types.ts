@@ -269,3 +269,11 @@ void selectionNodes;void mappedSelected;void actualCopy;
 copyGrid.select('tbody tr');
 // @ts-expect-error headers argument is boolean
 copyGrid.copySelectionToClipboard('yes');
+
+import type {GridPasteMode,GridPasteOptions,GridPasteCreateContext,GridPastedEvent} from '../dist/index.js';
+const pasteMode:GridPasteMode='insert';
+const pasteOptions:GridPasteOptions<Order>={mode:pasteMode,startField:'name'};
+const insertGrid=createGrid<Order>('#insert',{dataSource:source,columns:['id','name'],cellSelection:'multiple',allowPaste:true,pasteCreate:(ctx:GridPasteCreateContext<Order>)=>({id:100+ctx.index,name:'',amount:0,created:new Date(),status:'Mới'}),editable:true,onPasted:(e:GridPastedEvent<Order>)=>{const mode:GridPasteMode=e.type;void mode;e.items.map(x=>x.id)}});
+insertGrid.setPasteMode(pasteMode);insertGrid.getPasteMode();insertGrid.pasteSelection('A\r\nB',pasteOptions);
+// @ts-expect-error unknown paste mode
+insertGrid.setPasteMode('append');
