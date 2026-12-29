@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.68'){
+export function nativeCatalog(files,version='0.3.0-alpha.69'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1652,3 +1652,14 @@ Object.assign(typeDesc,{
 });
 add('GridColumnGroup',`title¦Literal group name.
 columns¦Recursive child bands and leaf definitions.`);
+
+specs.find(c=>c.id==='grid').types.push('GridNoRecordsOptions','GridNoRecordsContext','GridNoRecordsContent');
+add('GridOptions',`width¦Actual wrapper width, number interpreted as pixels or valid CSS width string; responsive max-width 100% of host.¦auto¦width:'min(100%,900px)'
+noRecords¦Boolean or object with safe synchronous text/Node template; verified empty only. false hides empty message. Legacy Xóm default true.¦true¦noRecords:{template:({filtered})=>filtered?'Không có kết quả':'Chưa có dữ liệu'}`);
+add('GridNoRecordsOptions',`template¦Literal text or synchronous callback returning text/Node or disposable content; no proprietary template evaluation.¦¦template:ctx=>'Trang '+(ctx.page??'ảo')`);
+add('GridNoRecordsContext',`query¦Detached verified query descriptors.
+page¦Current page (1-indexed), null for virtual.
+pageSize¦Source query page size.
+virtual¦Logical virtual mode.
+filtered¦Whether filter is applied.
+total¦Zero verified visible logical rows.`);

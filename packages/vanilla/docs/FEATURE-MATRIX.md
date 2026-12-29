@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.68
+# Feature matrix — 0.3.0-alpha.69
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -162,3 +162,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.67 persisted Grid drill-down (partial): version-1-compatible typed detail IDs and nested collapsed conventional group paths, missing path/ID result, prevalidation, one bounded HTTP read, async child lifecycle. No remote grouped logical/group-paging expansion, arbitrary config or child state.
 
 - Alpha.68 cancellable group expand/collapse (partial Kendo event migration): before intent typed path/mode/source/cloned metadata and native DOM row, programmatic/pointer/keyboard veto across conventional (local/HTTP), local logical paging, remote logical virtual. Veto leaves revision/cache/request count intact, no synthetic post event; legacy path callback unchanged. No jQuery group object/raw items parity.
+
+- Alpha.69 native Grid width (number px/CSS width string with responsive host cap) and noRecords (explicit boolean/object, safe text/Node template, context and dispose, verified empty only); legacy default Xóm empty icon remains enabled when omitted; no execution of proprietary template strings. Chromium desktop/mobile, actual HTTP and virtual zero.

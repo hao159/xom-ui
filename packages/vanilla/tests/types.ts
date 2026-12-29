@@ -218,3 +218,9 @@ const logicalGroup:boolean=grid.setGroupExpanded([{field:'name',value:'An'}],tru
 void allowedGroup;void logicalGroup;
 // @ts-expect-error group intent callbacks must be synchronous
 createGrid<Order>('#bad',{dataSource:source,columns:['status'],onBeforeGroupExpand:async()=>false});
+
+import type {GridNoRecordsContext} from '../dist/index.js';
+createGrid<Order>('#empty',{width:'calc(100% - 12px)',dataSource:source,columns:['id'],noRecords:{template:(ctx:GridNoRecordsContext<Order>)=>{const text=document.createTextNode(String(ctx.page??'virtual'));return {content:text,dispose:()=>{}}}}});
+createGrid<Order>('#no-empty',{width:600,dataSource:source,columns:['id'],noRecords:false});
+// @ts-expect-error noRecords renderer is synchronous
+createGrid<Order>('#bad-empty',{dataSource:source,columns:['id'],noRecords:{template:async()=>''}});

@@ -868,6 +868,20 @@
       "test": "real 100k HTTP conventional and grouped virtual expansion veto preserves requests, revision, cache and mobile touch",
       "assertion": "Real mobile Chromium HTTP 100k conventional and grouped virtual collapse/expand veto, no extra read, revision/cache and totals unchanged, accepted read remains bounded at take 100.",
       "limits": "Native DOM/metadata, no raw items; uncached remote path may omit group/element; mobile viewport not physical device."
+    },
+    "grid.configuration.width": {
+      "status": "native",
+      "file": "tests/grid-loaders.test.mjs",
+      "test": "Grid width numeric/CSS and responsive cap with real horizontal scrolling; verified noRecords template lifecycle",
+      "assertion": "Real Chromium measures 360px, 50%, calc, numeric string and host-clamped 1000px; real inner horizontal scroll; mobile resize within viewport, invalid widths fail before mounting.",
+      "limits": "Host responsive max-width 100%; setting does not alter column widths or support arbitrary runtime setOptions; physical phones untested."
+    },
+    "grid.configuration.noRecords": {
+      "status": "native",
+      "file": "tests/grid-loaders.test.mjs",
+      "test": "noRecords only after verified actual HTTP empty, not loading/error/unsettled; remote virtual and stacked touch",
+      "assertion": "Actual delayed HTTP empty only invokes custom Node after verified reply; touch action clears filter, dispose on data/error/unsettled and virtual empty. Other named suite verifies true/false/string and Node lifecycle, focus, dataBound and invalid options.",
+      "limits": "Native text/Node callback and literal text instead of proprietary template syntax; Xóm default true retained for compatibility; no empty UI for offline/unverified state."
     }
   }
 }

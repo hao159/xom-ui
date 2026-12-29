@@ -44,10 +44,10 @@ map('grid','configuration',{
  excel:P('reports.exportGridExcel / groupedHeaders','Optional real XLSX with multi-row merged group bands, leaf AutoFilter/freeze and typed data; flat default, not arbitrary Kendo Workbook options.'),
  pdf:P('reports.exportGridPdf / groupedHeaders','Optional real PDF, fit-page grouped bands and vertical header repetition; explicit horizontal grouping unsupported, not all Kendo PDF options.'),
  toolbar:P('toolbar / addToolbarAction','Toolbar có nút mặc định và custom action, không dùng template jQuery.'),
- noRecords:P('emptyText','Thông báo empty/error/loading; không có toàn bộ template.'),
+ noRecords:C('noRecords','Boolean or object with native safe text/Node template, verified empty only; old default icon/message, no proprietary template evaluation.'),
  navigatable:P('keyboard navigation','Điều hướng hàng, ô, Shift+mũi tên và edit; chưa toàn bộ phím.'),
  size:P('setTheme density','Compact/normal, không cùng tên và mọi kích thước.'),
- width:P('CSS host','Kích thước qua DOM host, chưa option width.'),
+ width:C('width','Numeric pixel or CSS width string, responsive host cap and real inner horizontal scrolling; validates before mount.'),
  mobile:P('responsive CSS','Viewport responsive, chưa chế độ mobile chuyên biệt.')
 });
 put('grid','methods',C,'clearSelection destroy hideColumn lockColumn refresh resizeColumn showColumn unlockColumn');

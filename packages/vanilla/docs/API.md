@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.68
+# Xóm UI Vanilla · API 0.3.0-alpha.69
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -464,3 +464,33 @@ grid.showColumnGroup(customer.id, true);
 ### Grouped report export (Alpha.66)
 
 Use the optional Reports module with `exportGridExcel(grid,{groupedHeaders:true})` or `exportGridPdf(grid,{groupedHeaders:true,orientation:"landscape"})`. Both are opt-in; grouped PDF uses one printable width and vertical pagination only. See [Reports XLSX/PDF](REPORTS.md) for worksheets, merged bands, scopes and callback behavior.
+
+## Alpha.69 — Grid width và noRecords
+
+`width: number | string` đặt độ rộng thực của Grid wrapper (số và numeric string thành px; CSS hợp lệ như `'50%'`, `'calc(100% - 20px)'`). Không chỉnh chiều rộng cột; tổng cột lớn hơn khung vẫn cuộn ngang trong Grid. Capped ở 100% host để mobile không tràn trang; nếu cần khung rộng hơn phải cấu hình host. Giá trị CSS sai, âm, NaN, Infinity bị từ chối trước khi gắn Grid.
+
+```js
+const grid = createGrid('#orders', {
+  width: 'min(100%, 900px)',
+  columns: ['id','customer'],
+  dataSource: orders,
+  noRecords: {
+    template({page, filtered, total}) {
+      const node = document.createElement('div');
+      node.textContent = filtered ? 'Không có đơn phù hợp' : 'Chưa có đơn hàng';
+      const clear = document.createElement('button');
+      clear.textContent = 'Bỏ lọc';
+      clear.onclick = () => grid.dataSource.filter(null);
+      node.append(clear);
+      return {content:node, dispose:()=>{clear.onclick=null}};
+    }
+  }
+});
+```
+
+- `noRecords:false` không hiện message/row giả khi view đã xác minh rỗng; dataBound vẫn báo `empty:true`. `true` hoặc `{}` dùng icon/message có sẵn, `emptyText` ưu tiên hơn `messages.noRecords`. Để giữ tương thích Xóm UI, mặc định bỏ qua option vẫn dùng icon/message (khác mặc định Kendo).
+- `noRecords.template` là literal string (text an toàn, không parse HTML) hoặc callback đồng bộ trả text/Node hoặc `{content,dispose}`. Context clone có `query,page,pageSize,virtual,filtered,total:0`; page null với virtual. Không trả raw records, không eval template Kendo. Child node sống qua scroll/resize cùng empty snapshot, dispose khi nguồn/query/empty state thay đổi, lỗi, đóng Grid. Đừng dùng callback async.
+- Chỉ hiển thị sau verified empty (local, ordinary HTTP, stacked và virtual); không gọi template trong loading, failed, unknown/unsettled, paused/deferred hoặc offline state. Lỗi template báo onError và fallback message. Group header hiện hữu không được coi là empty record view. Cấu hình này không thay server permission.
+- [Public Kendo width docs](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/width), [noRecords docs](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/norecords). Native Xóm UI độc lập; không hỗ trợ ngôn ngữ template proprietary.
+
+Kiểm thử Chromium: width pixel/CSS, 50%, calc, numeric string, cap và cuộn ngang, mobile host resize; noRecords false/true/literal/Node callback, lifecycle/focus, dataBound, malformed config, actual HTTP delayed, error/retry/unsettled and virtual/mobile/stacked. Không xác minh thiết bị mobile thật.

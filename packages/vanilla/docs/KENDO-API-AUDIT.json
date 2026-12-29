@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.68",
+  "version": "0.3.0-alpha.69",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 325,
-    "partial": 268,
+    "native": 327,
+    "partial": 266,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 124,
-    "componentSuiteOnly": 469
+    "namedTest": 126,
+    "componentSuiteOnly": 467
   },
   "rows": [
     {
@@ -426,11 +426,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/norecords",
       "component": "grid",
-      "status": "partial",
-      "native": "emptyText",
-      "why": "Thông báo empty/error/loading; không có toàn bộ template.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "noRecords",
+      "why": "Boolean or object with native safe text/Node template, verified empty only; old default icon/message, no proprietary template evaluation.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-loaders.test.mjs :: noRecords only after verified actual HTTP empty, not loading/error/unsettled; remote virtual and stacked touch",
+      "assertion": "Actual delayed HTTP empty only invokes custom Node after verified reply; touch action clears filter, dispose on data/error/unsettled and virtual empty. Other named suite verifies true/false/string and Node lifecycle, focus, dataBound and invalid options.",
+      "limits": "Native text/Node callback and literal text instead of proprietary template syntax; Xóm default true retained for compatibility; no empty UI for offline/unverified state."
     },
     {
       "name": "pageable",
@@ -653,11 +655,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/width",
       "component": "grid",
-      "status": "partial",
-      "native": "CSS host",
-      "why": "Kích thước qua DOM host, chưa option width.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "width",
+      "why": "Numeric pixel or CSS width string, responsive host cap and real inner horizontal scrolling; validates before mount.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-loaders.test.mjs :: Grid width numeric/CSS and responsive cap with real horizontal scrolling; verified noRecords template lifecycle",
+      "assertion": "Real Chromium measures 360px, 50%, calc, numeric string and host-clamped 1000px; real inner horizontal scroll; mobile resize within viewport, invalid widths fail before mounting.",
+      "limits": "Host responsive max-width 100%; setting does not alter column widths or support arbitrary runtime setOptions; physical phones untested."
     },
     {
       "name": "addRow",
