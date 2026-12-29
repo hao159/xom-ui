@@ -423,3 +423,15 @@ void [alpha104Text, alpha104Lookup, alpha104ComboText];
 const alpha105Groups: GridStateGroupPath<Order>[] = savedGridState.expandedGroups ?? [];
 void alpha105Groups;
 void logicalRemote.setQuery({offset:0},{expandedGroups:[[{field:"status",value:"Pending"}]],onGroupRestoreCommitted:()=>{}});
+
+// Canonical Kendo-style dependent change is typed, with existing legacy callback unchanged.
+createDropDownList('#canonical-dropdown',{change(event){
+ const value:string|number|null=event.value;const source:import('../dist/index.js').ChoiceChangeSource=event.source;
+ const same=this===event.sender;void [value,source,same,event.previous];
+},onChange(value,event){void [value,event.sender]}});
+createComboBox('#canonical-combo',{change(event){
+ const text:string=event.value;const id:string|number|undefined=event.dataValue;
+ void [text,id,event.previousDataValue,this===event.sender];
+}});
+// @ts-expect-error Canonical migration option is only implemented for DropDownList/ComboBox.
+createMultiSelect('#canonical-invalid',{change(){}});

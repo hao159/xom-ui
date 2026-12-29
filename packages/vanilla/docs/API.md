@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.108
+# Xóm UI Vanilla · API 0.3.0-alpha.109
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -846,7 +846,7 @@ createMultiSelect('#roles', {
 
 Real input confirmation (Enter or actual committed change), option activation, chip removal, clear and loaded-only bulk operations emit exactly once for a changed committed value. Selection vetoes, no-op values, unconfirmed suggestion/filter text, IME composition, stale/failed provider results, source binding, and disabled/readonly user operations do not emit. Programmatic `value(value)`, `setValue(value)`, `select(target)` stay silent by default; explicit `emit:true` is the original native opt-in. Native clear/deselect/bulk commands remain explicit action methods with their documented default emission. An equal normalized value remains silent; labels and binding metadata may change independently. The event identifies the particular committed snapshot even if a handler makes another change.
 
-Official migration references: [MultiSelect change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/change), [AutoComplete change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/change). Native typed option/value signatures and bounded remote selection remain distinct from jQuery. DropDownList/ComboBox also receive the event, but retain the existing silent cascade reset and separate cascade event rather than claiming full Kendo cascade change semantics. See the audit for individual limits.
+Official migration references: [MultiSelect change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/change), [AutoComplete change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/change). Native typed option/value signatures and bounded remote selection remain distinct from jQuery. DropDownList/ComboBox legacy onChange retains silent cascade reset. Alpha.109 adds the separate canonical change event below. See the audit for individual limits.
 
 ### Alpha.101 — DateTimePicker independent date/time views
 
@@ -963,3 +963,20 @@ arbitrary grouped server protocol is claimed.
 
 
 Remote virtual Grid record UID: use actual `grid.items()[i].dataset.uid` with `grid.dataSource.getByUid(uid)`. The lease is bounded to currently rendered verified records, separate from ordinary `uidFor`/record handles. See [UID scope and retirement](GRID-UID.md).
+
+### Alpha.109 — DropDownList / ComboBox canonical change
+
+```ts
+const parent = createDropDownList('#country', {
+  items: [{value: 1, label: 'VN'}, {value: 2, label: 'Other'}]
+});
+createDropDownList('#city', {
+  cascadeFrom: parent, cascadeFromField: 'country',
+  dataSource: cities, dataValueField: 'id', dataTextField: 'name',
+  change(e) { console.log(this === e.sender, e.previous, e.value, e.source); }
+});
+```
+
+The Kendo-style option `change(event)` on these two native widgets fires on committed user selection/clear/text confirmation and an actual dependent value reset due to a committed parent value or selected-identity change, including explicit parent API setters. The parent API setter itself remains silent. `source:'cascade'` identifies the dependent exception. A ComboBox exposes displayed text as its native value; `dataValue` and `previousDataValue` preserve typed selected identity even if labels are identical. No event on initial bind, ordinary own value/text/select setters, veto, no-op, uncommitted input, provider rebind/metadata refresh or stale response. After descendant reset, its own `onCascade` metadata precedes canonical `change`; child chains complete before the parent's direct change event. A callback-triggered new commit supersedes stale pending notification. Read-only/disabled direct interaction is not a user commit.
+
+Historical `onChange(value,event)` stays silent on cascade and keeps its explicit native emit opt-in. If both names use different callbacks, each eligible listener receives one event; if the exact same function is registered twice, the direct event invokes the legacy two-argument signature once, while a dependent reset invokes the canonical one-argument signature once. Canonical own API setters are silent even with legacy emit opt-in. Provider loading is independent of committed reset. See [Cascade lifecycle](CHOICE-CASCADE.md), [DropDownList change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/change) and [ComboBox change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/change). This supports the top-level event contract, not jQuery MVVM/ObservableObject or all other widget API behavior.

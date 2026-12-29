@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.108'){
+export function nativeCatalog(files,version='0.3.0-alpha.109'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -359,7 +359,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.108'){
     members.push({url,name,title:name,key:name,source:name,category:'types',signature:decl.signature,description:typeDesc[name]||`Kiểu công khai ${name} của native alpha.`,status:'Native preview · v'+version,optional:false,component:c.id,componentName:c.name});
    }
    for(const m of decl.members){
-    const cat=category==='methods'?(m.kind==='methods'?'methods':'properties'):category==='options'?(m.name.startsWith('on')?'events':'options'):name.endsWith('WindowStore')?(m.kind==='methods'?'methods':'properties'):'configuration';
+    const cat=category==='methods'?(m.kind==='methods'?'methods':'properties'):category==='options'?(m.name.startsWith('on')||m.name==='change'&&['DropDownListOptions','ComboBoxOptions'].includes(name)?'events':'options'):name.endsWith('WindowStore')?(m.kind==='methods'?'methods':'properties'):'configuration';
     member(name,m,cat,category==='configuration'?name+'.'+m.name:m.name);
    }
   }
@@ -1777,3 +1777,7 @@ add('WidgetOpeningEvent',`sender¦Actual native widget instance.
 view¦date or suggestions; combined DateTime popup begins with date.
 defaultPrevented¦True after synchronous preventDefault.
 preventDefault¦Veto opening before visibility or user-driven read.`);
+
+// Alpha.109 canonical event; legacy callback stays backward compatible.
+add('DropDownListOptions',`change¦Committed Kendo-style change including actual dependent parent-commit reset; sender and previous/value/source; own programmatic setters silent.¦¦change:e=>console.log(e.sender,e.value,e.source)`);
+add('ComboBoxOptions',`change¦Committed user input/selection and dependent parent-commit reset. Native text plus selected typed dataValue/previousDataValue.¦¦change:e=>console.log(e.value,e.dataValue,e.source)`);

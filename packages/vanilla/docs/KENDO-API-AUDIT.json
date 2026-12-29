@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.108",
+  "version": "0.3.0-alpha.109",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 408,
-    "partial": 185,
+    "native": 410,
+    "partial": 183,
     "gap": 0,
     "not-applicable": 23
   },
@@ -4311,13 +4311,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/change",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "onChange(value,event)",
-      "why": "Typed committed change callback with sender/context, previous/current and cause; native silent cascade reset and separate onCascade intentionally differ.",
+      "status": "native",
+      "native": "change(event) / onChange(value,event)",
+      "why": "Canonical committed change with actual sender/context, previous/current and cause; genuine child reset after committed parent user or API update, source cascade, initial/provider/own API silence. Legacy onChange preserved; native ComboBox typed data identity metadata.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-change.test.mjs :: committed choice change events are detached, precise and user-caused on desktop and touch",
-      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
-      "limits": "Native silent cascade and separate onCascade retained; Kendo cascade change semantics not claimed."
+      "evidence": "tests/choice-cascade-change.test.mjs :: Canonical choice change events report committed dependent resets without legacy duplicates or stale provider events",
+      "assertion": "Actual desktop/touch canonical sender/this and frozen snapshots; user and explicit parent API cascade chain with exact order, silent parent setter, actual child reset once, no initial/no-op/veto/provider rebind, distinct/same callback registration without duplicate, equal ComboBox label typed identity and direct text commit, disabled/readonly, onCascade refresh, actual 100k HTTP ignored-abort stale response cannot trigger event. Existing direct local/remote 100k choice-change suite asserts canonical/legacy correspondence including clear, range selection and programmatic silence.",
+      "limits": "Native ComboBox value is text with separate typed selected dataValue; legacy onChange remains silent on cascade. Event is not Kendo MVVM/ObservableObject, and physical phone/browser cross-engine not claimed."
     },
     {
       "name": "close",
@@ -6765,13 +6765,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/change",
       "component": "combobox",
-      "status": "partial",
-      "native": "onChange(value,event)",
-      "why": "Typed committed change callback with sender/context, previous/current and cause; native silent cascade reset and separate onCascade intentionally differ.",
+      "status": "native",
+      "native": "change(event) / onChange(value,event)",
+      "why": "Canonical committed change with actual sender/context, previous/current and cause; genuine child reset after committed parent user or API update, source cascade, initial/provider/own API silence. Legacy onChange preserved; native ComboBox typed data identity metadata.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-change.test.mjs :: committed choice change events are detached, precise and user-caused on desktop and touch",
-      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
-      "limits": "Native silent cascade and separate onCascade retained; Kendo cascade change semantics not claimed."
+      "evidence": "tests/choice-cascade-change.test.mjs :: Canonical choice change events report committed dependent resets without legacy duplicates or stale provider events",
+      "assertion": "Actual desktop/touch canonical sender/this and frozen snapshots; user and explicit parent API cascade chain with exact order, silent parent setter, actual child reset once, no initial/no-op/veto/provider rebind, distinct/same callback registration without duplicate, equal ComboBox label typed identity and direct text commit, disabled/readonly, onCascade refresh, actual 100k HTTP ignored-abort stale response cannot trigger event. Existing direct local/remote 100k choice-change suite asserts canonical/legacy correspondence including clear, range selection and programmatic silence.",
+      "limits": "Native ComboBox value is text with separate typed selected dataValue; legacy onChange remains silent on cascade. Event is not Kendo MVVM/ObservableObject, and physical phone/browser cross-engine not claimed."
     },
     {
       "name": "close",

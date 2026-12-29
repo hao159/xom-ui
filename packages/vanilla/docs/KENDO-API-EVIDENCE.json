@@ -380,11 +380,11 @@
       "limits": "Native typed ID instead of all Kendo overloads."
     },
     "dropdownlist.events.change": {
-      "status": "partial",
-      "file": "tests/choice-change.test.mjs",
-      "test": "committed choice change events are detached, precise and user-caused on desktop and touch",
-      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
-      "limits": "Native silent cascade and separate onCascade retained; Kendo cascade change semantics not claimed."
+      "status": "native",
+      "file": "tests/choice-cascade-change.test.mjs",
+      "test": "Canonical choice change events report committed dependent resets without legacy duplicates or stale provider events",
+      "assertion": "Actual desktop/touch canonical sender/this and frozen snapshots; user and explicit parent API cascade chain with exact order, silent parent setter, actual child reset once, no initial/no-op/veto/provider rebind, distinct/same callback registration without duplicate, equal ComboBox label typed identity and direct text commit, disabled/readonly, onCascade refresh, actual 100k HTTP ignored-abort stale response cannot trigger event. Existing direct local/remote 100k choice-change suite asserts canonical/legacy correspondence including clear, range selection and programmatic silence.",
+      "limits": "Native ComboBox value is text with separate typed selected dataValue; legacy onChange remains silent on cascade. Event is not Kendo MVVM/ObservableObject, and physical phone/browser cross-engine not claimed."
     },
     "datepicker.configuration.dateInput": {
       "status": "partial",
@@ -1500,11 +1500,11 @@
       "limits": "Native typed value/snapshots, remote cap retained; physical mobile not verified."
     },
     "combobox.events.change": {
-      "status": "partial",
-      "file": "tests/choice-change.test.mjs",
-      "test": "committed choice change events are detached, precise and user-caused on desktop and touch",
-      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
-      "limits": "Native silent cascade and separate onCascade retained; Kendo cascade change semantics not claimed."
+      "status": "native",
+      "file": "tests/choice-cascade-change.test.mjs",
+      "test": "Canonical choice change events report committed dependent resets without legacy duplicates or stale provider events",
+      "assertion": "Actual desktop/touch canonical sender/this and frozen snapshots; user and explicit parent API cascade chain with exact order, silent parent setter, actual child reset once, no initial/no-op/veto/provider rebind, distinct/same callback registration without duplicate, equal ComboBox label typed identity and direct text commit, disabled/readonly, onCascade refresh, actual 100k HTTP ignored-abort stale response cannot trigger event. Existing direct local/remote 100k choice-change suite asserts canonical/legacy correspondence including clear, range selection and programmatic silence.",
+      "limits": "Native ComboBox value is text with separate typed selected dataValue; legacy onChange remains silent on cascade. Event is not Kendo MVVM/ObservableObject, and physical phone/browser cross-engine not claimed."
     },
     "datetimepicker.methods.open": {
       "status": "native",

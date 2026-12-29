@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.108
+# Feature matrix — 0.3.0-alpha.109
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -250,3 +250,5 @@ Native group row expand/collapse pre-events expose sender/context, owned row, de
 - Alpha.107 — grouped virtual logical keyboard traversal across actual headers, records and remote subtotal footers; bounded verified HTTP windows, preserved group expansion focus and ignored-abort guards; no fake record selection. Full Kendo keyboard/scrollable options remain partial.
 
 - Alpha.108 — actual remote flat/grouped virtual record UID leases: bounded rendered identity, independent shared-DataSource Grid scopes, no stale/off-window lookup or synthetic header/footer UID; ordinary local/paged UID unchanged. Missing/duplicate IDs and observable-model semantics stay partial.
+
+- Alpha.109 — canonical DropDownList/ComboBox change event with actual committed parent-change cascade exception (user and parent API commit), typed duplicate-text identity, immutable sender/context, direct setter/initial/provider silence, legacy onChange compatibility; two event rows promoted.

@@ -11,7 +11,7 @@ test('committed choice change events are detached, precise and user-caused on de
   for(const mobile of [false,true]){
    const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:850},isMobile:mobile,hasTouch:mobile});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/choices.html');
    await p.evaluate(async()=>{
-    const x=await import('/dist/index.js');document.querySelector('main').replaceChildren();window.caseChange={log:[],bad:[],widgets:{},veto:false,desel:false};
+    const x=await import('/dist/index.js');document.querySelector('main').replaceChildren();window.caseChange={log:[],canonical:[],bad:[],widgets:{},veto:false,desel:false};
     const host=name=>{const h=document.createElement('section');h.id=name;h.style.cssText='margin:12px;max-width:420px';document.querySelector('main').append(h);return h};
     const items=[{value:1,label:'Alpha'},{value:2,label:'Beta'},{value:3,label:'Gamma',disabled:true}];
     const track=name=>function(value,event){
@@ -21,7 +21,7 @@ test('committed choice change events are detached, precise and user-caused on de
      caseChange.log.push({name,previous,next,source});
      if(Array.isArray(value))value.push(999);
     };
-    const create=(name,factory,extra={})=>caseChange.widgets[name]=factory(host(name),{items,clearButton:true,debounceMs:10,onChange:track(name),onSelecting:e=>{if(caseChange.veto)e.preventDefault()},...extra});
+    const create=(name,factory,extra={})=>caseChange.widgets[name]=factory(host(name),{items,clearButton:true,debounceMs:10,onChange:track(name),onSelecting:e=>{if(caseChange.veto)e.preventDefault()},...(factory===x.createDropDownList||factory===x.createComboBox?{change:function(event){if(event.sender!==this||this.value()!==event.value||!Object.isFrozen(event))caseChange.bad.push('canonical:'+name);caseChange.canonical.push({name,previous:event.previous,next:event.value,source:event.source})}}:{}),...extra});
     create('multi',x.createMultiSelect,{selectAll:true,checkboxes:true,onDeselect:()=>!caseChange.desel,maxSelectedItems:2});
     create('auto',x.createAutoComplete,{suggest:true,highlightFirst:true});
     create('dropdown',x.createDropDownList,{optionLabel:'None'});
@@ -34,7 +34,7 @@ test('committed choice change events are detached, precise and user-caused on de
    const inp=name=>p.locator('#'+name+' input.xv-input');
    const role=(name,label)=>p.locator('#'+name).getByRole('option',{name:label,exact:true});
    const trigger=name=>p.locator('#'+name+' .xv-control>button[aria-label="Mở danh sách"]');
-   const pull=()=>p.evaluate(()=>caseChange.log.splice(0));
+   const pull=async()=>{const {legacy,canonical}=await p.evaluate(()=>({legacy:caseChange.log.splice(0),canonical:caseChange.canonical.splice(0)}));assert.deepEqual(canonical,legacy.filter(e=>['dropdown','combo','rangeDrop','rangeCombo'].includes(e.name)&&e.source!=='programmatic'));return legacy};
    const e=(name,previous,next,source)=>({name,previous,next,source});
    await tap(trigger('multi'));await role('multi','Alpha').waitFor();await tap(role('multi','Alpha'));
    assert.deepEqual(await pull(),[e('multi',[],[1],'selection')]);
