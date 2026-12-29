@@ -18,7 +18,16 @@ test('persistent local row pins across query and state with exact typed identiti
    const ready=async ids=>p.waitForFunction(ids=>{const {grid}=pinCase;const actual=grid.items().map(tr=>grid.dataItem(tr)?.id);return JSON.stringify(actual)===JSON.stringify(ids)&&grid.getPinnedRows().every(p=>p.effective===p.side)},ids);
    const proof=()=>p.evaluate(()=>pinCase.proof());
    await ready([51,'1',1,2,3,4,5,6,7,8,9,10,60]);
-   let state=await proof();assert.equal(state.total,61);assert.equal(state.sum,1930);assert.deepEqual(state.exportPage,state.page);assert.deepEqual(state.rendered.filter(r=>r.extra).map(r=>r.id),[51,'1',60]);assert(state.rendered.every(r=>r.name!=='callback mutation'));const markers=await p.locator('#persistent-grid [data-xv-pinned-extra=true] .xv-row-pin-button').evaluateAll(nodes=>nodes.map(b=>[b.getAttribute('aria-description'),getComputedStyle(b,'::after').width]));assert.deepEqual(markers,Array.from({length:3},()=>['Ngoài trang hiện tại','6px']));
+   let state=await proof();assert.equal(state.total,61);assert.equal(state.sum,1930);assert.deepEqual(state.exportPage,state.page);assert.deepEqual(state.rendered.filter(r=>r.extra).map(r=>r.id),[51,'1',60]);assert(state.rendered.every(r=>r.name!=='callback mutation'));
+   // A deferred layout repaint may detach Locator.evaluateAll's already-resolved row handles.
+   // Obtain live owned rows and measure their actual pseudo-elements in the same browser task.
+   const markers=await p.evaluate(async()=>{
+    const selector='#persistent-grid [data-xv-pinned-extra=true] .xv-row-pin-button',nodes=()=>[...document.querySelectorAll(selector)],measure=()=>nodes().map(b=>{const s=getComputedStyle(b,'::after'),rect=b.getBoundingClientRect();return [pinCase.grid.dataItem(b.closest('tr'))?.id,b.getAttribute('aria-description'),b.isConnected,s.width,s.height,s.content==='""'&&s.backgroundColor!=='rgba(0, 0, 0, 0)'&&s.backgroundColor!=='',rect.width>0&&rect.height>0]});
+    const old=nodes(),before=measure();await pinCase.ds.read();
+    for(let i=0;i<60&&old.some(b=>b.isConnected);i++)await new Promise(requestAnimationFrame);
+    return {before,stale:old.map(b=>[b.getAttribute('aria-description'),b.isConnected,getComputedStyle(b,'::after').width,b.getBoundingClientRect().width]),fresh:measure()};
+   });
+   const expectedMarkers=[51,'1',60].map(id=>[id,'Ngoài trang hiện tại',true,'6px','6px',true,true]);assert.deepEqual(markers.before,expectedMarkers);assert.deepEqual(markers.stale,Array.from({length:3},()=>['Ngoài trang hiện tại',false,'',0]));assert.deepEqual(markers.fresh,expectedMarkers);
    const byName=name=>p.locator('#persistent-grid tbody tr').filter({has:p.locator('.xv-cell-content',{hasText:new RegExp('^'+name+'$')})});
    const blocked=byName('Hàng 2');assert.equal(await blocked.locator('.xv-row-pin-button').count(),0);
    const invalid=await p.evaluate(()=>{const {grid}=pinCase;const before=grid.getPinnedRows().map(r=>r.id);let refused=0;for(const ids of [[2],[999],[3,2],[1,1],Array.from({length:21},(_,i)=>i+3)])try{grid.pinRows(ids)}catch{refused++}return {before,after:grid.getPinnedRows().map(r=>r.id),refused}});
