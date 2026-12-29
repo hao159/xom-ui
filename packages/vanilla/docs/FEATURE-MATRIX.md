@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.99
+# Feature matrix — 0.3.0-alpha.100
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -19,6 +19,7 @@
 | NumericTextBox | Có, locale strict, precision/round, min/max/step, format/factor, spinner, affix, readonly | Đã kiểm thử parser, test:numeric-options desktop/mobile; JavaScript Number không phải decimal kế toán |
 | DatePicker/DateTimePicker | Có, local calendar + strict parse; ca làm việc, 4 mức chọn, templates, tuần ISO, 12h/24h | unit và test:date-options desktop/mobile/DST; còn mask, adaptive/time-list |
 | DropDownList/MultiSelect/AutoComplete/ComboBox | Có, local/remote suggestions + debounce | browser dropdown/chip/free entry; remote callback API |
+| Committed choice change events | Có native, typed snapshots; cascade differs | Chromium actual desktop/touch selection, typing, chip/clear/bulk, 100k bounded ranges; silent setters/metadata |
 | Themes xom, shadcn-inspired, HeroUI-inspired, Ant-inspired, Material-inspired, Fluent-inspired, Bootstrap-inspired, daisyUI-inspired | Có, độc lập palette, mode/density/tokens | Chromium screenshots light/dark; chưa audit toàn color combinations & accessibility |
 | Mobile responsive & horizontal grid scroll | Có | 390×844 Chromium emulation; không claim thiết bị thật |
 | Full Kendo API parity, wrappers framework, row spanning, remote virtual batch editing, tree-grid, hierarchy, drag-fill Excel, export remote toàn DB, advanced date locales | Chưa | roadmap; không có control giả |

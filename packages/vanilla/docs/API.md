@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.99
+# Xóm UI Vanilla · API 0.3.0-alpha.100
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -828,3 +828,22 @@ Native `onBeforeGroupExpand` / `onBeforeGroupCollapse` fire synchronously before
 Already loaded conventional/local or bounded complete group children are detached only when their tree fits the 256-node/record budget; `itemsComplete` distinguishes a complete loaded subtree from a page subset or omitted items. Server logical group headers do not load records merely for an event. No proprietary jQuery group object, no fetch-all, no implied unread child data.
 
 The existing post callbacks retain their typed path argument. Conventional/local state transitions commit synchronously. In read-only ordinary server logical grouping (Alpha.95), the accepted boolean is intent only; post notification runs after that exact validated page/expansion is committed, never on veto, failed/stale/aborted read or disposed/replaced Grid. Remote grouped virtual post still refers to the local expansion state transition, not completion of future window fetches. Public Kendo migration references: [groupExpand](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupexpand) and [groupCollapse](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/groupcollapse), independently implemented native event semantics.
+
+
+### Alpha.100 — committed choice changes
+
+All four native choice widgets support `onChange(value, event)` with the existing first argument, a typed `ChoiceChangeEvent<V>`, and the actual widget as both `this` (regular function) and `event.sender`. The second argument captures detached immutable previous and new committed values, plus `source`: selection, deselection, clear, bulk, input, or programmatic.
+
+```ts
+createMultiSelect('#roles', {
+  items: [{ value: 1, label: 'Admin' }, { value: 2, label: 'Sales' }],
+  onChange(values, event) {
+    console.log(this === event.sender, event.previous, event.value, event.source);
+    // values is a detached, mutable ID array; the event arrays are frozen.
+  }
+});
+```
+
+Real input confirmation (Enter or actual committed change), option activation, chip removal, clear and loaded-only bulk operations emit exactly once for a changed committed value. Selection vetoes, no-op values, unconfirmed suggestion/filter text, IME composition, stale/failed provider results, source binding, and disabled/readonly user operations do not emit. Programmatic `value(value)`, `setValue(value)`, `select(target)` stay silent by default; explicit `emit:true` is the original native opt-in. Native clear/deselect/bulk commands remain explicit action methods with their documented default emission. An equal normalized value remains silent; labels and binding metadata may change independently. The event identifies the particular committed snapshot even if a handler makes another change.
+
+Official migration references: [MultiSelect change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/change), [AutoComplete change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/change). Native typed option/value signatures and bounded remote selection remain distinct from jQuery. DropDownList/ComboBox also receive the event, but retain the existing silent cascade reset and separate cascade event rather than claiming full Kendo cascade change semantics. See the audit for individual limits.

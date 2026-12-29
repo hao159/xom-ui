@@ -383,3 +383,14 @@ createAutoComplete('#footer-static',{footerTemplate:'literal'});
 
 const groupEventGrid:GridOptions<Order>={columns:['name'],dataSource:source,onBeforeGroupExpand(e){const same=this===e.sender,el:HTMLTableRowElement|undefined=e.element,field=e.group?.field,complete=e.group?.itemsComplete;e.preventDefault();const veto:boolean=e.defaultPrevented;void [same,el,field,complete,veto]}};
 void groupEventGrid;
+
+import type {ChoiceChangeEvent} from '../dist/index.js';
+createMultiSelect('#committed-change',{onChange(value,event:ChoiceChangeEvent<(string|number)[]>){
+ const old:readonly (string|number)[]=event.previous;
+ const next:readonly (string|number)[]=event.value;
+ value.push(1);
+ const sender=this===event.sender;void [old,next,sender,event.source];
+}});
+createAutoComplete('#committed-text',{onChange(value,event:ChoiceChangeEvent<string>){
+ const text:string=event.value;void [value,text,event.previous,this===event.sender];
+}});

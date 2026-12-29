@@ -381,10 +381,10 @@
     },
     "dropdownlist.events.change": {
       "status": "partial",
-      "file": "tests/approval-migration.test.mjs",
-      "test": "mobile approval status adaptive, verified rejected rows and clearing without duplicate requests",
-      "assertion": "Mobile select Từ chối followed by Tất cả changes shared filter; exactly one request per change.",
-      "limits": "Native value callback; no Kendo event object."
+      "file": "tests/choice-change.test.mjs",
+      "test": "committed choice change events are detached, precise and user-caused on desktop and touch",
+      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
+      "limits": "Native silent cascade and separate onCascade retained; Kendo cascade change semantics not claimed."
     },
     "datepicker.configuration.dateInput": {
       "status": "partial",
@@ -1484,6 +1484,27 @@
       "test": "reactive verified native footerTemplate for all choices, HTTP totals and bounded ranges",
       "assertion": "Real Chromium desktop/touch: all four callbacks receive actual instance, local eager/late/empty mutation; HTTP 11 matching total vs 3/2 loaded page, revision range 100k total vs bounded <=80 cache; no stale/loading/gated/error counts, paint-only repeats, cancellation/destroy/closed separator; safe literal/Node, reentry fencing, old no-arg callback, actual click/tap and debounced input.",
       "limits": "Original native literal text or trusted caller-created Node clone, no proprietary Kendo HTML template/eval. Legacy read lookup counts returned collection, not unknown full database. Mobile emulated."
+    },
+    "multiselect.events.change": {
+      "status": "native",
+      "file": "tests/choice-change.test.mjs",
+      "test": "committed choice change events are detached, precise and user-caused on desktop and touch",
+      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
+      "limits": "Native typed value/snapshots, remote cap retained; physical mobile not verified."
+    },
+    "autocomplete.events.change": {
+      "status": "native",
+      "file": "tests/choice-change.test.mjs",
+      "test": "committed choice change events are detached, precise and user-caused on desktop and touch",
+      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
+      "limits": "Native typed value/snapshots, remote cap retained; physical mobile not verified."
+    },
+    "combobox.events.change": {
+      "status": "partial",
+      "file": "tests/choice-change.test.mjs",
+      "test": "committed choice change events are detached, precise and user-caused on desktop and touch",
+      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
+      "limits": "Native silent cascade and separate onCascade retained; Kendo cascade change semantics not claimed."
     }
   }
 }

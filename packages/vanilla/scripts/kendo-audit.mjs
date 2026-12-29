@@ -135,6 +135,8 @@ for(const n of ['dropdownlist','multiselect','autocomplete','combobox']){
  map(n,'fields',{input:C('input'),dataSource:C('getDataSource','Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined.')});
 }
 for(const n of ['combobox','autocomplete'])map(n,'methods',{select:C('select() / select(index | node | local predicate,emit)','Actual native selection/getter; exact owned option DOM, numeric loaded index or nonvirtual local predicate; silent default, stale and disabled targets rejected; no remote fetch-all.')});
+for(const n of ['multiselect','autocomplete'])map(n,'events',{change:C('onChange(value,event)','Actual changed committed native choice value; sender, callback context, immutable previous and current snapshots and cause. Silent setters by default; filter, IME, suggestion, veto, no-op and stale reads do not manufacture changes.')});
+for(const n of ['dropdownlist','combobox'])map(n,'events',{change:P('onChange(value,event)','Typed committed change callback with sender/context, previous/current and cause; native silent cascade reset and separate onCascade intentionally differ.')});
 map('autocomplete','methods',{value:C('value() / value(text) / setValue','Native text getter/setter, resolves known local label, silent default; existing separator normalization.')});
 for(const n of ['dropdownlist','combobox'])map(n,'configuration',{index:P('index / whenInitialSelection','Explicit initial data index, bounded one-page resolution, cancel on interaction, excludes null label; default unchanged.')});
 map('dropdownlist','configuration',{text:C('text','Initial display fallback for known typed ID while unresolved, then verified label; no fake object.')});

@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.99",
+  "version": "0.3.0-alpha.100",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 402,
-    "partial": 191,
+    "native": 404,
+    "partial": 189,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 212,
-    "componentSuiteOnly": 381
+    "namedTest": 215,
+    "componentSuiteOnly": 378
   },
   "rows": [
     {
@@ -4290,12 +4290,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/change",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "onChange",
-      "why": "Native typed value.",
+      "native": "onChange(value,event)",
+      "why": "Typed committed change callback with sender/context, previous/current and cause; native silent cascade reset and separate onCascade intentionally differ.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/approval-migration.test.mjs :: mobile approval status adaptive, verified rejected rows and clearing without duplicate requests",
-      "assertion": "Mobile select Từ chối followed by Tất cả changes shared filter; exactly one request per change.",
-      "limits": "Native value callback; no Kendo event object."
+      "evidence": "tests/choice-change.test.mjs :: committed choice change events are detached, precise and user-caused on desktop and touch",
+      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
+      "limits": "Native silent cascade and separate onCascade retained; Kendo cascade change semantics not claimed."
     },
     {
       "name": "close",
@@ -5132,11 +5132,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/change",
       "component": "multiselect",
-      "status": "partial",
-      "native": "onChange",
-      "why": "Native typed value.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onChange(value,event)",
+      "why": "Actual changed committed native choice value; sender, callback context, immutable previous and current snapshots and cause. Silent setters by default; filter, IME, suggestion, veto, no-op and stale reads do not manufacture changes.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-change.test.mjs :: committed choice change events are detached, precise and user-caused on desktop and touch",
+      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
+      "limits": "Native typed value/snapshots, remote cap retained; physical mobile not verified."
     },
     {
       "name": "close",
@@ -5867,11 +5869,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/change",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "onChange",
-      "why": "Native typed value.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onChange(value,event)",
+      "why": "Actual changed committed native choice value; sender, callback context, immutable previous and current snapshots and cause. Silent setters by default; filter, IME, suggestion, veto, no-op and stale reads do not manufacture changes.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-change.test.mjs :: committed choice change events are detached, precise and user-caused on desktop and touch",
+      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
+      "limits": "Native typed value/snapshots, remote cap retained; physical mobile not verified."
     },
     {
       "name": "close",
@@ -6732,10 +6736,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/change",
       "component": "combobox",
       "status": "partial",
-      "native": "onChange",
-      "why": "Native typed value.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "onChange(value,event)",
+      "why": "Typed committed change callback with sender/context, previous/current and cause; native silent cascade reset and separate onCascade intentionally differ.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-change.test.mjs :: committed choice change events are detached, precise and user-caused on desktop and touch",
+      "assertion": "Actual desktop/touch selection, input, clear, loaded bulk/deselection, bounded 100k HTTP ranges, previous/current/source, sender/context, detached snapshots, veto, no-op, programmatic silence, IME and stale response guards.",
+      "limits": "Native silent cascade and separate onCascade retained; Kendo cascade change semantics not claimed."
     },
     {
       "name": "close",
