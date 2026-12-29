@@ -412,3 +412,9 @@ createDateTimePicker('#portal-date',{popup:{appendTo:'#popup-layer',collision:'f
 createDatePicker('#bad-collision',{popup:{collision:'reposition'}});
 // @ts-expect-error a portal target is a same-document HTMLElement or selector
 createDropDownList('#bad-portal',{popup:{appendTo:3}});
+
+// Exact text selection uses the native typed silent setter and explicit bounded async lookup.
+const alpha104Text: string = initialChoice.text("Hà Nội");
+const alpha104Lookup: Promise<boolean> = initialChoice.setText("Hà Nội");
+const alpha104ComboText: string = bindingCombo.text("Custom");
+void [alpha104Text, alpha104Lookup, alpha104ComboText];

@@ -37,3 +37,23 @@ Text widget nhớ đúng typed ID khi user chọn item/index; hai item cùng lab
 Tham khảo hành vi public: [index](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/index), [text](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/text), [valuePrimitive](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/valueprimitive), [syncValueAndText](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/syncvalueandtext).
 
 Ngoại lệ từ Alpha.28: AutoComplete với `separator` bật luôn binding chuỗi nhiều token, không suy ra ID, kể cả `valuePrimitive:false`. Xem CHOICE-SEPARATOR.md.
+
+
+## Exact text selection
+
+DropDownList and ComboBox expose the synchronous committed text getter and setter:
+```ts
+drop.text('Hà Nội');         // exact, unique, enabled local or known item; preserves typed ID
+combo.text('Tên tự nhập');   // unmatched local text becomes custom text
+console.log(drop.text());
+```
+The setter does not emit a user change/select event. Explicit programmatic selection remains possible when a control is readonly/disabled; user interaction stays blocked. Duplicate exact labels, disabled options and unknown dropdown labels are rejected without changing selection. Empty text clears; a unique option-label name selects the null item. Matching is exact and case-sensitive; use a typed ID if labels repeat. ComboBox's existing `value()` remains text and `bindingValue()` carries the real typed ID for a selected item. An explicitly `autoBind:false` unbound ComboBox updates text only and performs no read; `syncValueAndText:false` keeps unmatched text unbound.
+
+For an unloaded remote paged/virtual label use the explicit async API:
+```ts
+if (!await drop.setText('Hà Nội')) {
+  // failed, ambiguous, unavailable, invalid response, cancelled or timed-out;
+  // previous selection remains unchanged
+}
+```
+The provider must honor exact `filter:'eq'`, `ignoreCase:false`, offset 0 and the configured bounded take. A complete exact count of 1 with the matching enabled item proves an ID; zero results may become custom ComboBox text only, never a fabricated dropdown ID. Scroll sources also require a revision. One independent bounded read does not change the displayed search/page, open a popup, or emit dataBound. New selection/input/source or lifecycle changes invalidate the pending lookup. For legacy unpaged callback lookup only already-known exact labels are supported; use the paged reader for off-page resolution. This is a typed native extension; the full legacy Kendo implicit binding and matching behavior remains partial.

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.103
+# Xóm UI Vanilla · API 0.3.0-alpha.104
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -918,3 +918,6 @@ createDropDownList('#customer', {
 `collision` accepts `fit`, `flip`, `fit flip`, and `flip fit` (same-mode two-token combinations are also accepted). The first mode is vertical, the second horizontal; a single token applies to both axes. Fit shifts on that axis to the viewport inset; flip mirrors the origin and attachment on that axis only if visibility improves. Explicit flip does not silently become fit if neither position fully fits. Existing `origin`, `position`, width and maxHeight continue to apply. A viewport larger than the overlay is the supported fit target; external clipping remains the caller's responsibility.
 
 Public migration references: [Popup appendTo](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/popup/configuration/appendto), [Popup collision](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/popup/configuration/collision). The native widget popup is still not the full standalone Kendo Popup option surface or every transform/clipping scenario; audit remains partial where necessary.
+
+
+DropDownList/ComboBox committed text: `text()`, `text(label)` (silent exact local/known setter), and bounded async `setText(label): Promise<boolean>`. See [choice binding and exact lookup](CHOICE-BINDING.md).

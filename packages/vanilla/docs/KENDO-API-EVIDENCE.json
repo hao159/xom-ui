@@ -1582,6 +1582,20 @@
       "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
       "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
       "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+    },
+    "dropdownlist.methods.text": {
+      "status": "partial",
+      "file": "tests/choice-text.test.mjs",
+      "test": "exact choice text setters preserve typed identity, unbound custom text and bounded stale-safe remote lookup",
+      "assertion": "Actual Chromium desktop and touch, unique typed selected ID and silent programmatic setter, duplicate/disabled/missing rejection, explicit unbound ComboBox no read, custom text binding, exact bounded HTTP 100k and remote virtual lookup, wrong label/revision/duplicate rejection, ignored-abort stale guard and unchanged open query state.",
+      "limits": "Synchronous exact local or known label; explicit async paged lookup for unloaded values. Legacy callback off-page, implicit prefetch and ambiguous labels not supported; native typed binding and custom text differ from some Kendo behavior."
+    },
+    "combobox.methods.text": {
+      "status": "partial",
+      "file": "tests/choice-text.test.mjs",
+      "test": "exact choice text setters preserve typed identity, unbound custom text and bounded stale-safe remote lookup",
+      "assertion": "Actual Chromium desktop and touch, unique typed selected ID and silent programmatic setter, duplicate/disabled/missing rejection, explicit unbound ComboBox no read, custom text binding, exact bounded HTTP 100k and remote virtual lookup, wrong label/revision/duplicate rejection, ignored-abort stale guard and unchanged open query state.",
+      "limits": "Synchronous exact local or known label; explicit async paged lookup for unloaded values. Legacy callback off-page, implicit prefetch and ambiguous labels not supported; native typed binding and custom text differ from some Kendo behavior."
     }
   }
 }

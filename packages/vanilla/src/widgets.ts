@@ -478,9 +478,9 @@ export class ChoiceWidget<V extends ChoiceState>{
  setValue(value:V,emit=false){this.setChoiceValue(value,emit,'programmatic')}
  private setChoiceValue(value:V,emit:boolean,source:ChoiceChangeSource){if(this.separators.length){this.validateState(value);this.pop.hide(true);this.delay.cancel();this.ctl?.abort();this.requestId++;this.dropRange();const canceled=this.requestId;if(this.footerStatus==='loading'||this.opts.paged?.scroll)this.updateFooter('unbound','');if(this.destroyed||this.requestId!==canceled)return}this.applyValue(value,emit,undefined,source)}
  private inferTextId(value:V):ChoiceValue|undefined{if(!this.textChoice()||this.separators.length||this.opts.read||this.opts.paged||typeof value!=='string')return undefined;let result:ChoiceValue|undefined;for(const row of this.base)if(!row.disabled&&row.label===value){if(result!==undefined)return undefined;result=row.value}return result}
- private applyValue(value:V,emit=false,chosen?:Choice,source:ChoiceChangeSource='programmatic'){if(this.separators.length&&typeof value==='string'){value=this.normalizeTokens(value).text as V;chosen=undefined}this.validateState(value);if(!this.cascadeValueAllowed(value))throw Error('Choice does not belong to the active cascade');this.cancelInitialIndex();this.cancelLocate();this.cancelSuggestion(true);this.highlightPending=false;this.optionLabelActive=false;
+ private applyValue(value:V,emit=false,chosen?:Choice|null,source:ChoiceChangeSource='programmatic'){if(this.separators.length&&typeof value==='string'){value=this.normalizeTokens(value).text as V;chosen=undefined}this.validateState(value);if(!this.cascadeValueAllowed(value))throw Error('Choice does not belong to the active cascade');this.cancelInitialIndex();this.cancelLocate();this.cancelSuggestion(true);this.highlightPending=false;this.optionLabelActive=false;
   const previous=this.value(),changed=JSON.stringify(value)!==JSON.stringify(previous),oldId=this.selectedTextId;
-  if(this.textChoice()){if(chosen){this.selectedTextId=chosen.value;this.known.set(chosen.value,chosen)}else if(changed||oldId===undefined||this.known.get(oldId)?.label!==value)this.selectedTextId=this.inferTextId(value)}
+  if(this.textChoice()){if(chosen===null)this.selectedTextId=undefined;else if(chosen){this.selectedTextId=chosen.value;this.known.set(chosen.value,chosen)}else if(changed||oldId===undefined||this.known.get(oldId)?.label!==value)this.selectedTextId=this.inferTextId(value)}
   if(changed&&this.initialLabel?.id!==value)this.initialLabel=undefined;this.state=Array.isArray(value)?[...value] as V:value;const next=this.value();
   if((changed||oldId!==this.selectedTextId)&&this.opts.paged)this.remember(this.range?.choices()??this.visible);this.renderValue(!!this.opts.paged&&this.pop.open&&this.editingTerm);if(this.pop.open)this.renderOptions();if(changed||oldId!==this.selectedTextId){void this.resolveSelection();this.notifyValue();if(emit&&changed&&this.opts.onChange){const snapshot=(v:V)=> (Array.isArray(v)?Object.freeze([...v]):v) as Readonly<V>;const event:ChoiceChangeEvent<V>=Object.freeze({sender:this,source,previous:snapshot(previous),value:snapshot(next)});this.opts.onChange.call(this,Array.isArray(next)?[...next] as V:next,event)}}
  }
@@ -783,14 +783,71 @@ export class ChoiceWidget<V extends ChoiceState>{
   else item=this.dataItem(target);
   if(!item||item.disabled)throw RangeError('Choice not available');if(this.mode==='multi'){const selected=this.state as ChoiceValue[];if(!selected.includes(item.value))this.setValue([...selected,item.value] as V,emit)}else this.applyValue((this.mode==='dropdown'?item.value:this.selectedText(item)) as V,emit,item)
  }
- text():string{return Array.isArray(this.state)?this.state.map(v=>this.label(v)).join(', '):this.mode==='dropdown'?this.label(this.state as ChoiceValue|null):String(this.state??'')}
+ /** Get committed display text, or set exact loaded/local text silently on DropDownList/ComboBox. */
+ text():string;
+ text(value:string):string;
+ text(value?:string):string{
+  if(value===undefined)return Array.isArray(this.state)?this.state.map(v=>this.label(v)).join(', '):this.mode==='dropdown'?this.label(this.state as ChoiceValue|null):String(this.state??'');
+  this.validateTextSetter(value);this.cancelInitialIndex();
+  const result=this.textCandidate(value);
+  if(result===undefined)throw RangeError('Choice text unavailable or ambiguous; use setText for a paged source');
+  this.commitTextSetter(value,result);return this.text();
+ }
+ private validateTextSetter(value:string){
+  if(this.destroyed)throw Error('Choice disposed');
+  if(this.mode!=='dropdown'&&this.mode!=='combo')throw TypeError('Text setter requires DropDownList or ComboBox');
+  if(typeof value!=='string'||value.length>1000)throw RangeError('Invalid choice text');
+  if(this.cascadeBlocked&&value!=='')throw Error('Choice does not belong to the active cascade');
+ }
+ /** Undefined means unresolved or ambiguous, null means an intentional empty/custom label. */
+ private textCandidate(value:string):Choice|null|undefined{
+  if(value==='')return null;
+  if(this.mode==='dropdown'&&this.optionLabelText===value)return (this.opts.paged||this.opts.read?[...this.known.values()]:this.base).some(r=>r.label===value)?undefined:null;
+  if(this.mode==='combo'&&this.opts.autoBind===false&&!this.boundOnce)return null;
+  const source=this.opts.paged||this.opts.read?[...this.known.values()]:this.base;
+  const available=source.filter(row=>row.label===value);
+  if(available.length>1||available[0]?.disabled)return undefined;
+  if(available.length===1)return available[0];
+  return this.mode==='combo'&&!this.opts.paged&&!this.opts.read?null:undefined;
+ }
+ private commitTextSetter(value:string,item:Choice|null){
+  // Use explicit binding identity. The null path must not infer a local ID
+  // for an explicitly unbound ComboBox or unknown custom text.
+  this.editingTerm=false;this.initialLabel=undefined;
+  if(item)this.known.set(item.value,item);
+  this.applyValue((this.mode==='dropdown'?item?.value??null:value) as V,false,item);
+  if(!this.destroyed)this.notifyBinding();
+ }
+ /** Resolve an exact text through one bounded paged query; never fetch-all or change displayed search/page. */
+ async setText(value:string):Promise<boolean>{
+  this.validateTextSetter(value);this.cancelInitialIndex();
+  const candidate=this.textCandidate(value),provider=this.opts.paged;
+  if(candidate!==undefined&&(!provider||value===''||this.mode==='dropdown'&&this.optionLabelText===value||this.mode==='combo'&&this.opts.autoBind===false&&!this.boundOnce)){this.commitTextSetter(value,candidate);return true}
+  if(!provider)return false;
+  const ctl=new AbortController();this.initialIndexCtl=ctl;
+  const epoch=this.requestId,state=this.state,selected=this.selectedTextId,disabled=this.disabled,readOnly=this.readOnly;
+  const q:ChoiceQuery={...this.query(value,0),term:value,filter:'eq',ignoreCase:false};
+  const guard=()=>!this.destroyed&&this.initialIndexCtl===ctl&&!ctl.signal.aborted&&this.requestId===epoch&&this.state===state&&this.selectedTextId===selected&&this.disabled===disabled&&this.readOnly===readOnly;
+  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;ctl.abort()},typeof provider.scroll==='object'?provider.scroll.requestTimeout??15000:15000);
+  try{
+   const raw=await new Promise<ChoicePageResult>((resolve,reject)=>{ctl.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true});Promise.resolve().then(()=>{ctl.signal.throwIfAborted();return provider.read({...q,...(q.cascade?{cascade:{...q.cascade}}:{})},ctl.signal)}).then(resolve,reject)});
+   if(!guard())return false;
+   const page=validateChoicePage(raw,q);
+   if(provider.scroll&&!page.revision)throw Error('Remote text resolution requires revision');
+   if(page.items.some(row=>row.label!==value))throw Error('Choice text resolution returned a nonmatching label');
+   if(page.total>1||page.items[0]?.disabled||this.mode==='dropdown'&&this.optionLabelText===value)return false;
+   const item=page.items[0]??null;if(!item&&this.mode==='dropdown')return false;
+   this.initialIndexCtl=undefined;this.commitTextSetter(value,item);return true;
+  }catch(error){if(!this.destroyed&&this.initialIndexCtl===ctl&&(!ctl.signal.aborted||timedOut))this.reportChoice(timedOut?Error('Choice text resolution timed out'):error);return false}
+  finally{clearTimeout(timer);if(this.initialIndexCtl===ctl)this.initialIndexCtl=undefined}
+ }
  /** Immediate programmatic lookup; keyboard typing continues to use debounce. */
  async search(term:string):Promise<void>{if(this.disabled||this.readOnly||this.destroyed)return;if(typeof term!=='string'||term.length>10000)throw Error('Invalid search term');if(this.opts.filter==='none'){if(term.length>1000)throw Error('Invalid search term');if(!this.pop.open)this.open();if(this.pop.open&&!this.textChoice())this.nonePrefix(term,false);return}const raw=this.normalizeTokens(term).text;term=this.tokenParts(raw).token;if(term.length>1000)throw Error('Invalid search term');if(!this.allowOpening()||!this.acceptSearch(term))return;this.cancelInitialIndex();this.cancelSuggestion(true);this.editingTerm=true;this.delay.cancel();this.input.value=raw;this.acceptedInput=raw;this.acceptedCaret=raw.length;if(!this.show())return;await this.requestChoices(term,0)}
  focus(){this.input.focus()}
  isOpen():boolean{return this.pop.open}
  toggle(open=!this.pop.open){if(open)this.open();else this.pop.hide(false,'toggle')}
- enable(value=true){this.userDisabled=!value;this.applyEnabled()}
- setReadonly(value=true){this.readOnly=value;this.input.readOnly=value||this.opts.filter==='none'&&!this.textChoice();if(this.opts.filter==='none'&&!this.textChoice())this.input.inputMode='none';this.trigger.disabled=this.disabled||value;this.renderValue();if(value)this.pop.hide(true)}
+ enable(value=true){if(this.userDisabled===value)this.cancelInitialIndex();this.userDisabled=!value;this.applyEnabled()}
+ setReadonly(value=true){if(this.readOnly!==value)this.cancelInitialIndex();this.readOnly=value;this.input.readOnly=value||this.opts.filter==='none'&&!this.textChoice();if(this.opts.filter==='none'&&!this.textChoice())this.input.inputMode='none';this.trigger.disabled=this.disabled||value;this.renderValue();if(value)this.pop.hide(true)}
  readonly(value=true){this.setReadonly(value)}
 
  destroy(){if(this.destroyed)return;this.destroyed=true;this.cancelInitialIndex();this.bindingListeners.clear();this.sourceUnsubscribe?.();this.sourceUnsubscribe=undefined;this.boundDataSource=undefined;this.parentUnsubscribe?.();this.parentDestroyUnsubscribe?.();for(const listener of [...this.destroyListeners]){try{listener()}catch(e){this.reportChoice(e)}}this.destroyListeners.clear();this.valueListeners.clear();this.dropRange();this.events.abort();this.delay.cancel();this.ctl?.abort();this.resolver?.abort();this.resolveEpoch++;this.requestId++;this.pop.destroy();this.element.remove()}

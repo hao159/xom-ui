@@ -92,6 +92,7 @@ jobs:
       - run: npm run test:date-segments
       - run: npm run test:approval-migration
       - run: npm run test:choice-separator
+      - run: npm run test:choice-text
       - run: npm run test:choice-binding
       - run: npm run test:cdn
       - run: npm run test:package
