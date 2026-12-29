@@ -1638,6 +1638,13 @@
       "test": "native static and interactive choice headers survive bounded reads, portal and adaptive touch",
       "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
       "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
+    },
+    "grid.configuration.pinnable": {
+      "status": "partial",
+      "file": "tests/grid-persistent-pins.test.mjs",
+      "test": "persistent local row pins across query and state with exact typed identities, policy and real desktop/touch geometry",
+      "assertion": "Actual Chromium desktop and touch-emulated local 61 rows including typed numeric/string ID distinction, top/bottom sticky geometry, initial off-page pins, pagination/sort/filter/empty query, exact aggregate/page export and no duplicate row, predicate deny/atomic invalid batches, real selection/edit, restore including missing/revoked rows, deletion/scope reset. Second test checks single-edge toggle, validation, initial atomic rejection, group cleanup and original boolean behavior. Compact off-page marker with tooltip and accessible description; actual remote 100k page-only object retains bounded requests and refuses unknown off-page IDs.",
+      "limits": "Persistent object enabled only complete local flat nonvirtual source with row selection or no selection. Remote off-page, grouped/virtual rows, dedicated pin column/context-menu and persistent cell-range or row reorder remain unsupported."
     }
   }
 }

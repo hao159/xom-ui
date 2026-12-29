@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.110
+# Xóm UI Vanilla · API 0.3.0-alpha.111
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1008,3 +1008,28 @@ createDropDownList('#city', {
 The Kendo-style option `change(event)` on these two native widgets fires on committed user selection/clear/text confirmation and an actual dependent value reset due to a committed parent value or selected-identity change, including explicit parent API setters. The parent API setter itself remains silent. `source:'cascade'` identifies the dependent exception. A ComboBox exposes displayed text as its native value; `dataValue` and `previousDataValue` preserve typed selected identity even if labels are identical. No event on initial bind, ordinary own value/text/select setters, veto, no-op, uncommitted input, provider rebind/metadata refresh or stale response. After descendant reset, its own `onCascade` metadata precedes canonical `change`; child chains complete before the parent's direct change event. A callback-triggered new commit supersedes stale pending notification. Read-only/disabled direct interaction is not a user commit.
 
 Historical `onChange(value,event)` stays silent on cascade and keeps its explicit native emit opt-in. If both names use different callbacks, each eligible listener receives one event; if the exact same function is registered twice, the direct event invokes the legacy two-argument signature once, while a dependent reset invokes the canonical one-argument signature once. Canonical own API setters are silent even with legacy emit opt-in. Provider loading is independent of committed reset. See [Cascade lifecycle](CHOICE-CASCADE.md), [DropDownList change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/change) and [ComboBox change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/change). This supports the top-level event contract, not jQuery MVVM/ObservableObject or all other widget API behavior.
+
+
+### Persistent local row pins
+
+`pinnable: true` keeps the existing page-scoped behavior. For persistent pinning of a flat, complete local DataSource, use `GridPinnableOptions<T>`:
+
+```ts
+createGrid('#orders', {
+  columns: ['id', 'customer', 'amount'],
+  dataSource: orders,
+  selectable: 'multiple',
+  pinnable: {
+    top: [51], bottom: [60],
+    pinRowLocation: 'both',
+    isRowPinnable: ({ dataItem }) => dataItem.amount > 0,
+    persist: true
+  }
+});
+```
+
+Top/bottom arrays contain unique stable typed IDs (maximum 20 altogether), including records outside the first page. Object form defaults to `persist: true`; set false for the original page scope. A single-edge `pinRowLocation: 'top' | 'bottom'` restricts both programmatic pinning and the visible single-click toggle; the default both-edge UI cycles top, bottom and unpin. The callback receives a detached record, must return exactly true and cannot mutate the source through that record. Missing, ambiguous, pending-delete or policy-denied IDs refuse a batch atomically; unavailable initial sets are rejected together with `onError`. Unpin remains possible without having to pass the predicate. On source updates, missing/deleted or newly denied persistent pins are pruned; explicitly replacing the source clears all previous pin state. Grouping clears pins. Restoring Grid state re-verifies each ID and side; denied/missing pins appear in `skippedPins`.
+
+Persistent local pinned records are real rendered, unique records from the current complete source, not copies of another page or guessed remote rows. They remain at the requested edges across paging, sorting, filtering and zero matching results. The source page, total, filtered aggregates and page/all export still represent only the actual query; explicit selection export can include an actually selected pinned record. An extra pin has a small marker on its pin button with the tooltip and accessible description “Ngoài trang hiện tại”, without consuming column width. Editing a rendered off-page pin uses its exact local identity. Existing small-viewport pin suspension protects space for other rows.
+
+Persistent mode does not support remote page sources, grouped/virtual layout, cell-range selection or row reorder. Boolean/page-scoped mode remains compatible. The top-level Kendo `pinnable` audit is still partial: it supports more layouts and dedicated pin column/context-menu options. [Kendo pinnable public reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnable).

@@ -439,3 +439,7 @@ createMultiSelect('#canonical-invalid',{change(){}});
 import type {ChoiceHeaderTemplate} from '../dist/index.js';
 const interactiveHeader:ChoiceHeaderTemplate=function(){const b=document.createElement('button');b.type='button';b.addEventListener('click',()=>this.clear());return b};
 createDropDownList('#head1',{headerTemplate:interactiveHeader});createComboBox('#head2',{headerTemplate:interactiveHeader});createMultiSelect('#head3',{headerTemplate:interactiveHeader});createAutoComplete('#head4',{headerTemplate:interactiveHeader});
+
+import type {GridPinnableOptions} from '../dist/index.js';
+const persistentPins:GridPinnableOptions<{id:number;amount:number}>={top:[1],bottom:[2],pinRowLocation:'both',isRowPinnable:e=>e.dataItem.amount>0};
+createGrid('#pins',{dataSource:[{id:1,amount:2},{id:2,amount:3}],columns:['id','amount'],pinnable:persistentPins});

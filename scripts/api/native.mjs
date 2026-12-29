@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.110'){
+export function nativeCatalog(files,version='0.3.0-alpha.111'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -832,8 +832,15 @@ getExpandedRows¦Stable IDs đang mở trong page hiện tại.¦¦console.log(g
 expandGroup¦Expand typed path conventional group hoặc remote grouped logical path.¦¦grid.expandGroup([{field:'city',value:'Hà Nội'}]);
 collapseGroup¦Collapse typed path; không thay đổi totals.¦¦grid.collapseGroup([{field:'city',value:'Hà Nội'}]);`);
 // Alpha.8 row pinning and pointer reorder.
-specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridRowChange');
-add('GridOptions',`pinnable¦Bật row pin top/bottom trong flat nonvirtual page; tối đa 20.¦false¦pinnable:true
+specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridRowChange','GridPinnableOptions');
+typeDesc.GridPinnableOptions='Typed persistent local row pin initialization, edge policy and detached row eligibility; page scope optional.';
+add('GridPinnableOptions',`top¦Initial unique typed top pin IDs (maximum 20 total).¦[]¦top:[1]
+bottom¦Initial unique typed bottom pin IDs, disjoint from top.¦[]¦bottom:[3]
+pinRowLocation¦Single-edge toggle or both-edge cycle; limits new pins and initial configuration.¦both¦pinRowLocation:'bottom'
+isRowPinnable¦Exact true permits pinning detached record; exceptions or stale source fail closed.¦¦isRowPinnable:({dataItem})=>dataItem.amount>0
+persist¦Object mode defaults true for complete local flat nonvirtual source; false preserves page scope.¦true¦persist:true
+`);
+add('GridOptions',`pinnable¦Boolean: current-page pinning. Object: typed top/bottom IDs, pinRowLocation and detached isRowPinnable predicate; persistent complete local flat rows across paging/filter/sort and state restoration without changing query totals or page exports. Maximum 20; persistent remote/grouped/virtual/cell-range unsupported.¦false¦pinnable:{top:[1],bottom:[3],persist:true,isRowPinnable:({dataItem})=>dataItem.amount>0}
 rowReorderable¦Tay nắm đổi source order local, flat unsorted/unfiltered nonbatch, không pin.¦false¦rowReorderable:true
 reorderable¦Bật column drag handle, keyboard/touch support trong cùng pin region.¦false¦reorderable:true
 onRowPin¦Callback khi explicit pin.¦¦onRowPin:e=>console.log(e.ids)
@@ -865,7 +872,7 @@ width¦Final width, legacy name.
 newWidth¦Final width alias.
 column¦Detached column configuration after resize.
 sender¦Actual Grid instance.`);
-add('Grid',`pinRows¦Ghim IDs đang tải, flat page, không đổi totals hay source; detail phải đóng.¦¦grid.pinRows([1,2],'top');
+add('Grid',`pinRows¦Ghim typed IDs từ page hiện tại hoặc toàn bộ local source với persistent pinnable object; predicate/edge/unique verified atomically, detail closed; không đổi totals hay source.¦¦grid.pinRows([1,2],'top');
 unpinRows¦Bỏ ghim IDs.¦¦grid.unpinRows([1]);
 getPinnedRows¦Requested và effective side khi viewport đủ.¦¦console.log(grid.getPinnedRows());
 reorderRow¦Đổi thứ tự row trước/sau target cùng trang local, không group/sort/filter/batch/pin.¦¦await grid.reorderRow(1,2,'after');
