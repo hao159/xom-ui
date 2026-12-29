@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.81
+# Feature matrix — 0.3.0-alpha.82
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -188,3 +188,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.80: native choice items DOM across four widgets, owned option reference dataItem/select (getter, local predicate, numeric/DOM), stale detached clicks rejected. Browser grouped local and 100k remote virtual mobile bounded; raw dataItem and dropdown optionLabel index parity remain partial.
 
 - Alpha.81: native overloaded value getter/setter for DatePicker/DateTimePicker (strict configured input), NumericTextBox (strict locale raw decimal), AutoComplete (text) and typed alias for other choices. Actual desktop/mobile calendar/spinner/search selection event checks; other choice value parity partial.
+
+- Alpha.82: four choice widgets accept validated native `delay` and `enable` options with deterministic input/disable/close tests. Xóm's 300 ms default and separate cascade/autoBind behavior are preserved.

@@ -20,3 +20,90 @@ const m=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:
 
 test('suggestion prefix only, caret/delete, keyboard opening, far disabled virtual rows',async()=>{const{server,url}=await startServer();let b;try{b=await launch();const p=await b.newPage({viewport:{width:1280,height:900}});await p.goto(url+'/demo/choice-search.html');await p.evaluate(async()=>{const{createAutoComplete,createComboBox}=await import('/dist/index.js');const h=document.createElement('div');h.id='virt';document.querySelector('main').append(h);window.virt=createAutoComplete(h,{items:[...Array.from({length:25},(_,i)=>({value:i,label:'Kiệt '+i,disabled:true})),{value:26,label:'Kiệt cuối'},{value:27,label:'Cà Kiệt'}],filter:'contains',suggest:true,highlightFirst:true,virtual:{itemHeight:36,maxHeight:180},debounceMs:10});const h2=document.createElement('div');h2.id='prefix';document.querySelector('main').append(h2);window.prefix=createComboBox(h2,{items:[{value:1,label:'Cà phê Trà'},{value:2,label:'Trà sen'}],filter:'contains',suggest:true,highlightFirst:true,debounceMs:10})});await inp(p,'virt').focus();await inp(p,'virt').press('ArrowDown');await p.waitForFunction(()=>document.querySelector('#virt [data-active=true]')?.textContent==='Kiệt cuối');assert(await active(p,'virt').isVisible());await inp(p,'virt').fill('Ki');await p.waitForFunction(()=>virt.input.value==='Kiệt cuối');await inp(p,'virt').press('Enter');assert.equal(await p.evaluate(()=>virt.value()),'Kiệt cuối');await inp(p,'prefix').fill('Tr');await p.waitForFunction(()=>prefix.input.value==='Trà sen');assert.equal(await active(p,'prefix').textContent(),'Trà sen');await inp(p,'prefix').press('ArrowRight');assert.equal(await inp(p,'prefix').evaluate(e=>e.selectionStart),7);await inp(p,'prefix').press('Enter');assert.equal(await p.evaluate(()=>prefix.value()),'Trà sen');await inp(p,'prefix').fill('Tr');await p.waitForFunction(()=>prefix.input.value==='Trà sen');await p.evaluate(()=>prefix.setItems([{value:3,label:'Trà mới'}]));assert.equal(await inp(p,'prefix').inputValue(),'Tr');await p.evaluate(()=>prefix.setItems([{value:1,label:'Cà phê Trà'},{value:2,label:'Trà sen'}]));await inp(p,'prefix').fill('T');await p.waitForFunction(()=>prefix.input.value==='Trà sen');await inp(p,'prefix').press('Backspace');await p.waitForFunction(()=>prefix.input.value==='T'&&prefix.getItems().length===2);await inp(p,'prefix').press('Home');await inp(p,'prefix').pressSequentially('r');await p.waitForFunction(()=>prefix.getItems().length===0);assert.equal(await inp(p,'prefix').inputValue(),'rT');
 }finally{await b?.close();await new Promise(r=>server.close(r))}});
+
+test('Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP',async()=>{
+ const {server,url}=await startServer();let b;
+ try{
+  b=await launch();
+  for(const mobile of [false,true]){
+   const p=await b.newPage(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:900}});
+   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(url+'/demo/choice-search.html');
+   await p.evaluate(async()=>{
+    const mod=await import('/dist/index.js');
+    document.querySelector('main').replaceChildren();
+    window.a82={calls:[],widgets:{},changes:[]};
+    for(const [name,factory] of [['dropdown',mod.createDropDownList],['multi',mod.createMultiSelect],['auto',mod.createAutoComplete],['combo',mod.createComboBox]]){
+     const host=document.createElement('section');host.id='a82-'+name;host.style.cssText='margin:20px 0;min-width:200px';document.querySelector('main').append(host);
+     a82.widgets[name]=factory(host,{delay:500,...(name==='dropdown'?{debounceMs:500}:{}),enable:false,...(name==='multi'?{disabled:true}:{}),adaptiveMode:'auto',filter:'startswith',paged:{pageSize:20,read:async(q,signal)=>{
+      a82.calls.push({name,term:q.term,take:q.take});
+      const params=new URLSearchParams({term:q.term,offset:String(q.offset),take:String(q.take),filter:q.filter});
+      const r=await fetch('/api/choices?'+params,{signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json();
+     }},onChange:value=>a82.changes.push({name,value})});
+    }
+   });
+   await p.clock.install();
+   for(const name of ['dropdown','multi','auto','combo']){
+    const input=inp(p,'a82-'+name),trigger=p.locator('#a82-'+name+' .xv-control>button').last();
+    assert(await input.isDisabled());assert(await trigger.isDisabled());
+    await p.evaluate(()=>{a82.calls.length=0});
+    await p.evaluate(async name=>{const w=a82.widgets[name];w.open();await w.search('Mặt');},name);
+    assert.equal(await p.evaluate(()=>a82.calls.length),0);
+    // Silent values remain writable while disabled.
+    await p.evaluate(name=>{const w=a82.widgets[name];w.value(name==='dropdown'?null:name==='multi'?[]:'manual');w.enable()},name);
+    assert(await input.isEnabled());assert(await trigger.isEnabled());
+    if(mobile)await trigger.tap();else await trigger.click();
+    await p.waitForFunction(name=>a82.widgets[name].getPageState().settled,name);
+    assert.equal(await p.evaluate(name=>a82.widgets[name].getPageState().total,name),100000);
+    await input.focus();
+    // Pause virtual browser time only for the debounce boundary assertions; actual keyboard input and real HTTP remain in use.
+    await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+1000));
+    await p.evaluate(()=>{a82.calls.length=0});
+    await p.keyboard.press('ControlOrMeta+a');await p.keyboard.insertText('Mặt hàng 00001');
+    await p.clock.runFor(300);
+    await p.keyboard.press('ControlOrMeta+a');await p.keyboard.insertText('Mặt hàng 00002');
+    await p.clock.runFor(499);
+    assert.deepEqual(await p.evaluate(()=>a82.calls),[]);
+    await p.clock.runFor(1);
+    assert.deepEqual(await p.evaluate(()=>a82.calls),[{name,term:'Mặt hàng 00002',take:20}]);
+    await p.clock.resume();
+    await p.waitForFunction(name=>a82.widgets[name].getPageState().settled,name);
+    assert.equal(await p.evaluate(name=>a82.widgets[name].getPageState().total,name),10);
+    assert.equal(await p.evaluate(name=>a82.widgets[name].items().length,name),10);
+    // Use actual option click/tap before the next cancellation test.
+    const option=p.locator('#a82-'+name+' [role=option]').first();
+    if(mobile)await option.tap();else await option.click();
+    assert.equal(await p.evaluate(()=>a82.changes.at(-1)?.name),name);
+    await p.evaluate(name=>{a82.widgets[name].close();a82.calls.length=0},name);
+    if(mobile)await trigger.tap();else await trigger.click();
+    await p.waitForFunction(name=>a82.widgets[name].getPageState().settled,name);
+    await input.focus();await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+1000));
+    await p.evaluate(()=>{a82.calls.length=0});
+    await p.keyboard.press('ControlOrMeta+a');await p.keyboard.insertText('Mặt hàng 00003');
+    await p.clock.runFor(200);await p.evaluate(name=>a82.widgets[name].enable(false),name);await p.clock.runFor(1000);
+    assert.deepEqual(await p.evaluate(()=>a82.calls),[]);assert(await p.evaluate(name=>!a82.widgets[name].isOpen(),name));
+    await p.clock.resume();assert(await input.isDisabled());
+    // Direct search intentionally skips typing delay, even with a paused browser clock.
+    await p.evaluate(name=>{a82.widgets[name].enable();a82.calls.length=0},name);
+    await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+1000));
+    await p.evaluate(name=>{void a82.widgets[name].search('Mặt hàng 00004')},name);
+    assert.deepEqual(await p.evaluate(()=>a82.calls),[{name,term:'Mặt hàng 00004',take:20}]);
+    await p.clock.resume();await p.waitForFunction(name=>a82.widgets[name].getPageState().settled,name);
+    // Closing is also a cancellation boundary, independent of enabled state.
+    await input.focus();await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+1000));
+    await p.evaluate(()=>{a82.calls.length=0});
+    await p.keyboard.press('ControlOrMeta+a');await p.keyboard.insertText('Mặt hàng 00005');
+    await p.clock.runFor(200);await p.evaluate(name=>a82.widgets[name].close(),name);await p.clock.runFor(1000);
+    assert.deepEqual(await p.evaluate(()=>a82.calls),[]);
+    await p.clock.resume();await p.evaluate(name=>a82.widgets[name].enable(false),name);
+   }
+   assert.deepEqual(errors,[]);
+   const rejected=await p.evaluate(async()=>{
+    const {createDropDownList}=await import('/dist/index.js');
+    const host=document.createElement('div');document.body.append(host);
+    return [{delay:-1},{delay:Infinity},{delay:'5'},{delay:500,debounceMs:300},{enable:'yes'},{enable:false,disabled:false},{enable:true,disabled:true}].map(o=>{try{createDropDownList(host,o);return false}catch{return host.childElementCount===0}});
+   });
+   assert.deepEqual(rejected,Array(7).fill(true));await p.close();
+  }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

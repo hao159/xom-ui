@@ -311,3 +311,9 @@ choice80.value(1);choice80.value(null);const id81=choice80.value();void value81;
 date81.value(123);
 // @ts-expect-error NumericTextBox value excludes objects
 num81.value({value:1});
+
+const choice82=createDropDownList('#choice82',{delay:500,debounceMs:500,enable:false,disabled:true});choice82.enable();choice82.search('abc');
+// @ts-expect-error delay must be a number
+createDropDownList('#choice82',{delay:'500'});
+// @ts-expect-error enable must be boolean
+createDropDownList('#choice82',{enable:'yes'});

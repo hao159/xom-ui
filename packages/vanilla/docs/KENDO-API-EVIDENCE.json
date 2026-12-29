@@ -1162,6 +1162,62 @@
       "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
       "assertion": "Native typed text setter custom value and empty string clear, no synthetic onChange.",
       "limits": "Legacy text contract is not Kendo selected ID value; bindingValue explicit."
+    },
+    "dropdownlist.configuration.delay": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Actual user keyboard edits 300 ms apart, exact no request at 499 ms, one real HTTP search at 500 ms, take 20, and cancellation before dispatch on disable (desktop and touch viewport). Explicit search dispatches immediately while browser time is paused; popup close independently cancels pending typed search.",
+      "limits": "Explicit 0–10000 ms; original Xóm default 300 ms differs from documented Kendo default 500 ms. Browser virtual clock for debounce, real HTTP fixture."
+    },
+    "dropdownlist.configuration.enable": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Initial false disables actual input and trigger; explicit open/search while disabled does not issue HTTP; enable() restores user click/tap; disabling during typed debounce closes and cancels.",
+      "limits": "Native disabled inverse alias and runtime method, cascade may independently block; autoBind and label resolve are independent. Chromium, not physical phone."
+    },
+    "multiselect.configuration.delay": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Actual user keyboard edits 300 ms apart, exact no request at 499 ms, one real HTTP search at 500 ms, take 20, and cancellation before dispatch on disable (desktop and touch viewport). Explicit search dispatches immediately while browser time is paused; popup close independently cancels pending typed search.",
+      "limits": "Explicit 0–10000 ms; original Xóm default 300 ms differs from documented Kendo default 500 ms. Browser virtual clock for debounce, real HTTP fixture."
+    },
+    "multiselect.configuration.enable": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Initial false disables actual input and trigger; explicit open/search while disabled does not issue HTTP; enable() restores user click/tap; disabling during typed debounce closes and cancels.",
+      "limits": "Native disabled inverse alias and runtime method, cascade may independently block; autoBind and label resolve are independent. Chromium, not physical phone."
+    },
+    "autocomplete.configuration.delay": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Actual user keyboard edits 300 ms apart, exact no request at 499 ms, one real HTTP search at 500 ms, take 20, and cancellation before dispatch on disable (desktop and touch viewport). Explicit search dispatches immediately while browser time is paused; popup close independently cancels pending typed search.",
+      "limits": "Explicit 0–10000 ms; original Xóm default 300 ms differs from documented Kendo default 500 ms. Browser virtual clock for debounce, real HTTP fixture."
+    },
+    "autocomplete.configuration.enable": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Initial false disables actual input and trigger; explicit open/search while disabled does not issue HTTP; enable() restores user click/tap; disabling during typed debounce closes and cancels.",
+      "limits": "Native disabled inverse alias and runtime method, cascade may independently block; autoBind and label resolve are independent. Chromium, not physical phone."
+    },
+    "combobox.configuration.delay": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Actual user keyboard edits 300 ms apart, exact no request at 499 ms, one real HTTP search at 500 ms, take 20, and cancellation before dispatch on disable (desktop and touch viewport). Explicit search dispatches immediately while browser time is paused; popup close independently cancels pending typed search.",
+      "limits": "Explicit 0–10000 ms; original Xóm default 300 ms differs from documented Kendo default 500 ms. Browser virtual clock for debounce, real HTTP fixture."
+    },
+    "combobox.configuration.enable": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Initial false disables actual input and trigger; explicit open/search while disabled does not issue HTTP; enable() restores user click/tap; disabling during typed debounce closes and cancels.",
+      "limits": "Native disabled inverse alias and runtime method, cascade may independently block; autoBind and label resolve are independent. Chromium, not physical phone."
     }
   }
 }

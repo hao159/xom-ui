@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.81",
+  "version": "0.3.0-alpha.82",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 360,
-    "partial": 233,
+    "native": 368,
+    "partial": 225,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 166,
-    "componentSuiteOnly": 427
+    "namedTest": 174,
+    "componentSuiteOnly": 419
   },
   "rows": [
     {
@@ -3751,22 +3751,26 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/delay",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "debounceMs",
-      "why": "Delay gõ text.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "delay / debounceMs",
+      "why": "Explicit 0–10000 ms trailing debounce for user typing; rapid edits coalesce, disabled/closed cancels; direct search is immediate. Existing Xóm default 300 ms.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Actual user keyboard edits 300 ms apart, exact no request at 499 ms, one real HTTP search at 500 ms, take 20, and cancellation before dispatch on disable (desktop and touch viewport). Explicit search dispatches immediately while browser time is paused; popup close independently cancels pending typed search.",
+      "limits": "Explicit 0–10000 ms; original Xóm default 300 ms differs from documented Kendo default 500 ms. Browser virtual clock for debounce, real HTTP fixture."
     },
     {
       "name": "enable",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/enable",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "disabled / enable()",
-      "why": "Native option tên khác.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "enable / disabled / enable()",
+      "why": "Boolean initial enabled state; inverse disabled alias; input, trigger, popup and user selection disabled, programmatic value still allowed. Cascade can independently block.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Initial false disables actual input and trigger; explicit open/search while disabled does not issue HTTP; enable() restores user click/tap; disabling during typed debounce closes and cancels.",
+      "limits": "Native disabled inverse alias and runtime method, cascade may independently block; autoBind and label resolve are independent. Chromium, not physical phone."
     },
     {
       "name": "enforceMinLength",
@@ -4553,11 +4557,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/delay",
       "component": "multiselect",
-      "status": "partial",
-      "native": "debounceMs",
-      "why": "Delay gõ text.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "delay / debounceMs",
+      "why": "Explicit 0–10000 ms trailing debounce for user typing; rapid edits coalesce, disabled/closed cancels; direct search is immediate. Existing Xóm default 300 ms.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Actual user keyboard edits 300 ms apart, exact no request at 499 ms, one real HTTP search at 500 ms, take 20, and cancellation before dispatch on disable (desktop and touch viewport). Explicit search dispatches immediately while browser time is paused; popup close independently cancels pending typed search.",
+      "limits": "Explicit 0–10000 ms; original Xóm default 300 ms differs from documented Kendo default 500 ms. Browser virtual clock for debounce, real HTTP fixture."
     },
     {
       "name": "downArrow",
@@ -4575,11 +4581,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/enable",
       "component": "multiselect",
-      "status": "partial",
-      "native": "disabled / enable()",
-      "why": "Native option tên khác.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "enable / disabled / enable()",
+      "why": "Boolean initial enabled state; inverse disabled alias; input, trigger, popup and user selection disabled, programmatic value still allowed. Cascade can independently block.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Initial false disables actual input and trigger; explicit open/search while disabled does not issue HTTP; enable() restores user click/tap; disabling during typed debounce closes and cancels.",
+      "limits": "Native disabled inverse alias and runtime method, cascade may independently block; autoBind and label resolve are independent. Chromium, not physical phone."
     },
     {
       "name": "enforceMinLength",
@@ -5321,22 +5329,26 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/delay",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "debounceMs",
-      "why": "Delay gõ text.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "delay / debounceMs",
+      "why": "Explicit 0–10000 ms trailing debounce for user typing; rapid edits coalesce, disabled/closed cancels; direct search is immediate. Existing Xóm default 300 ms.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Actual user keyboard edits 300 ms apart, exact no request at 499 ms, one real HTTP search at 500 ms, take 20, and cancellation before dispatch on disable (desktop and touch viewport). Explicit search dispatches immediately while browser time is paused; popup close independently cancels pending typed search.",
+      "limits": "Explicit 0–10000 ms; original Xóm default 300 ms differs from documented Kendo default 500 ms. Browser virtual clock for debounce, real HTTP fixture."
     },
     {
       "name": "enable",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/enable",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "disabled / enable()",
-      "why": "Native option tên khác.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "enable / disabled / enable()",
+      "why": "Boolean initial enabled state; inverse disabled alias; input, trigger, popup and user selection disabled, programmatic value still allowed. Cascade can independently block.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Initial false disables actual input and trigger; explicit open/search while disabled does not issue HTTP; enable() restores user click/tap; disabling during typed debounce closes and cancels.",
+      "limits": "Native disabled inverse alias and runtime method, cascade may independently block; autoBind and label resolve are independent. Chromium, not physical phone."
     },
     {
       "name": "enforceMinLength",
@@ -6093,22 +6105,26 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/delay",
       "component": "combobox",
-      "status": "partial",
-      "native": "debounceMs",
-      "why": "Delay gõ text.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "delay / debounceMs",
+      "why": "Explicit 0–10000 ms trailing debounce for user typing; rapid edits coalesce, disabled/closed cancels; direct search is immediate. Existing Xóm default 300 ms.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Actual user keyboard edits 300 ms apart, exact no request at 499 ms, one real HTTP search at 500 ms, take 20, and cancellation before dispatch on disable (desktop and touch viewport). Explicit search dispatches immediately while browser time is paused; popup close independently cancels pending typed search.",
+      "limits": "Explicit 0–10000 ms; original Xóm default 300 ms differs from documented Kendo default 500 ms. Browser virtual clock for debounce, real HTTP fixture."
     },
     {
       "name": "enable",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/enable",
       "component": "combobox",
-      "status": "partial",
-      "native": "disabled / enable()",
-      "why": "Native option tên khác.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "enable / disabled / enable()",
+      "why": "Boolean initial enabled state; inverse disabled alias; input, trigger, popup and user selection disabled, programmatic value still allowed. Cascade can independently block.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.82 choice delay and enable aliases: exact trailing debounce, disabled input and bounded HTTP",
+      "assertion": "Initial false disables actual input and trigger; explicit open/search while disabled does not issue HTTP; enable() restores user click/tap; disabling during typed debounce closes and cancels.",
+      "limits": "Native disabled inverse alias and runtime method, cascade may independently block; autoBind and label resolve are independent. Chromium, not physical phone."
     },
     {
       "name": "enforceMinLength",

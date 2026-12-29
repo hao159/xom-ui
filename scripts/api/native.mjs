@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.81'){
+export function nativeCatalog(files,version='0.3.0-alpha.82'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1733,3 +1733,6 @@ recordTotal¦Record count from verified server response.¦¦
 revision¦Verified grouped revision, flat null.¦¦
 complete¦False when verified entries cover only part of render range; absent indices are placeholders.¦¦
 entries¦Detached verified actual records/group headers/footers; no placeholder records.¦¦`);
+
+add('ChoiceOptions',`delay¦Độ trễ lọc khi gõ, 0–10000 ms. Cùng ý nghĩa debounceMs; nếu khai cả hai phải bằng nhau. Đóng popup hoặc disable huỷ debounce; search() lập tức.¦300 ms (giữ mặc định Xóm UI)¦delay:500
+enable¦Cho phép nhập/chọn từ UI ngay khi tạo; nghịch đảo disabled, nếu khai cả hai phải nhất quán. enable() thay đổi lúc chạy; cascade có thể vẫn khoá.¦true¦enable:false`);

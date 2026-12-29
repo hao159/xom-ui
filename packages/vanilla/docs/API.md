@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.81
+# Xóm UI Vanilla · API 0.3.0-alpha.82
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -633,3 +633,6 @@ grid.resumeBinding();
 - DatePicker/DateTimePicker: `value()` trả Date clone/null, `value(date | string | null)` đặt dữ liệu không phát onChange. Chuỗi chỉ chấp nhận format/parseFormats + timeFormat đang cấu hình, không tự Date.parse, reject invalid calendar, DST wall time, bounds và disableDates. Chuỗi rỗng hoặc null clear như setValue; trường bắt buộc vẫn chưa valid khi rỗng.
 - NumericTextBox: `value(number | localizedString | null)` đọc raw numeric value (factor chỉ hiển thị, không chia thêm khi setter string), parse đúng culture, reject exponential, sai grouping, precision loss, NaN/Infinity và bounds. Setter dùng precision/round hiện có, silent. Getter committed number/null.
 - Choice widgets: `value(typedValue)` là silent setter tương tự setValue; AutoComplete text, DropDownList typed ID/null, MultiSelect typed array, ComboBox text như trước. Remote resolver và custom text giữ hợp đồng native; không tự fetch toàn DB/reset filter hoặc đổi ComboBox sang Kendo ID.
+
+### Alpha.82: Choice input availability and delay
+All four choices accept `delay` (0–10,000 ms, same semantics as existing `debounceMs`) and `enable` (boolean, inverse of `disabled`). Conflicting aliases are rejected before mounting. Default Xóm debounce remains 300 ms, rather than the migration reference's 500 ms. Only user typing is delayed: an explicit `search(term)` runs immediately; closing or disabling cancels pending typed search. Programmatic values remain writable when disabled. The cascade parent may still block a child; `autoBind` and selected-label resolution remain independent of user input.
