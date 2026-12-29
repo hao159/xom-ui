@@ -1043,6 +1043,76 @@
       "test": "native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
       "assertion": "Actual local record/handle inputs, typed IDs, atomic duplicate/missing rejection and no dirty writes.",
       "limits": "Local authoritative source only; remote must refresh."
+    },
+    "dropdownlist.methods.items": {
+      "status": "native",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual native data options from opened widget, four true option nodes across groups, excludes null/synthetic/group nodes, stale refs rejected and closed getter empty. Actual 100k virtual dropdown rendered <=16 options only, no extra reads.",
+      "limits": "Native HTML elements, currently open rendered verified window, not jQuery or all records; simulated mobile."
+    },
+    "multiselect.methods.items": {
+      "status": "native",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual native data options from opened widget, four true option nodes across groups, excludes null/synthetic/group nodes, stale refs rejected and closed getter empty. Actual 100k virtual dropdown rendered <=16 options only, no extra reads.",
+      "limits": "Native HTML elements, currently open rendered verified window, not jQuery or all records; simulated mobile."
+    },
+    "autocomplete.methods.items": {
+      "status": "native",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual native data options from opened widget, four true option nodes across groups, excludes null/synthetic/group nodes, stale refs rejected and closed getter empty. Actual 100k virtual dropdown rendered <=16 options only, no extra reads.",
+      "limits": "Native HTML elements, currently open rendered verified window, not jQuery or all records; simulated mobile."
+    },
+    "combobox.methods.items": {
+      "status": "native",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual native data options from opened widget, four true option nodes across groups, excludes null/synthetic/group nodes, stale refs rejected and closed getter empty. Actual 100k virtual dropdown rendered <=16 options only, no extra reads.",
+      "limits": "Native HTML elements, currently open rendered verified window, not jQuery or all records; simulated mobile."
+    },
+    "combobox.methods.select": {
+      "status": "native",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual DOM-selected typed/text value, getter index, local predicate selection, no synthetic change; stale/foreign/disabled/clone rejected. Remote virtual dropdown uses verified far node/index, no additional HTTP, remote predicate rejected.",
+      "limits": "Native text/value contract, no jQuery selector or remote predicate; dropdown null-label data index excludes synthetic optionLabel unlike Kendo."
+    },
+    "combobox.methods.dataItem": {
+      "status": "partial",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
+      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
+    },
+    "autocomplete.methods.select": {
+      "status": "native",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual DOM-selected typed/text value, getter index, local predicate selection, no synthetic change; stale/foreign/disabled/clone rejected. Remote virtual dropdown uses verified far node/index, no additional HTTP, remote predicate rejected.",
+      "limits": "Native text/value contract, no jQuery selector or remote predicate; dropdown null-label data index excludes synthetic optionLabel unlike Kendo."
+    },
+    "autocomplete.methods.dataItem": {
+      "status": "partial",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
+      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
+    },
+    "dropdownlist.methods.select": {
+      "status": "partial",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual DOM-selected typed/text value, getter index, local predicate selection, no synthetic change; stale/foreign/disabled/clone rejected. Remote virtual dropdown uses verified far node/index, no additional HTTP, remote predicate rejected.",
+      "limits": "Native text/value contract, no jQuery selector or remote predicate; dropdown null-label data index excludes synthetic optionLabel unlike Kendo."
+    },
+    "dropdownlist.methods.dataItem": {
+      "status": "partial",
+      "file": "tests/choice-range.test.mjs",
+      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
+      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
     }
   }
 }

@@ -298,3 +298,8 @@ import type {DataRecordRef} from '../dist/index.js';
 const ref79:DataRecordRef<Order>=source.at(0)!;source.indexOf(ref79);source.remove(ref79);source.pushDestroy([ref79,1]);source.pushMove(source.record(1)!,0);
 // @ts-expect-error boolean is not a record reference
 source.indexOf(true);
+
+const choice80=createDropDownList('#choice80',{items:[{value:1,label:'Một'}]});
+const nodes80:HTMLElement[]=choice80.items();const index80:number=choice80.select();choice80.select(nodes80[0]);choice80.select(item=>item.value===1);choice80.dataItem(nodes80[0]);void index80;
+// @ts-expect-error no selector syntax
+choice80.select('.xv-option');

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.79
+# Feature matrix — 0.3.0-alpha.80
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -184,3 +184,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.78: native user-only post-paint selection change (sender, actual rendered nodes, bounded aggregates), columnResize committed gestures with detached metadata/old/new width and cancel rollback; Chromium desktop/mobile fixture.
 
 - Alpha.79: native record-reference DataSource index/remove, stale/foreign handle checks and local push record inputs, actual local batch/atomic push and desktop/mobile HTTP verified mutation. Remote pushes remain unsupported.
+
+- Alpha.80: native choice items DOM across four widgets, owned option reference dataItem/select (getter, local predicate, numeric/DOM), stale detached clicks rejected. Browser grouped local and 100k remote virtual mobile bounded; raw dataItem and dropdown optionLabel index parity remain partial.

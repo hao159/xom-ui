@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.79
+# Xóm UI Vanilla · API 0.3.0-alpha.80
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -621,3 +621,9 @@ grid.resumeBinding();
 ### Native DataSource record references (Alpha.79)
 
 `indexOf(record | handle | id)`, `remove(record | handle | id)`, `pushDestroy(record/handle/id hoặc mảng)` và `pushMove(record | handle | id,index)` nhận `DataRecordRef<T>`. Ví dụ `ds.indexOf(ds.at(0))`, `await ds.remove(ds.record(1))`. Chỉ dùng stable typed ID cho mutation (số 1 khác chuỗi "1"). Snapshot do source trả được kiểm tra source/ID không bị sửa; object tự tạo theo ID là explicit reference. Handle có UID kiểm tra stale/retired và source ownership. Snapshot không phải handle, không bảo đảm phát hiện record cùng ID bị thay thế; dùng handle khi cần. No-ID snapshot từ at/data có thể index theo đúng row object gốc nhưng không được mutation. Remote chỉ index trong page đã xác minh hoặc bounded collection; mutation cần provider thực, không đọc toàn DB; push local không đánh dấu dirty, remote phải refresh.
+
+### Native choice DOM (Alpha.80)
+
+- `widget.items()` trả mảng HTMLElement của data options hiện render khi popup mở, bỏ group headers, placeholder, nút retry và synthetic null optionLabel. Closed/loading/error trả rỗng (remote range có entries đã xác minh được trả theo DOM). Không query HTTP. `getItems()` vẫn là detached data Choices.
+- `dataItem(element)` trả projected Choice đã xác minh từ native option thuộc đúng widget; element stale, clone hoặc foreign trả undefined. Sửa dataset không đổi binding.
+- `select()` getter data index hoặc -1 nếu không có selection trong scope hiện tải; `select(index | element | predicate, emit=false)` setter không phát change mặc định. Predicate dành cho complete local nonvirtual; remote chỉ verified loaded node/index, không tải toàn DB. Stale/foreign/disabled bị từ chối, detached old DOM click không chọn item. Native indices vẫn loại synthetic optionLabel (khác cách Kendo đếm null label).

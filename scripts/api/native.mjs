@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.79'){
+export function nativeCatalog(files,version='0.3.0-alpha.80'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -708,10 +708,11 @@ onDataBound¦After accepted actual render; remote virtual event.window includes 
 onError¦Callback Error provider lookup.¦¦onError:error=>console.error(error.message)
 `);
 add('ChoiceWidget',`
-getItems¦Bản sao danh sách hiện đã tải/lọc.¦¦console.log(widget.getItems());
+getItems¦Bản sao danh sách data đã tải/lọc.¦¦console.log(widget.getItems());
+items¦Actual owned rendered native option elements while open; excludes groups, placeholders, null optionLabel; empty when closed. No network call.¦¦console.log(widget.items());
 dataItems¦Danh sách selected choices đã biết, không query server.¦¦console.log(widget.dataItems());
-dataItem¦Một choice theo loaded list index hoặc selected item.¦¦console.log(widget.dataItem());
-select¦Đặt choice theo index đã tải, throw nếu unavailable/disabled. emit=false.¦false¦widget.select(0);
+dataItem¦Projected detached Choice by loaded numeric index, selected item or actual current owned native option element. Stale/foreign returns undefined.¦¦console.log(widget.dataItem(widget.items()[0]));
+select¦Getter current data index or -1; setter loaded index, live owned option node or predicate on complete nonvirtual local source. Silent default, reject stale/disabled/foreign; no remote predicate or fetch-all. Null optionLabel excluded from data indices.¦false¦widget.select(widget.items()[0]);
 text¦Label hiện tại hoặc text freeform; MultiSelect nối labels.¦¦console.log(widget.text());
 search¦Lookup term ngay, không debounce programmatic; open popup.¦¦await widget.search('An');
 focus¦Focus input.¦¦widget.focus();

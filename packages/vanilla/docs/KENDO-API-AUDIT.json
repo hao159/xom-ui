@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.79",
+  "version": "0.3.0-alpha.80",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 350,
-    "partial": 243,
+    "native": 356,
+    "partial": 237,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 149,
-    "componentSuiteOnly": 444
+    "namedTest": 159,
+    "componentSuiteOnly": 434
   },
   "rows": [
     {
@@ -4100,10 +4100,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/dataitem",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "dataItem(index?) / getRecord",
-      "why": "Projected Choice, optional retained raw local record via getRecord; no remote raw model.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "dataItem(index | node) / getRecord",
+      "why": "Projected Choice, owned current native option node or verified loaded index, optional retained raw local record; no remote raw model.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
+      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
     },
     {
       "name": "destroy",
@@ -4132,11 +4134,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/items",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "getItems",
-      "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "items() / getItems()",
+      "why": "Actual owned verified rendered native data option nodes while open; excludes null label/group/header/placeholder; no fetch-all, detached array.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual native data options from opened widget, four true option nodes across groups, excludes null/synthetic/group nodes, stale refs rejected and closed getter empty. Actual 100k virtual dropdown rendered <=16 options only, no extra reads.",
+      "limits": "Native HTML elements, currently open rendered verified window, not jQuery or all records; simulated mobile."
     },
     {
       "name": "enable",
@@ -4199,10 +4203,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/select",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "select(index,emit)",
-      "why": "Chỉ index loaded, setter không phát change mặc định.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "select() / select(index | node | local predicate,emit)",
+      "why": "Native getter/setter rendered references or loaded indices, silent default, bounded local nonvirtual predicate; native optionLabel indices exclude synthetic null label.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual DOM-selected typed/text value, getter index, local predicate selection, no synthetic change; stale/foreign/disabled/clone rejected. Remote virtual dropdown uses verified far node/index, no additional HTTP, remote predicate rejected.",
+      "limits": "Native text/value contract, no jQuery selector or remote predicate; dropdown null-label data index excludes synthetic optionLabel unlike Kendo."
     },
     {
       "name": "setDataSource",
@@ -4984,11 +4990,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/items",
       "component": "multiselect",
-      "status": "partial",
-      "native": "getItems",
-      "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "items() / getItems()",
+      "why": "Actual owned verified rendered native data option nodes while open; excludes null label/group/header/placeholder; no fetch-all, detached array.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual native data options from opened widget, four true option nodes across groups, excludes null/synthetic/group nodes, stale refs rejected and closed getter empty. Actual 100k virtual dropdown rendered <=16 options only, no extra reads.",
+      "limits": "Native HTML elements, currently open rendered verified window, not jQuery or all records; simulated mobile."
     },
     {
       "name": "open",
@@ -5648,10 +5656,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/dataitem",
       "component": "autocomplete",
       "status": "partial",
-      "native": "dataItem(index?) / getRecord",
-      "why": "Projected Choice, optional retained raw local record via getRecord; no remote raw model.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "dataItem(index | node) / getRecord",
+      "why": "Projected Choice, owned current native option node or verified loaded index, optional retained raw local record; no remote raw model.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
+      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
     },
     {
       "name": "destroy",
@@ -5691,11 +5701,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/items",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "getItems",
-      "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "items() / getItems()",
+      "why": "Actual owned verified rendered native data option nodes while open; excludes null label/group/header/placeholder; no fetch-all, detached array.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual native data options from opened widget, four true option nodes across groups, excludes null/synthetic/group nodes, stale refs rejected and closed getter empty. Actual 100k virtual dropdown rendered <=16 options only, no extra reads.",
+      "limits": "Native HTML elements, currently open rendered verified window, not jQuery or all records; simulated mobile."
     },
     {
       "name": "readonly",
@@ -5735,11 +5747,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/select",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "select(index,emit)",
-      "why": "Chỉ index loaded, setter không phát change mặc định.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "select() / select(index | node | local predicate,emit)",
+      "why": "Actual native selection/getter; exact owned option DOM, numeric loaded index or nonvirtual local predicate; silent default, stale and disabled targets rejected; no remote fetch-all.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual DOM-selected typed/text value, getter index, local predicate selection, no synthetic change; stale/foreign/disabled/clone rejected. Remote virtual dropdown uses verified far node/index, no additional HTTP, remote predicate rejected.",
+      "limits": "Native text/value contract, no jQuery selector or remote predicate; dropdown null-label data index excludes synthetic optionLabel unlike Kendo."
     },
     {
       "name": "setDataSource",
@@ -6455,10 +6469,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/dataitem",
       "component": "combobox",
       "status": "partial",
-      "native": "dataItem(index?) / getRecord",
-      "why": "Projected Choice, optional retained raw local record via getRecord; no remote raw model.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "dataItem(index | node) / getRecord",
+      "why": "Projected Choice, owned current native option node or verified loaded index, optional retained raw local record; no remote raw model.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
+      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
     },
     {
       "name": "destroy",
@@ -6498,11 +6514,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/items",
       "component": "combobox",
-      "status": "partial",
-      "native": "getItems",
-      "why": "Rows/choices đã tải, không trả jQuery list nodes.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "items() / getItems()",
+      "why": "Actual owned verified rendered native data option nodes while open; excludes null label/group/header/placeholder; no fetch-all, detached array.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual native data options from opened widget, four true option nodes across groups, excludes null/synthetic/group nodes, stale refs rejected and closed getter empty. Actual 100k virtual dropdown rendered <=16 options only, no extra reads.",
+      "limits": "Native HTML elements, currently open rendered verified window, not jQuery or all records; simulated mobile."
     },
     {
       "name": "open",
@@ -6553,11 +6571,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/select",
       "component": "combobox",
-      "status": "partial",
-      "native": "select(index,emit)",
-      "why": "Chỉ index loaded, setter không phát change mặc định.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "select() / select(index | node | local predicate,emit)",
+      "why": "Actual native selection/getter; exact owned option DOM, numeric loaded index or nonvirtual local predicate; silent default, stale and disabled targets rejected; no remote fetch-all.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
+      "assertion": "Actual DOM-selected typed/text value, getter index, local predicate selection, no synthetic change; stale/foreign/disabled/clone rejected. Remote virtual dropdown uses verified far node/index, no additional HTTP, remote predicate rejected.",
+      "limits": "Native text/value contract, no jQuery selector or remote predicate; dropdown null-label data index excludes synthetic optionLabel unlike Kendo."
     },
     {
       "name": "setDataSource",
