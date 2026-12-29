@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.106",
+  "version": "0.3.0-alpha.107",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -425,11 +425,11 @@
       "component": "grid",
       "status": "partial",
       "native": "keyboard navigation",
-      "why": "Native row/cell keyboard, viewport PageUp/Down, Ctrl+Home/End and cross-window arrows for flat virtual, verified focus without selection change and stale guards. Grouped/off-window selection extension and full Kendo keyboard semantics remain partial.",
+      "why": "Native row/cell keyboard, viewport PageUp/Down, Ctrl+Home/End and cross-window arrows for flat and grouped virtual; actual group toggles and remote subtotal footers, verified focus without selection change and stale guards. Off-window selection extension and full Kendo keyboard semantics remain partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-virtual-keyboard.test.mjs :: Flat virtual Grid keyboard navigation crosses verified HTTP windows, preserves selection and cancels stale focus",
-      "assertion": "Actual Chromium desktop and mobile viewport with keyboard: flat 100k HTTP jump to last exact row/visible column, bounded 40-entry windows and cache <=3, page step based on viewport geometry, Arrow crosses 40-record boundary, Ctrl+Home, Home/End, selection unchanged, exact onNavigate, veto no request, repeated pending keys latest target, scroll/focus departure cancels and ignored-abort filter supersession cannot focus stale row; local 1000 no network. Existing rendered and grouped navigation retained.",
-      "limits": "Native flat virtual keyboard path with verified current record/row only; no grouped logical header navigation, spreadsheet selection extension across unloaded windows, standalone Kendo navigatable/scrollable full option semantics or physical phone keyboard."
+      "evidence": "tests/grid-grouped-keyboard.test.mjs :: Grouped virtual keyboard follows verified logical headers records and footers without selecting synthetic rows",
+      "assertion": "Actual Chromium desktop and mobile viewport keyboard: nested 100k HTTP group headers, records and subtotal footer boundary, exact first/last header/footer path, native Enter/Space expansion and collapse focus, typed record identity, no synthetic navigation or selection, bounded 40-entry windows/cache <=3, veto no request, focus departure and ignored-abort filter cancellation, local grouped rows no network. Flat prior actual cross-window regression runs in same suite.",
+      "limits": "Native logical grouped traversal and flat prior keyboard, no grouped subtotal in local flattening, cross-window range selection, standalone Kendo navigatable/scrollable full options, or physical phone keyboard."
     },
     {
       "name": "noRecords",
@@ -549,11 +549,11 @@
       "component": "grid",
       "status": "partial",
       "native": "virtual",
-      "why": "Local/remote flat and grouped window scrolling; flat virtual bounded verified keyboard jumps and cancellation. Grouped keyboard traversal and full Kendo nested scrollable remain partial.",
+      "why": "Local/remote flat and grouped window scrolling; bounded verified keyboard jumps through logical headers, records and remote subtotal footers, with cancellation. Full Kendo nested scrollable remains partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-virtual-keyboard.test.mjs :: Flat virtual Grid keyboard navigation crosses verified HTTP windows, preserves selection and cancels stale focus",
-      "assertion": "Actual Chromium desktop and mobile viewport with keyboard: flat 100k HTTP jump to last exact row/visible column, bounded 40-entry windows and cache <=3, page step based on viewport geometry, Arrow crosses 40-record boundary, Ctrl+Home, Home/End, selection unchanged, exact onNavigate, veto no request, repeated pending keys latest target, scroll/focus departure cancels and ignored-abort filter supersession cannot focus stale row; local 1000 no network. Existing rendered and grouped navigation retained.",
-      "limits": "Native flat virtual keyboard path with verified current record/row only; no grouped logical header navigation, spreadsheet selection extension across unloaded windows, standalone Kendo navigatable/scrollable full option semantics or physical phone keyboard."
+      "evidence": "tests/grid-grouped-keyboard.test.mjs :: Grouped virtual keyboard follows verified logical headers records and footers without selecting synthetic rows",
+      "assertion": "Actual Chromium desktop and mobile viewport keyboard: nested 100k HTTP group headers, records and subtotal footer boundary, exact first/last header/footer path, native Enter/Space expansion and collapse focus, typed record identity, no synthetic navigation or selection, bounded 40-entry windows/cache <=3, veto no request, focus departure and ignored-abort filter cancellation, local grouped rows no network. Flat prior actual cross-window regression runs in same suite.",
+      "limits": "Native logical grouped traversal and flat prior keyboard, no grouped subtotal in local flattening, cross-window range selection, standalone Kendo navigatable/scrollable full options, or physical phone keyboard."
     },
     {
       "name": "search",

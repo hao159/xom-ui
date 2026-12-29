@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.106
+# Feature matrix — 0.3.0-alpha.107
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -245,4 +245,6 @@ Reactive native footerTemplate for four choice controls: actual instance/context
 
 Native group row expand/collapse pre-events expose sender/context, owned row, detached typed associated group, synchronous veto/defaultPrevented. Bounded loaded child tree with completeness flag, no unseen rows/fetch-all. Ordinary server logical group paging post fires only after exact verified committed expansion; invalid, stale, canceled, destroyed sources produce no post. Conventional, local logical, bounded complete remote, ordinary server logical and virtual modes exercised; no proprietary jQuery object or implicit full group collection.
 
-- Alpha.106 — flat virtual Grid keyboard traversal across native bounded windows: page steps, exact first/last verified record and current visible column, independent selection, repeated pending keys and cancellation. Grouped virtual traversal remains partial.
+- Alpha.106 — flat virtual Grid keyboard traversal across native bounded windows: page steps, exact first/last verified record and current visible column, independent selection, repeated pending keys and cancellation. Grouped virtual traversal was not included in that milestone.
+
+- Alpha.107 — grouped virtual logical keyboard traversal across actual headers, records and remote subtotal footers; bounded verified HTTP windows, preserved group expansion focus and ignored-abort guards; no fake record selection. Full Kendo keyboard/scrollable options remain partial.

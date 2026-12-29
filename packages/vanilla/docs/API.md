@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.106
+# Xóm UI Vanilla · API 0.3.0-alpha.107
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -943,6 +943,20 @@ target. Actual data identity and owned DOM row are checked before focus and
 `onNavigate`; selection does not change. Source/query, binding/column changes,
 provider error, pointer/wheel or scroll movement and leaving focus cancel the
 intent; a superseded response cannot select or focus an old row. No unbounded
-read, no guessed IDs or placeholder focus. Current implementation supports flat
-local and remote virtual rows; grouped virtual headers/footers and complete
-legacy Kendo keyboard behavior remain partial.
+read, no guessed IDs or placeholder focus.
+
+### Grouped virtual Grid keyboard navigation
+
+For local grouped virtual and explicit remote `virtual.groupedRead`, the
+same vertical arrows, PageUp/PageDown and Ctrl/Command+Home/End traverse
+the logical stream: group toggle, child header, record, and remote subtotal
+footer when enabled. Native Enter/Space still expands or collapses the
+focused group button. Keyboard expansion retains focus on the same verified
+path after the asynchronous paint; leaving the Grid cancels pending focus.
+Record focus and `onNavigate` use the actual typed record identity; group
+headers and subtotal footers are focusable controls/rows but never synthetic
+record IDs or selection events. Moving through them drops the current-cell
+marker and continues as row navigation. Grouped local flattening has no
+subtotal rows; remote subtotal rows follow the negotiated logical protocol.
+No cross-window range selection, full Kendo keyboard configuration or
+arbitrary grouped server protocol is claimed.
