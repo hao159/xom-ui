@@ -1386,6 +1386,13 @@
       "test": "Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
       "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
       "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
+    },
+    "numerictextbox.configuration.restrictDecimals": {
+      "status": "native",
+      "file": "tests/numeric-options.test.mjs",
+      "test": "restrictDecimals blocks excessive typed digits at caret without truncating paste or composition",
+      "assertion": "Actual Chromium desktop keyboard and emulated touch/insertText, vi-VN decimal and sign edits, en-US zero precision, scaled percentage, Arabic digit glyphs, selection replacement, strict false rounding. Real desktop clipboard paste is rejected at commit without changing value, touch simulated paste and composition fallback preserve data; deleting excess repairs field.",
+      "limits": "Native beforeinput for cancellable non-IME text insertion; exact commit checks other input paths. Physical mobile keyboard and native IME not verified."
     }
   }
 }

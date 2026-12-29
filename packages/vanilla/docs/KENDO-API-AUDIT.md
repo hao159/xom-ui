@@ -1,10 +1,10 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.89)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.90)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 198 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 395 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 199 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 394 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
@@ -16,8 +16,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | multiselect | 48 | 22 | 0 | 4 | 74 |
 | autocomplete | 39 | 19 | 0 | 3 | 61 |
 | combobox | 46 | 26 | 0 | 3 | 75 |
-| numerictextbox | 28 | 7 | 0 | 0 | 35 |
-| **Tổng** | 388 | 205 | 0 | 23 | 616 |
+| numerictextbox | 29 | 6 | 0 | 0 | 35 |
+| **Tổng** | 389 | 204 | 0 | 23 | 616 |
 
 ## grid
 
@@ -676,7 +676,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [min](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/min) | Có (native) | min · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [placeholder](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/placeholder) | Có (native) | placeholder · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [prefixOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/prefixoptions) | Một phần / chuyển đổi | prefixOptions · Original safe text/Node and separator, not full Kendo icon/button templates. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [restrictDecimals](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/restrictdecimals) | Một phần / chuyển đổi | restrictDecimals · Reject fraction length at commit including paste; does not suppress keyboard entry. | Chỉ suite component, chưa có assertion riêng |
+| configuration | [restrictDecimals](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/restrictdecimals) | Có (native) | restrictDecimals · Prevents excess cancellable localized text insertion with caret/selection, fraction digits and zero/factor-adjusted edit precision; rejects paste/IME via exact commit without truncation. Default false unchanged. | tests/numeric-options.test.mjs :: restrictDecimals blocks excessive typed digits at caret without truncating paste or composition · Actual Chromium desktop keyboard and emulated touch/insertText, vi-VN decimal and sign edits, en-US zero precision, scaled percentage, Arabic digit glyphs, selection replacement, strict false rounding. Real desktop clipboard paste is rejected at commit without changing value, touch simulated paste and composition fallback preserve data; deleting excess repairs field. · Native beforeinput for cancellable non-IME text insertion; exact commit checks other input paths. Physical mobile keyboard and native IME not verified. |
 | configuration | [round](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/round) | Có (native) | round · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [rounded](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/rounded) | Có (native) | rounded · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [selectOnFocus](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/selectonfocus) | Có (native) | selectOnFocus · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |

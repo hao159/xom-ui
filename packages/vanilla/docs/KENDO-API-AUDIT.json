@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.89",
+  "version": "0.3.0-alpha.90",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 388,
-    "partial": 205,
+    "native": 389,
+    "partial": 204,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 198,
-    "componentSuiteOnly": 395
+    "namedTest": 199,
+    "componentSuiteOnly": 394
   },
   "rows": [
     {
@@ -6957,11 +6957,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/restrictdecimals",
       "component": "numerictextbox",
-      "status": "partial",
+      "status": "native",
       "native": "restrictDecimals",
-      "why": "Reject fraction length at commit including paste; does not suppress keyboard entry.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Prevents excess cancellable localized text insertion with caret/selection, fraction digits and zero/factor-adjusted edit precision; rejects paste/IME via exact commit without truncation. Default false unchanged.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/numeric-options.test.mjs :: restrictDecimals blocks excessive typed digits at caret without truncating paste or composition",
+      "assertion": "Actual Chromium desktop keyboard and emulated touch/insertText, vi-VN decimal and sign edits, en-US zero precision, scaled percentage, Arabic digit glyphs, selection replacement, strict false rounding. Real desktop clipboard paste is rejected at commit without changing value, touch simulated paste and composition fallback preserve data; deleting excess repairs field.",
+      "limits": "Native beforeinput for cancellable non-IME text insertion; exact commit checks other input paths. Physical mobile keyboard and native IME not verified."
     },
     {
       "name": "round",

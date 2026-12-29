@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.89
+# Feature matrix — 0.3.0-alpha.90
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -206,3 +206,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - QA fixture (Alpha.88): the synthetic 100k grouped HTTP provider caches only identical full query/revision trees (≤2 entries, ≤100k records and ≤10k group nodes each) and clears on mutation. This prevents repeated fixture sorting from exhausting the existing 15s grouped-client deadline. No production timeout, request width, runtime cache, rendering assertion, or matrix status changed. HTTP oracle and original desktop/mobile grouped binding browser assertions remain required.
 
 - Alpha.89: explicit filter:none across the four choices, selectable loaded-prefix navigation or editable free text without per-keystroke requests; explicit native filtering operators retain bounded HTTP reads. Default contains preserved; unloaded remote typeahead is not supported.
+
+- Alpha.90: NumericTextBox restrictDecimals prevents excessive cancellable localized typing at the caret, including zero/factor precision; paste and IME still fail exact commit without data loss. Existing false/default rounding unchanged.
