@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.118'){
+export function nativeCatalog(files,version='0.3.0-alpha.119'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -563,7 +563,8 @@ editable¦true hoặc GridEditOptions: popup mặc định; inline/incell tùy c
 `);
 add('GridColumn',`
 pinned¦Yêu cầu pin trái, phải hoặc false. Effective pins có thể giảm trên viewport hẹp để giữ nội dung khả dụng.¦false¦pinned:'left'
-locked¦Alias compatibility cho pin trái; dùng pinned trong code native mới.¦false¦locked:true
+locked¦Freeze leading left region; explicit lock configuration exposes user lock/unlock menu. Responsive effective lock can suspend while requested state persists.¦false¦locked:true
+lockable¦False prevents user lock/unlock or pin menu changes; explicit programmatic API remains available.¦true¦lockable:false
 wrap¦Cho text cell xuống dòng, phù hợp row thường và auto-fit. Virtual vẫn fixed-height.¦false¦wrap:true
 `);
 add('GridResizeOptions',`
@@ -668,8 +669,8 @@ resetLayout¦Khôi phục cột về config ban đầu.¦¦grid.resetLayout();
 saveLayout¦Lưu JSON layout vào Storage key do app chọn.¦localStorage¦grid.saveLayout('orders:v1');
 loadLayout¦Đọc layout từ Storage; false nếu key chưa có; lỗi JSON/schema giữ nguyên grid.¦localStorage¦grid.loadLayout('orders:v1');
 hideColumn¦Ẩn cột đã biết; luôn giữ ít nhất một cột hiển thị.¦¦grid.hideColumn('name');
-lockColumn¦Ghim trái cột theo field.¦¦grid.lockColumn('name');
-unlockColumn¦Bỏ pin theo field.¦¦grid.unlockColumn('name');
+lockColumn¦Freeze left by field or zero-based canonical leaf index; legacy post callback only.¦¦grid.lockColumn('name');
+unlockColumn¦Unlock by field or canonical leaf index; legacy unpin compatibility.¦¦grid.unlockColumn('name');
 items¦Return current owned native TR records including records without stable ID; excludes group/detail/header/placeholder/spacer rows, no additional fetch.¦¦console.log(grid.items().map(row => grid.dataItem(row)));
 dataItem¦Read detached displayed record from exact owned bound HTMLTableRowElement, or lookup by typed stable ID. Stale/foreign/synthetic DOM rows return undefined, no remote fetch.¦¦console.log(grid.dataItem(grid.items()[0]), grid.dataItem(1));
 setSelection¦Đặt IDs duy nhất, finite numbers hoặc strings; single tối đa một ID.¦¦grid.setSelection([1]);
@@ -832,7 +833,7 @@ getExpandedRows¦Stable IDs đang mở trong page hiện tại.¦¦console.log(g
 expandGroup¦Expand typed path conventional group hoặc remote grouped logical path.¦¦grid.expandGroup([{field:'city',value:'Hà Nội'}]);
 collapseGroup¦Collapse typed path; không thay đổi totals.¦¦grid.collapseGroup([{field:'city',value:'Hà Nội'}]);`);
 // Alpha.8 row pinning and pointer reorder.
-specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridRowChange','GridPinnableOptions','GridReorderableOptions','GridRowReorderEvent');
+specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridColumnLockEvent','GridRowChange','GridPinnableOptions','GridReorderableOptions','GridRowReorderEvent');
 typeDesc.GridPinnableOptions='Typed persistent local row pin initialization, edge policy and detached row eligibility; page scope optional.';
 add('GridPinnableOptions',`top¦Initial unique typed top pin IDs (maximum 20 total).¦[]¦top:[1]
 bottom¦Initial unique typed bottom pin IDs, disjoint from top.¦[]¦bottom:[3]
@@ -852,8 +853,10 @@ onColumnReorder¦Callback field và canonical old/new index.¦¦onColumnReorder:
 onColumnResize¦Sau width commit: field, oldWidth/newWidth và legacy width, detached column, sender; preview không phát, cancel rollback.¦¦onColumnResize:e=>console.log(e.oldWidth,e.newWidth)
 onColumnHide¦Callback field explicit hide.¦¦onColumnHide:e=>console.log(e.field)
 onColumnShow¦Callback field explicit show.¦¦onColumnShow:e=>console.log(e.field)
-onColumnLock¦Callback khi gọi lockColumn, native left pin.¦¦onColumnLock:e=>console.log(e.field)
-onColumnUnlock¦Callback khi gọi unlockColumn.¦¦onColumnUnlock:e=>console.log(e.field)
+columnLock¦Canonical post user lock event, sender/this and detached actual column metadata; no programmatic or restore event.¦¦columnLock(e){console.log(e.column.field)}
+columnUnlock¦Canonical post user unlock event, sender/this and detached actual column metadata.¦¦columnUnlock(e){console.log(e.column.field)}
+onColumnLock¦Legacy post callback on lockColumn or actual lock menu.¦¦onColumnLock:e=>console.log(e.field)
+onColumnUnlock¦Legacy post callback on unlockColumn or actual unlock menu.¦¦onColumnUnlock:e=>console.log(e.field)
 onColumnStick¦Callback khi explicit stickColumn/menu.¦¦onColumnStick:e=>console.log(e.side)
 onColumnUnstick¦Callback khi explicit unstickColumn/menu.¦¦onColumnUnstick:e=>console.log(e.field)`);
 add('GridReorderableOptions',`columns¦Enable column movement within current pin region.¦false
@@ -877,6 +880,12 @@ side¦Pin top hoặc bottom, nếu có.
 oldIndex¦Source index trước reorder.
 newIndex¦Source index sau reorder.
 height¦Height sau manual resize.`);
+add('GridColumnLockEvent',`sender¦Actual Grid instance.
+column¦Detached updated column metadata, locked reflects requested freeze.
+field¦Canonical field key.
+locked¦Requested current lock state.
+previousLocked¦Previous requested lock state.
+source¦User column menu origin only.`);
 add('GridColumnChange',`field¦Column field.
 oldIndex¦Canonical index trước reorder.
 newIndex¦Canonical index sau reorder.

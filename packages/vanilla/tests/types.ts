@@ -483,3 +483,7 @@ createMultiSelect('#bulk-event',{selectAll:true,checkboxes:true,selectAllChange(
 
 import type {GridRowReorderEvent} from '../dist/index.js';
 createGrid<Order>('#reorder',{dataSource:source,columns:['id'],selectable:'multiple',reorderable:{rows:true,columns:true}, rowReorder(e:GridRowReorderEvent<Order>){ const old:number=e.oldSourceIndex; e.row.getBoundingClientRect(); e.rows.map(r=>r.dataset.rowKey); this.getSelection(); e.sender.getSelection(); if(old===0)e.preventDefault(); }});
+
+import type {GridColumnLockEvent} from '../dist/index.js';
+const frozenGrid=createGrid<Order>('#frozen',{dataSource:source,columns:[{field:'id',locked:true,lockable:false},{field:'name',lockable:true}],columnLock(e:GridColumnLockEvent<Order>){const locked:boolean=e.locked; this.getColumns(); e.sender.getColumns(); e.column.field;void locked},columnUnlock(e){e.previousLocked;}});
+frozenGrid.lockColumn(1);frozenGrid.unlockColumn('name');

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.118
+# Feature matrix — 0.3.0-alpha.119
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -270,3 +270,5 @@ Alpha.116: MultiSelect canonical pre-default header selectAllChange with sender/
 Alpha.117: Grid rowReorder canonical pre/veto event, live owned row elements and immutable typed IDs, page/full coordinate proof, native columns/rows object config, selected same-page local blocks via atomic pushMoveAt, legacy post/API retained; pointer, keyboard and emulated touch. No cross-grid, remote, group, virtual, off-page partial move. Both API rows remain partial.
 
 Alpha.118: DateTimePicker interval native classic minute step and modern independent hour/minute/second cadence; zero/omitted per displayed units, dependent bounded 144 option DOM, actual desktop/touch draft and exact commit, gap/fold/bounds and unchanged precision. Native cadence, not proprietary wheel or freeform formats.
+
+Alpha.119: Grid canonical user-origin columnLock/Unlock events with actual leading frozen geometry, sender/this/detached metadata, lockable UI policy, responsive requested vs effective and layout persistence. Field/index direct APIs preserve legacy callbacks and canonical silence. No extra remote reads in ordinary/far virtual. Two event rows native; sticky methods/events remain partial, not equivalent proprietary model.

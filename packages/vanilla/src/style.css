@@ -392,3 +392,5 @@ dialog.xv-adaptive>.xv-popup .xv-options[data-xv-choice-height=true]:not(.xv-cho
 .xv-time-lane-list>.xv-date-time-slot{padding:5px 2px;min-width:0;flex-shrink:0}
 dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
 @media(pointer:coarse){.xv-time-lane-list>.xv-date-time-slot{min-height:44px}}
+
+.xv-column-lock-mark{position:absolute;inset-inline-start:2px;top:1px;display:grid;place-items:center;color:var(--xv-accent);background:var(--xv-alt);border-radius:3px;width:13px;height:13px;pointer-events:none}.xv-column-lock-mark svg{width:12px;height:12px}

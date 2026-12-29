@@ -1729,6 +1729,20 @@
       "test": "canonical Grid rowReorder veto and stable multi-row movement on desktop and touch",
       "assertion": "Actual pointer and emulated touch selected typed IDs, pre veto/false/exception, multi-row stable ordering and full/page index proof, keyboard focus, atomic one push and legacy post, selection/aggregate invariance, reentrant custom source/query/selection changes, page/pin/filter/sort/remote guards and cross-grid rejection.",
       "limits": "Same-grid complete local flat unsorted/unfiltered settled page without pins or pending drafts; server persistence, cross-grid/dropTargets, selected off-page rows and virtual/group not implemented. Physical touch device and other browser engines untested."
+    },
+    "grid.events.columnLock": {
+      "status": "native",
+      "file": "tests/grid-column-lock.test.mjs",
+      "test": "canonical columnLock and columnUnlock are user-origin fixed leading column events on desktop and touch",
+      "assertion": "Actual user column menu desktop keyboard and touch, sender/this, detached metadata, fixed leading head/filter/body geometry while horizontal scroll; lockable false cannot use pin bypass, stale/no-op/programmatic/state restore silent canonical, legacy post retained, narrow responsive suspension/recovery, ordinary and far 100k remote window no extra reads.",
+      "limits": "Native CSS frozen leading region; responsive effective lock may suspend while requested metadata remains. Native canonical event is user menu only, no jQuery object; proprietary separate locked/sticky tables not cloned. Sticky APIs remain partial. Emulated touch, not physical device."
+    },
+    "grid.events.columnUnlock": {
+      "status": "native",
+      "file": "tests/grid-column-lock.test.mjs",
+      "test": "canonical columnLock and columnUnlock are user-origin fixed leading column events on desktop and touch",
+      "assertion": "Actual user column menu desktop keyboard and touch, sender/this, detached metadata, fixed leading head/filter/body geometry while horizontal scroll; lockable false cannot use pin bypass, stale/no-op/programmatic/state restore silent canonical, legacy post retained, narrow responsive suspension/recovery, ordinary and far 100k remote window no extra reads.",
+      "limits": "Native CSS frozen leading region; responsive effective lock may suspend while requested metadata remains. Native canonical event is user menu only, no jQuery object; proprietary separate locked/sticky tables not cloned. Sticky APIs remain partial. Emulated touch, not physical device."
     }
   }
 }

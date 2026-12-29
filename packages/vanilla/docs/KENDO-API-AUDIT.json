@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.118",
+  "version": "0.3.0-alpha.119",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 416,
-    "partial": 177,
+    "native": 418,
+    "partial": 175,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 247,
-    "componentSuiteOnly": 346
+    "namedTest": 249,
+    "componentSuiteOnly": 344
   },
   "rows": [
     {
@@ -1361,11 +1361,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnlock",
       "component": "grid",
-      "status": "partial",
-      "native": "onColumnLock",
-      "why": "Explicit lockColumn, native pin left.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "columnLock / onColumnLock",
+      "why": "Canonical user-origin post lock, actual fixed leading column, sender/this and detached updated metadata; no synthetic programmatic/state/no-op event. Explicit lockable UI policy and responsive suspension. Legacy post retained.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-column-lock.test.mjs :: canonical columnLock and columnUnlock are user-origin fixed leading column events on desktop and touch",
+      "assertion": "Actual user column menu desktop keyboard and touch, sender/this, detached metadata, fixed leading head/filter/body geometry while horizontal scroll; lockable false cannot use pin bypass, stale/no-op/programmatic/state restore silent canonical, legacy post retained, narrow responsive suspension/recovery, ordinary and far 100k remote window no extra reads.",
+      "limits": "Native CSS frozen leading region; responsive effective lock may suspend while requested metadata remains. Native canonical event is user menu only, no jQuery object; proprietary separate locked/sticky tables not cloned. Sticky APIs remain partial. Emulated touch, not physical device."
     },
     {
       "name": "columnMenuInit",
@@ -1440,11 +1442,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunlock",
       "component": "grid",
-      "status": "partial",
-      "native": "onColumnUnlock",
-      "why": "Explicit unlockColumn.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "columnUnlock / onColumnUnlock",
+      "why": "Canonical user-origin post unlock, actual fixed leading column released, sender/this, detached metadata, no synthetic programmatic/state/no-op event. Legacy post retained.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-column-lock.test.mjs :: canonical columnLock and columnUnlock are user-origin fixed leading column events on desktop and touch",
+      "assertion": "Actual user column menu desktop keyboard and touch, sender/this, detached metadata, fixed leading head/filter/body geometry while horizontal scroll; lockable false cannot use pin bypass, stale/no-op/programmatic/state restore silent canonical, legacy post retained, narrow responsive suspension/recovery, ordinary and far 100k remote window no extra reads.",
+      "limits": "Native CSS frozen leading region; responsive effective lock may suspend while requested metadata remains. Native canonical event is user menu only, no jQuery object; proprietary separate locked/sticky tables not cloned. Sticky APIs remain partial. Emulated touch, not physical device."
     },
     {
       "name": "columnUnstick",

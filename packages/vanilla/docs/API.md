@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.118
+# Xóm UI Vanilla · API 0.3.0-alpha.119
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1136,3 +1136,26 @@ createDateTimePicker('#shift', {componentType:'modern', interval:{hour:2,minute:
 ```
 
 Classic numeric intervals 1–1440 minutes retain existing slot list. Modern object hour 0–23, minute and second 0–59 are independent integer cadences; 0 or omitted hour/minute means every value, second 0/omitted means every second when the time format has seconds, otherwise minute-only. Modern omitted/0 interval uses displayed units; positive numeric interval remains the previous minute alias. Positive second cadence defaults to HH:mm:ss; an explicitly chosen minute-only main input stays unchanged, while its popup exposes seconds. `timeInterval` cannot combine with `interval`. Three dependent lists (maximum 144 options) expose only actual available times; changing components stages a draft, Xong or Enter in the popup input commits the exact Date once. Escape discards. The same selected clock preserves existing milliseconds/fold; min/max validated against actual instants, nonexistent DST hours excluded, later fold resolved within bounds. Off-cadence manual time remains allowed and is not rounded. Actual desktop and emulated touch validated. Native implementation follows [interval](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/datetimepicker/configuration/interval) cadence without a proprietary wheel or arbitrary time format.
+
+### Grid fixed leading columns and user lock/unlock events (Alpha.119)
+
+[Mở demo](../native-preview/layout.html?lock-menu=1).
+
+```ts
+const grid = createGrid('#orders', {
+  dataSource,
+  columns: [
+    {field:'id', width:100, locked:true, lockable:false},
+    {field:'customer', width:180, lockable:true},
+    {field:'amount', width:200}
+  ],
+  columnLock(e) { console.log(e.column.field, e.locked); },
+  columnUnlock(e) { console.log(e.column.field, e.previousLocked); }
+});
+grid.lockColumn('customer');
+grid.unlockColumn(1);
+```
+
+The [columnLock](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnlock) and [columnUnlock](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/columnunlock) callbacks run after an actual user column-menu lock/unlock, with `this` and `sender` equal to the Grid. `column` is detached updated column metadata, `field` identifies it, `locked` and `previousLocked` record the requested leading-region state, `source:'menu'`. Event frozen; mutating detached column data cannot affect the Grid. Explicit `locked`, `lockable` or canonical callbacks activate lock/unlock menu labels and a compact lock marker. `lockable:false` keeps the column in its configured region during user interactions, including generic pin menu actions. Direct API remains available; `lockColumn(fieldOrIndex)` and `unlockColumn(fieldOrIndex)` accept field or zero-based canonical leaf index, including hidden columns. Existing `onColumnLock/Unlock` post callbacks fire on explicit successful API and respective menu action; canonical callbacks do not fire on API, restore, no-op or resize.
+
+Leading frozen columns stay in view through horizontal scroll, head/filter/body aligned. Native responsive policy can suspend **effective** freeze on narrow screens to retain readable body; requested lock remains in column metadata and saved layout and returns automatically when room allows. No change to rows, selection, aggregates or queries and no extra remote read, even far virtual window. No Kendo separate-table implementation copied, no cross-grid state. Old `pinned`-only grids retain Ghim menu and legacy stick callbacks; native sticky methods still share legacy pin model, remain partial. Actual Chromium desktop keyboard/pointer, emulated touch, local/remote/100k virtual proof.
