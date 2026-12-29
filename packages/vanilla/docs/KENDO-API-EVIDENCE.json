@@ -1610,6 +1610,34 @@
       "test": "Grouped virtual keyboard follows verified logical headers records and footers without selecting synthetic rows",
       "assertion": "Actual Chromium desktop and mobile viewport keyboard: nested 100k HTTP group headers, records and subtotal footer boundary, exact first/last header/footer path, native Enter/Space expansion and collapse focus, typed record identity, no synthetic navigation or selection, bounded 40-entry windows/cache <=3, veto no request, focus departure and ignored-abort filter cancellation, local grouped rows no network. Flat prior actual cross-window regression runs in same suite.",
       "limits": "Native logical grouped traversal and flat prior keyboard, no grouped subtotal in local flattening, cross-window range selection, standalone Kendo navigatable/scrollable full options, or physical phone keyboard."
+    },
+    "dropdownlist.configuration.headerTemplate": {
+      "status": "partial",
+      "file": "tests/choice-header.test.mjs",
+      "test": "native static and interactive choice headers survive bounded reads, portal and adaptive touch",
+      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
+      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
+    },
+    "combobox.configuration.headerTemplate": {
+      "status": "partial",
+      "file": "tests/choice-header.test.mjs",
+      "test": "native static and interactive choice headers survive bounded reads, portal and adaptive touch",
+      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
+      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
+    },
+    "multiselect.configuration.headerTemplate": {
+      "status": "partial",
+      "file": "tests/choice-header.test.mjs",
+      "test": "native static and interactive choice headers survive bounded reads, portal and adaptive touch",
+      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
+      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
+    },
+    "autocomplete.configuration.headerTemplate": {
+      "status": "partial",
+      "file": "tests/choice-header.test.mjs",
+      "test": "native static and interactive choice headers survive bounded reads, portal and adaptive touch",
+      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
+      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
     }
   }
 }

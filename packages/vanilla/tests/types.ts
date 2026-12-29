@@ -435,3 +435,7 @@ createComboBox('#canonical-combo',{change(event){
 }});
 // @ts-expect-error Canonical migration option is only implemented for DropDownList/ComboBox.
 createMultiSelect('#canonical-invalid',{change(){}});
+
+import type {ChoiceHeaderTemplate} from '../dist/index.js';
+const interactiveHeader:ChoiceHeaderTemplate=function(){const b=document.createElement('button');b.type='button';b.addEventListener('click',()=>this.clear());return b};
+createDropDownList('#head1',{headerTemplate:interactiveHeader});createComboBox('#head2',{headerTemplate:interactiveHeader});createMultiSelect('#head3',{headerTemplate:interactiveHeader});createAutoComplete('#head4',{headerTemplate:interactiveHeader});

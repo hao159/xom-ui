@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.109",
+  "version": "0.3.0-alpha.110",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 230,
-    "componentSuiteOnly": 363
+    "namedTest": 234,
+    "componentSuiteOnly": 359
   },
   "rows": [
     {
@@ -4053,9 +4053,11 @@
       "component": "dropdownlist",
       "status": "partial",
       "native": "headerTemplate",
-      "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Static literal text or cloned DOM, or a fresh same-document DOM factory with preserved listeners, no item model, actual keyboard/touch actions, bounded range repaint and adaptive/portal lifecycle. Native markup via DOM; documented Kendo static HTML-string input not evaluated.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-header.test.mjs :: native static and interactive choice headers survive bounded reads, portal and adaptive touch",
+      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
+      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
     },
     {
       "name": "template",
@@ -4851,9 +4853,11 @@
       "component": "multiselect",
       "status": "partial",
       "native": "headerTemplate",
-      "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Static literal text or cloned DOM, or a fresh same-document DOM factory with preserved listeners, no item model, actual keyboard/touch actions, bounded range repaint and adaptive/portal lifecycle. Native markup via DOM; documented Kendo static HTML-string input not evaluated.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-header.test.mjs :: native static and interactive choice headers survive bounded reads, portal and adaptive touch",
+      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
+      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
     },
     {
       "name": "itemTemplate",
@@ -5687,9 +5691,11 @@
       "component": "autocomplete",
       "status": "partial",
       "native": "headerTemplate",
-      "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Static literal text or cloned DOM, or a fresh same-document DOM factory with preserved listeners, no item model, actual keyboard/touch actions, bounded range repaint and adaptive/portal lifecycle. Native markup via DOM; documented Kendo static HTML-string input not evaluated.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-header.test.mjs :: native static and interactive choice headers survive bounded reads, portal and adaptive touch",
+      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
+      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
     },
     {
       "name": "template",
@@ -6511,9 +6517,11 @@
       "component": "combobox",
       "status": "partial",
       "native": "headerTemplate",
-      "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Static literal text or cloned DOM, or a fresh same-document DOM factory with preserved listeners, no item model, actual keyboard/touch actions, bounded range repaint and adaptive/portal lifecycle. Native markup via DOM; documented Kendo static HTML-string input not evaluated.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-header.test.mjs :: native static and interactive choice headers survive bounded reads, portal and adaptive touch",
+      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
+      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
     },
     {
       "name": "template",

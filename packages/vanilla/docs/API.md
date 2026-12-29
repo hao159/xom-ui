@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.109
+# Xóm UI Vanilla · API 0.3.0-alpha.110
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -773,6 +773,34 @@ const grid = new Grid('#orders', {
 ```
 
 `distinctSuggestions.mode` nhận `'menu' | 'row' | 'both'`, mặc định `'menu'` để không đổi UI đang dùng. Nó không tự bật hàng lọc nếu `filterable.mode` không chứa row. Đối với cột string đã bật distinct, autocomplete row dùng cùng nguồn local đầy đủ hoặc remote `DistinctRead` tường minh. Giữ kiểu điều kiện live hiện có (ưu tiên contains, nếu cấu hình không cho phép thì operator hợp lệ đầu tiên); mỗi giá trị chỉ áp một lần qua debounce và `onFilter` có thể veto. Gõ tự do vẫn hợp lệ; chọn gợi ý dùng nguyên chuỗi thật, không phải nhãn tùy chỉnh. Khi đóng gợi ý không mất văn bản đang nhập; nút xóa chỉ xóa filter cột đó. Với remote, tìm gợi ý và đổi dữ liệu Grid là hai request độc lập; đọc gợi ý không tự áp filter, không fetch-all, không suy từ một trang chưa đầy đủ. Gợi ý stale bị hủy hoặc chặn chọn khi ngữ cảnh lọc/nguồn thay đổi. Các cột có items/suggestions tường minh vẫn ưu tiên cấu hình riêng. Menu giữ hành vi draft + Áp dụng; row vẫn live, không trộn hai cách. Chưa hỗ trợ mọi Kendo nested filter config, custom template/operator hoặc typed non-string distinct suggestions.
+
+
+### Static and interactive choice headers
+
+`headerTemplate` works on DropDownList, ComboBox, MultiSelect and AutoComplete. Static strings are rendered as text; a caller-supplied static DOM Node is cloned. Use a normal function to produce fresh same-document DOM and attach your own native event listeners:
+
+```ts
+createMultiSelect('#products', {
+  items: products,
+  headerTemplate() {
+    const row = document.createElement('div');
+    const caption = document.createElement('strong');
+    caption.textContent = 'Sản phẩm';
+    const select = document.createElement('button');
+    select.type = 'button';
+    select.textContent = 'Chọn các mục đã tải';
+    select.addEventListener('click', () => this.selectAllLoaded(true));
+    row.append(caption, select);
+    return row;
+  }
+});
+```
+
+The factory is invoked once, lazily on the first accepted open (not on a veto), with the initialized widget as `this` and **no item/model argument**. It receives no hidden records. Its own fresh detached Element, Text or DocumentFragment is mounted, not cloned, so event listeners and control state survive filter, page, range repaint, close/reopen and desktop portal/mobile adaptive relocation. An existing connected/parented/foreign-document node is rejected rather than moved. Factories are trusted application code, not a sanitizer for externally supplied DOM or text. Active embedded/script/form elements, inline event attributes, JavaScript URL attributes and explicit submit/reset controls are rejected; authored buttons default to `type="button"`. On failure the header stays empty and `onError` receives the reason. Destroy removes owned content. Static Node form is still cloned for compatibility; use a fresh factory for listeners, not a reference to a mounted component.
+
+On desktop, Tab from the open control reaches a focusable custom header; Shift+Tab returns to the input and Tab out closes when permitted. Escape closes and restores focus. On touch adaptive sheets, native modal focus traversal is retained. Header interactions do not automatically select records or issue requests; the caller's explicit widget actions determine behavior. `selectAllLoaded` remains deliberately bounded, never selects an entire unloaded remote collection.
+
+Migration references: [DropDownList](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/headertemplate), [ComboBox](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/headertemplate), [MultiSelect](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/headertemplate), [AutoComplete](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/headertemplate). Native static markup is authored as DOM rather than evaluated HTML or Kendo template strings. The four audited headerTemplate rows remain partial because Kendo documentation also permits static HTML strings directly. See the four per-API headerTemplate pages for exact evidence.
 
 
 ### Reactive choice footer templates (alpha.98)

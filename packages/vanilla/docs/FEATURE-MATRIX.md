@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.109
+# Feature matrix — 0.3.0-alpha.110
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -252,3 +252,5 @@ Native group row expand/collapse pre-events expose sender/context, owned row, de
 - Alpha.108 — actual remote flat/grouped virtual record UID leases: bounded rendered identity, independent shared-DataSource Grid scopes, no stale/off-window lookup or synthetic header/footer UID; ordinary local/paged UID unchanged. Missing/duplicate IDs and observable-model semantics stay partial.
 
 - Alpha.109 — canonical DropDownList/ComboBox change event with actual committed parent-change cascade exception (user and parent API commit), typed duplicate-text identity, immutable sender/context, direct setter/initial/provider silence, legacy onChange compatibility; two event rows promoted.
+
+Static/interactive choice headerTemplate (DropDownList, ComboBox, MultiSelect, AutoComplete): safe literal text/static cloned Node or trusted once-mounted detached DOM factory, no model argument, real retained action, keyboard and touch, actual 100k HTTP range/filter and desktop portal/mobile adaptive; unsafe ownership rejected, no raw HTML-string template evaluation (four rows remain partial).

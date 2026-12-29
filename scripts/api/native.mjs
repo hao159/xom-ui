@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.109'){
+export function nativeCatalog(files,version='0.3.0-alpha.110'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1053,7 +1053,7 @@ size¦Widget small/medium/large.¦¦size:'large'
 rounded¦Control corner radius.¦¦rounded:'large'
 fillMode¦Solid/outline/flat.¦¦fillMode:'outline'
 messages¦Native label overrides.¦¦messages:{noData:'Nothing'}
-headerTemplate¦Static safe Node/text or renderer.¦¦headerTemplate:'Products'
+headerTemplate¦Static literal text or cloned Node; an initialized widget-bound, no-model fresh detached DOM factory mounts once on accepted open and retains native listeners through portal/adaptive relocation and bounded list repaint. No raw HTML-string evaluation (partial migration).¦¦headerTemplate(){const b=document.createElement('button');b.type='button';b.textContent='Xóa lựa chọn';b.addEventListener('click',()=>this.clear());return b;}
 footerTemplate¦Safe literal Node/text or reactive callback with actual instance, source, term, status, verified total or null, and loaded count; no HTML evaluator.¦¦footerTemplate:({total,status})=>status==='ready'?'Tìm thấy '+total+' mục':'Đang tìm…'
 noDataTemplate¦Safe empty content.¦¦noDataTemplate:'No results'
 template¦Projected Choice renderer returning Node/text.¦¦template:item=>item.label
