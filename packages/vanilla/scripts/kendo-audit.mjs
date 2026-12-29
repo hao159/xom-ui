@@ -46,7 +46,7 @@ map('grid','configuration',{
  toolbar:P('toolbar / addToolbarAction','Toolbar có nút mặc định và custom action, không dùng template jQuery.'),
  noRecords:C('noRecords','Boolean or object with native safe text/Node template, verified empty only; old default icon/message, no proprietary template evaluation.'),
  navigatable:P('keyboard navigation','Điều hướng hàng, ô, Shift+mũi tên và edit; chưa toàn bộ phím.'),
- size:P('setTheme density','Compact/normal, không cùng tên và mọi kích thước.'),
+ size:C('size','Small/medium/large per Grid, actual row/header/filter/toolbar/editor geometry, fixed virtual row height, explicit rowHeight override; theme colors retained and touch controls floor.'),
  width:C('width','Numeric pixel or CSS width string, responsive host cap and real inner horizontal scrolling; validates before mount.'),
  mobile:P('responsive CSS','Viewport responsive, chưa chế độ mobile chuyên biệt.')
 });
@@ -65,7 +65,7 @@ map('grid','methods',{
  addRow:C('addRow()','Mở editor create nếu cấu hình hợp lệ.'),removeRow:C('removeRow(id)','Xác nhận xóa bản ghi đã tải theo stable ID.')
 });
 map('grid','configuration',{allowCopy:P('allowCopy','Sao chép TSV một vùng liên tục đã tải, bảo vệ formula strings; chưa tất cả option Kendo.'),allowPaste:P('allowPaste','Dán atomic local/remote batch; chỉ page phẳng, chưa paste mode và virtual.')});
-map('grid','methods',{cellIndex:C('cellIndex(cell)','Index cột hiển thị theo ID + field; DOM/jQuery không cần thiết.'),current:P('currentCell()','Getter ô hiện hành; setter qua selectCells, chưa full keyboard navigation.'),getSelectedData:P('getSelectedData() / getSelectedCellData()','Trả full records + selected column metadata, typed cells riêng; khác signature Kendo, không fetch bản ghi chưa tải.'),copySelectionToClipboard:P('copySelectionToClipboard()','Ghi TSV vùng liên tục, từ thao tác rõ ràng; chưa copy header/row modes.')});
+map('grid','methods',{cellIndex:C('cellIndex(cell)','Index cột hiển thị theo ID + field; DOM/jQuery không cần thiết.'),current:C('current()','Native getter/setter for rendered data cell (typed ID/field or TD) and leaf TH, actual focus/scroll and adjacent keyboard movement independent of selection; loaded virtual only, not all Kendo shortcuts.'),getSelectedData:P('getSelectedData() / getSelectedCellData()','Trả full records + selected column metadata, typed cells riêng; khác signature Kendo, không fetch bản ghi chưa tải.'),copySelectionToClipboard:P('copySelectionToClipboard()','Ghi TSV vùng liên tục, từ thao tác rõ ràng; chưa copy header/row modes.')});
 map('grid','methods',{exportSelectedToCSV:C('exportSelectedToCSV()','CSV vùng liên tục hoặc rows đã chọn, chỉ cột được chọn, reject dữ liệu remote chưa tải.'),exportSelectedToExcel:C('reports.exportGridExcel({scope:selection})','XLSX qua optional Reports với cột chọn, không fetch dữ liệu chưa tải.'),disableEditing:C('disableEditing()','Tắt editor đã cấu hình; giữ staged drafts.'),enableEditing:C('enableEditing()','Mở lại editor đã cấu hình, không bỏ validation.')});
 map('grid','events',{paste:P('onPaste','Callback nhận IDs/fields đã validate và có thể veto trước atomic stage.')});
 map('grid','configuration',{detailTemplate:C('detailTemplate','Nonvirtual detail callback trả text/Node hoặc async disposable content, nested Grid được hỗ trợ.')});

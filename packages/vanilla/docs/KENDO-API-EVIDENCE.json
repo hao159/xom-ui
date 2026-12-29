@@ -882,6 +882,20 @@
       "test": "noRecords only after verified actual HTTP empty, not loading/error/unsettled; remote virtual and stacked touch",
       "assertion": "Actual delayed HTTP empty only invokes custom Node after verified reply; touch action clears filter, dispose on data/error/unsettled and virtual empty. Other named suite verifies true/false/string and Node lifecycle, focus, dataBound and invalid options.",
       "limits": "Native text/Node callback and literal text instead of proprietary template syntax; Xóm default true retained for compatibility; no empty UI for offline/unverified state."
+    },
+    "grid.configuration.size": {
+      "status": "native",
+      "file": "tests/grid-loaders.test.mjs",
+      "test": "Grid size small medium large actual row header toolbar editor and virtual geometry, responsive touch",
+      "assertion": "Real Chromium measures row/header/filter/toolbar/padding/control/editor sizes increasing across three independent Grid instances, theme colors preserved; explicit rowHeight 41, virtual 48px 1k far row, mobile touch and 44px toolbar control.",
+      "limits": "Size configuration at construction, explicit rowHeight wins, stacked card layout auto height; not all nested themes/physical mobile."
+    },
+    "grid.methods.current": {
+      "status": "native",
+      "file": "tests/grid-events.test.mjs",
+      "test": "native Grid current getter/setter focuses rendered body and header without selection; keyboard and typed IDs",
+      "assertion": "Native getter/setter returns real focus cell, typed numeric/string ID, horizontal scroll, Arrow/Home/End and Space, independent row/range selection and roving tabstop, resize/hidden/foreign guard, grouped virtual and actual HTTP 100k mobile loaded cell without extra request.",
+      "limits": "Native DOM/ID not jQuery; rendered data and leaf headers only, no arbitrary remote unloaded lookup or full keyboard shortcut/editor parity."
     }
   }
 }

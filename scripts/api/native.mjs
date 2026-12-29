@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.69'){
+export function nativeCatalog(files,version='0.3.0-alpha.70'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -752,7 +752,8 @@ add('GridCellRange',`start¦Cell bắt đầu vùng.
 end¦Cell cuối vùng.`);
 add('Grid',`selectCells¦Chọn vùng hình chữ nhật theo stable ID và field; append cho nhiều vùng.¦¦grid.selectCells([{start:{id:1,field:'name'},end:{id:2,field:'amount'}}]);
 getSelectedCells¦Bản sao danh sách ô đã chọn.¦¦console.log(grid.getSelectedCells());
-currentCell¦Bản sao ô đang focus hoặc undefined.¦¦console.log(grid.currentCell());
+current¦Native current DOM cell getter/setter (rendered body ID/field or native leaf TH/TD). Focus and scroll without data selection or synthetic navigation event; virtual only rendered.¦¦grid.current({id:1,field:"name"});
+currentCell¦Bản sao ô selection anchor cũ hoặc undefined.¦¦console.log(grid.currentCell());
 cellIndex¦Index hiển thị của cột (0-based).¦¦console.log(grid.cellIndex({id:1,field:'name'}));
 getSelectedCellData¦Giá trị gốc typed, gồm remote draft overlay.¦¦console.log(grid.getSelectedCellData());
 selectionText¦TSV cho một vùng chữ nhật liên tục, quote tab/newline và bảo vệ công thức.¦¦console.log(grid.selectionText());
@@ -1663,3 +1664,6 @@ pageSize¦Source query page size.
 virtual¦Logical virtual mode.
 filtered¦Whether filter is applied.
 total¦Zero verified visible logical rows.`);
+
+specs.find(c=>c.id==='grid').types.push('GridSize');
+add('GridOptions',`size¦Small/medium/large per-Grid density and actual row/control geometry. Explicit rowHeight wins; touch controls retain 44px floor.¦theme/default¦size:'small'`);

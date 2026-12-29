@@ -331,3 +331,25 @@ dialog.xv-grid-ai-dialog{width:min(560px,calc(100vw - 24px));max-width:calc(100v
 .xv-band-resizer{position:absolute;inset-block:3px;inset-inline-end:0;width:9px;cursor:col-resize;touch-action:none;z-index:3}
 .xv-band-resizer::after{content:'';position:absolute;inset-block:3px;inset-inline-end:3px;width:1px;background:var(--xv-border)}
 .xv-band-resizer:hover::after,.xv-band-resizer:focus-visible::after{background:var(--xv-accent);width:2px}
+
+/* Explicit Grid size changes actual geometry and consumes theme color tokens unchanged. */
+.xv-grid[data-xv-size=small]{--xv-control:30px;--xv-gap:4px;--xv-cell-x:8px;--xv-grid-head-size:32px;--xv-grid-head-btn:24px;--xv-grid-filter-size:34px;--xv-grid-filter-control:26px;--xv-grid-bar-y:4px;--xv-grid-bar-x:8px;--xv-grid-band-size:25px}
+.xv-grid[data-xv-size=medium]{--xv-control:34px;--xv-gap:6px;--xv-cell-x:11px;--xv-grid-head-size:38px;--xv-grid-head-btn:30px;--xv-grid-filter-size:40px;--xv-grid-filter-control:30px;--xv-grid-bar-y:7px;--xv-grid-bar-x:10px;--xv-grid-band-size:29px}
+.xv-grid[data-xv-size=large]{--xv-control:42px;--xv-gap:9px;--xv-cell-x:15px;--xv-grid-head-size:48px;--xv-grid-head-btn:38px;--xv-grid-filter-size:48px;--xv-grid-filter-control:38px;--xv-grid-bar-y:10px;--xv-grid-bar-x:14px;--xv-grid-band-size:36px}
+.xv-grid[data-xv-size]>:is(.xv-toolbar,.xv-pager){padding:var(--xv-grid-bar-y) var(--xv-grid-bar-x)}
+.xv-grid[data-xv-size]>.xv-grid-scroll>.xv-table>thead .xv-th{height:var(--xv-grid-head-size)}
+.xv-grid[data-xv-size]>.xv-grid-scroll>.xv-table>thead .xv-column-label{height:var(--xv-grid-head-btn)}
+.xv-grid[data-xv-size]>.xv-grid-scroll>.xv-table>thead .xv-th .xv-icon-btn{width:calc(var(--xv-grid-head-btn) - 3px);height:calc(var(--xv-grid-head-btn) - 3px)}
+.xv-grid[data-xv-size]>.xv-grid-scroll>.xv-table>thead .xv-filter-cell{height:var(--xv-grid-filter-size)}
+.xv-grid[data-xv-size]>.xv-grid-scroll>.xv-table>thead .xv-filter-cell :is(.xv-input,.xv-control){--xv-control:var(--xv-grid-filter-control)}
+.xv-grid[data-xv-size]>.xv-grid-scroll>.xv-table>thead .xv-column-band{height:var(--xv-grid-band-size)}
+.xv-grid[data-xv-size] :where(.xv-edit-fields)>.xv-edit-field{gap:var(--xv-gap)}
+@media (pointer:coarse){
+ .xv-grid[data-xv-size]>:is(.xv-toolbar,.xv-pager) .xv-btn,.xv-grid[data-xv-size]>dialog .xv-btn{min-height:44px}
+}
+.xv-table :is(td,th)[data-xv-navigation-current]{outline:2px solid var(--xv-accent);outline-offset:-2px}
+
+.xv-grid[data-xv-current-mode]>.xv-grid-scroll>.xv-table>tbody>tr>td[data-xv-cell-current]:not([data-xv-navigation-current]){outline:none}
+@media (pointer:coarse){
+ .xv-grid[data-xv-size]>.xv-pager .xv-control,.xv-grid[data-xv-size]>dialog :is(.xv-widget,.xv-input){--xv-control:44px}
+}

@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.69",
+  "version": "0.3.0-alpha.70",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 327,
-    "partial": 266,
+    "native": 329,
+    "partial": 264,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 126,
-    "componentSuiteOnly": 467
+    "namedTest": 128,
+    "componentSuiteOnly": 465
   },
   "rows": [
     {
@@ -570,11 +570,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/size",
       "component": "grid",
-      "status": "partial",
-      "native": "setTheme density",
-      "why": "Compact/normal, không cùng tên và mọi kích thước.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "size",
+      "why": "Small/medium/large per Grid, actual row/header/filter/toolbar/editor geometry, fixed virtual row height, explicit rowHeight override; theme colors retained and touch controls floor.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-loaders.test.mjs :: Grid size small medium large actual row header toolbar editor and virtual geometry, responsive touch",
+      "assertion": "Real Chromium measures row/header/filter/toolbar/padding/control/editor sizes increasing across three independent Grid instances, theme colors preserved; explicit rowHeight 41, virtual 48px 1k far row, mobile touch and 44px toolbar control.",
+      "limits": "Size configuration at construction, explicit rowHeight wins, stacked card layout auto height; not all nested themes/physical mobile."
     },
     {
       "name": "smartBox",
@@ -789,11 +791,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/current",
       "component": "grid",
-      "status": "partial",
-      "native": "currentCell()",
-      "why": "Getter ô hiện hành; setter qua selectCells, chưa full keyboard navigation.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "current()",
+      "why": "Native getter/setter for rendered data cell (typed ID/field or TD) and leaf TH, actual focus/scroll and adjacent keyboard movement independent of selection; loaded virtual only, not all Kendo shortcuts.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-events.test.mjs :: native Grid current getter/setter focuses rendered body and header without selection; keyboard and typed IDs",
+      "assertion": "Native getter/setter returns real focus cell, typed numeric/string ID, horizontal scroll, Arrow/Home/End and Space, independent row/range selection and roving tabstop, resize/hidden/foreign guard, grouped virtual and actual HTTP 100k mobile loaded cell without extra request.",
+      "limits": "Native DOM/ID not jQuery; rendered data and leaf headers only, no arbitrary remote unloaded lookup or full keyboard shortcut/editor parity."
     },
     {
       "name": "dataItem",

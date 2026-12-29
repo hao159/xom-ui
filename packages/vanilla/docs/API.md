@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.69
+# Xóm UI Vanilla · API 0.3.0-alpha.70
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -494,3 +494,30 @@ const grid = createGrid('#orders', {
 - [Public Kendo width docs](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/width), [noRecords docs](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/norecords). Native Xóm UI độc lập; không hỗ trợ ngôn ngữ template proprietary.
 
 Kiểm thử Chromium: width pixel/CSS, 50%, calc, numeric string, cap và cuộn ngang, mobile host resize; noRecords false/true/literal/Node callback, lifecycle/focus, dataBound, malformed config, actual HTTP delayed, error/retry/unsettled and virtual/mobile/stacked. Không xác minh thiết bị mobile thật.
+
+## Alpha.70 — Grid size và current cell
+
+`size: 'small' | 'medium' | 'large'` thiết lập mật độ theo từng Grid, không thay preset/màu/dark mode của theme:
+- small 32px, medium 38px, large 48px là chiều cao dòng mặc định. Header/column band, filter, toolbar/pager và editor có padding/control size tương ứng. `rowHeight` khai báo rõ sẽ ưu tiên; row resize riêng vẫn giữ semantics. Stacked layout vẫn là card theo nội dung, không ép cố định chiều cao dòng.
+- Không có size option thì giữ theme và hàng mặc định trước đây. Custom theme tokens vẫn hỗ trợ. Touch/coarse pointer giữ nút toolbar/pager/editor lớn tối thiểu 44px. Virtual dùng đúng chiều cao dòng logic, không tăng số record đã tải chỉ vì zoom.
+- Giá trị sai từ chối trước khi tạo Grid; đổi cấu hình size bằng cách tạo instance mới. Không báo hỗ trợ arbitrary Kendo setOptions.
+
+```js
+const grid = createGrid('#orders', {
+  size: 'small', dataSource: orders, columns: ['id','customer','amount'],
+  selectable: 'single', height: 400
+});
+const cell = grid.current({id: 123,field:'customer'}); // native TD, đã render
+console.log(grid.current() === cell); // getter trả native cell hiện tại
+// Cũng có thể set qua native leaf header TH hoặc data TD thuộc chính Grid.
+```
+
+`current()` trả native DOM cell hiện tại hoặc undefined; setter `current({id, field})` / `current(tdOrTh)` xác minh typed ID, field, cell thuộc chính Grid và đã render, focus + cuộn đến cell, **không đổi selection hay phát event navigate giả**. Một native header leaf TH có thể dùng để bắt đầu điều hướng, không dùng group/filter headers. `current(null)` xóa mode current explicit; `currentCell()` giữ hành vi selection anchor cũ. Getter có thể fallback active selection cell nếu không đặt explicit current.
+
+Khi đặt current explicit, Arrow Left/Right/Up/Down di chuyển giữa các leaf header và data rows đang render; Home/End tới cột đầu/cuối, Ctrl/Meta+Home/End tới đầu/cuối phạm vi đang render; Space chọn theo mode row/cell sẵn có. Existing cellSelection/range behavior khi chưa đặt current giữ nguyên. Current cell có outline và tab stop riêng khỏi selection; chỉ body user navigation phát onNavigate hiện có. Không hỗ trợ toàn bộ shortcut, header group hoặc editor đang mở.
+
+Giữ current theo typed ID/field qua redraw nếu cell còn hiện; khi cột bị ẩn hoặc record/window không còn render thì bỏ current. Virtual chỉ hỗ trợ row đã render, không fetch toàn DB để tìm ID, không nhận row ngoài cache/đang loading không verified. Native DOM handle có thể đổi sau redraw: gọi getter lại. Cross-grid, stale, hidden/unloaded data cell bị từ chối.
+
+Đối chiếu [Grid size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/size) và [current](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/current), Xóm UI native độc lập, không có jQuery event object hay proprietary shortcuts.
+
+Kiểm thử Chromium desktop/mobile: đo row/head/filter/toolbar/control/editors 3 cỡ, inline explicit rowHeight, virtual 1.000 dòng với 48px, theme dark, touch; current typed number/string, native header/data cell, Arrow/Space, selection độc lập, current focus qua resize, hidden foreign cells, local grouped virtual and actual 100k remote HTTP mobile current without extra read. Không xác minh thiết bị thật.

@@ -224,3 +224,13 @@ createGrid<Order>('#empty',{width:'calc(100% - 12px)',dataSource:source,columns:
 createGrid<Order>('#no-empty',{width:600,dataSource:source,columns:['id'],noRecords:false});
 // @ts-expect-error noRecords renderer is synchronous
 createGrid<Order>('#bad-empty',{dataSource:source,columns:['id'],noRecords:{template:async()=>''}});
+
+import type {GridSize} from '../dist/index.js';
+const gridSize:GridSize='small';
+const compactGrid=createGrid<Order>('#small',{size:gridSize,dataSource:source,columns:['id','name']});
+const currentDom:HTMLTableCellElement|undefined=compactGrid.current({id:1,field:'name'});
+compactGrid.current();if(currentDom)compactGrid.current(currentDom);compactGrid.current(null);
+// @ts-expect-error no invalid grid sizes
+createGrid<Order>('#invalid-size',{size:'tiny',dataSource:source,columns:['id']});
+// @ts-expect-error current field is a string path (runtime validates visibility)
+compactGrid.current({id:1,field:3});

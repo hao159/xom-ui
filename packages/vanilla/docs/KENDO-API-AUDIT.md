@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.69)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.70)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 126 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 467 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 128 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 465 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 73 | 68 | 0 | 6 | 147 |
+| grid | 75 | 66 | 0 | 6 | 147 |
 | datasource | 30 | 30 | 0 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 327 | 266 | 0 | 23 | 616 |
+| **Tổng** | 329 | 264 | 0 | 23 | 616 |
 
 ## grid
 
@@ -71,7 +71,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | configuration | [scrollable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/scrollable) | Một phần / chuyển đổi | virtual · Cuộn local/remote flat/grouped; chưa mọi hành vi scrollable của Kendo. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [search](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/search) | Có (native) | search · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [selectable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/selectable) | Một phần / chuyển đổi | selectable · Chọn hàng theo ID hoặc vùng ô; phạm vi cell là page phẳng settled, chưa virtual/grouped. | Chỉ suite component, chưa có assertion riêng |
-| configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/size) | Một phần / chuyển đổi | setTheme density · Compact/normal, không cùng tên và mọi kích thước. | Chỉ suite component, chưa có assertion riêng |
+| configuration | [size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/size) | Có (native) | size · Small/medium/large per Grid, actual row/header/filter/toolbar/editor geometry, fixed virtual row height, explicit rowHeight override; theme colors retained and touch controls floor. | tests/grid-loaders.test.mjs :: Grid size small medium large actual row header toolbar editor and virtual geometry, responsive touch · Real Chromium measures row/header/filter/toolbar/padding/control/editor sizes increasing across three independent Grid instances, theme colors preserved; explicit rowHeight 41, virtual 48px 1k far row, mobile touch and 44px toolbar control. · Size configuration at construction, explicit rowHeight wins, stacked card layout auto height; not all nested themes/physical mobile. |
 | configuration | [smartBox](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/smartbox) | Một phần / chuyển đổi | smartBox.activeMode / searchSettings / aiAssistantSettings · Unified native Search and optional AIAssistant modal, no duplicate toolbar search, prompt suggestions and explicit confirmed query. No semantic search/history or all proprietary nested options. | tests/grid-smart.test.mjs :: SmartBox provider abort stale response, invalid response, error retry, source replacement and explicit mode switch · Actual SmartBox modal normal search filters local rows without provider, no duplicate search; switches mode in second suite and aborts stale request, retries invalid/provider errors, closes on source replacement. · Native Search/AIAssistant subset, no semantic search/history/proprietary service. Chromium mobile emulation. |
 | configuration | [sortable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/sortable) | Có (native) | sortable · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [dataLayoutMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datalayoutmode) | Một phần / chuyển đổi | dataLayoutMode / setDataLayoutMode · Native cards displayed by the original table DOM; same typed ID, source, sorting/filtering/paging/editor, grouping, detail and templates. Nonvirtual only; no pin, row reorder, cell-range or manual row height in stacked. | tests/grid-stacked.test.mjs :: Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging · Real stacked card rows preserve UID/selection through layout toggle, keyboard, popup edit, raw export, detail/groups, filter/sort, hide/reorder, ordinary HTTP page without new read on view toggle. · Nonvirtual, no pin/row reorder/cell range/manual row height. Native independent mode; mobile Chromium emulation. |
@@ -90,7 +90,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [collapseGroup](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapsegroup) | Có (native) | collapseGroup(path) · Typed group path conventional local/paged remote hoặc logical grouping. | Chỉ suite component, chưa có assertion riêng |
 | methods | [collapseRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/collapserow) | Có (native) | collapseRow(id) · Collapse và hủy/release child detail. | Chỉ suite component, chưa có assertion riêng |
 | methods | [copySelectionToClipboard](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/copyselectiontoclipboard) | Một phần / chuyển đổi | copySelectionToClipboard() · Ghi TSV vùng liên tục, từ thao tác rõ ràng; chưa copy header/row modes. | Chỉ suite component, chưa có assertion riêng |
-| methods | [current](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/current) | Một phần / chuyển đổi | currentCell() · Getter ô hiện hành; setter qua selectCells, chưa full keyboard navigation. | Chỉ suite component, chưa có assertion riêng |
+| methods | [current](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/current) | Có (native) | current() · Native getter/setter for rendered data cell (typed ID/field or TD) and leaf TH, actual focus/scroll and adjacent keyboard movement independent of selection; loaded virtual only, not all Kendo shortcuts. | tests/grid-events.test.mjs :: native Grid current getter/setter focuses rendered body and header without selection; keyboard and typed IDs · Native getter/setter returns real focus cell, typed numeric/string ID, horizontal scroll, Arrow/Home/End and Space, independent row/range selection and roving tabstop, resize/hidden/foreign guard, grouped virtual and actual HTTP 100k mobile loaded cell without extra request. · Native DOM/ID not jQuery; rendered data and leaf headers only, no arbitrary remote unloaded lookup or full keyboard shortcut/editor parity. |
 | methods | [dataItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/dataitem) | Một phần / chuyển đổi | dataItem(id) · Theo ID ổn định / record đang tải, thay vì DOM/jQuery row. | Chỉ suite component, chưa có assertion riêng |
 | methods | [destroy](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/destroy) | Có (native) | destroy · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | methods | [disableEditing](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/disableediting) | Có (native) | disableEditing() · Tắt editor đã cấu hình; giữ staged drafts. | Chỉ suite component, chưa có assertion riêng |
