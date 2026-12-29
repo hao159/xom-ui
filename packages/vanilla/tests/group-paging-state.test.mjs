@@ -29,14 +29,26 @@ test('Persist logical group paging expanded state, typed paths, bounded HTTP pro
     state.summary=()=>({total:state.ds.snapshot.total,recordTotal:state.ds.snapshot.recordTotal,sum:state.ds.snapshot.aggregates.amount.sum,page:state.ds.page(),entries:state.ds.getGroupPage().map(e=>e.kind==='group'?{kind:e.kind,path:e.path,count:e.count,expanded:e.expanded}:{kind:e.kind,id:e.data.id}),expanded:state.ds.getGroupPagingExpanded()});
     await state.make();
    });
-   const press=l=>mobile?l.tap():l.click(),settled=()=>p.waitForFunction(()=>{const d=a105.ds.snapshot,body=document.querySelector('.xv-grid tbody');return d.settled&&!d.loading&&body.querySelectorAll('tr.xv-group-row,tr[data-row-id]').length===d.groupPage?.length});
+   // Snapshot commit precedes Grid's animation-frame paint. Equal mixed-row counts
+   // can accept the old collapsed headers while restored records are still pending.
+   const press=l=>mobile?l.tap():l.click(),settled=()=>p.waitForFunction(()=>{
+    const d=a105.ds.snapshot,body=document.querySelector('.xv-grid tbody');
+    if(!d.settled||d.loading||!d.groupPage||!body)return false;
+    const rows=[...body.querySelectorAll(':scope > tr.xv-group-row,:scope > tr[data-row-id]')];
+    return rows.length===d.groupPage.length&&d.groupPage.every((entry,i)=>{
+     const row=rows[i];
+     if(entry.kind==='record'){const id=a105.ds.id(entry.data);return row.dataset.rowKey===JSON.stringify([typeof id,id])}
+     const key=JSON.stringify(entry.path.map(g=>[g.field,g.value instanceof Date?'date':g.value===null?'null':typeof g.value,g.value??null]));
+     return row.classList.contains('xv-group-row')&&row.dataset.groupPath===key&&row.querySelector('.xv-group-toggle')?.getAttribute('aria-expanded')===String(entry.expanded);
+    });
+   });
    await settled();await press(p.locator('.xv-group-toggle').first());await settled();await press(p.locator('.xv-group-toggle').nth(1));await settled();await p.evaluate(()=>a105.ds.page(2));await settled();
    const capture=await p.evaluate(()=>{const state=a105.grid.getOptions();a105.grid.saveState('restore-groups');return {state,summary:a105.summary()}});
    assert.equal(capture.summary.recordTotal,100000);assert.equal(capture.state.expandedGroups.length,2);assert.equal(capture.state.expandedGroups[1].length,2);assert.equal(capture.summary.entries.length,2);assert(capture.summary.entries.every(e=>e.kind==='record'));
    await p.evaluate(()=>a105.make());await settled();
    const restored=await p.evaluate(async()=>{const n=a105.reads.length,r=await a105.grid.loadState('restore-groups',localStorage,{allowSharedQuery:true});return {applied:r.queryApplied,skipped:r.skippedGroups,summary:a105.summary(),reads:a105.reads.slice(n),ordinary:a105.ordinary,events:a105.events}});
    assert(restored.applied);assert.deepEqual(restored.skipped,[]);assert.deepEqual(restored.summary,capture.summary);assert.equal(restored.reads.length,1);assert.equal(restored.reads[0].take,2);assert.equal(restored.reads[0].offset,2);assert.equal(restored.reads[0].verifyExpandedGroups,true);assert.deepEqual(restored.reads[0].expandedGroups,capture.state.expandedGroups);assert.deepEqual(restored.ordinary,[]);assert.deepEqual(restored.events,[]);
-   await settled();assert.equal(await p.locator('tbody tr[data-row-id]').count(),2);
+   await settled();const rendered=await p.locator('tbody tr[data-row-id]').evaluateAll(rows=>rows.map(row=>JSON.parse(row.dataset.rowKey)[1]));assert.equal(rendered.length,2);assert.deepEqual(rendered,capture.summary.entries.map(e=>e.id));
    // Reject invalid structures before changing query or issuing any request.
    const invalid=await p.evaluate(async()=>{const before=a105.grid.getState(),n=a105.reads.length,mutators=[s=>s.expandedGroups.reverse(),s=>s.expandedGroups.push(s.expandedGroups[0]),s=>s.expandedGroups[0][0].field='status',s=>s.expandedGroups[0][0].value={date:'bad'},s=>s.expandedGroups.push(...Array(257).fill(s.expandedGroups[0]))],result=[];for(const mutate of mutators){const bad=structuredClone(before);mutate(bad);try{await a105.grid.restoreState(bad,{allowSharedQuery:true});result.push(false)}catch{result.push(true)}}return {result,noRead:a105.reads.length===n,same:JSON.stringify(before)===JSON.stringify(a105.grid.getState())}});
    assert.deepEqual(invalid,{result:[true,true,true,true,true],noRead:true,same:true});
