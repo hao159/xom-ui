@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.73
+# Xóm UI Vanilla · API 0.3.0-alpha.74
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -563,3 +563,16 @@ const saved = await grid.closeCell(); // validate, onSave, ghi/stage
 - `closeCell()` trả Promise<boolean>, chỉ editor một field được mở qua incell, dùng đường lưu chính thức: validation, onSave veto, batch stage hoặc mutation xác nhận, cellClose save đúng một lần; lỗi/veto/receipt chưa xác nhận giữ editor khi có thể retry. Không hủy editor nhầm với lưu.
 - `cancelRow()` trả boolean, onCancel có thể veto; chỉ bỏ draft đang mở (bao gồm create chưa lưu). Batch đã stage trước đó vẫn giữ; dùng cancelChanges để rollback batch. Không hủy delete confirmation hoặc can thiệp mutation đang chạy.
 - Chromium desktop/mobile touch, HTTP 100.000 rows distant popup row 50.001 cancel rồi save/re-read, incell lost response retry cùng receipt, validation/veto/local staging. Backend fixture, chưa xác minh thiết bị thật hoặc backend production.
+
+## Alpha.74 — DOM selection và clipboard
+```ts
+const grid = createGrid('#orders', {dataSource: rows, columns: ['id','name'], selectable: 'multiple', allowCopy: {delimiter: ','}});
+grid.select(grid.items().slice(0,2));
+const selected = grid.select(); // TR/TD native hiện tại
+const mapped = grid.getSelectedData({mode:'mapped'}); // [{id,values:{field:value}}]
+await grid.copySelectionToClipboard(true); // header
+```
+- `select(nodes?)`: getter DOM hiện render, setter nhận node TR/TD của Grid hoặc mảng native chính xác. Validate toàn bộ trước khi đổi selection; không dùng selector/jQuery, không phát synthetic onChanging. Selection ID phân kiểu đã persist ngoài page/window không trở thành DOM row. `getSelection` vẫn lấy ID persisted như trước.
+- `getSelectedData({mode:'mapped'})` trả DTO độc lập theo ID và object field-path → raw value của **chính các ô được chọn** (row mode lấy cột hiện). Không có cột ẩn, giá trị ô không chọn hoặc dữ liệu remote ngoài vùng render; không fetch. Không đổi kết quả export cũ của `getSelectedData()` (rows + columns).
+- `allowCopy: true` mặc định TSV; `allowCopy:{delimiter:','}` CSV; `delimeter` là alias migration, hai option không được mâu thuẫn. Ký tự phân cách an toàn, quote đúng, chuỗi dạng công thức được thêm dấu nháy. Cell rời copy theo hàng/cột có chọn, ô giao nhau không chọn để trống. `copySelectionToClipboard(true)` dùng header lá, Ctrl/Cmd+C không header. `selectionText(includeHeaders?,sparse?)` giữ mặc định cell rectangle, bật sparse=true để xem dạng rời. Giới hạn 10.000 giá trị/1 MB; clipboard cần quyền trình duyệt.
+- Chromium desktop/mobile (giả lập touch), clipboard API thật và Ctrl+C, bảo vệ dữ liệu ẩn, remote 100k phạm vi đã tải không thêm request. Chưa thử thiết bị thật/production backend, không mô phỏng Kendo proprietary Observable Model.

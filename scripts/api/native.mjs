@@ -165,6 +165,7 @@ showColumn¦Hiện hoặc ẩn cột, giữ ít nhất một cột.¦visible=tru
 getColumns¦Trả bản sao metadata cột.¦¦console.log(grid.getColumns());
 setColumnFilter¦Đặt filter UI riêng cột, AND với filter ban đầu của source.¦¦grid.setColumnFilter('name',{field:'name',operator:'contains',value:'An'});
 clearFilters¦Xóa filter UI và base filter.¦¦grid.clearFilters();
+select¦Get rendered selected native TR/TD array, or replace via exact owned DOM element/array. No selectors/jQuery or implicit off-window lookup.¦¦grid.select(grid.items().slice(0,2));
 getSelection¦Đọc mảng IDs đã chọn.¦¦console.log(grid.getSelection());
 clearSelection¦Xóa lựa chọn.¦¦grid.clearSelection();
 virtualState¦State debug: active/total/cachedPages/loading/error/rowHeight. Local grouped total tính cả group header.¦¦console.log(grid.virtualState());
@@ -315,7 +316,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.73'){
+export function nativeCatalog(files,version='0.3.0-alpha.74'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -746,7 +747,7 @@ row¦Bản sao draft, null nếu delete hoặc chưa có đủ data để phục
 // Alpha.5 cell mode; separate from row selection.
 specs.find(c=>c.id==='grid').types.push('GridCell','GridCellRange');
 add('GridOptions',`cellSelection¦Bật single hoặc multiple cell mode; khác row selectable, chỉ grid nonvirtual page phẳng settled.¦false¦cellSelection:'multiple'
-allowCopy¦Cho phép Ctrl/Cmd+C và API copy từ vùng liên tục.¦false¦allowCopy:true
+allowCopy¦Enable native selected row/cell clipboard. true uses TSV; object delimiter/delimeter accepts one safe separator (e.g. comma). Formula strings sanitized.¦false¦allowCopy:{delimiter:','}
 allowPaste¦Cho phép Ctrl/Cmd+V và pasteSelection; editable, local hoặc remote batch atomic.¦false¦allowPaste:true
 onCellSelectionChange¦Callback nhận bản sao IDs và fields được chọn.¦¦onCellSelectionChange:cells=>console.log(cells.length)`);
 add('GridCell',`id¦Stable row ID.
@@ -759,15 +760,15 @@ current¦Native current DOM cell getter/setter (rendered body ID/field or native
 currentCell¦Bản sao ô selection anchor cũ hoặc undefined.¦¦console.log(grid.currentCell());
 cellIndex¦Index hiển thị của cột (0-based).¦¦console.log(grid.cellIndex({id:1,field:'name'}));
 getSelectedCellData¦Giá trị gốc typed, gồm remote draft overlay.¦¦console.log(grid.getSelectedCellData());
-selectionText¦TSV cho một vùng chữ nhật liên tục, quote tab/newline và bảo vệ công thức.¦¦console.log(grid.selectionText());
-copySelectionToClipboard¦Clipboard write từ thao tác người dùng; yêu cầu browser permission.¦¦await grid.copySelectionToClipboard();
+selectionText¦Generate bounded copy text without writing clipboard. Pass includeHeaders and sparse=true for non-contiguous cells. Row selection uses visible fields.¦¦console.log(grid.selectionText(true,true));
+copySelectionToClipboard¦Write actual selected row/cell values, optional visible leaf headers, sparse holes blank, safe quoting. Clipboard permission required.¦¦await grid.copySelectionToClipboard(true);
 pasteSelection¦Dán TSV từ ô active, validate toàn lô trước applyBatch.¦¦await grid.pasteSelection('An\\t100');`);
 // Alpha.6 fill, selected export and runtime editing.
 add('GridOptions',`allowFill¦Bật fill handle lặp typed values xuống/phải; yêu cầu multiple cell selection và editable.¦false¦allowFill:true
 onPaste¦Callback trước atomic stage, trả false để hủy; cell IDs/fields đã validate.¦¦onPaste:cells=>cells.length<10000`);
 add('Grid',`fillSelectionTo¦Lặp mẫu typed từ vùng liên tục xuống/phải; không đổi formula string, Date hay kiểu số qua TSV.¦¦await grid.fillSelectionTo({id:4,field:'name'},'down');
 selectedKeyNames¦Stable ID của rows hoặc unique row IDs của selection ô.¦¦console.log(grid.selectedKeyNames());
-getSelectedData¦Full cloned records và đúng metadata columns đã chọn; không tự tải row remote chưa có.¦¦console.log(grid.getSelectedData());
+getSelectedData¦Default export rows and column metadata; explicit mapped mode returns exact rendered selected values by typed ID and field path, including sparse cell selection.¦¦console.log(grid.getSelectedData({mode:'mapped'}));
 exportSelectedToCSV¦CSV có headers của đúng cột/hàng đã chọn; bảo vệ formula strings.¦¦console.log(grid.exportSelectedToCSV());
 disableEditing¦Tắt editor đã cấu hình, giữ pending batch, không cho giữa editor.¦¦grid.disableEditing();
 enableEditing¦Bật lại editor đã cấu hình; không bỏ validation.¦¦grid.enableEditing();
@@ -1668,7 +1669,7 @@ virtual¦Logical virtual mode.
 filtered¦Whether filter is applied.
 total¦Zero verified visible logical rows.`);
 
-specs.find(c=>c.id==='grid').types.push('GridSize','GridScrollToItemContext','GridItemIndexResolver');
+specs.find(c=>c.id==='grid').types.push('GridSize','GridScrollToItemContext','GridItemIndexResolver','GridCopyOptions','GridMappedSelection');
 add('GridOptions',`size¦Small/medium/large per-Grid density and actual row/control geometry. Explicit rowHeight wins; touch controls retain 44px floor.¦theme/default¦size:'small'`);
 
 add('GridScrollToItemContext',`id¦Typed stable record ID.¦¦
@@ -1679,3 +1680,8 @@ includeFooters¦Whether logical group footers occupy index positions.¦¦
 revision¦Current grouped data revision, null for flat.¦¦
 total¦Current logical row count, including group rows if grouped.¦¦
 signal¦Abort signal for superseded or stale request; use in fetch.¦¦`);
+
+add('GridCopyOptions',`delimiter¦One safe delimiter character, default tab.¦\t¦delimiter:','
+delimeter¦Migration alias for historical spelling; must agree if both supplied.¦¦delimeter:';'`);
+add('GridMappedSelection',`id¦Stable typed record ID.¦¦
+values¦Detached selected values keyed by visible column field path; sparse fields omitted.¦¦`);

@@ -257,3 +257,15 @@ const cancelledRow:boolean=compactGrid.cancelRow();void openedRow;void openedCel
 compactGrid.editCell(document.createElement('div'));
 // @ts-expect-error ID overload needs a field
 compactGrid.editCell(1);
+
+import type {GridCopyOptions,GridMappedSelection} from '../dist/index.js';
+const copyOpts:GridCopyOptions={delimiter:','};
+const copyGrid=createGrid<Order>('#copy',{dataSource:source,columns:['id','name'],selectable:'multiple',allowCopy:copyOpts});
+const selectionNodes:(HTMLTableRowElement|HTMLTableCellElement)[]=copyGrid.select();
+copyGrid.select(copyGrid.items());const mappedSelected:GridMappedSelection<Order>[]=copyGrid.getSelectedData({mode:'mapped'});
+const actualCopy:Promise<void>=copyGrid.copySelectionToClipboard(true);
+void selectionNodes;void mappedSelected;void actualCopy;
+// @ts-expect-error selector strings are not native DOM selection targets
+copyGrid.select('tbody tr');
+// @ts-expect-error headers argument is boolean
+copyGrid.copySelectionToClipboard('yes');

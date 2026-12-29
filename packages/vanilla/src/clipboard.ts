@@ -17,8 +17,8 @@ export function parseTsv(text:string):string[][]{
  if(rows.some(r=>r.length!==rows[0].length)||rows.length*rows[0].length>10000)throw Error('Clipboard must be a rectangle of at most 10,000 cells');
  return rows
 }
-export function spreadsheetCell(value:unknown):string{
+export function spreadsheetCell(value:unknown,delimiter="\t"):string{
  let text=value==null?'':value instanceof Date?value.toISOString():String(value);
  if(typeof value==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(text))text="'"+text;
- return /[\t\r\n"]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text
+ return /[\t\r\n"]/.test(text)||text.includes(delimiter)?'"'+text.replace(/"/g,'""')+'"':text
 }

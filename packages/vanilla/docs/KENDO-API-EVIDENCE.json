@@ -938,6 +938,34 @@
       "test": "native owned DOM editCell/editRow, closeCell validated commit and cancelRow preserves prior batch changes",
       "assertion": "Local inline edit/add cancellation, popup veto then cancellation, incell discard keeps prior staged cell, delete dialog not cancelled by row method. Actual distant remote popup cancel causes zero writes.",
       "limits": "Only active record editor draft, does not roll back already-staged/synced edits or pending mutation; use cancelChanges for batch."
+    },
+    "grid.configuration.allowCopy": {
+      "status": "native",
+      "file": "tests/cells.test.mjs",
+      "test": "native DOM select and mapped selection clipboard copies only chosen values with headers and delimiter on desktop/mobile",
+      "assertion": "Actual Chromium keyboard Ctrl+C row/cell selection, comma and semicolon quoting, historical delimiter alias, invalid delimiter guard, formula prefix, mobile explicit clipboard with real 100k HTTP bounded row.",
+      "limits": "Native boolean or {delimiter/delimeter}, one safe character; no arbitrary formatting/template HTML."
+    },
+    "grid.methods.copySelectionToClipboard": {
+      "status": "native",
+      "file": "tests/cells.test.mjs",
+      "test": "native DOM select and mapped selection clipboard copies only chosen values with headers and delimiter on desktop/mobile",
+      "assertion": "Clipboard API actual bytes read back with headers/no headers, sparse cells blank other values and row copy, CSV/TSV, formula sanitation, no hidden values, remote mobile zero additional read.",
+      "limits": "Browser clipboard permission required; visible leaf headers only, currently rendered selection, 10k values/1 MB; no grouped decorative header markup."
+    },
+    "grid.methods.select": {
+      "status": "native",
+      "file": "tests/cells.test.mjs",
+      "test": "native DOM select and mapped selection clipboard copies only chosen values with headers and delimiter on desktop/mobile",
+      "assertion": "Native actual owned TR/TD collection set/get, typed number/string ID distinct, sparse cells, atomic cloned/header/foreign/single-selection invalid guard; current rendered remote virtual row persists by ID when off-window but not returned; no synthetic veto.",
+      "limits": "Native DOM array/element, not jQuery or selector; cell selection flat nonvirtual, row virtual."
+    },
+    "grid.methods.getSelectedData": {
+      "status": "native",
+      "file": "tests/cells.test.mjs",
+      "test": "native DOM select and mapped selection clipboard copies only chosen values with headers and delimiter on desktop/mobile",
+      "assertion": "Explicit mapped native sparse record fields, detached clone changed by caller cannot alter original; hidden/unselected fields absent, off-page empty, virtual row values verified with 100k actual HTTP and no fetch.",
+      "limits": "Mapped mode explicit to preserve established export shape, typed id + flat field-path values rather than arbitrary Kendo Model. No data for persisted unloaded IDs."
     }
   }
 }

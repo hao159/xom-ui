@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.73
+# Feature matrix — 0.3.0-alpha.74
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -172,3 +172,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.72: native scrollToItem typed record ID with actual local/remote virtual and grouped logical index resolver; bounded cache, stale abort, matched rendered identity, no fetch-all or automatic page/group change. Wrong uncached index may move window but returns false.
 
 - Alpha.73: native editRow(rowOrId), editCell(td or ID/field), closeCell validated commit/stage and cancelRow active draft lifecycle; distant loaded remote virtual popup real HTTP, strict DOM ownership, no implicit remote lookup.
+
+- Alpha.74: native DOM select getter/setter, exact mapped selected field values, row/cell actual clipboard keyboard/API headers and configurable safe delimiter, sparse blank holes, no hidden/off-window values. Remote virtual row copy bounded; cell mode flat nonvirtual.

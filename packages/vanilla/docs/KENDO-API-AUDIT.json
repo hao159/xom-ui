@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.73",
+  "version": "0.3.0-alpha.74",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 336,
-    "partial": 257,
+    "native": 340,
+    "partial": 253,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 134,
-    "componentSuiteOnly": 459
+    "namedTest": 138,
+    "componentSuiteOnly": 455
   },
   "rows": [
     {
@@ -173,11 +173,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/allowcopy",
       "component": "grid",
-      "status": "partial",
+      "status": "native",
       "native": "allowCopy",
-      "why": "Sao chép TSV một vùng liên tục đã tải, bảo vệ formula strings; chưa tất cả option Kendo.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Native row/cell clipboard keyboard and explicit API, bool or validated delimiter/delimeter option (TSV/CSV), formula sanitation and bounded actual selected values.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/cells.test.mjs :: native DOM select and mapped selection clipboard copies only chosen values with headers and delimiter on desktop/mobile",
+      "assertion": "Actual Chromium keyboard Ctrl+C row/cell selection, comma and semicolon quoting, historical delimiter alias, invalid delimiter guard, formula prefix, mobile explicit clipboard with real 100k HTTP bounded row.",
+      "limits": "Native boolean or {delimiter/delimeter}, one safe character; no arbitrary formatting/template HTML."
     },
     {
       "name": "allowPaste",
@@ -784,11 +786,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/copyselectiontoclipboard",
       "component": "grid",
-      "status": "partial",
-      "native": "copySelectionToClipboard()",
-      "why": "Ghi TSV vùng liên tục, từ thao tác rõ ràng; chưa copy header/row modes.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "copySelectionToClipboard(includeHeaders?)",
+      "why": "Native clipboard bytes for actual selected rows/cells, optional leaf headers, safe delimiter quoting and blank sparse holes, no hidden/off-window data.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/cells.test.mjs :: native DOM select and mapped selection clipboard copies only chosen values with headers and delimiter on desktop/mobile",
+      "assertion": "Clipboard API actual bytes read back with headers/no headers, sparse cells blank other values and row copy, CSV/TSV, formula sanitation, no hidden values, remote mobile zero additional read.",
+      "limits": "Browser clipboard permission required; visible leaf headers only, currently rendered selection, 10k values/1 MB; no grouped decorative header markup."
     },
     {
       "name": "current",
@@ -937,11 +941,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/getselecteddata",
       "component": "grid",
-      "status": "partial",
-      "native": "getSelectedData() / getSelectedCellData()",
-      "why": "Trả full records + selected column metadata, typed cells riêng; khác signature Kendo, không fetch bản ghi chưa tải.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "getSelectedData({mode:mapped}) / getSelectedData()",
+      "why": "Explicit mapped native selected record values by typed ID and field, exact sparse fields and current rendered selection; preserves established export result default; no implicit remote fetch.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/cells.test.mjs :: native DOM select and mapped selection clipboard copies only chosen values with headers and delimiter on desktop/mobile",
+      "assertion": "Explicit mapped native sparse record fields, detached clone changed by caller cannot alter original; hidden/unselected fields absent, off-page empty, virtual row values verified with 100k actual HTTP and no fetch.",
+      "limits": "Mapped mode explicit to preserve established export shape, typed id + flat field-path values rather than arbitrary Kendo Model. No data for persisted unloaded IDs."
     },
     {
       "name": "handleAIResponse",
@@ -1140,11 +1146,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/select",
       "component": "grid",
-      "status": "partial",
-      "native": "getSelection / setSelection / selectCells",
-      "why": "Chọn hàng hoặc ô theo ID + field, page phẳng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "select(nodes?)",
+      "why": "Actual owned bound native selected TR/TD array getter/setter; validates whole collection, typed row identity, current page or virtual row, no jQuery or synthetic veto.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/cells.test.mjs :: native DOM select and mapped selection clipboard copies only chosen values with headers and delimiter on desktop/mobile",
+      "assertion": "Native actual owned TR/TD collection set/get, typed number/string ID distinct, sparse cells, atomic cloned/header/foreign/single-selection invalid guard; current rendered remote virtual row persists by ID when off-window but not returned; no synthetic veto.",
+      "limits": "Native DOM array/element, not jQuery or selector; cell selection flat nonvirtual, row virtual."
     },
     {
       "name": "selectedKeyNames",
