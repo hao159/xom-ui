@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.107
+# Feature matrix — 0.3.0-alpha.108
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -248,3 +248,5 @@ Native group row expand/collapse pre-events expose sender/context, owned row, de
 - Alpha.106 — flat virtual Grid keyboard traversal across native bounded windows: page steps, exact first/last verified record and current visible column, independent selection, repeated pending keys and cancellation. Grouped virtual traversal was not included in that milestone.
 
 - Alpha.107 — grouped virtual logical keyboard traversal across actual headers, records and remote subtotal footers; bounded verified HTTP windows, preserved group expansion focus and ignored-abort guards; no fake record selection. Full Kendo keyboard/scrollable options remain partial.
+
+- Alpha.108 — actual remote flat/grouped virtual record UID leases: bounded rendered identity, independent shared-DataSource Grid scopes, no stale/off-window lookup or synthetic header/footer UID; ordinary local/paged UID unchanged. Missing/duplicate IDs and observable-model semantics stay partial.

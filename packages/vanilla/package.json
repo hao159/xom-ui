@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.107",
+  "version": "0.3.0-alpha.108",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -106,7 +106,7 @@
     "test:grid-row-templates": "node --test --test-concurrency=1 tests/grid-row-templates.test.mjs",
     "test:grid-loaders": "node --test --test-concurrency=1 tests/grid-loaders.test.mjs",
     "test:odata": "node --test --test-concurrency=1 tests/odata.test.mjs",
-    "test:grid-uid": "node --test --test-concurrency=1 tests/grid-uid.test.mjs",
+    "test:grid-uid": "node --test --test-concurrency=1 tests/grid-uid.test.mjs tests/grid-virtual-uid.test.mjs",
     "test:callback-transport": "node --test --test-concurrency=1 tests/callback-transport.test.mjs",
     "test:http-crud": "node --test --test-concurrency=1 tests/http-crud.test.mjs"
   },

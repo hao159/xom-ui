@@ -563,10 +563,10 @@
     },
     "datasource.methods.getByUid": {
       "status": "partial",
-      "file": "tests/grid-uid.test.mjs",
-      "test": "actual Grid row UID lookup local typed identities, remote paging and replacement, mobile screenshot",
-      "assertion": "Actual DOM data-uid lookup distinguishes numeric/string ID, survives row sorting and update, stale source and remote off-page UIDs stop resolving, two real HTTP reads only; mobile click.",
-      "limits": "Native detached clone, stable unique ID required; remote committed verified page, no independent virtual window UID. Unit tests cover deletion, replacement, rollback, errors and injected UID."
+      "file": "tests/grid-virtual-uid.test.mjs",
+      "test": "Remote virtual UID resolves actual scoped rendered records across shared Grid leases without fetching",
+      "assertion": "Real Chromium desktop/mobile, two independently cached Grids sharing the same 100k HTTP source: actual DOM UID click, detached copy, true repaint stability, tamper rejection, far bounded window, old UID retired while other lease stays valid, binding veto/source replacement/destroy, ignored-abort stale query, actual grouped records only, header/footer/placeholder excluded. No lookup request or implicit mutation handle; existing local typed ID and ordinary paging regression retained.",
+      "limits": "Opaque runtime UID from unique stable typed IDs; no model UID without unique business ID or legacy ObservableObject identity; remote virtual only currently rendered verified records, not independent unloaded cache pages."
     },
     "datasource.configuration.inPlaceSort": {
       "status": "partial",

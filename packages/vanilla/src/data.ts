@@ -1,3 +1,4 @@
+import {lookupVirtualRecordUid} from './virtual-record-uid.js';
 import {GroupedPageVerifier,groupPathKey,type GroupedRead,type GroupedReadRequest,type GroupPath} from './grouped-window.js';
 /** Shared query types independent of any widget or transport. */
 export type Path<T> = Extract<keyof T,string> | (string & {});
@@ -776,9 +777,9 @@ export class DataSource<T extends object>{
   this.check();if(this.remote&&!this.state.settled)return undefined;this.refreshUidIndex();if(!this.uidRecords!.has(id))return undefined;
   let uid=this.uidById.get(id);if(uid===undefined){if(!this.uidPrefix){const bytes=new Uint8Array(16);globalThis.crypto.getRandomValues(bytes);this.uidPrefix='xv-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}uid=this.uidPrefix+'-'+(++this.uidSequence).toString(36);this.uidById.set(id,uid);this.idByUid.set(uid,id)}return uid
  }
- /** Detached record for an issued UID; no server request and no off-page remote records. */
+ /** Detached record for an issued UID; verified source page or currently rendered remote virtual row, never a server request. */
  getByUid(uid:string):T|undefined{
-  this.check();if(typeof uid!=='string'||this.remote&&!this.state.settled||!this.idByUid.has(uid))return undefined;this.refreshUidIndex();const id=this.idByUid.get(uid);if(id===undefined)return undefined;const row=this.uidRecords!.get(id);return row===undefined?undefined:this.indexSnapshot(row)
+  this.check();if(typeof uid!=='string')return undefined;if(this.remote&&uid.startsWith('xvv-'))return lookupVirtualRecordUid<T>(this,uid);if(this.remote&&!this.state.settled||!this.idByUid.has(uid))return undefined;this.refreshUidIndex();const id=this.idByUid.get(uid);if(id===undefined)return undefined;const row=this.uidRecords!.get(id);return row===undefined?undefined:this.indexSnapshot(row)
  }
  /** Explicit native record handle; existing detached getters are unchanged.
   * The issued UID prevents a stale handle from targeting a replacement row.

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.107
+# Xóm UI Vanilla · API 0.3.0-alpha.108
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -960,3 +960,6 @@ marker and continues as row navigation. Grouped local flattening has no
 subtotal rows; remote subtotal rows follow the negotiated logical protocol.
 No cross-window range selection, full Kendo keyboard configuration or
 arbitrary grouped server protocol is claimed.
+
+
+Remote virtual Grid record UID: use actual `grid.items()[i].dataset.uid` with `grid.dataSource.getByUid(uid)`. The lease is bounded to currently rendered verified records, separate from ordinary `uidFor`/record handles. See [UID scope and retirement](GRID-UID.md).

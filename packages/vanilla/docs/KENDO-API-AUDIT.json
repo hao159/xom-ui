@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.107",
+  "version": "0.3.0-alpha.108",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -2154,11 +2154,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "getByUid / uidFor",
-      "why": "Opaque native record UID from typed stable IDs, actual data-uid on Grid, detached lookup, remote verified page only. No UID for missing/duplicate IDs or remote independent virtual windows.",
+      "why": "Opaque native record UID from typed stable IDs, actual data-uid on Grid, detached lookup from local/verified remote page and scoped currently rendered flat/grouped remote virtual leases with no fetch or stale lookup. No UID for missing/duplicate IDs or legacy observable models.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-uid.test.mjs :: actual Grid row UID lookup local typed identities, remote paging and replacement, mobile screenshot",
-      "assertion": "Actual DOM data-uid lookup distinguishes numeric/string ID, survives row sorting and update, stale source and remote off-page UIDs stop resolving, two real HTTP reads only; mobile click.",
-      "limits": "Native detached clone, stable unique ID required; remote committed verified page, no independent virtual window UID. Unit tests cover deletion, replacement, rollback, errors and injected UID."
+      "evidence": "tests/grid-virtual-uid.test.mjs :: Remote virtual UID resolves actual scoped rendered records across shared Grid leases without fetching",
+      "assertion": "Real Chromium desktop/mobile, two independently cached Grids sharing the same 100k HTTP source: actual DOM UID click, detached copy, true repaint stability, tamper rejection, far bounded window, old UID retired while other lease stays valid, binding veto/source replacement/destroy, ignored-abort stale query, actual grouped records only, header/footer/placeholder excluded. No lookup request or implicit mutation handle; existing local typed ID and ordinary paging regression retained.",
+      "limits": "Opaque runtime UID from unique stable typed IDs; no model UID without unique business ID or legacy ObservableObject identity; remote virtual only currently rendered verified records, not independent unloaded cache pages."
     },
     {
       "name": "group",
