@@ -108,7 +108,7 @@ test('Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, re
    });
    const act=l=>mobile?l.tap():l.click();
    for(const name of ['date','datetime','drop','multi','auto','combo']){
-    const host=p.locator('#a85-'+name),trigger=host.locator('.xv-control>button').last(),input=host.locator('.xv-control>input.xv-input'),date=name==='date'||name==='datetime';
+    const host=p.locator('#a85-'+name),trigger=name==='datetime'?host.getByRole('button',{name:'Chọn ngày giờ',exact:true}):host.locator('.xv-control>button').last(),input=host.locator('.xv-control>input.xv-input'),date=name==='date'||name==='datetime';
     await p.evaluate(name=>{a85.mode='prevent';a85.events.length=a85.posts.length=a85.reads.length=0;a85.widgets[name].open()},name);
     assert.equal(await p.evaluate(()=>a85.events.length),1);assert.equal(await p.evaluate(()=>a85.posts.length),0);
     assert.equal(await input.getAttribute('aria-expanded'),'false');assert(await host.locator('.xv-popup').isHidden());

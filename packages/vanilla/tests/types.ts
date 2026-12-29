@@ -394,3 +394,7 @@ createMultiSelect('#committed-change',{onChange(value,event:ChoiceChangeEvent<(s
 createAutoComplete('#committed-text',{onChange(value,event:ChoiceChangeEvent<string>){
  const text:string=event.value;void [value,text,event.previous,this===event.sender];
 }});
+
+import type {DatePopupView,DatePopupEvent} from '../dist/index.js';
+const dateViews=createDateTimePicker('#date-views',{onOpening(e){const same=this===e.sender;void same},onClosing(e){if(e.view==='time')e.preventDefault()},onOpen(e:DatePopupEvent){const view:DatePopupView=e.view;void [view,this===e.sender]},onClose(e){void e.view}});
+dateViews.open('time');dateViews.close('date');dateViews.toggle('time');dateViews.toggle(true);dateViews.open();dateViews.close();const dateView:DatePopupView|null=dateViews.popupView();const timeOpen:boolean=dateViews.isOpen('time');void [dateView,timeOpen];

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.100
+# Xóm UI Vanilla · API 0.3.0-alpha.101
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -644,14 +644,14 @@ All four choice widgets accept integer `height:80..640` in pixels as a maximum s
 All four choices expose `onSelecting(event)` before a user activates a rendered option by mouse/touch or keyboard. Its `item` is the actual current native option node, `dataItem` is a detached projected Choice (or null for DropDownList's empty label), and `sender` is the widget. Call `preventDefault()` or return false to stop selecting. Existing `onSelect(item)` is preserved and still receives the detached Choice for data options only. Explicit programmatic `value` and `select` do not fire either user event. Source, selection or popup changes from a callback invalidate the old activation; reentrant activation is blocked. Bulk selection and deselection retain their existing independent APIs.
 
 ### Alpha.85: native cancellable opening event
-DatePicker, DateTimePicker and all four choice widgets accept `onOpening(event)`, called synchronously before a closed popup opens via button, keyboard, adaptive focus or explicit open/search. The event contains the actual `sender`, `view` and `preventDefault()`/ `defaultPrevented`. Returning false also vetoes. Existing `onOpen()` remains a post-open notification. A veto suppresses popup visibility and new user-driven reads (but not separate eager binding or label resolution), and free text AutoComplete/ComboBox remain editable. A callback that disables, destroys or changes a choice selection/source invalidates the pending open; nested open calls are ignored. DateTimePicker's combined calendar/time control opens at date view; independent time-list view events remain partial.
+DatePicker, DateTimePicker and all four choice widgets accept `onOpening(event)`, called synchronously before a closed popup opens via button, keyboard, adaptive focus or explicit open/search. The event contains the actual `sender`, `view` and `preventDefault()`/ `defaultPrevented`. Returning false also vetoes. Existing `onOpen()` remains a post-open notification. A veto suppresses popup visibility and new user-driven reads (but not separate eager binding or label resolution), and free text AutoComplete/ComboBox remain editable. A callback that disables, destroys or changes a choice selection/source invalidates the pending open; nested open calls are ignored. Since Alpha.101, DateTimePicker reports independent date and time views (see below).
 
 ### Alpha.86: bounded remote logical group paging
 
 Opt in with `groupPaging:true, serverPaging:false, clientReadLimit:500`; verify the complete bounded remote collection and optional server group tree before computing logical header/record pages and aggregates. Existing typed expansion path and Grid pager work without a second HTTP request. At Alpha.86 true server-paged groupPaging was unsupported; Alpha.95 adds a separate bounded read-only protocol. Virtual combination remains unsupported. [Ví dụ và contract](GROUP-PAGING.md).
 
 ### Alpha.87: native cancellable closing event
-DatePicker, DateTimePicker, DropDownList, MultiSelect (autoClose), AutoComplete and ComboBox accept `onClosing(event)`. Use `event.preventDefault()` or return false to keep an open popup; `sender`, `view`, `reason` and `defaultPrevented` expose the actual lifecycle. Reasons distinguish API, toggle, keyboard, outside, mobile backdrop, dismiss button and selection. Existing `onClose()` runs only after actual closure. Veto keeps the existing popup and reads alive, but does not undo an already accepted selection or text edit: veto the selection separately with `onSelecting`. Disabling, making readonly, destroying, incompatible viewport resize, desktop page scrolling and cascade/reset teardown are non-vetoable safety transitions. A nested close inside onClosing is ignored; forced close from the callback still wins. DateTimePicker reports the combined date view; independent time view lifecycle remains partial. See public [DatePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/close) and [DateTimePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close); no jQuery runtime or copied implementation.
+DatePicker, DateTimePicker, DropDownList, MultiSelect (autoClose), AutoComplete and ComboBox accept `onClosing(event)`. Use `event.preventDefault()` or return false to keep an open popup; `sender`, `view`, `reason` and `defaultPrevented` expose the actual lifecycle. Reasons distinguish API, toggle, keyboard, outside, mobile backdrop, dismiss button and selection. Existing `onClose()` runs only after actual closure. Veto keeps the existing popup and reads alive, but does not undo an already accepted selection or text edit: veto the selection separately with `onSelecting`. Disabling, making readonly, destroying, incompatible viewport resize, desktop page scrolling and cascade/reset teardown are non-vetoable safety transitions. A nested close inside onClosing is ignored; forced close from the callback still wins. Since Alpha.101, DateTimePicker reports the actual date or time view, including a successful switch. See public [DatePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/close) and [DateTimePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close); no jQuery runtime or copied implementation.
 
 
 ### Alpha.88: Pager — Tất cả có giới hạn, nhãn và responsive
@@ -847,3 +847,32 @@ createMultiSelect('#roles', {
 Real input confirmation (Enter or actual committed change), option activation, chip removal, clear and loaded-only bulk operations emit exactly once for a changed committed value. Selection vetoes, no-op values, unconfirmed suggestion/filter text, IME composition, stale/failed provider results, source binding, and disabled/readonly user operations do not emit. Programmatic `value(value)`, `setValue(value)`, `select(target)` stay silent by default; explicit `emit:true` is the original native opt-in. Native clear/deselect/bulk commands remain explicit action methods with their documented default emission. An equal normalized value remains silent; labels and binding metadata may change independently. The event identifies the particular committed snapshot even if a handler makes another change.
 
 Official migration references: [MultiSelect change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/change), [AutoComplete change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/change). Native typed option/value signatures and bounded remote selection remain distinct from jQuery. DropDownList/ComboBox also receive the event, but retain the existing silent cascade reset and separate cascade event rather than claiming full Kendo cascade change semantics. See the audit for individual limits.
+
+### Alpha.101 — DateTimePicker independent date/time views
+
+The calendar and clock buttons give direct access to distinct date and time views. The desktop anchored popup and adaptive mobile sheet share the actual selected view, never two simultaneous overlays. Touch triggers keep a 44px minimum target.
+
+```ts
+const picker = createDateTimePicker('#meeting', {
+  value: new Date(2028, 1, 15, 10, 30),
+  onOpening(event) {
+    if (event.view === 'time' && !canEditTime()) event.preventDefault();
+  },
+  onClosing(event) {
+    console.log(this === event.sender, event.view, event.reason);
+  },
+  onOpen(event) { console.log(event.view); },
+  onClose(event) { console.log(event.view); }
+});
+picker.open('time');
+picker.isOpen('time');  // true if not vetoed
+picker.popupView();     // 'date', 'time', or null
+picker.close('date');   // no-op when time alone is visible
+picker.toggle('time'); // toggle only the requested view
+```
+
+The calendar's previous no-argument open/close and boolean toggle API is retained. A no-argument open while any view is visible is a no-op. DatePicker alone rejects the time view. Alt+ArrowDown opens the calendar; Alt+Shift+ArrowDown opens time directly. A regular event callback receives the real widget as both `this` and `event.sender`. The cancellable event carries the requested view, reason for close, and `preventDefault()`; false also vetoes. Post-open and post-close receive immutable `DatePopupEvent` snapshots; previous no-argument callbacks remain valid.
+
+On a date↔time switch, preflight the old view's close and new view's open before changing visibility, focus or committed value. Either veto leaves the old view open and emits no post notification. Successful switches publish the old view's close then the new view's open; `popupView()` reflects the new view for those notifications. Reentrant view transitions during preflight and switch notifications are ignored; safety teardown (disable, readonly, dispose, forced viewport changes) still wins. User date selection is separate from view lifecycle: in modern mode a committed calendar date remains selected even if the subsequent automatic time-view transition is vetoed. Classic mode retains its inline quick time editor within the date view, while the direct clock and time list activation open the independent time view. Time selection uses the existing strict min/max, disabled dates, minute/DST validation and committed change event. Full arbitrary seconds/time-wheel behavior is not claimed.
+
+Public API migration references: [DateTimePicker open event](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/open), [close event](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close), [open method](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/open), [close method](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/close), [toggle method](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/toggle).

@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.100",
+  "version": "0.3.0-alpha.101",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 404,
-    "partial": 189,
+    "native": 406,
+    "partial": 187,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 215,
-    "componentSuiteOnly": 378
+    "namedTest": 218,
+    "componentSuiteOnly": 375
   },
   "rows": [
     {
@@ -3406,10 +3406,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/close",
       "component": "datetimepicker",
       "status": "native",
-      "native": "close",
-      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "close(view?)",
+      "why": "Closes only the identified open view; no argument closes active view.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-view.test.mjs :: independent DateTime date and time lifecycle, atomic view veto, keyboard and touch",
+      "assertion": "Actual classic/modern desktop and touch calendar/clock, precise sender/context and view, atomic switch veto/notification, matching view method/no-op, actual slot selection, Escape/outside/backdrop, readonly/disable/destroy safety and strict date constraints.",
+      "limits": "Native single overlay with distinct active views; classic inline quick-time editor retained. Minute precision; Chromium mobile emulated, no physical device claim."
     },
     {
       "name": "destroy",
@@ -3472,10 +3474,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/open",
       "component": "datetimepicker",
       "status": "native",
-      "native": "open",
-      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "open(view?)",
+      "why": "Direct date/time popup opening; no-argument opens date when closed; atomic switch and veto.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-view.test.mjs :: independent DateTime date and time lifecycle, atomic view veto, keyboard and touch",
+      "assertion": "Actual classic/modern desktop and touch calendar/clock, precise sender/context and view, atomic switch veto/notification, matching view method/no-op, actual slot selection, Escape/outside/backdrop, readonly/disable/destroy safety and strict date constraints.",
+      "limits": "Native single overlay with distinct active views; classic inline quick-time editor retained. Minute precision; Chromium mobile emulated, no physical device claim."
     },
     {
       "name": "setOptions",
@@ -3494,10 +3498,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/toggle",
       "component": "datetimepicker",
       "status": "native",
-      "native": "toggle",
-      "why": "Đã có hành vi native; không cam kết kiểu tham số jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "toggle(view | boolean?)",
+      "why": "View-specific toggle, old boolean/no-argument overload retained.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-view.test.mjs :: independent DateTime date and time lifecycle, atomic view veto, keyboard and touch",
+      "assertion": "Actual classic/modern desktop and touch calendar/clock, precise sender/context and view, atomic switch veto/notification, matching view method/no-op, actual slot selection, Escape/outside/backdrop, readonly/disable/destroy safety and strict date constraints.",
+      "limits": "Native single overlay with distinct active views; classic inline quick-time editor retained. Minute precision; Chromium mobile emulated, no physical device claim."
     },
     {
       "name": "value",
@@ -3530,26 +3536,26 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close",
       "component": "datetimepicker",
-      "status": "partial",
+      "status": "native",
       "native": "onClosing / onClose",
-      "why": "Cancellable combined date/time popup close; independent time-view lifecycle unsupported.",
+      "why": "Actual date or time view, sender/context, cancellable ordinary close and atomic date↔time switch; forced teardown bypasses ordinary veto.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/popup-options.test.mjs :: Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
-      "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
-      "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated. Combined date view, no independent time-popup lifecycle."
+      "evidence": "tests/date-view.test.mjs :: independent DateTime date and time lifecycle, atomic view veto, keyboard and touch",
+      "assertion": "Actual classic/modern desktop and touch calendar/clock, precise sender/context and view, atomic switch veto/notification, matching view method/no-op, actual slot selection, Escape/outside/backdrop, readonly/disable/destroy safety and strict date constraints.",
+      "limits": "Native single overlay with distinct active views; classic inline quick-time editor retained. Minute precision; Chromium mobile emulated, no physical device claim."
     },
     {
       "name": "open",
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/open",
       "component": "datetimepicker",
-      "status": "partial",
+      "status": "native",
       "native": "onOpening / onOpen",
-      "why": "Cancellable combined calendar/time popup entry at date view; independent time dropdown/view opening event remains unsupported.",
+      "why": "Actual date or time view via direct calendar/clock activation, view-specific API, and atomic view switch; sender/context and cancellable preflight.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/popup-options.test.mjs :: Alpha.85 native cancellable opening: calendar, choices, no vetoed HTTP, real keyboard and touch",
-      "assertion": "Actual programmatic open, trigger click/tap, keyboard/adaptive focus and choices typing/search all veto before visible popup; no post-open or new user-driven HTTP; callback disable and nested open fenced; accepted opening emits exactly one post-open with sender open.",
-      "limits": "Native onOpening / onOpen, typed sender and view; independent eager binding and label resolution unaffected. Browser Chromium desktop/mobile simulated. Combined calendar/time popup enters date view only; independent time-popup event unsupported."
+      "evidence": "tests/date-view.test.mjs :: independent DateTime date and time lifecycle, atomic view veto, keyboard and touch",
+      "assertion": "Actual classic/modern desktop and touch calendar/clock, precise sender/context and view, atomic switch veto/notification, matching view method/no-op, actual slot selection, Escape/outside/backdrop, readonly/disable/destroy safety and strict date constraints.",
+      "limits": "Native single overlay with distinct active views; classic inline quick-time editor retained. Minute precision; Chromium mobile emulated, no physical device claim."
     },
     {
       "name": "kendoKeydown",

@@ -378,3 +378,6 @@ dialog.xv-adaptive>.xv-popup .xv-options[data-xv-choice-height=true]:not(.xv-cho
 .xv-menu-filter{grid-template-columns:minmax(0,1fr)}
 .xv-menu-filter .xv-condition-operator,.xv-menu-filter .xv-condition-value,.xv-menu-filter .xv-condition-logic{min-width:0}
 .xv-condition-value>.xv-input{box-sizing:border-box;max-width:100%}
+/* Two explicit DateTime view triggers, compact desktop and reliable touch targets. */
+.xv-date[data-xv-date-time=true]>.xv-control>button[aria-expanded=true]{color:var(--xv-accent);background:var(--xv-alt)}
+@media(pointer:coarse){.xv-date[data-xv-date-time=true]>.xv-control{--xv-control:48px}.xv-date[data-xv-date-time=true]>.xv-control>button{min-width:44px;min-height:44px}}
