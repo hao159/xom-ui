@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.116'){
+export function nativeCatalog(files,version='0.3.0-alpha.117'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -832,7 +832,7 @@ getExpandedRows¦Stable IDs đang mở trong page hiện tại.¦¦console.log(g
 expandGroup¦Expand typed path conventional group hoặc remote grouped logical path.¦¦grid.expandGroup([{field:'city',value:'Hà Nội'}]);
 collapseGroup¦Collapse typed path; không thay đổi totals.¦¦grid.collapseGroup([{field:'city',value:'Hà Nội'}]);`);
 // Alpha.8 row pinning and pointer reorder.
-specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridRowChange','GridPinnableOptions');
+specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridRowChange','GridPinnableOptions','GridReorderableOptions','GridRowReorderEvent');
 typeDesc.GridPinnableOptions='Typed persistent local row pin initialization, edge policy and detached row eligibility; page scope optional.';
 add('GridPinnableOptions',`top¦Initial unique typed top pin IDs (maximum 20 total).¦[]¦top:[1]
 bottom¦Initial unique typed bottom pin IDs, disjoint from top.¦[]¦bottom:[3]
@@ -841,11 +841,12 @@ isRowPinnable¦Exact true permits pinning detached record; exceptions or stale s
 persist¦Object mode defaults true for complete local flat nonvirtual source; false preserves page scope.¦true¦persist:true
 `);
 add('GridOptions',`pinnable¦Boolean: current-page pinning. Object: typed top/bottom IDs, pinRowLocation and detached isRowPinnable predicate; persistent complete local flat rows across paging/filter/sort and state restoration without changing query totals or page exports. Maximum 20; persistent remote/grouped/virtual/cell-range unsupported.¦false¦pinnable:{top:[1],bottom:[3],persist:true,isRowPinnable:({dataItem})=>dataItem.amount>0}
-rowReorderable¦Tay nắm đổi source order local, flat unsorted/unfiltered nonbatch, không pin.¦false¦rowReorderable:true
-reorderable¦Bật column drag handle, keyboard/touch support trong cùng pin region.¦false¦reorderable:true
+rowReorderable¦Legacy row handle local flat unsorted/unfiltered nonbatch, no pins. Selected current-page rows move together; direct API remains single.¦false¦rowReorderable:true
+reorderable¦Boolean legacy columns or object columns/rows. Canonical rows:true requires selected rows when selectable; local same-grid only.¦false¦reorderable:{rows:true,columns:true}
 onRowPin¦Callback khi explicit pin.¦¦onRowPin:e=>console.log(e.ids)
 onRowUnpin¦Callback khi explicit unpin.¦¦onRowUnpin:e=>console.log(e.ids)
-onRowReorder¦Callback khi source order thay đổi.¦¦onRowReorder:e=>console.log(e.newIndex)
+rowReorder¦Canonical cancellable user row movement before default: live owned row/rows, typed IDs, page and source indexes, sender/this. Same-grid only.¦¦rowReorder(e){if(e.newIndex===0)e.preventDefault()}
+onRowReorder¦Legacy post-commit source order callback, full-source indexes.¦¦onRowReorder:e=>console.log(e.newIndex)
 onRowResize¦Callback height sau resize.¦¦onRowResize:e=>console.log(e.height)
 onColumnReorder¦Callback field và canonical old/new index.¦¦onColumnReorder:e=>console.log(e.field)
 onColumnResize¦Sau width commit: field, oldWidth/newWidth và legacy width, detached column, sender; preview không phát, cancel rollback.¦¦onColumnResize:e=>console.log(e.oldWidth,e.newWidth)
@@ -855,6 +856,22 @@ onColumnLock¦Callback khi gọi lockColumn, native left pin.¦¦onColumnLock:e=
 onColumnUnlock¦Callback khi gọi unlockColumn.¦¦onColumnUnlock:e=>console.log(e.field)
 onColumnStick¦Callback khi explicit stickColumn/menu.¦¦onColumnStick:e=>console.log(e.side)
 onColumnUnstick¦Callback khi explicit unstickColumn/menu.¦¦onColumnUnstick:e=>console.log(e.field)`);
+add('GridReorderableOptions',`columns¦Enable column movement within current pin region.¦false
+rows¦Enable same-grid local selected row drag and keyboard movement.¦false`);
+add('GridRowReorderEvent',`sender¦Actual Grid instance.
+row¦Live owned origin row before mutation.
+rows¦Readonly selected moving row elements in source order.
+target¦Live owned target row.
+ids¦Immutable typed moved IDs in source order.
+oldIndex¦Origin former zero-based page-relative row index.
+newIndex¦Origin proposed zero-based page-relative index.
+oldSourceIndex¦Origin former full-source index.
+newSourceIndex¦Origin proposed full-source index.
+insertIndex¦Final full-source block insertion index after removing moved rows.
+position¦Before or after target.
+source¦Pointer or keyboard.
+defaultPrevented¦Whether default movement was vetoed.
+preventDefault¦Cancel default movement.`);
 add('GridRowChange',`ids¦Stable row IDs.
 side¦Pin top hoặc bottom, nếu có.
 oldIndex¦Source index trước reorder.

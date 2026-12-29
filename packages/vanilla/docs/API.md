@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.116
+# Xóm UI Vanilla · API 0.3.0-alpha.117
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1109,3 +1109,22 @@ createMultiSelect('#customers', {
 Canonical [selectAllChange](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/selectallchange) is synchronous and runs before the header's default select/deselect action. Both `this` and `sender` are the initialized widget. `checked` is the requested next state, not an already committed change. The immutable event exposes `scope:'loaded'`, eligible `loadedCount`, `selectedCount`, `defaultAvailable`, `defaultPrevented`; call `preventDefault()` or return false to veto. An explicit custom `this.setValue(...)` remains the caller's choice; stale default cannot overwrite it. Source replacement, close/destroy, changed selection or range, and callback exceptions abort default. Item-level veto makes the default batch atomic. No synthetic callback on programmatic `selectAllLoaded()`; existing `onSelectAllChange` remains post-commit.
 
 Header remains above the scrolling list; checkbox checked/mixed/unchecked, keyboard Space/Enter, focus navigation, and mobile hit area are accessible. Scope is eligible loaded records only: local filtered items, remote current page or verified rendered range, excluding disabled and preserving typed IDs and off-page selections. Maximum 2,000 eligible items per default bulk operation and remote selected cap 200 (or configured lower limit); `defaultAvailable:false` lets custom handlers explicitly respond without mutating. No implicit fetch-all, invented IDs, or selection of another provider revision. Remote/all scope configuration is partial, not full Kendo selectAll behavior. Chromium desktop and emulated touch actual interactions tested, not physical phone or screen reader.
+
+### Grid rowReorder, selected row blocks (Alpha.117)
+
+```ts
+createGrid('#orders', {
+  dataSource, columns, selectable: 'multiple',
+  reorderable: { rows: true, columns: true },
+  rowReorder(e) {
+    if (e.newIndex === 0) e.preventDefault();
+  },
+  onRowReorder(e) { console.log(e.ids, e.newIndex); }
+});
+```
+
+Canonical [rowReorder](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/grid/events/rowreorder) runs before actual user pointer/touch/keyboard movement. Both `this` and `sender` are the Grid. `row`, `rows`, `target` are live owned native table row elements before repaint; do not keep them after the event. `ids` and `rows` arrays are immutable; typed IDs distinguish numeric 1 and string '1'. `oldIndex/newIndex` are the zero-based page-relative positions of the dragged origin row, `oldSourceIndex/newSourceIndex` are the corresponding full local source indexes; `insertIndex` is the block insertion index in the full source **after removing moved rows**. `position` and `source` describe intent. `preventDefault()` or return false vetoes the action. Exceptions, source/query/selection changes, stale rendered rows or a nested default cannot cause a second mutation.
+
+With canonical `reorderable:{rows:true}` and row selection enabled, only selected rows may be dragged. The entire selected block must be on the current page. Multiple selected rows move together in current source order, without duplicate rows or changing selection, totals or aggregates. Keyboard up/down skips other selected rows, moves before/after the next nonselected row, and restores focus to the origin handle. Legacy `rowReorderable:true` still allows unselected row handles, and selected rows form a block when selected; `reorderable:true` still enables columns. Legacy `onRowReorder` fires after committed local move with full-source indices. Programmatic `reorderRow(id,target,'after')` retains its single-row behavior and emits only the legacy post event. The default uses one atomic `DataSource.pushMoveAt`, no replace or outbound CRUD.
+
+Only complete local flat unsorted/unfiltered settled page without active editor, pins, dirty batch or virtual/grouping is supported. Releasing outside the owning Grid or cancellation does not move records. Server order persistence, cross-grid drag, dropTargets and off-page selected groups remain unsupported. Thus both reorderable and rowReorder remain partial. Actual Chromium desktop pointer and emulated touch tested; not physical mobile or other engines.

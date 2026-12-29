@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.116
+# Feature matrix — 0.3.0-alpha.117
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -266,3 +266,5 @@ DatePicker/DateTimePicker configuration.value: actual detached civil day/exact e
 Positive finite NumericTextBox factor: exact canonical decimal BigInt product/division, one raw half-away/truncate quantization, signed bounds, localized full edit precision and unchanged raw/percent format; reject unrepresentable stored/edit values before commit. Actual desktop/touch, tiny/large factors and bounded HTTP Grid raw receipt; native in positive safe Number domain.
 
 Alpha.116: MultiSelect canonical pre-default header selectAllChange with sender/this, checked, cancellation/custom policy, atomic typed eligible scope, checked/mixed accessible keyboard/touch header, cap and reentry/source fences. Legacy post preserved. Actual 100k HTTP page/range stays bounded. Event native; selectAll config partial because loaded scope, never fetch-all.
+
+Alpha.117: Grid rowReorder canonical pre/veto event, live owned row elements and immutable typed IDs, page/full coordinate proof, native columns/rows object config, selected same-page local blocks via atomic pushMoveAt, legacy post/API retained; pointer, keyboard and emulated touch. No cross-grid, remote, group, virtual, off-page partial move. Both API rows remain partial.

@@ -1715,6 +1715,20 @@
       "test": "MultiSelect selectAllChange is an atomic cancellable loaded-scope header event on desktop and touch",
       "assertion": "Actual desktop/touch header activation with checked/sender/this, frozen pre-event, veto/custom handling; mixed/checked/unchecked and keyboard focus, typed ID, atomic item veto, stale source/reentry, cap, bounded 100k HTTP page and far range; no phantom selection or extra provider requests.",
       "limits": "Native loaded eligible scope, bounded operation max 2000 and remote selected cap 200 including off-page IDs, never fetch-all; config remains partial. Canonical header event only; legacy post callback preserved. No physical mobile/cross-engine claim."
+    },
+    "grid.events.rowReorder": {
+      "status": "partial",
+      "file": "tests/grid-row-reorder.test.mjs",
+      "test": "canonical Grid rowReorder veto and stable multi-row movement on desktop and touch",
+      "assertion": "Actual pointer and emulated touch selected typed IDs, pre veto/false/exception, multi-row stable ordering and full/page index proof, keyboard focus, atomic one push and legacy post, selection/aggregate invariance, reentrant custom source/query/selection changes, page/pin/filter/sort/remote guards and cross-grid rejection.",
+      "limits": "Same-grid complete local flat unsorted/unfiltered settled page without pins or pending drafts; server persistence, cross-grid/dropTargets, selected off-page rows and virtual/group not implemented. Physical touch device and other browser engines untested."
+    },
+    "grid.configuration.reorderable": {
+      "status": "partial",
+      "file": "tests/grid-row-reorder.test.mjs",
+      "test": "canonical Grid rowReorder veto and stable multi-row movement on desktop and touch",
+      "assertion": "Actual pointer and emulated touch selected typed IDs, pre veto/false/exception, multi-row stable ordering and full/page index proof, keyboard focus, atomic one push and legacy post, selection/aggregate invariance, reentrant custom source/query/selection changes, page/pin/filter/sort/remote guards and cross-grid rejection.",
+      "limits": "Same-grid complete local flat unsorted/unfiltered settled page without pins or pending drafts; server persistence, cross-grid/dropTargets, selected off-page rows and virtual/group not implemented. Physical touch device and other browser engines untested."
     }
   }
 }
