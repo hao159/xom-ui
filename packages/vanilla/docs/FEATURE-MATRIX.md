@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.102
+# Feature matrix — 0.3.0-alpha.103
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -20,6 +20,7 @@
 | DatePicker/DateTimePicker | Có, local calendar + strict parse; ca làm việc, 4 mức chọn, templates, tuần ISO, 12h/24h | unit và test:date-options desktop/mobile/DST; còn mask, adaptive/time-list |
 | Independent DateTime date/time view events | Có native | Real desktop/adaptive touch calendar & clock, atomic veto, direct methods, strict date/minute commit and forced cleanup |
 | Date and DateTime keyboard interception and roving calendar | Có native | Actual desktop and touch keyboard, separate widget/default veto, enabled cell traversal, time list, IME and committed selection |
+| Explicit popup mount & axis collision (six widgets) | Có native subset | Real translated/scaled geometry, fit/flip, theme, native modal containment, keyboard/HTTP, safe fallback and adaptive touch; full standalone popup remains partial |
 | DropDownList/MultiSelect/AutoComplete/ComboBox | Có, local/remote suggestions + debounce | browser dropdown/chip/free entry; remote callback API |
 | Committed choice change events | Có native, typed snapshots; cascade differs | Chromium actual desktop/touch selection, typing, chip/clear/bulk, 100k bounded ranges; silent setters/metadata |
 | Themes xom, shadcn-inspired, HeroUI-inspired, Ant-inspired, Material-inspired, Fluent-inspired, Bootstrap-inspired, daisyUI-inspired | Có, độc lập palette, mode/density/tokens | Chromium screenshots light/dark; chưa audit toàn color combinations & accessibility |

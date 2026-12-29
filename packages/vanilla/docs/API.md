@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.102
+# Xóm UI Vanilla · API 0.3.0-alpha.103
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -895,3 +895,26 @@ createDateTimePicker('#appointment', {
 `preventKendoKeydown=true` suppresses library handling while normally allowing ordinary browser behavior (e.g. typing in the input). `preventDefault()`, returning false, or the original event's `preventDefault()` also cancel the browser's default. Native activation of an owned button with Enter/Space and adaptive dismissal on Escape are themselves widget commands, so suppressing these commands additionally prevents that owned browser action. IME composition is not dispatched as a widget keyboard command. A callback exception fails closed. Navigation advances only actual keyboard focus, not the committed value. The calendar exposes one roving eligible cell per day/month/year/decade view; arrows skip disabled dates/periods, Home/End move to week/period edges, PageUp/PageDown move month/period (Shift extends day view by year), Ctrl+Up/Down move across calendar view levels, Enter/Space activate the actual focused cell. Searches for an eligible date are bounded; if there is no eligible target, focus remains unchanged and the user may navigate headers. Date and clock triggers, date cell commands, time field/list and popup dismissal are intercepted once, including adaptive mobile sheets, with native focus and existing committed-value validation retained.
 
 Migration references: [DatePicker kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/kendokeydown), [DateTimePicker kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/kendokeydown), [custom keyboard handling](https://www.telerik.com/kendo-jquery-ui/documentation/accessibility/custom-keyboard-navigation). Not a full WCAG or all-screen-reader compliance claim.
+
+### Alpha.103 — explicit popup portal and collision
+
+DatePicker, DateTimePicker, DropDownList, MultiSelect, AutoComplete and ComboBox share native `popup.appendTo` and `popup.collision`. The default inline popup and existing placement/fitting are unchanged.
+
+```ts
+createDropDownList('#customer', {
+  items: customers,
+  popup: {
+    appendTo: '#modal-popup-layer',
+    origin: 'bottom right',
+    position: 'top left',
+    collision: 'fit flip',
+    width: 260
+  }
+});
+```
+
+`appendTo` accepts an existing connected same-document HTMLElement or a CSS selector that identifies exactly one such container. Invalid/ambiguous targets are rejected before widget mounting. A shown desktop popup moves its actual native DOM to that container; normal selection, keyboard navigation, outside click, veto, scroll/resize cleanup, and hidden return to its owner still work. The portal inherits the anchor's Xóm theme tokens and font, direction and color scheme. The portal must stay inside the same open native dialog as its control; missing/detached, inert, cross-dialog, cyclic or unsupported rotated/skewed target geometry follows the original inline path rather than placing an active control in the wrong modal. If an active portal is removed or its dialog closes, the popup is force-closed and returned to its owner. Translated and axis-aligned scaled fixed containing blocks are handled in viewport coordinates. The destination must allow the overlay to be visible; explicitly placing it in a clipped overflow container does not magically remove that container's clipping. The adaptive mobile sheet always uses its existing real top-layer control and ignores desktop portal placement.
+
+`collision` accepts `fit`, `flip`, `fit flip`, and `flip fit` (same-mode two-token combinations are also accepted). The first mode is vertical, the second horizontal; a single token applies to both axes. Fit shifts on that axis to the viewport inset; flip mirrors the origin and attachment on that axis only if visibility improves. Explicit flip does not silently become fit if neither position fully fits. Existing `origin`, `position`, width and maxHeight continue to apply. A viewport larger than the overlay is the supported fit target; external clipping remains the caller's responsibility.
+
+Public migration references: [Popup appendTo](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/popup/configuration/appendto), [Popup collision](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/popup/configuration/collision). The native widget popup is still not the full standalone Kendo Popup option surface or every transform/clipping scenario; audit remains partial where necessary.

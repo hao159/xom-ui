@@ -1540,6 +1540,48 @@
       "test": "native date keydown interceptor and keyboard calendar navigation on desktop and touch",
       "assertion": "Actual desktop/390px touch keyboard events: previous callback and explicit alias once, sender/original event/context, flag allows browser typing versus preventDefault and false, vetoed day Enter, disabled day skip, four-level roving calendar, actual time slot arrows/Escape and committed value, IME suppression and mobile selection does not reopen.",
       "limits": "Native keyboard command interception and bounded eligible-date navigation; physical mobile keyboard/IME and WCAG conformance not certified."
+    },
+    "datepicker.configuration.popup": {
+      "status": "partial",
+      "file": "tests/popup-portal.test.mjs",
+      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+    },
+    "datetimepicker.configuration.popup": {
+      "status": "partial",
+      "file": "tests/popup-portal.test.mjs",
+      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+    },
+    "dropdownlist.configuration.popup": {
+      "status": "partial",
+      "file": "tests/popup-portal.test.mjs",
+      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+    },
+    "multiselect.configuration.popup": {
+      "status": "partial",
+      "file": "tests/popup-portal.test.mjs",
+      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+    },
+    "autocomplete.configuration.popup": {
+      "status": "partial",
+      "file": "tests/popup-portal.test.mjs",
+      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+    },
+    "combobox.configuration.popup": {
+      "status": "partial",
+      "file": "tests/popup-portal.test.mjs",
+      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
     }
   }
 }

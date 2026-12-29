@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.102",
+  "version": "0.3.0-alpha.103",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 220,
-    "componentSuiteOnly": 373
+    "namedTest": 226,
+    "componentSuiteOnly": 367
   },
   "rows": [
     {
@@ -2783,10 +2783,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/popup",
       "component": "datepicker",
       "status": "partial",
-      "native": "popup.width/maxHeight/origin/position",
-      "why": "Viewport fitting and point alignment; no arbitrary appendTo or configurable collision.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "popup.width/maxHeight/origin/position/appendTo/collision",
+      "why": "Actual native same-document portal, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Not every standalone popup option or arbitrary transformed/clipped target.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
     },
     {
       "name": "weekNumber",
@@ -3309,10 +3311,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/popup",
       "component": "datetimepicker",
       "status": "partial",
-      "native": "popup.width/maxHeight/origin/position",
-      "why": "Viewport fitting and point alignment; no arbitrary appendTo or configurable collision.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "popup.width/maxHeight/origin/position/appendTo/collision",
+      "why": "Actual native same-document portal, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Not every standalone popup option or arbitrary transformed/clipped target.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
     },
     {
       "name": "weekNumber",
@@ -3972,10 +3976,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/popup",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "popup.width/maxHeight/origin/position",
-      "why": "Viewport fitting and point alignment; no arbitrary appendTo or configurable collision.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "popup.width/maxHeight/origin/position/appendTo/collision",
+      "why": "Actual native same-document portal, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Not every standalone popup option or arbitrary transformed/clipped target.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
     },
     {
       "name": "optionLabel",
@@ -4825,10 +4831,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/popup",
       "component": "multiselect",
       "status": "partial",
-      "native": "popup.width/maxHeight/origin/position",
-      "why": "Viewport fitting and point alignment; no arbitrary appendTo or configurable collision.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "popup.width/maxHeight/origin/position/appendTo/collision",
+      "why": "Actual native same-document portal, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Not every standalone popup option or arbitrary transformed/clipped target.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
     },
     {
       "name": "headerTemplate",
@@ -5589,10 +5597,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/popup",
       "component": "autocomplete",
       "status": "partial",
-      "native": "popup.width/maxHeight/origin/position",
-      "why": "Viewport fitting and point alignment; no arbitrary appendTo or configurable collision.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "popup.width/maxHeight/origin/position/appendTo/collision",
+      "why": "Actual native same-document portal, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Not every standalone popup option or arbitrary transformed/clipped target.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
     },
     {
       "name": "prefixOptions",
@@ -6396,10 +6406,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/popup",
       "component": "combobox",
       "status": "partial",
-      "native": "popup.width/maxHeight/origin/position",
-      "why": "Viewport fitting and point alignment; no arbitrary appendTo or configurable collision.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "popup.width/maxHeight/origin/position/appendTo/collision",
+      "why": "Actual native same-document portal, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Not every standalone popup option or arbitrary transformed/clipped target.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
+      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
+      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
     },
     {
       "name": "prefixOptions",

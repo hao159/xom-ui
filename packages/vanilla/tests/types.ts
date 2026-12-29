@@ -402,3 +402,13 @@ dateViews.open('time');dateViews.close('date');dateViews.toggle('time');dateView
 import type {DateKeydownEvent} from '../dist/index.js';
 createDatePicker('#date-keydown',{onKeyDown(original:KeyboardEvent,e:DateKeydownEvent){const same=this===e.sender&&e.originalEvent===original;void same;if(e.key==='ArrowRight')e.preventKendoKeydown=true},onKendoKeydown(e){const view:'input'|'date'|'time'=e.view;void view;if(e.altKey)e.preventDefault()}});
 createDateTimePicker('#date-time-keydown',{onKendoKeydown(e){if(e.key==='ArrowDown')e.preventKendoKeydown=true;void [e.keyCode,e.originalEvent,e.defaultPrevented,this===e.sender]}});
+
+import type {PopupCollision} from '../dist/index.js';
+const fitFlip:PopupCollision='fit flip';
+createDropDownList('#portal-choice',{popup:{appendTo:document.body,collision:fitFlip,origin:'bottom right',position:'top left'}});
+createMultiSelect('#portal-multi',{popup:{appendTo:'#popup-layer',collision:'flip'}});
+createDateTimePicker('#portal-date',{popup:{appendTo:'#popup-layer',collision:'flip fit'}});
+// @ts-expect-error collision accepts only supported fit/flip tokens
+createDatePicker('#bad-collision',{popup:{collision:'reposition'}});
+// @ts-expect-error a portal target is a same-document HTMLElement or selector
+createDropDownList('#bad-portal',{popup:{appendTo:3}});

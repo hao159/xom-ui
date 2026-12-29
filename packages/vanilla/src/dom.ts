@@ -38,22 +38,35 @@ export function icon(name:string):SVGSVGElement{const paths:Record<string,string
 export function iconButton(name:string,label:string,fn:()=>void){const b=button('',fn,'xv-btn xv-icon-btn');b.title=label;b.setAttribute('aria-label',label);b.append(icon(name));return b}
 let seq=0;export const uid=(prefix='xv')=>`${prefix}-${++seq}`;
 export type PopupPoint = `${'top'|'center'|'bottom'} ${'left'|'center'|'right'}`;
-export interface PopupOptions {width?:number;maxHeight?:number;origin?:PopupPoint;position?:PopupPoint}
+export type PopupCollision='fit'|'flip'|'fit fit'|'fit flip'|'flip fit'|'flip flip';
+export interface PopupOptions {width?:number;maxHeight?:number;origin?:PopupPoint;position?:PopupPoint;appendTo?:string|HTMLElement;collision?:PopupCollision}
 export interface PopupAnimation {open?:false|{duration?:number;effects?:'fadeIn'};close?:false|{duration?:number;effects?:'fadeOut'}}
 export type AdaptiveMode='none'|'auto';
 export interface PopupWidgetOptions {popup?:PopupOptions;animation?:false|PopupAnimation;adaptiveMode?:AdaptiveMode;adaptiveTitle?:string;adaptiveSubtitle?:string}
 const pointPattern=/^(top|center|bottom) (left|center|right)$/;
+const collisionPattern=/^(fit|flip)( (fit|flip))?$/;
+function resolvePopupTarget(value:string|HTMLElement):HTMLElement {
+ let target:Element|undefined;
+ if(typeof value==='string'){
+  if(!value.trim()||value.length>256)throw new RangeError('Invalid popup appendTo selector');
+  const matches=document.querySelectorAll(value);if(matches.length!==1)throw new RangeError('Popup appendTo must identify exactly one existing element');target=matches[0]
+ }else target=value;
+ if(!(target instanceof HTMLElement)||target.ownerDocument!==document||!target.isConnected||target!==document.body&&(!document.body.contains(target)||target.matches('input,textarea,select,option,img,br,hr,meta,link,script,style,iframe,canvas,video,audio,object,embed,template')))throw new RangeError('Popup appendTo must be a connected container in this document');
+ return target
+}
 export function validatePopupOptions(opts:PopupWidgetOptions & {autoWidth?:boolean}){
  const p=opts.popup,a=opts.animation;
  if(opts.adaptiveMode!==undefined&&!['none','auto'].includes(opts.adaptiveMode)||[opts.adaptiveTitle,opts.adaptiveSubtitle].some(v=>v!==undefined&&typeof v!=='string'))throw new TypeError('Invalid adaptive popup options');
- if(p!==undefined&&(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!['width','maxHeight','origin','position'].includes(k))||[p.width,p.maxHeight].some(v=>v!==undefined&&(!Number.isFinite(v)||v<32||v>10000))||[p.origin,p.position].some(v=>v!==undefined&&(typeof v!=='string'||!pointPattern.test(v)))))throw new RangeError('Invalid popup options');
+ if(p!==undefined&&(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!['width','maxHeight','origin','position','appendTo','collision'].includes(k))||[p.width,p.maxHeight].some(v=>v!==undefined&&(!Number.isFinite(v)||v<32||v>10000))||[p.origin,p.position].some(v=>v!==undefined&&(typeof v!=='string'||!pointPattern.test(v)))))throw new RangeError('Invalid popup options');
+ if(p?.collision!==undefined&&(typeof p.collision!=='string'||!collisionPattern.test(p.collision)))throw new RangeError('Invalid popup collision');
+ if(p?.appendTo!==undefined)resolvePopupTarget(p.appendTo);
  if(a!==undefined&&a!==false){if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!['open','close'].includes(k)))throw new RangeError('Invalid popup animation');for(const [name,v] of Object.entries(a)){if(v===false||v===undefined)continue;if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!['duration','effects'].includes(k))||v.duration!==undefined&&(!Number.isFinite(v.duration)||v.duration<0||v.duration>1000)||v.effects!==undefined&&v.effects!==(name==='open'?'fadeIn':'fadeOut'))throw new RangeError('Invalid popup animation effect')}}
  if(opts.autoWidth!==undefined&&typeof opts.autoWidth!=='boolean')throw new RangeError('Invalid autoWidth');
 }
 /** Default overlays keep their existing placement. Opt-in point positioning fits within the viewport. */
 export type PopupCloseReason='api'|'selection'|'keyboard'|'toggle'|'outside'|'backdrop'|'dismiss-button';
 export class Popup{
- node:HTMLDivElement;private ctl?:AbortController;private onDismiss?:()=>void;private beforeDismiss?:(reason:PopupCloseReason)=>boolean;private decidingClose=false;private config?:PopupOptions;private animation?:false|PopupAnimation;private autoWidth=false;private motion?:Animation;private closing=false;private adaptiveMode:AdaptiveMode;private adaptiveContentOnly=false;private adaptiveTitle?:string;private adaptiveSubtitle?:string;private adaptive?:{dialog:HTMLDialogElement;placeholder:HTMLElement;control:HTMLElement;children:Element[];role:string|null;previousFocus:HTMLElement|null};relocating=false;private disposed=false;private suppressedKeydowns=new WeakSet<KeyboardEvent>();
+ node:HTMLDivElement;private ctl?:AbortController;private onDismiss?:()=>void;private beforeDismiss?:(reason:PopupCloseReason)=>boolean;private decidingClose=false;private config?:PopupOptions;private animation?:false|PopupAnimation;private autoWidth=false;private motion?:Animation;private closing=false;private adaptiveMode:AdaptiveMode;private adaptiveContentOnly=false;private adaptiveTitle?:string;private adaptiveSubtitle?:string;private adaptive?:{dialog:HTMLDialogElement;placeholder:HTMLElement;control:HTMLElement;children:Element[];role:string|null;previousFocus:HTMLElement|null};relocating=false;private disposed=false;private suppressedKeydowns=new WeakSet<KeyboardEvent>();private portalHome:HTMLElement;private portalTarget?:HTMLElement;private portalDialog?:Element|null;private portalObserver?:MutationObserver;private portalRaf?:number;private portalStyle=new Map<string,{value:string;priority:string}>();
  /** The owning widget has handled this keystroke. */
  suppressKeydown(event:KeyboardEvent){this.suppressedKeydowns.add(event)}
  get isAdaptive(){return !!this.adaptive}
@@ -70,13 +83,46 @@ export class Popup{
  private leaveAdaptive(restoreFocus=true){
   const state=this.adaptive;if(!state)return;this.adaptive=undefined;const {dialog,placeholder,control,children,role,previousFocus}=state;this.relocating=true;try{const parent=placeholder.parentElement;if(parent){for(const child of children)parent.insertBefore(child,placeholder);control.append(this.node)}if(role===null)this.node.removeAttribute('role');else this.node.setAttribute('role',role);if(dialog.open)dialog.close();dialog.remove();placeholder.remove();if(restoreFocus){const target=role==='dialog'&&previousFocus&&control.contains(previousFocus)?previousFocus:this.anchor;if(target.isConnected)target.focus({preventScroll:true})}}finally{this.relocating=false}
  }
- constructor(private anchor:HTMLElement,role?:string,private dismissExempt?:HTMLElement,private positionAnchor?:HTMLElement,opts:PopupWidgetOptions & {autoWidth?:boolean;adaptiveContentOnly?:boolean}={}){validatePopupOptions(opts);if(opts.adaptiveContentOnly!==undefined&&typeof opts.adaptiveContentOnly!=='boolean')throw Error('Invalid adaptiveContentOnly');this.adaptiveContentOnly=opts.adaptiveContentOnly===true;this.adaptiveMode=opts.adaptiveMode??'none';this.adaptiveTitle=opts.adaptiveTitle;this.adaptiveSubtitle=opts.adaptiveSubtitle;this.config=opts.popup&&{...opts.popup};this.animation=opts.animation&&{open:opts.animation.open&&{...opts.animation.open},close:opts.animation.close&&{...opts.animation.close}};this.autoWidth=opts.autoWidth===true;this.node=el('div','xv-popup');this.node.hidden=true;if(role)this.node.setAttribute('role',role);this.node.id=uid('xv-popup');this.anchor.parentElement!.append(this.node);if(this.autoWidth)this.node.dataset.xvAutoWidth='true'}
+ constructor(private anchor:HTMLElement,role?:string,private dismissExempt?:HTMLElement,private positionAnchor?:HTMLElement,opts:PopupWidgetOptions & {autoWidth?:boolean;adaptiveContentOnly?:boolean}={}){validatePopupOptions(opts);if(opts.adaptiveContentOnly!==undefined&&typeof opts.adaptiveContentOnly!=='boolean')throw Error('Invalid adaptiveContentOnly');this.adaptiveContentOnly=opts.adaptiveContentOnly===true;this.adaptiveMode=opts.adaptiveMode??'none';this.adaptiveTitle=opts.adaptiveTitle;this.adaptiveSubtitle=opts.adaptiveSubtitle;this.config=opts.popup&&{...opts.popup};this.animation=opts.animation&&{open:opts.animation.open&&{...opts.animation.open},close:opts.animation.close&&{...opts.animation.close}};this.autoWidth=opts.autoWidth===true;this.node=el('div','xv-popup');this.node.hidden=true;if(role)this.node.setAttribute('role',role);this.node.id=uid('xv-popup');this.portalHome=this.anchor.parentElement!;this.portalHome.append(this.node);if(this.autoWidth)this.node.dataset.xvAutoWidth='true'}
+ private enterPortal(){
+  if(this.config?.appendTo===undefined)return;
+  let target:HTMLElement;try{target=resolvePopupTarget(this.config.appendTo)}catch{return}
+  // A portal must remain in the same top-layer modal scope as its control.
+  // React/consumer remounts and unsafe targets fall back to the original host.
+  if(target===this.portalHome||target===this.anchor||this.anchor.contains(target)||this.node.contains(target)||target.closest('[inert]')||target.closest('dialog[open]')!==this.anchor.closest('dialog[open]'))return;
+  this.portalTarget=target;this.portalDialog=target.closest('dialog[open]');this.syncPortalStyles();this.node.dataset.xvPortaled='true';target.append(this.node);
+  this.portalObserver=new MutationObserver(()=>{if(!this.portalTarget)return;if(!this.anchor.isConnected||!this.portalTarget.isConnected||!this.portalTarget.contains(this.node)||this.portalTarget.closest('[inert]')||this.portalTarget.closest('dialog[open]')!==this.portalDialog||this.anchor.closest('dialog[open]')!==this.portalDialog){this.hide(true);return}if(this.portalRaf===undefined)this.portalRaf=requestAnimationFrame(()=>{this.portalRaf=undefined;if(this.portalTarget&&this.open){this.syncPortalStyles();this.position()}})});
+  const visited=new Set<Node>();for(const first of [this.anchor,target])for(let current:HTMLElement|null=first;current&&!visited.has(current)&&visited.size<128;current=current.parentElement){visited.add(current);this.portalObserver.observe(current,{childList:true,attributes:true,attributeFilter:['data-xv-theme','data-xv-mode','data-xv-density','class','style','open','inert']})}
+ }
+ private syncPortalStyles(){
+  if(!this.portalTarget)return;
+  const style=getComputedStyle(this.anchor),keys=new Set(['font-family','font-size','font-weight','line-height','color-scheme','direction']);
+  for(let i=0;i<style.length;i++)if(style[i].startsWith('--xv-'))keys.add(style[i]);for(const key of this.portalStyle.keys())keys.add(key);
+  for(const key of keys){if(!this.portalStyle.has(key))this.portalStyle.set(key,{value:this.node.style.getPropertyValue(key),priority:this.node.style.getPropertyPriority(key)});const value=style.getPropertyValue(key);if(value){if(this.node.style.getPropertyValue(key)!==value)this.node.style.setProperty(key,value)}else if(this.node.style.getPropertyValue(key))this.node.style.removeProperty(key)}
+ }
+ private restorePortal(){
+  if(!this.portalTarget)return;
+  this.portalObserver?.disconnect();this.portalObserver=undefined;if(this.portalRaf!==undefined)cancelAnimationFrame(this.portalRaf);this.portalRaf=undefined;
+  this.portalTarget=undefined;this.portalDialog=undefined;
+  for(const [key,old] of this.portalStyle){if(old.value)this.node.style.setProperty(key,old.value,old.priority);else this.node.style.removeProperty(key)}this.portalStyle.clear();
+  delete this.node.dataset.xvPortaled;
+  this.portalHome.append(this.node)
+ }
+ /** Convert fixed-position CSS coordinates to viewport pixels in a translated/scaled containing block. */
+ private portalFrame(){
+  if(!this.portalTarget)return null;
+  const node=this.node;node.style.left='0px';node.style.top='0px';const origin=node.getBoundingClientRect();
+  node.style.left='64px';const x=node.getBoundingClientRect();node.style.left='0px';node.style.top='64px';const y=node.getBoundingClientRect();node.style.top='0px';
+  const sx=(x.left-origin.left)/64,sy=(y.top-origin.top)/64;
+  if(!Number.isFinite(sx)||!Number.isFinite(sy)||sx<=.01||sy<=.01||Math.abs(x.top-origin.top)>.1||Math.abs(y.left-origin.left)>.1){this.restorePortal();return null}
+  return {left:origin.left,top:origin.top,sx,sy}
+ }
  get open(){return !this.node.hidden&&!this.closing}
  private animate(which:'open'|'close'){const cfg=this.animation&&this.animation[which];if(!cfg||matchMedia('(prefers-reduced-motion: reduce)').matches||!this.node.animate)return;const duration=cfg.duration??120;if(!duration)return;return this.node.animate(which==='open'?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration,easing:'ease-out'})}
  show(onDismiss?:()=>void,beforeDismiss?:(reason:PopupCloseReason)=>boolean){
   if(this.disposed)return;this.onDismiss=onDismiss;this.beforeDismiss=beforeDismiss;if(this.open){this.position();return}
-  this.motion?.cancel();this.closing=false;this.node.inert=false;this.node.hidden=false;
-  if(this.shouldAdapt()){try{this.enterAdaptive()}catch(error){this.node.hidden=true;throw error}}
+  this.motion?.cancel();this.closing=false;this.restorePortal();this.node.inert=false;this.node.hidden=false;
+  if(this.shouldAdapt()){try{this.enterAdaptive()}catch(error){this.node.hidden=true;throw error}}else this.enterPortal();
   this.position();this.motion=this.animate('open');this.ctl=new AbortController();const signal=this.ctl.signal;
   const dialog=this.adaptive?.dialog;
   if(dialog){
@@ -86,18 +132,39 @@ export class Popup{
    window.addEventListener('resize',()=>{if(!this.shouldAdapt())this.hide(true);else this.position()},{signal});window.visualViewport?.addEventListener('resize',()=>this.position(),{signal});window.visualViewport?.addEventListener('scroll',()=>this.position(),{signal});
   }else{
    document.addEventListener('pointerdown',e=>{if(!(e.target instanceof Node)||this.node.contains(e.target)||this.anchor.contains(e.target)||this.dismissExempt?.contains(e.target))return;this.hide(false,'outside');if(this.open&&this.beforeDismiss)e.preventDefault()},{capture:true,signal});
-   document.addEventListener('scroll',e=>{if(e.target instanceof Node&&this.node.contains(e.target))return;if(e.target instanceof Element&&!e.target.contains(this.anchor))return;this.hide(true)},{capture:true,signal});
+   document.addEventListener('scroll',e=>{if(e.target instanceof Node&&this.node.contains(e.target))return;if(e.target instanceof Element&&!e.target.contains(this.anchor)&&!(this.portalTarget&&e.target.contains(this.portalTarget)))return;this.hide(true)},{capture:true,signal});
    window.addEventListener('resize',()=>this.hide(true),{signal});
   }
   const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&this.open&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&!this.suppressedKeydowns.has(e)){e.preventDefault();e.stopPropagation();this.hide(false,'keyboard');if(!dialog)this.anchor.focus()}};if(dialog)dialog.addEventListener('keydown',escape,{signal});else document.addEventListener('keydown',escape,{signal});
  }
- position(){if(this.adaptive){const viewport=window.visualViewport,dialog=this.adaptive.dialog;if(viewport){dialog.style.setProperty('--xv-adaptive-height',Math.max(1,viewport.height)+'px');dialog.style.setProperty('--xv-adaptive-bottom',Math.max(0,window.innerHeight-viewport.offsetTop-viewport.height)+'px')}return}const r=(this.positionAnchor??this.anchor).getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,p=this.config;const limit=Math.max(1,vw-16);this.node.style.minWidth=`${Math.min(p?.width??r.width,limit)}px`;this.node.style.maxWidth=`${limit}px`;this.node.style.maxHeight=`${Math.min(p?.maxHeight??Infinity,Math.max(1,vh-16),Math.max(100,Math.max(r.top-8,vh-r.bottom-8)))}px`;if(p||this.autoWidth){this.node.style.boxSizing='border-box';this.node.style.width=p?.width!==undefined?`${Math.min(p.width,limit)}px`:this.autoWidth?'max-content':''}
- const rect=this.node.getBoundingClientRect(),above=r.top-8,below=vh-r.bottom-8;let top=below>=Math.min(rect.height,260)||below>=above?r.bottom+4:Math.max(8,r.top-rect.height-4),left=r.left;
- if(p?.origin||p?.position){const [oy,ox]=(p.origin??'bottom left').split(' '),[py,px]=(p.position??'top left').split(' ');const v=(x:string)=>x==='top'?0:x==='bottom'?1:.5,h=(x:string)=>x==='left'?0:x==='right'?1:.5;top=r.top+r.height*v(oy)-rect.height*v(py);left=r.left+r.width*h(ox)-rect.width*h(px);if(oy==='bottom'&&py==='top'&&top+rect.height>vh-8&&above>=rect.height)top=r.top-rect.height;else if(oy==='top'&&py==='bottom'&&top<8&&below>=rect.height)top=r.bottom;top=Math.min(top,vh-8-rect.height)}else if(p||this.autoWidth){top=Math.min(top,vh-8-rect.height)}
- this.node.style.top=`${Math.max(8,top)}px`;this.node.style.left=`${Math.max(8,Math.min(left,vw-8-rect.width))}px`;}
- hide(immediate=false,reason:PopupCloseReason='api'){if(!immediate&&this.open&&this.beforeDismiss){if(this.decidingClose)return;this.decidingClose=true;try{if(!this.beforeDismiss(reason))return}finally{this.decidingClose=false}}if(!this.open){if(immediate&&this.closing){this.motion?.cancel();this.closing=false;this.node.hidden=true}return}this.ctl?.abort();this.ctl=undefined;this.motion?.cancel();this.node.inert=true;this.closing=true;
+ private collisionAxis(anchorStart:number,anchorSize:number,size:number,origin:number,point:number,mode:'fit'|'flip',viewport:number){
+  const start=anchorStart+anchorSize*origin-size*point;
+  if(mode==='fit')return Math.max(8,Math.min(start,viewport-8-size));
+  const overflow=(n:number)=>Math.max(0,8-n)+Math.max(0,n+size-(viewport-8));
+  const flipped=anchorStart+anchorSize*(1-origin)-size*(1-point);
+  return overflow(flipped)<overflow(start)?flipped:start
+ }
+ position(){if(this.adaptive){const viewport=window.visualViewport,dialog=this.adaptive.dialog;if(viewport){dialog.style.setProperty('--xv-adaptive-height',Math.max(1,viewport.height)+'px');dialog.style.setProperty('--xv-adaptive-bottom',Math.max(0,window.innerHeight-viewport.offsetTop-viewport.height)+'px')}return}
+  const r=(this.positionAnchor??this.anchor).getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,p=this.config,frame=this.portalFrame(),sx=frame?.sx??1,sy=frame?.sy??1;
+  const limit=Math.max(1,vw-16);this.node.style.minWidth=`${Math.min(p?.width??r.width,limit)/sx}px`;this.node.style.maxWidth=`${limit/sx}px`;
+  const heightLimit=p?.collision?Math.max(1,vh-16):Math.min(Math.max(1,vh-16),Math.max(100,Math.max(r.top-8,vh-r.bottom-8)));
+  this.node.style.maxHeight=`${Math.min(p?.maxHeight??Infinity,heightLimit)/sy}px`;
+  if(p||this.autoWidth){this.node.style.boxSizing='border-box';this.node.style.width=p?.width!==undefined?`${Math.min(p.width,limit)/sx}px`:this.autoWidth?'max-content':''}
+  const rect=this.node.getBoundingClientRect(),above=r.top-8,below=vh-r.bottom-8;let top=below>=Math.min(rect.height,260)||below>=above?r.bottom+4:Math.max(8,r.top-rect.height-4),left=r.left;
+  const [oy,ox]=(p?.origin??'bottom left').split(' '),[py,px]=(p?.position??'top left').split(' '),v=(x:string)=>x==='top'?0:x==='bottom'?1:.5,h=(x:string)=>x==='left'?0:x==='right'?1:.5;
+  if(p?.collision){
+   const [vertical,horizontal=vertical]=p.collision.split(' ') as ['fit'|'flip',('fit'|'flip')?];
+   top=this.collisionAxis(r.top,r.height,rect.height,v(oy),v(py),vertical,vh);
+   left=this.collisionAxis(r.left,r.width,rect.width,h(ox),h(px),horizontal,vw)
+  }else{
+   if(p?.origin||p?.position){top=r.top+r.height*v(oy)-rect.height*v(py);left=r.left+r.width*h(ox)-rect.width*h(px);if(oy==='bottom'&&py==='top'&&top+rect.height>vh-8&&above>=rect.height)top=r.top-rect.height;else if(oy==='top'&&py==='bottom'&&top<8&&below>=rect.height)top=r.bottom;top=Math.min(top,vh-8-rect.height)}else if(p||this.autoWidth){top=Math.min(top,vh-8-rect.height)}
+   top=Math.max(8,top);left=Math.max(8,Math.min(left,vw-8-rect.width))
+  }
+  this.node.style.top=`${(top-(frame?.top??0))/sy}px`;this.node.style.left=`${(left-(frame?.left??0))/sx}px`
+ }
+ hide(immediate=false,reason:PopupCloseReason='api'){if(!immediate&&this.open&&this.beforeDismiss){if(this.decidingClose)return;this.decidingClose=true;try{if(!this.beforeDismiss(reason))return}finally{this.decidingClose=false}}if(!this.open){if(immediate&&this.closing){this.motion?.cancel();this.closing=false;this.node.hidden=true;this.restorePortal()}return}const focusPortal=!!this.portalTarget&&reason!=='outside'&&this.node.contains(document.activeElement);this.ctl?.abort();this.ctl=undefined;this.motion?.cancel();this.node.inert=true;this.closing=true;
   if(this.adaptive){this.node.hidden=true;this.leaveAdaptive(!this.disposed);this.closing=false;this.onDismiss?.();return}
-  const motion=immediate?undefined:this.animate('close');this.motion=motion;if(motion){motion.finished.then(()=>{if(this.motion===motion&&this.closing){this.node.hidden=true;this.closing=false}},()=>{})}else{this.node.hidden=true;this.closing=false}this.onDismiss?.()
+  const motion=immediate?undefined:this.animate('close');this.motion=motion;if(motion){motion.finished.then(()=>{if(this.motion===motion&&this.closing){this.node.hidden=true;this.closing=false;this.restorePortal()}},()=>{})}else{this.node.hidden=true;this.closing=false;this.restorePortal()}if(focusPortal&&!this.disposed&&this.anchor.isConnected&&!(this.anchor instanceof HTMLInputElement&&this.anchor.disabled))this.anchor.focus({preventScroll:true});this.onDismiss?.()
  }
  destroy(){this.disposed=true;this.hide(true);this.motion?.cancel();this.node.remove()}
 }
