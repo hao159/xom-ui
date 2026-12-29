@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.111'){
+export function nativeCatalog(files,version='0.3.0-alpha.112'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1492,7 +1492,7 @@ add('DataSource',`uidFor¦Opaque native runtime UID for a unique typed row ID (l
 getByUid¦Detached record for an issued UID in a verified source page or a currently rendered remote virtual Grid lease; unknown/retired/stale returns undefined, no server read.¦¦const uid=ds.uidFor(1);console.log(uid?ds.getByUid(uid):undefined);`);
 
 // Alpha.39 opt-in sort-only original array writeback.
-add('DataSourceOptions',`inPlaceSort¦Reorder the original mutable dense local array when a local sort/group is committed; no remote or schema normalization; CRUD separate.¦false¦inPlaceSort:true`);
+add('DataSourceOptions',`inPlaceSort¦Reorder the original mutable dense local array on committed sort/group with typed schema normalized sort keys; preserve raw object references, no parser reruns or independent-read/CRUD writeback. Reject changed schema membership until explicit replace and reentrant source changes; local only.¦false¦inPlaceSort:true`);
 add('DataSource',`inPlaceSort¦Read-only opt-in status, original array sorted on committed sort/group.¦false¦console.log(ds.inPlaceSort);`);
 
 // Alpha.40 native automatic transactional mutation.

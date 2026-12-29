@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.111
+# Feature matrix — 0.3.0-alpha.112
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -256,3 +256,5 @@ Native group row expand/collapse pre-events expose sender/context, owned row, de
 Static/interactive choice headerTemplate (DropDownList, ComboBox, MultiSelect, AutoComplete): safe literal text/static cloned Node or trusted once-mounted detached DOM factory, no model argument, real retained action, keyboard and touch, actual 100k HTTP range/filter and desktop portal/mobile adaptive; unsafe ownership rejected, no raw HTML-string template evaluation (four rows remain partial).
 
 Persistent local row pins: object initial typed top/bottom, location and detached predicate, complete local flat query-independent visible rows, exact aggregate/page exports, policy/delete/source pruning, safe view-state restore and real desktop/mobile Chromium. Boolean remains page-scoped. Remote/grouped/virtual, dedicated pin-column/context-menu and persistent cell-range/row reorder remain partial.
+
+Schema-aware inPlaceSort: local original mutable array remains raw references, with detached normalized typed decimal/date sort keys; stable order, full input not page/filter, atomic membership/reentry validation, explicit replace, actual desktop/touch Grid sort and aggregate proof. Native for local Array sorting; schema/CRUD observable synchronization separately scoped.

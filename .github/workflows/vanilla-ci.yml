@@ -75,6 +75,7 @@ jobs:
       - run: npm run test:adaptive
       - run: npm run test:choice-search
       - run: npm run test:choice-databound
+      - run: npm run test:schema-inplace
       - run: npm run test:grid-persistent-pins
       - run: npm run test:choice-header
       - run: npm run test:choice-footer

@@ -569,11 +569,11 @@
       "limits": "Opaque runtime UID from unique stable typed IDs; no model UID without unique business ID or legacy ObservableObject identity; remote virtual only currently rendered verified records, not independent unloaded cache pages."
     },
     "datasource.configuration.inPlaceSort": {
-      "status": "partial",
-      "file": "tests/grid-uid.test.mjs",
-      "test": "actual Grid column sort reorders original array across all pages and mobile",
-      "assertion": "Real Grid header sort on desktop and mobile changes exact caller array order, all four rows across two pages, correct first visible amount, no page errors; unit tests cover initial/group/deferred/independent/UID/CRUD and atomic invalid targets.",
-      "limits": "Sort-only local mutable ordinary dense record array opt-in; default detached. No schema normalization, frozen/accessor/sparse/remote arrays; CRUD and external field edits are otherwise isolated. No caller writeback from independent reads."
+      "status": "native",
+      "file": "tests/schema-inplace.test.mjs",
+      "test": "real Grid schema-aware original-array sort uses typed decimal/date values on desktop and touch",
+      "assertion": "Actual Chromium desktop and touch header sort on typed schema decimal/date keys (raw VND and non-ISO text), same original object references in stable order, actual DOM page IDs, exact filtered aggregate and page behavior, parser called once per bound record. Unit tests cover initial sort/group/deferred/independent, stable ties, duplicate occurrences, denied membership/immutable/invalid schema targets, caller reentry, explicit rebind and detached CRUD; existing raw-array UID and Grid regressions retained. Reject accessor array slots before invoking getters on binding/replacement.",
+      "limits": "Official local JavaScript Array option only. Mutable ordinary dense arrays with writable slots; no Proxy/frozen/remote array. Typed schema projection is detached at binding, raw membership changes require explicit replace; no CRUD or external field synchronization, only sort writeback. Physical phone/cross-engine not claimed."
     },
     "datasource.configuration.autoSync": {
       "status": "partial",

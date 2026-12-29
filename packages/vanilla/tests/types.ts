@@ -443,3 +443,6 @@ createDropDownList('#head1',{headerTemplate:interactiveHeader});createComboBox('
 import type {GridPinnableOptions} from '../dist/index.js';
 const persistentPins:GridPinnableOptions<{id:number;amount:number}>={top:[1],bottom:[2],pinRowLocation:'both',isRowPinnable:e=>e.dataItem.amount>0};
 createGrid('#pins',{dataSource:[{id:1,amount:2},{id:2,amount:3}],columns:['id','amount'],pinnable:persistentPins});
+
+const typedInplaceRows=[{id:1,amount:2,date:new Date('2024-12-31')}];
+const typedInplace=new DataSource({data:typedInplaceRows,inPlaceSort:true,schema:{model:{id:'id',fields:{amount:{type:'number'},date:{type:'date'}}}}});void typedInplace.sort([{field:'date',dir:'asc'}]);

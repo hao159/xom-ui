@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.111",
+  "version": "0.3.0-alpha.112",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 410,
-    "partial": 183,
+    "native": 411,
+    "partial": 182,
     "gap": 0,
     "not-applicable": 23
   },
@@ -1882,13 +1882,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/inplacesort",
       "component": "datasource",
-      "status": "partial",
+      "status": "native",
       "native": "inPlaceSort",
-      "why": "Opt-in original dense mutable local array reordered by actual sort/group; default detached, sort-only writeback, no schema/accessors/frozen/remote; CRUD remains detached.",
+      "why": "Actual opt-in mutable ordinary local array sorted on committed sort/group, typed schema normalized numeric/date projection, preserved raw references and stable ties, exact full input across filter/page, atomic invalid target/reentry rejection and detached CRUD. Remote/immutable inputs excluded; independent reads never write back.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-uid.test.mjs :: actual Grid column sort reorders original array across all pages and mobile",
-      "assertion": "Real Grid header sort on desktop and mobile changes exact caller array order, all four rows across two pages, correct first visible amount, no page errors; unit tests cover initial/group/deferred/independent/UID/CRUD and atomic invalid targets.",
-      "limits": "Sort-only local mutable ordinary dense record array opt-in; default detached. No schema normalization, frozen/accessor/sparse/remote arrays; CRUD and external field edits are otherwise isolated. No caller writeback from independent reads."
+      "evidence": "tests/schema-inplace.test.mjs :: real Grid schema-aware original-array sort uses typed decimal/date values on desktop and touch",
+      "assertion": "Actual Chromium desktop and touch header sort on typed schema decimal/date keys (raw VND and non-ISO text), same original object references in stable order, actual DOM page IDs, exact filtered aggregate and page behavior, parser called once per bound record. Unit tests cover initial sort/group/deferred/independent, stable ties, duplicate occurrences, denied membership/immutable/invalid schema targets, caller reentry, explicit rebind and detached CRUD; existing raw-array UID and Grid regressions retained. Reject accessor array slots before invoking getters on binding/replacement.",
+      "limits": "Official local JavaScript Array option only. Mutable ordinary dense arrays with writable slots; no Proxy/frozen/remote array. Typed schema projection is detached at binding, raw membership changes require explicit replace; no CRUD or external field synchronization, only sort writeback. Physical phone/cross-engine not claimed."
     },
     {
       "name": "offlineStorage",
