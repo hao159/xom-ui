@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.72
+# Feature matrix — 0.3.0-alpha.73
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -170,3 +170,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.71: native Grid items/dataItem actual owned DOM record binding, ID-less records, detached snapshot, stale/foreign/nested/synthetic guard, bounded flat/grouped remote virtual. No jQuery selectors/observable Model; current rendered records only.
 
 - Alpha.72: native scrollToItem typed record ID with actual local/remote virtual and grouped logical index resolver; bounded cache, stale abort, matched rendered identity, no fetch-all or automatic page/group change. Wrong uncached index may move window but returns false.
+
+- Alpha.73: native editRow(rowOrId), editCell(td or ID/field), closeCell validated commit/stage and cancelRow active draft lifecycle; distant loaded remote virtual popup real HTTP, strict DOM ownership, no implicit remote lookup.

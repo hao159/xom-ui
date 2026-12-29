@@ -471,11 +471,11 @@
       "limits": "Native editor subset; no arbitrary Kendo validator object."
     },
     "grid.methods.editCell": {
-      "status": "partial",
-      "file": "tests/grid-numeric.test.mjs",
-      "test": "remote numeric edit stages exact typed value, cancellation and mobile validation",
-      "assertion": "Incell grid opens actual field editor in remote fixture, invalid precision never stages; exact numeric value staged.",
-      "limits": "Native typed ID/field; no jQuery cell object."
+      "status": "native",
+      "file": "tests/edit-events.test.mjs",
+      "test": "native owned DOM editCell/editRow, closeCell validated commit and cancelRow preserves prior batch changes",
+      "assertion": "Chromium native TD opens correct single field, rejects header/ID/cloned/stale TD and veto; actual mobile tap, server incell and existing typed ID path.",
+      "limits": "Native DOM/typed ID, nonvirtual incell; no jQuery selectors, no arbitrary remote unloaded row."
     },
     "grid.methods.saveRow": {
       "status": "native",
@@ -917,6 +917,27 @@
       "test": "Grid scrollToItem scrolls actual internal viewport by typed ID and bounded HTTP index resolver",
       "assertion": "Chromium actual visible row and internal scroll only, typed numeric/string ID, off-page/closed group rejection, local virtual plus HTTP 100k descending flat and expanded grouped resolver, repeat in-window no mapper, bounded requests/cache, invalid/wrong index and abort newest explicit scroll. Mobile touch triggers actual jump.",
       "limits": "Async native Promise<boolean> and typed callback rather than jQuery callback shape; current conventional page only, collapsed groups not auto-expanded, remote provider determines logical index; stale/missing returns false, wrong uncached mapping may move window but never confirms another row."
+    },
+    "grid.methods.editRow": {
+      "status": "native",
+      "file": "tests/edit-events.test.mjs",
+      "test": "native owned DOM editCell/editRow, closeCell validated commit and cancelRow preserves prior batch changes",
+      "assertion": "Native TR opens local inline and popup; foreign row rejected. Actual HTTP 100k distant loaded virtual popup cancel then commit and re-read confirms exact row 50001.",
+      "limits": "Native DOM/typed ID, inline nonvirtual, virtual popup caller-owned save; no jQuery or arbitrary off-window row."
+    },
+    "grid.methods.closeCell": {
+      "status": "native",
+      "file": "tests/edit-events.test.mjs",
+      "test": "native owned DOM editCell/editRow, closeCell validated commit and cancelRow preserves prior batch changes",
+      "assertion": "Required validation failure and save veto keep editor open; local batch stage, cellClose phase, actual HTTP lost-reply retry one receipt and confirmed close; wrong popup mode false and mobile actual save.",
+      "limits": "Async native Promise<boolean>; only active field editor in incell mode; batch staged rather than immediate commit, no Kendo observable/jQuery semantics."
+    },
+    "grid.methods.cancelRow": {
+      "status": "native",
+      "file": "tests/edit-events.test.mjs",
+      "test": "native owned DOM editCell/editRow, closeCell validated commit and cancelRow preserves prior batch changes",
+      "assertion": "Local inline edit/add cancellation, popup veto then cancellation, incell discard keeps prior staged cell, delete dialog not cancelled by row method. Actual distant remote popup cancel causes zero writes.",
+      "limits": "Only active record editor draft, does not roll back already-staged/synced edits or pending mutation; use cancelChanges for batch."
     }
   }
 }

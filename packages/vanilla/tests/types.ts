@@ -247,3 +247,13 @@ const resolveOrderIndex:GridItemIndexResolver<Order>=async(ctx:GridScrollToItemC
 const goToOrder:Promise<boolean>=compactGrid.scrollToItem(1,resolveOrderIndex);void goToOrder;
 // @ts-expect-error index must be a zero-based number or null, not string
 compactGrid.scrollToItem(1,()=> '10');
+
+const domRow:HTMLTableRowElement=compactGrid.items()[0];
+const openedRow:boolean=compactGrid.editRow(domRow);
+const openedCell:boolean=compactGrid.editCell(domRow.cells[0]);
+const closedCell:Promise<boolean>=compactGrid.closeCell();
+const cancelledRow:boolean=compactGrid.cancelRow();void openedRow;void openedCell;void closedCell;void cancelledRow;
+// @ts-expect-error native DOM editCell accepts an exact TD, not arbitrary div
+compactGrid.editCell(document.createElement('div'));
+// @ts-expect-error ID overload needs a field
+compactGrid.editCell(1);

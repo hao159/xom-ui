@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.72
+# Xóm UI Vanilla · API 0.3.0-alpha.73
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -549,3 +549,17 @@ const ok = await grid.scrollToItem(50000, async ({signal, ...ctx}) => {
 });
 ```
 `GridItemIndexResolver<T>` nhận `GridScrollToItemContext<T>` gồm ID phân kiểu, query clone, grouped, expandedGroups, includeFooters, revision, total, AbortSignal. Callback chỉ được dùng khi remote virtual và ID chưa nằm trong cache bounded. Server phải tính index theo cùng thứ tự/filter/group, không trả index raw của database; group header/footer cũng chiếm index. Endpoint trong demo dùng fixture 100k, sản xuất tự cung cấp và kiểm tra quyền. Native API trả `Promise<boolean>`, không dùng jQuery. Kiểm tra đúng record đã render trước khi trả true; sai index đang tải có thể di chuyển cửa sổ nhưng không báo thành công, index ngoài range bị từ chối. Không tự đổi page thường, mở group đã đóng, tải dữ liệu toàn bộ hoặc chọn hàng. Lệnh mới, đổi source/query, refresh, thao tác trong viewport, đổi group hoặc dispose hủy pending; tối đa 15 giây. Không cam kết giao thức mapper proprietary hay backend production.
+
+## Alpha.73 — Điều khiển editor qua DOM thật
+```ts
+const tr = grid.items()[0];
+grid.editRow(tr); // popup/inline đã cấu hình
+grid.cancelRow(); // hủy bản nháp đang mở
+// Grid cấu hình editable: {mode:'incell'}
+grid.editCell(tr.cells[1]); // hoặc editCell(typedId, 'customer')
+const saved = await grid.closeCell(); // validate, onSave, ghi/stage
+```
+- TR/TD phải là node bản ghi hiện tại do chính Grid tạo, không lấy clone, Grid con, header, group, dòng delete-pending hay dòng đã tải lại; stable ID phân biệt số/chuỗi. Không dùng selector/jQuery hoặc Observable Model. `editRow(id)` giữ lookup ID; inline/incell không hỗ trợ virtual, còn popup virtual nhận row đã tải với callback save của ứng dụng.
+- `closeCell()` trả Promise<boolean>, chỉ editor một field được mở qua incell, dùng đường lưu chính thức: validation, onSave veto, batch stage hoặc mutation xác nhận, cellClose save đúng một lần; lỗi/veto/receipt chưa xác nhận giữ editor khi có thể retry. Không hủy editor nhầm với lưu.
+- `cancelRow()` trả boolean, onCancel có thể veto; chỉ bỏ draft đang mở (bao gồm create chưa lưu). Batch đã stage trước đó vẫn giữ; dùng cancelChanges để rollback batch. Không hủy delete confirmation hoặc can thiệp mutation đang chạy.
+- Chromium desktop/mobile touch, HTTP 100.000 rows distant popup row 50.001 cancel rồi save/re-read, incell lost response retry cùng receipt, validation/veto/local staging. Backend fixture, chưa xác minh thiết bị thật hoặc backend production.

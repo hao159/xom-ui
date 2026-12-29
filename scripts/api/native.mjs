@@ -315,7 +315,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.72'){
+export function nativeCatalog(files,version='0.3.0-alpha.73'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -579,8 +579,10 @@ resizeRow¦Đặt chiều cao theo stable row ID, clamp min/max, giới hạn ma
 resetRowHeight¦Bỏ kích thước custom cho ID hoặc tất cả.¦¦grid.resetRowHeight(1);
 autoFitRow¦Đo nội dung cell của row đang render; ngoài virtual, rows:true.¦¦grid.autoFitRow(1);
 autoFitRows¦Auto-fit tối đa 500 rows đang hiển thị; trả số ID đã xử lý.¦¦grid.autoFitRows();
-editRow¦Mở editor theo row ID đã tải; false nếu đang edit.¦¦grid.editRow(1);
-editCell¦Mở editor một field khi mode incell, row đã tải, field editable và không phải ID.¦¦grid.editCell(1,'name');
+editRow¦Open configured editor using exact owned bound TR or typed row ID. Popup works for loaded virtual records with authorized writer; inline nonvirtual.¦¦grid.editRow(grid.items()[0]);
+editCell¦Open single field editor using exact owned bound data TD or typed ID and field. Incell only; rejects stale/foreign/readonly/header cells.¦¦grid.editCell(grid.items()[0].cells[1]);
+cancelRow¦Cancel active record draft (including unsaved create) with cancel veto; prior staged edits and delete confirmation remain.¦¦grid.cancelRow();
+closeCell¦Validate and save or stage the active single-field incell editor; false when invalid, vetoed, pending or wrong mode.¦¦await grid.closeCell();
 cancelEdit¦Hủy editor đang mở nếu không mutation pending; bool kết quả.¦¦grid.cancelEdit();
 getEditingState¦Trả active/mode/pending/fields của editor hiện tại.¦¦console.log(grid.getEditingState());
 `);

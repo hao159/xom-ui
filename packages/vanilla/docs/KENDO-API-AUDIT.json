@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.72",
+  "version": "0.3.0-alpha.73",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 332,
-    "partial": 261,
+    "native": 336,
+    "partial": 257,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 131,
-    "componentSuiteOnly": 462
+    "namedTest": 134,
+    "componentSuiteOnly": 459
   },
   "rows": [
     {
@@ -714,11 +714,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/cancelrow",
       "component": "grid",
-      "status": "partial",
-      "native": "cancelEdit",
-      "why": "Hủy editor đang hoạt động.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "cancelRow()",
+      "why": "Cancel the active record editor via vetoable lifecycle, discards only current unsaved edit/add; does not cancel prior staged batch or delete confirmation.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/edit-events.test.mjs :: native owned DOM editCell/editRow, closeCell validated commit and cancelRow preserves prior batch changes",
+      "assertion": "Local inline edit/add cancellation, popup veto then cancellation, incell discard keeps prior staged cell, delete dialog not cancelled by row method. Actual distant remote popup cancel causes zero writes.",
+      "limits": "Only active record editor draft, does not roll back already-staged/synced edits or pending mutation; use cancelChanges for batch."
     },
     {
       "name": "cellIndex",
@@ -747,11 +749,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/closecell",
       "component": "grid",
-      "status": "partial",
-      "native": "cancelEdit",
-      "why": "Hủy editor, chưa tương đương toàn bộ commit semantics.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "closeCell()",
+      "why": "Validate and save/stage the active single-cell editor, false on veto, invalid, pending or wrong mode; confirmed lifecycle and editor focus restore.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/edit-events.test.mjs :: native owned DOM editCell/editRow, closeCell validated commit and cancelRow preserves prior batch changes",
+      "assertion": "Required validation failure and save veto keep editor open; local batch stage, cellClose phase, actual HTTP lost-reply retry one receipt and confirmed close; wrong popup mode false and mobile actual save.",
+      "limits": "Async native Promise<boolean>; only active field editor in incell mode; batch staged rather than immediate commit, no Kendo observable/jQuery semantics."
     },
     {
       "name": "collapseGroup",
@@ -839,24 +843,26 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/editcell",
       "component": "grid",
-      "status": "partial",
-      "native": "editCell(id, field)",
-      "why": "ID + field, nonvirtual, không DOM jQuery.",
+      "status": "native",
+      "native": "editCell(cell) / editCell(id,field)",
+      "why": "Actual owned bound editable native TD or typed ID/field, incell nonvirtual, validation and beforeEdit/edit lifecycle.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-numeric.test.mjs :: remote numeric edit stages exact typed value, cancellation and mobile validation",
-      "assertion": "Incell grid opens actual field editor in remote fixture, invalid precision never stages; exact numeric value staged.",
-      "limits": "Native typed ID/field; no jQuery cell object."
+      "evidence": "tests/edit-events.test.mjs :: native owned DOM editCell/editRow, closeCell validated commit and cancelRow preserves prior batch changes",
+      "assertion": "Chromium native TD opens correct single field, rejects header/ID/cloned/stale TD and veto; actual mobile tap, server incell and existing typed ID path.",
+      "limits": "Native DOM/typed ID, nonvirtual incell; no jQuery selectors, no arbitrary remote unloaded row."
     },
     {
       "name": "editRow",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/editrow",
       "component": "grid",
-      "status": "partial",
-      "native": "editRow(id)",
-      "why": "ID ổn định, row đã tải.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "editRow(rowOrId)",
+      "why": "Actual owned bound native TR or typed stable ID, configured popup/inline editor; loaded virtual popup with caller-owned save; no unbounded read.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/edit-events.test.mjs :: native owned DOM editCell/editRow, closeCell validated commit and cancelRow preserves prior batch changes",
+      "assertion": "Native TR opens local inline and popup; foreign row rejected. Actual HTTP 100k distant loaded virtual popup cancel then commit and re-read confirms exact row 50001.",
+      "limits": "Native DOM/typed ID, inline nonvirtual, virtual popup caller-owned save; no jQuery or arbitrary off-window row."
     },
     {
       "name": "enableEditing",
