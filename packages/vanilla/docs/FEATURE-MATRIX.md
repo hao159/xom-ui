@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.85
+# Feature matrix — 0.3.0-alpha.86
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -196,3 +196,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.84: native cancellable user option selection events with actual owned DOM, typed detached item, sender and null option label; synchronous veto, stale activation guard and silent programmatic values. Existing callbacks preserved; bulk/deselect independent.
 
 - Alpha.85: actual cancellable opening before new popup/request on choices and calendar, compatible post-open callback. DateTime's combined date view supported; separate time-popup contract not yet native.
+
+- Alpha.86 — remote bounded logical group paging: verified complete collection (up to caller cap 9999), optional server filtering/sorting/grouping/aggregates, exact logical totals and expandable headers without network reread; not true server-paged groupPaging, remains partial. See [guide](GROUP-PAGING.md).

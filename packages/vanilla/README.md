@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.85 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.86 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.85.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.86.tgz
 ```
 
 ```ts
@@ -155,3 +155,5 @@ Alpha.58: [Server-generated identity](docs/HTTP-CRUD.md) with explicit typed rec
 - Alpha.75: paste Excel có chế độ **Dán đè / Dán thêm**, thay một giá trị trên nhiều ô đã chọn, create hàng loạt atomic bằng factory ID mới, event `onPasted` rõ staged/committed. Kiểm thử HTTP batch retry không trùng và duplicate remote không ghi một phần. [API](docs/API.md).
 
 - Alpha.76: `onDataBinding/onDataBound` chạy trên remote virtual phẳng/nhóm thực sự, window typed có index, dữ liệu đã tải, group header/footer, total/revision/complete; veto tạm dừng an toàn, resume cache không tải thừa, không giả event khi chỉ placeholder hoặc lỗi. [API](docs/API.md).
+
+Alpha.86: [phân trang nhóm logic trên tập remote đầy đủ có giới hạn](docs/GROUP-PAGING.md), với server filter/group/sort/aggregate tùy chọn. Không giả lập server paging hoặc tải toàn DB không giới hạn.

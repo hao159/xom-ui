@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.85
+# Xóm UI Vanilla · API 0.3.0-alpha.86
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -289,7 +289,7 @@ DataSource `inPlaceSort` (default false): opt-in sort/group writeback to the ori
 
 DataSource `autoSync` (default false): native mutations automatically sync; remote requires explicit atomic provider and batch:true. [Verified receipt, retry and example](REMOTE-BATCH.md).
 
-DataSource `groupPaging`: logical local group pagination; [guide and demo](GROUP-PAGING.md). `recordTotal` is separate from logical `total`.
+DataSource `groupPaging`: local or explicitly bounded complete remote logical group pagination (nonvirtual; server-paged unsupported); [guide and demo](GROUP-PAGING.md). `recordTotal` is separate from logical `total`.
 
 DataSource `offlineStorage`, `online()`, `offlineData()`, `clearOfflineData()`: [read-only remote offline cache](OFFLINE.md), stale data explicitly unverified.
 
@@ -645,3 +645,7 @@ All four choices expose `onSelecting(event)` before a user activates a rendered 
 
 ### Alpha.85: native cancellable opening event
 DatePicker, DateTimePicker and all four choice widgets accept `onOpening(event)`, called synchronously before a closed popup opens via button, keyboard, adaptive focus or explicit open/search. The event contains the actual `sender`, `view` and `preventDefault()`/ `defaultPrevented`. Returning false also vetoes. Existing `onOpen()` remains a post-open notification. A veto suppresses popup visibility and new user-driven reads (but not separate eager binding or label resolution), and free text AutoComplete/ComboBox remain editable. A callback that disables, destroys or changes a choice selection/source invalidates the pending open; nested open calls are ignored. DateTimePicker's combined calendar/time control opens at date view; independent time-list view events remain partial.
+
+### Alpha.86: bounded remote logical group paging
+
+Opt in with `groupPaging:true, serverPaging:false, clientReadLimit:500`; verify the complete bounded remote collection and optional server group tree before computing logical header/record pages and aggregates. Existing typed expansion path and Grid pager work without a second HTTP request. True server-paged groupPaging and virtual combinations remain unsupported. [Ví dụ và contract](GROUP-PAGING.md).

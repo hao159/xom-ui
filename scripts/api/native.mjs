@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.85'){
+export function nativeCatalog(files,version='0.3.0-alpha.86'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1473,8 +1473,8 @@ add('DataSourceOptions',`autoSync¦Automatically sync each native mutation (loca
 add('DataSource',`autoSync¦Read-only automatic synchronization mode, no hidden retries after an ambiguous receipt.¦false¦console.log(ds.autoSync);`);
 
 // Alpha.41 local logical group paging.
-add('DataSourceOptions',`groupPaging¦Treat collapsed group headers and expanded descendants as logical items for local pagination; nonvirtual Grid only.¦false¦groupPaging:true`);
-add('DataSource',`groupPaging¦Read-only local logical group pagination opt-in.¦false¦console.log(ds.groupPaging);
+add('DataSourceOptions',`groupPaging¦Treat collapsed group headers and expanded descendants as logical items for local or bounded complete remote pagination; nonvirtual Grid only.¦false¦groupPaging:true`);
+add('DataSource',`groupPaging¦Read-only logical group pagination opt-in (local or verified bounded complete remote).¦false¦console.log(ds.groupPaging);
 getGroupPage¦Detached logical entries on current settled page.¦¦console.log(ds.getGroupPage());
 getGroupPagingExpanded¦Detached typed paths of expanded local logical groups.¦¦console.log(ds.getGroupPagingExpanded());
 isGroupPagingExpanded¦Whether a typed group path is expanded.¦¦console.log(ds.isGroupPagingExpanded([{field:'city',value:'Hà Nội'}]));

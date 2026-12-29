@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.85",
+  "version": "0.3.0-alpha.86",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -1863,11 +1863,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "groupPaging",
-      "why": "Local logical group pagination, collapsed headers count one, nested expansion shifts pages and logical total; record total/aggregates separate. Explicit remote/virtual unsupported.",
+      "why": "Local and explicitly bounded complete remote logical group pagination. Verified full collection and server tree, collapsed headers count one, nested expansion shifts pages and logical total without network reread; separate record count/aggregates. Server-paged remote and virtual unsupported.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/datasource.test.mjs :: actual Grid group paging toggles, logical page boundary, aggregates and mobile",
-      "assertion": "Real Grid desktop/mobile collapsed group headings, nested expansion, page buttons, logical total and full aggregate, page export vs all, selection, collapse, filter and remove grouping. Additional unit tests verify full logical stream without duplicate records, typed paths, 100k bounded page.",
-      "limits": "Local nonvirtual Grid/DataSource only; no remote group paging wire protocol, virtual combination or persisted expansion state. View returns visible records, separate groupPage exposes logical entries."
+      "evidence": "tests/remote-group-paging.test.mjs :: Actual Chromium Grid bounded remote group paging through HTTP, nested expansion, exact pager and fail-closed refresh",
+      "assertion": "Actual desktop/mobile HTTP for complete client and server trees, logical header/record pages, exact aggregate and count, expand/collapse/paging without new reads, filter/group transitions and fail-closed truncation. Focused unit tests verify typed paths, full server group validation, stable IDs, stale reads, malformed data, local existing regressions including 100k.",
+      "limits": "Local or bounded complete remote nonvirtual only (caller cap 9999). No true server-paged remote group paging wire protocol, virtual combination, remote batch/CRUD or persisted expansion state. View exposes visible records, groupPage logical entries."
     },
     {
       "name": "inPlaceSort",
