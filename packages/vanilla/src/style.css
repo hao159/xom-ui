@@ -360,3 +360,7 @@ dialog.xv-grid-ai-dialog{width:min(560px,calc(100vw - 24px));max-width:calc(100v
 @media(pointer:coarse){.xv-paste-modes .xv-btn{min-height:44px}}
 
 .xv-grid > .xv-pager[hidden]{display:none}
+
+/* Explicit suggestion-list height. The list stays scrollable; header/footer/pager and viewport safety are independent. */
+.xv-options[data-xv-choice-height=true]:not(.xv-choice-range){max-height:min(var(--xv-choice-height),52dvh)!important}
+dialog.xv-adaptive>.xv-popup .xv-options[data-xv-choice-height=true]:not(.xv-choice-range){max-height:min(var(--xv-choice-height),45dvh)!important}

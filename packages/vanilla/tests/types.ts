@@ -317,3 +317,7 @@ const choice82=createDropDownList('#choice82',{delay:500,debounceMs:500,enable:f
 createDropDownList('#choice82',{delay:'500'});
 // @ts-expect-error enable must be boolean
 createDropDownList('#choice82',{enable:'yes'});
+
+createDropDownList('#choice83',{height:180,virtual:{maxHeight:120}});
+// @ts-expect-error height must be a number
+createDropDownList('#choice83',{height:'180px'});

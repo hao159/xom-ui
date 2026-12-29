@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.82",
+  "version": "0.3.0-alpha.83",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 368,
-    "partial": 225,
+    "native": 372,
+    "partial": 221,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 174,
-    "componentSuiteOnly": 419
+    "namedTest": 178,
+    "componentSuiteOnly": 415
   },
   "rows": [
     {
@@ -3873,11 +3873,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/height",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "virtual.maxHeight",
-      "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "height / virtual.maxHeight / paged.scroll.maxHeight",
+      "why": "Explicit 80–640px scrolling suggestion list cap, normal/virtual/paged and adaptive viewport; smaller nested cap wins; header/footer/pager separate; short list shrinks.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.83 explicit choice height, short lists, virtual scrolling, real HTTP and touch viewport",
+      "assertion": "Actual 180px overflowing local options list; real scroll to last item, click/tap selects ID100; header/footer visible.",
+      "limits": "Integer 80–640px maximum list viewport, separate header/footer/pager and safe viewport cap; defaults differ from Kendo. Actual desktop and mobile emulated Chromium; not physical phone."
     },
     {
       "name": "ignoreCase",
@@ -4688,11 +4690,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/height",
       "component": "multiselect",
-      "status": "partial",
-      "native": "virtual.maxHeight",
-      "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "height / virtual.maxHeight / paged.scroll.maxHeight",
+      "why": "Explicit 80–640px scrolling suggestion list cap, normal/virtual/paged and adaptive viewport; smaller nested cap wins; header/footer/pager separate; short list shrinks.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.83 explicit choice height, short lists, virtual scrolling, real HTTP and touch viewport",
+      "assertion": "180px top cap combined with explicit 132px virtual cap yields 132px actual list, scroll to row81, click/tap selects [81], bounded DOM <=9.",
+      "limits": "Integer 80–640px maximum list viewport, separate header/footer/pager and safe viewport cap; defaults differ from Kendo. Actual desktop and mobile emulated Chromium; not physical phone."
     },
     {
       "name": "highlightFirst",
@@ -5447,11 +5451,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/height",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "virtual.maxHeight",
-      "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "height / virtual.maxHeight / paged.scroll.maxHeight",
+      "why": "Explicit 80–640px scrolling suggestion list cap, normal/virtual/paged and adaptive viewport; smaller nested cap wins; header/footer/pager separate; short list shrinks.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.83 explicit choice height, short lists, virtual scrolling, real HTTP and touch viewport",
+      "assertion": "Real HTTP 100k, actual 180px list, pager click to offset20 retains height.",
+      "limits": "Integer 80–640px maximum list viewport, separate header/footer/pager and safe viewport cap; defaults differ from Kendo. Actual desktop and mobile emulated Chromium; not physical phone."
     },
     {
       "name": "highlightFirst",
@@ -6225,11 +6231,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/height",
       "component": "combobox",
-      "status": "partial",
-      "native": "virtual.maxHeight",
-      "why": "Giới hạn list virtual; chưa option height chung.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "height / virtual.maxHeight / paged.scroll.maxHeight",
+      "why": "Explicit 80–640px scrolling suggestion list cap, normal/virtual/paged and adaptive viewport; smaller nested cap wins; header/footer/pager separate; short list shrinks.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: Alpha.83 explicit choice height, short lists, virtual scrolling, real HTTP and touch viewport",
+      "assertion": "Real HTTP 100k logical range, 220px nested cap clipped to 180px, row80000 ID80001, <=9 DOM, take20, cache<=5; source replacement local short shrinks, then 112px remote cap, landscape viewport tested.",
+      "limits": "Integer 80–640px maximum list viewport, separate header/footer/pager and safe viewport cap; defaults differ from Kendo. Actual desktop and mobile emulated Chromium; not physical phone."
     },
     {
       "name": "highlightFirst",

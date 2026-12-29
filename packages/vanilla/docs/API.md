@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.82
+# Xóm UI Vanilla · API 0.3.0-alpha.83
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -636,3 +636,6 @@ grid.resumeBinding();
 
 ### Alpha.82: Choice input availability and delay
 All four choices accept `delay` (0–10,000 ms, same semantics as existing `debounceMs`) and `enable` (boolean, inverse of `disabled`). Conflicting aliases are rejected before mounting. Default Xóm debounce remains 300 ms, rather than the migration reference's 500 ms. Only user typing is delayed: an explicit `search(term)` runs immediately; closing or disabling cancels pending typed search. Programmatic values remain writable when disabled. The cascade parent may still block a child; `autoBind` and selected-label resolution remain independent of user input.
+
+### Alpha.83: choice suggestion-list height
+All four choice widgets accept integer `height:80..640` in pixels as a maximum suggestion-list viewport. Short lists shrink naturally, long lists scroll; local virtual and remote range geometry use the lower of `height` and their explicit nested `maxHeight`. Actual height also obeys the existing viewport/placement safety rules; headers, footers, option label and pager are separate controls. The default remains the existing mode-specific Xóm UI dimensions. Invalid values fail before mount, and the top-level cap persists across source switches.

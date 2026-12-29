@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.82'){
+export function nativeCatalog(files,version='0.3.0-alpha.83'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1736,3 +1736,5 @@ entries¦Detached verified actual records/group headers/footers; no placeholder 
 
 add('ChoiceOptions',`delay¦Độ trễ lọc khi gõ, 0–10000 ms. Cùng ý nghĩa debounceMs; nếu khai cả hai phải bằng nhau. Đóng popup hoặc disable huỷ debounce; search() lập tức.¦300 ms (giữ mặc định Xóm UI)¦delay:500
 enable¦Cho phép nhập/chọn từ UI ngay khi tạo; nghịch đảo disabled, nếu khai cả hai phải nhất quán. enable() thay đổi lúc chạy; cascade có thể vẫn khoá.¦true¦enable:false`);
+
+add('ChoiceOptions',`height¦Chiều cao tối đa danh sách gợi ý, 80–640 px nguyên; danh sách ngắn tự co. Giới hạn viewport, virtual.maxHeight hoặc paged.scroll.maxHeight nhỏ hơn được ưu tiên. Header/footer/pager không tính vào chiều cao list.¦Mặc định Xóm UI theo chế độ và viewport¦height:180`);
