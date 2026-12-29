@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.105
+# Xóm UI Vanilla · API 0.3.0-alpha.106
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -924,3 +924,25 @@ DropDownList/ComboBox committed text: `text()`, `text(label)` (silent exact loca
 
 
 Logical group paging state persistence: `GridState.expandedGroups` (optional version-1 field); `DataSource.setQuery(query,{expandedGroups})` verifies the exact requested projection. See [Group paging restore and proof](GROUP-PAGING.md).
+
+
+### Flat virtual Grid keyboard navigation
+
+With a focused native data row or cell (including `grid.current({id,field})`),
+ArrowUp/ArrowDown traverse actual logical flat rows across rendered window edges.
+PageUp/PageDown move the number of rows fitting the internal viewport (excluding
+header/footer). Ctrl+Home/Ctrl+End (or Command) jump to first/last logical record;
+a current cell also moves to first/last visible column. Home/End without the
+modifier retain cell navigation within a row. At the first row ArrowUp from a
+current cell still reaches the header. Plain row focus retains row semantics.
+
+Unloaded remote targets use the existing bounded window cache and actual index;
+the viewport temporarily owns focus while waiting, with `aria-busy` reflected
+only on that focus anchor. Repeated navigation updates the outstanding logical
+target. Actual data identity and owned DOM row are checked before focus and
+`onNavigate`; selection does not change. Source/query, binding/column changes,
+provider error, pointer/wheel or scroll movement and leaving focus cancel the
+intent; a superseded response cannot select or focus an old row. No unbounded
+read, no guessed IDs or placeholder focus. Current implementation supports flat
+local and remote virtual rows; grouped virtual headers/footers and complete
+legacy Kendo keyboard behavior remain partial.

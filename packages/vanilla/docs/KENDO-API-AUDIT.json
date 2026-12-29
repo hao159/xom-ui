@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.105",
+  "version": "0.3.0-alpha.106",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 228,
-    "componentSuiteOnly": 365
+    "namedTest": 230,
+    "componentSuiteOnly": 363
   },
   "rows": [
     {
@@ -425,9 +425,11 @@
       "component": "grid",
       "status": "partial",
       "native": "keyboard navigation",
-      "why": "Điều hướng hàng, ô, Shift+mũi tên và edit; chưa toàn bộ phím.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Native row/cell keyboard, viewport PageUp/Down, Ctrl+Home/End and cross-window arrows for flat virtual, verified focus without selection change and stale guards. Grouped/off-window selection extension and full Kendo keyboard semantics remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-virtual-keyboard.test.mjs :: Flat virtual Grid keyboard navigation crosses verified HTTP windows, preserves selection and cancels stale focus",
+      "assertion": "Actual Chromium desktop and mobile viewport with keyboard: flat 100k HTTP jump to last exact row/visible column, bounded 40-entry windows and cache <=3, page step based on viewport geometry, Arrow crosses 40-record boundary, Ctrl+Home, Home/End, selection unchanged, exact onNavigate, veto no request, repeated pending keys latest target, scroll/focus departure cancels and ignored-abort filter supersession cannot focus stale row; local 1000 no network. Existing rendered and grouped navigation retained.",
+      "limits": "Native flat virtual keyboard path with verified current record/row only; no grouped logical header navigation, spreadsheet selection extension across unloaded windows, standalone Kendo navigatable/scrollable full option semantics or physical phone keyboard."
     },
     {
       "name": "noRecords",
@@ -547,9 +549,11 @@
       "component": "grid",
       "status": "partial",
       "native": "virtual",
-      "why": "Cuộn local/remote flat/grouped; chưa mọi hành vi scrollable của Kendo.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Local/remote flat and grouped window scrolling; flat virtual bounded verified keyboard jumps and cancellation. Grouped keyboard traversal and full Kendo nested scrollable remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-virtual-keyboard.test.mjs :: Flat virtual Grid keyboard navigation crosses verified HTTP windows, preserves selection and cancels stale focus",
+      "assertion": "Actual Chromium desktop and mobile viewport with keyboard: flat 100k HTTP jump to last exact row/visible column, bounded 40-entry windows and cache <=3, page step based on viewport geometry, Arrow crosses 40-record boundary, Ctrl+Home, Home/End, selection unchanged, exact onNavigate, veto no request, repeated pending keys latest target, scroll/focus departure cancels and ignored-abort filter supersession cannot focus stale row; local 1000 no network. Existing rendered and grouped navigation retained.",
+      "limits": "Native flat virtual keyboard path with verified current record/row only; no grouped logical header navigation, spreadsheet selection extension across unloaded windows, standalone Kendo navigatable/scrollable full option semantics or physical phone keyboard."
     },
     {
       "name": "search",

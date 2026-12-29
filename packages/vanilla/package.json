@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.105",
+  "version": "0.3.0-alpha.106",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -94,7 +94,7 @@
     "test:value-change": "node --test --test-concurrency=1 tests/value-change.test.mjs",
     "test:numeric-options": "node --test --test-concurrency=1 tests/numeric-options.test.mjs",
     "test:date-options": "node --test --test-concurrency=1 tests/date-options.test.mjs",
-    "test:grid-events": "node --test --test-concurrency=1 tests/grid-events.test.mjs tests/bounded-pager.test.mjs tests/grouped-fixture-cache.test.mjs",
+    "test:grid-events": "node --test --test-concurrency=1 tests/grid-events.test.mjs tests/grid-virtual-keyboard.test.mjs tests/bounded-pager.test.mjs tests/grouped-fixture-cache.test.mjs",
     "test:grid-export-events": "node --test --test-concurrency=1 tests/grid-export-events.test.mjs",
     "test:grid-highlights": "node --test --test-concurrency=1 tests/grid-highlights.test.mjs",
     "test:grid-context": "node --test --test-concurrency=1 tests/grid-context.test.mjs",
