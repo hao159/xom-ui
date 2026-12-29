@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.97'){
+export function nativeCatalog(files,version='0.3.0-alpha.98'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1044,7 +1044,7 @@ rounded¦Control corner radius.¦¦rounded:'large'
 fillMode¦Solid/outline/flat.¦¦fillMode:'outline'
 messages¦Native label overrides.¦¦messages:{noData:'Nothing'}
 headerTemplate¦Static safe Node/text or renderer.¦¦headerTemplate:'Products'
-footerTemplate¦Static safe Node/text or renderer.¦¦footerTemplate:'Choose an item'
+footerTemplate¦Safe literal Node/text or reactive callback with actual instance, source, term, status, verified total or null, and loaded count; no HTML evaluator.¦¦footerTemplate:({total,status})=>status==='ready'?'Tìm thấy '+total+' mục':'Đang tìm…'
 noDataTemplate¦Safe empty content.¦¦noDataTemplate:'No results'
 template¦Projected Choice renderer returning Node/text.¦¦template:item=>item.label
 itemTemplate¦Alternative name, exclusive with template.¦¦itemTemplate:item=>item.label`);

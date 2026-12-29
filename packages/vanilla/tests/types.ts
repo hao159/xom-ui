@@ -371,3 +371,12 @@ e.previous=0;
 const inlineSuggested:GridOptions<Order>={dataSource:source,columns:[{field:'name',distinct:true}],filterable:{mode:'both',distinctSuggestions:{mode:'row',minLength:2,take:20}}};void inlineSuggested;
 // @ts-expect-error unsupported distinct suggestions placement
 const badInline:GridOptions<Order>={dataSource:source,columns:['name'],filterable:{distinctSuggestions:{mode:'none'}}};void badInline;
+
+import type {ChoiceFooterContext} from '../dist/index.js';
+createDropDownList('#footer-context',{footerTemplate:function(e:ChoiceFooterContext){const total:number|null=e.total;const same=this===e.instance;void [same,e.source,e.status,e.loaded,e.term];
+// @ts-expect-error verified total is readonly
+e.total=1;
+return total===null?'Tìm kiếm':String(total);
+}});
+createMultiSelect('#footer-node',{footerTemplate:()=>document.createElement('span')});
+createAutoComplete('#footer-static',{footerTemplate:'literal'});

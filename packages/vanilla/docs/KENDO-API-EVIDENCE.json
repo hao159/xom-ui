@@ -1456,6 +1456,34 @@
       "test": "committed DatePicker DateTimePicker NumericTextBox change sender, snapshots and real user actions",
       "assertion": "Real Chromium desktop and emulated touch: actual input/calendar/today/time and spin actions as applicable; sender/this, exact prior and committed values, no-op/invalid/disabled/readOnly/IME no event, silent programmatic default, explicit emission and stable reentrant event snapshots. Date object mutation cannot affect widget or later event reads.",
       "limits": "Original native typed first argument, event second; strict native invalid input is not committed, explicit emit=true opt-in, no legacy Kendo MVVM model or arbitrary locale formats. IME simulated and mobile emulated."
+    },
+    "dropdownlist.configuration.footerTemplate": {
+      "status": "native",
+      "file": "tests/choice-footer.test.mjs",
+      "test": "reactive verified native footerTemplate for all choices, HTTP totals and bounded ranges",
+      "assertion": "Real Chromium desktop/touch: all four callbacks receive actual instance, local eager/late/empty mutation; HTTP 11 matching total vs 3/2 loaded page, revision range 100k total vs bounded <=80 cache; no stale/loading/gated/error counts, paint-only repeats, cancellation/destroy/closed separator; safe literal/Node, reentry fencing, old no-arg callback, actual click/tap and debounced input.",
+      "limits": "Original native literal text or trusted caller-created Node clone, no proprietary Kendo HTML template/eval. Legacy read lookup counts returned collection, not unknown full database. Mobile emulated."
+    },
+    "multiselect.configuration.footerTemplate": {
+      "status": "native",
+      "file": "tests/choice-footer.test.mjs",
+      "test": "reactive verified native footerTemplate for all choices, HTTP totals and bounded ranges",
+      "assertion": "Real Chromium desktop/touch: all four callbacks receive actual instance, local eager/late/empty mutation; HTTP 11 matching total vs 3/2 loaded page, revision range 100k total vs bounded <=80 cache; no stale/loading/gated/error counts, paint-only repeats, cancellation/destroy/closed separator; safe literal/Node, reentry fencing, old no-arg callback, actual click/tap and debounced input.",
+      "limits": "Original native literal text or trusted caller-created Node clone, no proprietary Kendo HTML template/eval. Legacy read lookup counts returned collection, not unknown full database. Mobile emulated."
+    },
+    "combobox.configuration.footerTemplate": {
+      "status": "native",
+      "file": "tests/choice-footer.test.mjs",
+      "test": "reactive verified native footerTemplate for all choices, HTTP totals and bounded ranges",
+      "assertion": "Real Chromium desktop/touch: all four callbacks receive actual instance, local eager/late/empty mutation; HTTP 11 matching total vs 3/2 loaded page, revision range 100k total vs bounded <=80 cache; no stale/loading/gated/error counts, paint-only repeats, cancellation/destroy/closed separator; safe literal/Node, reentry fencing, old no-arg callback, actual click/tap and debounced input.",
+      "limits": "Original native literal text or trusted caller-created Node clone, no proprietary Kendo HTML template/eval. Legacy read lookup counts returned collection, not unknown full database. Mobile emulated."
+    },
+    "autocomplete.configuration.footerTemplate": {
+      "status": "native",
+      "file": "tests/choice-footer.test.mjs",
+      "test": "reactive verified native footerTemplate for all choices, HTTP totals and bounded ranges",
+      "assertion": "Real Chromium desktop/touch: all four callbacks receive actual instance, local eager/late/empty mutation; HTTP 11 matching total vs 3/2 loaded page, revision range 100k total vs bounded <=80 cache; no stale/loading/gated/error counts, paint-only repeats, cancellation/destroy/closed separator; safe literal/Node, reentry fencing, old no-arg callback, actual click/tap and debounced input.",
+      "limits": "Original native literal text or trusted caller-created Node clone, no proprietary Kendo HTML template/eval. Legacy read lookup counts returned collection, not unknown full database. Mobile emulated."
     }
   }
 }

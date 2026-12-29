@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.97",
+  "version": "0.3.0-alpha.98",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 396,
-    "partial": 197,
+    "native": 400,
+    "partial": 193,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 208,
-    "componentSuiteOnly": 385
+    "namedTest": 212,
+    "componentSuiteOnly": 381
   },
   "rows": [
     {
@@ -3854,11 +3854,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/footertemplate",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "footerTemplate",
-      "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "footerTemplate(context)",
+      "why": "Safe native Node/text or reactive callback with actual instance/context, verified filtered total versus loaded page/range, explicit unbound/loading/gated/error unknown total; updates on binding and source transitions, not paint-only. No proprietary template strings.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-footer.test.mjs :: reactive verified native footerTemplate for all choices, HTTP totals and bounded ranges",
+      "assertion": "Real Chromium desktop/touch: all four callbacks receive actual instance, local eager/late/empty mutation; HTTP 11 matching total vs 3/2 loaded page, revision range 100k total vs bounded <=80 cache; no stale/loading/gated/error counts, paint-only repeats, cancellation/destroy/closed separator; safe literal/Node, reentry fencing, old no-arg callback, actual click/tap and debounced input.",
+      "limits": "Original native literal text or trusted caller-created Node clone, no proprietary Kendo HTML template/eval. Legacy read lookup counts returned collection, not unknown full database. Mobile emulated."
     },
     {
       "name": "label",
@@ -4670,11 +4672,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/footertemplate",
       "component": "multiselect",
-      "status": "partial",
-      "native": "footerTemplate",
-      "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "footerTemplate(context)",
+      "why": "Safe native Node/text or reactive callback with actual instance/context, verified filtered total versus loaded page/range, explicit unbound/loading/gated/error unknown total; updates on binding and source transitions, not paint-only. No proprietary template strings.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-footer.test.mjs :: reactive verified native footerTemplate for all choices, HTTP totals and bounded ranges",
+      "assertion": "Real Chromium desktop/touch: all four callbacks receive actual instance, local eager/late/empty mutation; HTTP 11 matching total vs 3/2 loaded page, revision range 100k total vs bounded <=80 cache; no stale/loading/gated/error counts, paint-only repeats, cancellation/destroy/closed separator; safe literal/Node, reentry fencing, old no-arg callback, actual click/tap and debounced input.",
+      "limits": "Original native literal text or trusted caller-created Node clone, no proprietary Kendo HTML template/eval. Legacy read lookup counts returned collection, not unknown full database. Mobile emulated."
     },
     {
       "name": "inputMode",
@@ -5443,11 +5447,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/footertemplate",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "footerTemplate",
-      "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "footerTemplate(context)",
+      "why": "Safe native Node/text or reactive callback with actual instance/context, verified filtered total versus loaded page/range, explicit unbound/loading/gated/error unknown total; updates on binding and source transitions, not paint-only. No proprietary template strings.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-footer.test.mjs :: reactive verified native footerTemplate for all choices, HTTP totals and bounded ranges",
+      "assertion": "Real Chromium desktop/touch: all four callbacks receive actual instance, local eager/late/empty mutation; HTTP 11 matching total vs 3/2 loaded page, revision range 100k total vs bounded <=80 cache; no stale/loading/gated/error counts, paint-only repeats, cancellation/destroy/closed separator; safe literal/Node, reentry fencing, old no-arg callback, actual click/tap and debounced input.",
+      "limits": "Original native literal text or trusted caller-created Node clone, no proprietary Kendo HTML template/eval. Legacy read lookup counts returned collection, not unknown full database. Mobile emulated."
     },
     {
       "name": "inputMode",
@@ -6233,11 +6239,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/footertemplate",
       "component": "combobox",
-      "status": "partial",
-      "native": "footerTemplate",
-      "why": "Static safe Node/text or callback; no Kendo template context.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "footerTemplate(context)",
+      "why": "Safe native Node/text or reactive callback with actual instance/context, verified filtered total versus loaded page/range, explicit unbound/loading/gated/error unknown total; updates on binding and source transitions, not paint-only. No proprietary template strings.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-footer.test.mjs :: reactive verified native footerTemplate for all choices, HTTP totals and bounded ranges",
+      "assertion": "Real Chromium desktop/touch: all four callbacks receive actual instance, local eager/late/empty mutation; HTTP 11 matching total vs 3/2 loaded page, revision range 100k total vs bounded <=80 cache; no stale/loading/gated/error counts, paint-only repeats, cancellation/destroy/closed separator; safe literal/Node, reentry fencing, old no-arg callback, actual click/tap and debounced input.",
+      "limits": "Original native literal text or trusted caller-created Node clone, no proprietary Kendo HTML template/eval. Legacy read lookup counts returned collection, not unknown full database. Mobile emulated."
     },
     {
       "name": "inputMode",

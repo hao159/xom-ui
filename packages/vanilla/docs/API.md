@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.97
+# Xóm UI Vanilla · API 0.3.0-alpha.98
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -773,3 +773,36 @@ const grid = new Grid('#orders', {
 ```
 
 `distinctSuggestions.mode` nhận `'menu' | 'row' | 'both'`, mặc định `'menu'` để không đổi UI đang dùng. Nó không tự bật hàng lọc nếu `filterable.mode` không chứa row. Đối với cột string đã bật distinct, autocomplete row dùng cùng nguồn local đầy đủ hoặc remote `DistinctRead` tường minh. Giữ kiểu điều kiện live hiện có (ưu tiên contains, nếu cấu hình không cho phép thì operator hợp lệ đầu tiên); mỗi giá trị chỉ áp một lần qua debounce và `onFilter` có thể veto. Gõ tự do vẫn hợp lệ; chọn gợi ý dùng nguyên chuỗi thật, không phải nhãn tùy chỉnh. Khi đóng gợi ý không mất văn bản đang nhập; nút xóa chỉ xóa filter cột đó. Với remote, tìm gợi ý và đổi dữ liệu Grid là hai request độc lập; đọc gợi ý không tự áp filter, không fetch-all, không suy từ một trang chưa đầy đủ. Gợi ý stale bị hủy hoặc chặn chọn khi ngữ cảnh lọc/nguồn thay đổi. Các cột có items/suggestions tường minh vẫn ưu tiên cấu hình riêng. Menu giữ hành vi draft + Áp dụng; row vẫn live, không trộn hai cách. Chưa hỗ trợ mọi Kendo nested filter config, custom template/operator hoặc typed non-string distinct suggestions.
+
+
+### Reactive choice footer templates (alpha.98)
+
+All four choice widgets accept `footerTemplate` as literal text, a caller-created DOM Node (cloned), or a typed `(context: ChoiceFooterContext) => string | Node` callback. The previous zero-argument renderer still works. A regular callback also receives the actual native widget as `this` and `context.instance`.
+
+```js
+const widget = createDropDownList('#customer', {
+  dataSource: customers,
+  footerTemplate({ total, status }) {
+    if (status === 'loading') return 'Đang tìm…';
+    if (status === 'error') return 'Chưa xác minh số kết quả';
+    return total === null ? 'Tìm khách hàng' : `Tìm thấy ${total.toLocaleString('vi-VN')} khách hàng`;
+  }
+});
+```
+
+The immutable callback context provides:
+
+| Field | Meaning |
+| --- | --- |
+| `instance` | Actual native choice widget; original callback context is also `this` |
+| `source` | `local`, `lookup`, `page`, or `range` |
+| `term` | Accepted filter term, including new typed term during debounce |
+| `status` | `unbound`, `loading`, `ready`, `gated`, `error` |
+| `total` | Verified matching total, or null until ready; accepted empty results have 0 |
+| `loaded` | Verified local/lookup collection length, current page length, or bounded range cached rows; 0 when not ready |
+
+Local and legacy lookup `total` is the matching/returned list length; only the paged/range provider contract supplies an authoritative filtered server total. A 100,000-row range can report 100,000 while only a few dozen options are cached. A new accepted search immediately invalidates the previous total, even before the request begins. Minimum-length gating, errors, abort/close of pending requests and source changes cannot report a stale count. Further verified pages in a revision range update the bounded loaded count; paint-only virtual scrolling and repeated selection rendering do not rerender the footer. Legitimate accepted source changes do, even when total is unchanged.
+
+The result is always rendered as literal text or a clone of a caller-created Node. No Kendo template-string compiler, HTML evaluation, or implicit collection-wide fetch is used. A reentrant callback that replaces the source cannot append obsolete output over a newer binding.
+
+Public migration references: [DropDownList footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/footertemplate), [MultiSelect footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/footertemplate), [ComboBox footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/footertemplate), [AutoComplete footerTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/footertemplate). Native template syntax deliberately uses text/Node rather than Kendo-specific markup; the four rows describe the verified native footer rendering lifecycle.

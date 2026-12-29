@@ -74,6 +74,7 @@ jobs:
       - run: npm run test:adaptive
       - run: npm run test:choice-search
       - run: npm run test:choice-databound
+      - run: npm run test:choice-footer
       - run: npm run test:choice-adornments
       - run: npm run test:choice-group
       - run: npm run test:grid-source

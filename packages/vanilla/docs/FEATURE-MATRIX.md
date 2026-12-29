@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.97
+# Feature matrix — 0.3.0-alpha.98
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -232,3 +232,7 @@ DatePicker/DateTimePicker/NumericTextBox change — actual sender/context and st
 ### Alpha.97
 
 Grid row distinct autocomplete — opt-in menu/row/both, mặc định menu; bounded typed raw string suggestions, explicit remote provider và filter context, live row debounce/clear/veto, giữ free text và chặn stale; menu vẫn draft + Áp dụng. Grid filterable vẫn partial, không fetch-all hoặc giả lập mọi cấu hình Kendo.
+
+### Alpha.98
+
+Reactive native footerTemplate for four choice controls: actual instance/context and verified filtered totals, separate loaded page/range, null unknown state, safe text/Node, source and request reactivity without paint-only duplicates. Real Chromium desktop/mobile-emulated local, 100k HTTP paged and range, stale cancellation, empty/error/gated, reentrant callback. No Kendo template evaluator or entire remote collection fetch.
