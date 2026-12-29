@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.70",
+  "version": "0.3.0-alpha.71",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 329,
-    "partial": 264,
+    "native": 331,
+    "partial": 262,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 128,
-    "componentSuiteOnly": 465
+    "namedTest": 130,
+    "componentSuiteOnly": 463
   },
   "rows": [
     {
@@ -804,11 +804,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/dataitem",
       "component": "grid",
-      "status": "partial",
-      "native": "dataItem(id)",
-      "why": "Theo ID ổn định / record đang tải, thay vì DOM/jQuery row.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "dataItem(rowOrId)",
+      "why": "Native owned bound TR returns detached displayed record (including no ID); existing typed ID lookup retained; local/paged/flat and grouped virtual, rejects stale/foreign/synthetic rows, no unbounded fetch.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-uid.test.mjs :: Grid native items and dataItem bind actual owned DOM record rows, local and bounded remote virtual",
+      "assertion": "Chromium actual native TR to detached bound record, numeric/string identities, arbitrary missing-ID record, nested or cloned foreign rows rejected, stale after page or virtual scroll, actual mobile touch and HTTP flat/grouped virtual bounded without extra request.",
+      "limits": "Native exact owned TR or existing stable ID path, no Kendo observable Model/jQuery selector; no fetch of unloaded remote rows."
     },
     {
       "name": "destroy",
@@ -977,11 +979,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/items",
       "component": "grid",
-      "status": "partial",
+      "status": "native",
       "native": "items()",
-      "why": "Trả DOM rows đã render, không jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Actual currently bound native record TR collection, including records without IDs; excludes group/detail/header/placeholder/spacer rows; no jQuery.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-uid.test.mjs :: Grid native items and dataItem bind actual owned DOM record rows, local and bounded remote virtual",
+      "assertion": "Chromium actual typed ID and missing-ID record rows, detached returned array, excludes group/footer/detail/nested/spacer rows; remote flat and grouped logical windows on mobile 100k bounded range.",
+      "limits": "Current rendered data rows, including overscan and rendered drafts. Native array rather than jQuery collection; does not fetch missing records."
     },
     {
       "name": "lockColumn",

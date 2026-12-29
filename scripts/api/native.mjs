@@ -314,7 +314,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.70'){
+export function nativeCatalog(files,version='0.3.0-alpha.71'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -663,8 +663,8 @@ loadLayout¦Đọc layout từ Storage; false nếu key chưa có; lỗi JSON/sc
 hideColumn¦Ẩn cột đã biết; luôn giữ ít nhất một cột hiển thị.¦¦grid.hideColumn('name');
 lockColumn¦Ghim trái cột theo field.¦¦grid.lockColumn('name');
 unlockColumn¦Bỏ pin theo field.¦¦grid.unlockColumn('name');
-items¦Trả DOM row records đang render; không gồm group/placeholder.¦¦console.log(grid.items());
-dataItem¦Đọc record theo stable ID trong local source hoặc loaded remote window/page.¦¦console.log(grid.dataItem(1));
+items¦Return current owned native TR records including records without stable ID; excludes group/detail/header/placeholder/spacer rows, no additional fetch.¦¦console.log(grid.items().map(row => grid.dataItem(row)));
+dataItem¦Read detached displayed record from exact owned bound HTMLTableRowElement, or lookup by typed stable ID. Stale/foreign/synthetic DOM rows return undefined, no remote fetch.¦¦console.log(grid.dataItem(grid.items()[0]), grid.dataItem(1));
 setSelection¦Đặt IDs duy nhất, finite numbers hoặc strings; single tối đa một ID.¦¦grid.setSelection([1]);
 search¦Áp search term ngay; UI search dùng debounce.¦¦await grid.search('An');
 getSearch¦Term global search hiện tại.¦¦console.log(grid.getSearch());

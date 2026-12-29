@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.70
+# Feature matrix — 0.3.0-alpha.71
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -166,3 +166,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.69 native Grid width (number px/CSS width string with responsive host cap) and noRecords (explicit boolean/object, safe text/Node template, context and dispose, verified empty only); legacy default Xóm empty icon remains enabled when omitted; no execution of proprietary template strings. Chromium desktop/mobile, actual HTTP and virtual zero.
 
 - Alpha.70 native Grid size small/medium/large, independent instance tokens, actual row/header/filter/toolbar/editor geometry; virtual row height fixed and explicit rowHeight wins; coarse touch toolbar/pager floor. Native Grid current getter/setter for leaf headers and rendered data cells (DOM or typed IDs), independent selection/focus, keyboard arrows/Home/End and Space selection, redraw restoration, unloaded remote virtual rejected without fetch-all. No jQuery or all Kendo keyboard shortcuts.
+
+- Alpha.71: native Grid items/dataItem actual owned DOM record binding, ID-less records, detached snapshot, stale/foreign/nested/synthetic guard, bounded flat/grouped remote virtual. No jQuery selectors/observable Model; current rendered records only.

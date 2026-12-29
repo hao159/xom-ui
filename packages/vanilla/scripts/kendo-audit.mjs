@@ -52,8 +52,8 @@ map('grid','configuration',{
 });
 put('grid','methods',C,'clearSelection destroy hideColumn lockColumn refresh resizeColumn showColumn unlockColumn');
 map('grid','methods',{
- items:P('items()','Trả DOM rows đã render, không jQuery.'),autoFitColumn:C('autoFitColumn(field)','Đo cột đang render.'),autoFitColumns:C('autoFitColumns(fields?)','Batch autofit các cột chỉ định hoặc visible.'),
- dataItem:P('dataItem(id)','Theo ID ổn định / record đang tải, thay vì DOM/jQuery row.'),
+ items:C('items()','Actual currently bound native record TR collection, including records without IDs; excludes group/detail/header/placeholder/spacer rows; no jQuery.'),autoFitColumn:C('autoFitColumn(field)','Đo cột đang render.'),autoFitColumns:C('autoFitColumns(fields?)','Batch autofit các cột chỉ định hoặc visible.'),
+ dataItem:C('dataItem(rowOrId)','Native owned bound TR returns detached displayed record (including no ID); existing typed ID lookup retained; local/paged/flat and grouped virtual, rejects stale/foreign/synthetic rows, no unbounded fetch.'),
  editCell:P('editCell(id, field)','ID + field, nonvirtual, không DOM jQuery.'),editRow:P('editRow(id)','ID ổn định, row đã tải.'),
  reorderColumn:P('reorderColumn(field,index)','Trật tự tham số native.'),select:P('getSelection / setSelection / selectCells','Chọn hàng hoặc ô theo ID + field, page phẳng.'),
  selectedKeyNames:C('selectedKeyNames()','Stable ID của selection, typed native; cell mode trả unique row IDs.'),getOptions:P('getOptions / getState','Versioned safe view state incl. typed filters, layout, query, selection, conventional collapsed groups/page detail IDs; no executable or all runtime options.'),

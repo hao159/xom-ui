@@ -234,3 +234,10 @@ compactGrid.current();if(currentDom)compactGrid.current(currentDom);compactGrid.
 createGrid<Order>('#invalid-size',{size:'tiny',dataSource:source,columns:['id']});
 // @ts-expect-error current field is a string path (runtime validates visibility)
 compactGrid.current({id:1,field:3});
+
+const ownedRows:HTMLTableRowElement[]=compactGrid.items();
+const boundOrder:Order|undefined=compactGrid.dataItem(ownedRows[0]);
+const idOrder:Order|undefined=compactGrid.dataItem(1);
+void boundOrder;void idOrder;
+// @ts-expect-error arbitrary DOM elements are not row bindings
+compactGrid.dataItem(document.createElement('div'));

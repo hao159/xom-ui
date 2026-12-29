@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.70
+# Xóm UI Vanilla · API 0.3.0-alpha.71
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -521,3 +521,14 @@ Giữ current theo typed ID/field qua redraw nếu cell còn hiện; khi cột b
 Đối chiếu [Grid size](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/size) và [current](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/current), Xóm UI native độc lập, không có jQuery event object hay proprietary shortcuts.
 
 Kiểm thử Chromium desktop/mobile: đo row/head/filter/toolbar/control/editors 3 cỡ, inline explicit rowHeight, virtual 1.000 dòng với 48px, theme dark, touch; current typed number/string, native header/data cell, Arrow/Space, selection độc lập, current focus qua resize, hidden foreign cells, local grouped virtual and actual 100k remote HTTP mobile current without extra read. Không xác minh thiết bị thật.
+
+## Alpha.71 — DOM row binding
+```ts
+const rows: HTMLTableRowElement[] = grid.items();
+const record = rows.length ? grid.dataItem(rows[0]) : undefined;
+const byId = grid.dataItem(1);
+```
+- `items()`: mảng mới chứa TR bản ghi thực đang render (kể cả ID thiếu; virtual bao gồm overscan), không gồm header, group header/footer, detail, spacer, loader hay placeholder. Không lấy dòng của Grid con.
+- `dataItem(rowOrId)`: truyền chính TR được Grid tạo để nhận bản sao độc lập dữ liệu hiển thị, kể cả draft; dòng bị tháo hoặc thay thế, dòng nhóm/detail, TR sao chép và TR của Grid khác trả `undefined`. Query/page thay đổi làm binding cũ mất hiệu lực. Không sử dụng selector/jQuery hoặc Observable Model.
+- Lookup bằng ID số/chuỗi phân kiểu giữ hành vi cũ. Virtual phẳng và grouped logical chỉ đọc bản ghi đã tải, không tạo request mới; dữ liệu từ DOM khác với truy vấn toàn nguồn. Không dùng API này làm cơ chế xác thực người dùng.
+- Chromium desktop và mobile giả lập: test local ID phân kiểu/thiếu ID, nested Detail Grid, group collapse, remote 100k phẳng/grouped bằng HTTP, stale row và không thêm request. Chưa test điện thoại thật, WebKit/Firefox hoặc backend sản xuất.
