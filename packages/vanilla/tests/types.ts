@@ -446,3 +446,13 @@ createGrid('#pins',{dataSource:[{id:1,amount:2},{id:2,amount:3}],columns:['id','
 
 const typedInplaceRows=[{id:1,amount:2,date:new Date('2024-12-31')}];
 const typedInplace=new DataSource({data:typedInplaceRows,inPlaceSort:true,schema:{model:{id:'id',fields:{amount:{type:'number'},date:{type:'date'}}}}});void typedInplace.sort([{field:'date',dir:'asc'}]);
+
+// Atomic authoritative local push batches, typed IDs and actual sender context.
+import {type DataSourcePushEvent,type PushUpdateOptions} from '../dist/index.js';
+const pushSource=DataSource.create([{id:1,name:'One'},{id:2,name:'Two'}]);
+void pushSource.pushInsert(0,[{id:3,name:'Three'},{id:4,name:'Four'}]);
+void pushSource.pushMove(0,[pushSource.record(1)!]);void pushSource.pushMove(1,0);void pushSource.pushMoveAt(0,2);
+const pushOptions:PushUpdateOptions={upsert:true};void pushSource.pushUpdate({id:9,name:'Nine'},pushOptions);
+pushSource.on('push',function(e){const sender:typeof pushSource=this;const event:DataSourcePushEvent<{id:number;name:string}>=e;const name:string=event.items[0].name;void sender;void name;});
+// @ts-expect-error invalid upsert flag
+void pushSource.pushUpdate({id:9,name:'Nine'},{upsert:'yes'});

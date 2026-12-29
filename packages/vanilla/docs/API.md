@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.112
+# Xóm UI Vanilla · API 0.3.0-alpha.113
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1033,3 +1033,24 @@ Top/bottom arrays contain unique stable typed IDs (maximum 20 altogether), inclu
 Persistent local pinned records are real rendered, unique records from the current complete source, not copies of another page or guessed remote rows. They remain at the requested edges across paging, sorting, filtering and zero matching results. The source page, total, filtered aggregates and page/all export still represent only the actual query; explicit selection export can include an actually selected pinned record. An extra pin has a small marker on its pin button with the tooltip and accessible description “Ngoài trang hiện tại”, without consuming column width. Editing a rendered off-page pin uses its exact local identity. Existing small-viewport pin suspension protects space for other rows.
 
 Persistent mode does not support remote page sources, grouped/virtual layout, cell-range selection or row reorder. Boolean/page-scoped mode remains compatible. The top-level Kendo `pinnable` audit is still partial: it supports more layouts and dedicated pin column/context-menu options. [Kendo pinnable public reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnable).
+
+
+### Atomic authoritative push batches (Alpha.113)
+
+Dùng khi ứng dụng nhận bản ghi **đã commit** từ nguồn sự kiện tin cậy và giữ đầy đủ tập dữ liệu local; không phải cơ chế gửi CRUD lên server. Mỗi batch tối đa 10.000 bản ghi, tất cả cùng thành công hoặc từ chối trước commit. Dữ liệu/ID đã xác thực theo schema, không trùng, giữ phân biệt ID số và chuỗi.
+
+```ts
+await ds.pushInsert(0, [orderA, orderB]); // nguồn thứ tự gốc, không phải thứ tự trang đang lọc
+await ds.pushMove(0, [ds.record(1)!, ds.record("1")!]); // index-first, thứ tự mảng
+await ds.pushMoveAt(2, 1); // index-first ID số, không nhập nhằng
+await ds.pushUpdate([updatedOrder, newOrder], { upsert: true });
+ds.on('push', function (e) {
+  console.log(e.sender === this, e.kind, e.type, e.ids, e.items);
+});
+```
+
+- `pushCreate(rows)` thêm một hoặc nhiều đối tượng. `pushInsert(index, rows)` chèn nguyên khối tại chỉ số gốc 0-based; chấp nhận object hoặc array, không ghi dirty.
+- `pushMoveAt(index, refs)` di chuyển một hoặc nhiều ID/record/handle vào vị trí cuối cùng sau khi rút chúng khỏi nguồn, giữ thứ tự refs. Overload `pushMove(index, record | handle | string | array)` theo kiểu index-first; cặp hai số **luôn** giữ API cũ `pushMove(id, index)`; muốn index-first ID số dùng mảng `pushMove(index, [id])` hoặc `pushMoveAt`. Legacy `pushMove(ref, index)` vẫn dùng được.
+- `pushUpdate(rows)` strict: ID không có thì cả batch fail, mặc định tương thích cũ. `{upsert: true}` cho phép thêm ID chưa có (schema tạo record đầy đủ), update record có sẵn theo patch. `pushDestroy(refs)` xóa theo stable ID/record/handle; thiếu/trùng/stale/foreign từ chối cả batch. Empty batch và move không thay đổi thứ tự không phát push.
+- Event `DataSourcePushEvent<T>`: `this` và `sender` trỏ DataSource thực. `kind` giữ create/update/destroy/insert/move cũ, `type` là create/update/destroy và move native; insert thuộc type=create. `ids` và `items` snapshot tách rời cho mỗi listener (record trước khi xóa, record sau update/create), đúng thứ tự input; event chỉ sau local commit và xếp hàng theo thứ tự commit kể cả nested push từ change listener. Không đánh dấu dirty, không sync/POST, không phát request; sort/filter/group/aggregate/paging tính lại từ toàn nguồn và UID hiện hữu được bảo toàn.
+- Đang có DataSource batch draft hoặc automatic sync thì reject; draft còn nằm trong form Grid trước khi stage không thuộc DataSource, ứng dụng nên trì hoãn push khi `grid.getEditingState().active`. Callback schema làm thay đổi source trong bước chuẩn bị không được ghi đè. Không hỗ trợ suy đoán global aggregate/trang server hoặc ghi vào bounded remote collection; push notification từ WebSocket/SSE nên dùng `await remote.read()` để nhận snapshot có thẩm quyền. Native strict semantics khác vài hành vi tự thêm record Kendo mặc định, không phải ObservableModel/SignalR transport tương thích hoàn toàn.

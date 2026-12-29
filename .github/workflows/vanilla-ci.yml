@@ -48,6 +48,7 @@ jobs:
       - run: npm run test:layout
       - run: npm run test:distinct
       - run: npm run test:datasource
+      - run: npm run test:push-batch
       - run: npm run test:server-operations
       - run: npm run test:callback-transport
       - run: npm run test:http-crud

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.112
+# Feature matrix — 0.3.0-alpha.113
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -258,3 +258,5 @@ Static/interactive choice headerTemplate (DropDownList, ComboBox, MultiSelect, A
 Persistent local row pins: object initial typed top/bottom, location and detached predicate, complete local flat query-independent visible rows, exact aggregate/page exports, policy/delete/source pruning, safe view-state restore and real desktop/mobile Chromium. Boolean remains page-scoped. Remote/grouped/virtual, dedicated pin-column/context-menu and persistent cell-range/row reorder remain partial.
 
 Schema-aware inPlaceSort: local original mutable array remains raw references, with detached normalized typed decimal/date sort keys; stable order, full input not page/filter, atomic membership/reentry validation, explicit replace, actual desktop/touch Grid sort and aggregate proof. Native for local Array sorting; schema/CRUD observable synchronization separately scoped.
+
+Authoritative local push batches: array insert and move with explicit numeric-ID disambiguation, opt-in upsert, typed detached push event sender/context/items/order, no dirty/sync, strict validation before commit, real desktop/touch filtered/grouped totals. Remote notifications still require authorized authoritative read (including bounded collection); Kendo push rows remain partial.

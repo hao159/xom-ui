@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.112",
+  "version": "0.3.0-alpha.113",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 235,
-    "componentSuiteOnly": 358
+    "namedTest": 239,
+    "componentSuiteOnly": 354
   },
   "rows": [
     {
@@ -2269,9 +2269,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "pushCreate(rows)",
-      "why": "Atomic external local insert, no draft; remote refresh separate.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Atomic authoritative local object/array append, typed IDs and schema validation, no dirty/sync; remote notification requires verified read.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/push-batch.test.mjs :: authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Atomic object/array typed IDs, no dirty/sync, reentrant ordered committed create after prevalidated batch.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
     },
     {
       "name": "pushDestroy",
@@ -2280,11 +2282,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "pushDestroy(records | handles | ids)",
-      "why": "Atomic external local remove by typed ID/record/handle, no dirty sync. Remote authoritative source must refresh, not guessed.",
+      "why": "Atomic local remove by typed ID/record/handle or array, missing/duplicate/stale reject, pre-delete items, no dirty sync. Remote must refresh.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/datasource.test.mjs :: native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
-      "assertion": "Actual local record/handle inputs, typed IDs, atomic duplicate/missing rejection and no dirty writes.",
-      "limits": "Local authoritative source only; remote must refresh."
+      "evidence": "tests/push-batch.test.mjs :: authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Stable typed record/handle/ID arrays; foreign/missing/duplicate reject, pre-delete detached items, exact total and UID fence.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
     },
     {
       "name": "pushInsert",
@@ -2292,10 +2294,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushinsert",
       "component": "datasource",
       "status": "partial",
-      "native": "pushInsert(index,row)",
-      "why": "Local indexed push without dirty draft.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "pushInsert(index,rows)",
+      "why": "Atomic local indexed object/array insert, schema validation and stable typed IDs; no dirty/sync, remote must refresh.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/push-batch.test.mjs :: authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Actual atomic multi-record indexed insert, no duplicates, whole source aggregates, new stable typed ID and no dirty. Real separate desktop/touch fixture shows exact displayed rows.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
     },
     {
       "name": "pushMove",
@@ -2303,12 +2307,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushmove",
       "component": "datasource",
       "status": "partial",
-      "native": "pushMove(record | handle | id,index)",
-      "why": "Atomic local stable-ID move, record/handle input; no remote state guess.",
+      "native": "pushMove(refs,index) | pushMove(index,refs) | pushMoveAt",
+      "why": "Atomic local multi-record move in source order space; numeric/numeric stays legacy ID,index; explicit index-first numeric uses array/pushMoveAt; remote must refresh.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/datasource.test.mjs :: native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
-      "assertion": "Actual local record/handle inputs, typed IDs, atomic duplicate/missing rejection and no dirty writes.",
-      "limits": "Local authoritative source only; remote must refresh."
+      "evidence": "tests/push-batch.test.mjs :: authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Input-order multi-record move, index-first record/array and explicit numeric ID method, legacy numeric pair preserved, no-op no event, exact filtered/grouped totals.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
     },
     {
       "name": "pushUpdate",
@@ -2316,10 +2320,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushupdate",
       "component": "datasource",
       "status": "partial",
-      "native": "pushUpdate(rows)",
-      "why": "Atomic update existing local ID; remote not guessed.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "pushUpdate(rows,{upsert?})",
+      "why": "Atomic local patch, strict missing ID default or opt-in append; remote not guessed.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/push-batch.test.mjs :: authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Strict unknown-ID rejection, opt-in upsert, typed number/string and schema patch/create; no draft, atomic reject, detached post-commit items.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport. Strict update default differs from implicit append in legacy Kendo."
     },
     {
       "name": "query",
@@ -2461,9 +2467,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "on(push)",
-      "why": "Atomic external local update event, remote refresh not push event.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Actual sender and callback this; detached affected items/typed IDs; legacy kind plus canonical type, ordered once per committed local batch; remote refresh not push event.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/push-batch.test.mjs :: authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Actual sender and callback this; detached per listener ids/items, pre-delete/post-update, create/insert type and native move, no-op/invalid no event, nested source change preserves committed event order.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport. Native move extension; no remote push subscription."
     },
     {
       "name": "requestEnd",

@@ -1039,17 +1039,17 @@
     },
     "datasource.methods.pushDestroy": {
       "status": "partial",
-      "file": "tests/datasource.test.mjs",
-      "test": "native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
-      "assertion": "Actual local record/handle inputs, typed IDs, atomic duplicate/missing rejection and no dirty writes.",
-      "limits": "Local authoritative source only; remote must refresh."
+      "file": "tests/push-batch.test.mjs",
+      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Stable typed record/handle/ID arrays; foreign/missing/duplicate reject, pre-delete detached items, exact total and UID fence.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
     },
     "datasource.methods.pushMove": {
       "status": "partial",
-      "file": "tests/datasource.test.mjs",
-      "test": "native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
-      "assertion": "Actual local record/handle inputs, typed IDs, atomic duplicate/missing rejection and no dirty writes.",
-      "limits": "Local authoritative source only; remote must refresh."
+      "file": "tests/push-batch.test.mjs",
+      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Input-order multi-record move, index-first record/array and explicit numeric ID method, legacy numeric pair preserved, no-op no event, exact filtered/grouped totals.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
     },
     "dropdownlist.methods.items": {
       "status": "native",
@@ -1645,6 +1645,34 @@
       "test": "persistent local row pins across query and state with exact typed identities, policy and real desktop/touch geometry",
       "assertion": "Actual Chromium desktop and touch-emulated local 61 rows including typed numeric/string ID distinction, top/bottom sticky geometry, initial off-page pins, pagination/sort/filter/empty query, exact aggregate/page export and no duplicate row, predicate deny/atomic invalid batches, real selection/edit, restore including missing/revoked rows, deletion/scope reset. Second test checks single-edge toggle, validation, initial atomic rejection, group cleanup and original boolean behavior. Compact off-page marker with tooltip and accessible description; actual remote 100k page-only object retains bounded requests and refuses unknown off-page IDs.",
       "limits": "Persistent object enabled only complete local flat nonvirtual source with row selection or no selection. Remote off-page, grouped/virtual rows, dedicated pin column/context-menu and persistent cell-range or row reorder remain unsupported."
+    },
+    "datasource.methods.pushCreate": {
+      "status": "partial",
+      "file": "tests/push-batch.test.mjs",
+      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Atomic object/array typed IDs, no dirty/sync, reentrant ordered committed create after prevalidated batch.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
+    },
+    "datasource.methods.pushUpdate": {
+      "status": "partial",
+      "file": "tests/push-batch.test.mjs",
+      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Strict unknown-ID rejection, opt-in upsert, typed number/string and schema patch/create; no draft, atomic reject, detached post-commit items.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport. Strict update default differs from implicit append in legacy Kendo."
+    },
+    "datasource.methods.pushInsert": {
+      "status": "partial",
+      "file": "tests/push-batch.test.mjs",
+      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Actual atomic multi-record indexed insert, no duplicates, whole source aggregates, new stable typed ID and no dirty. Real separate desktop/touch fixture shows exact displayed rows.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
+    },
+    "datasource.events.push": {
+      "status": "partial",
+      "file": "tests/push-batch.test.mjs",
+      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
+      "assertion": "Actual sender and callback this; detached per listener ids/items, pre-delete/post-update, create/insert type and native move, no-op/invalid no event, nested source change preserves committed event order.",
+      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport. Native move extension; no remote push subscription."
     }
   }
 }

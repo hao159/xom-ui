@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.112'){
+export function nativeCatalog(files,version='0.3.0-alpha.113'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -904,7 +904,7 @@ add('DistinctResult',`items¦Distinct typed page.
 total¦Tổng unique values khớp term, không phải record total.`);
 add('FilterLeaf',`strictType¦Chỉ eq/neq: Date không đồng nhất number, number không đồng nhất string; dùng false/absent để giữ behavior cũ.¦false¦strictType:true`);
 // Alpha.10 DataSource lifecycle.
-specs.find(c=>c.id==='datasource').types.push('DataSourceChangeAction','DataSourceRequestKind','DataSourceRequestOutcome','DataSourceRequestStart','DataSourceRequestEnd','DataSourceEventMap');
+specs.find(c=>c.id==='datasource').types.push('DataSourceChangeAction','DataSourceRequestKind','DataSourceRequestOutcome','DataSourceRequestStart','DataSourceRequestEnd','DataSourceEventMap','DataSourcePushEvent','PushUpdateOptions','DataSourceEventHandler');
 add('DataSourceOptions',`page¦Initial one-based page, local clamp.¦1¦page:2
 events¦Typed change/error/requestStart/requestEnd/sync/push handlers.¦¦events:{requestStart:e=>console.log(e.kind)}
 onListenerError¦Notification for callback exception; must not break transaction.¦¦onListenerError:e=>console.error(e)`);
@@ -918,10 +918,11 @@ fetch¦Use settled data or share pending read, callback on verified result.¦¦a
 add¦Append/create using stable ID; local or staged remote batch.¦¦await ds.add({id:3,name:'Chi'});
 insert¦Append with row or insert(index,row) local.¦¦await ds.insert(0,{id:4,name:'Dũng'});
 pushCreate¦Apply external local create atomically without draft.¦¦await ds.pushCreate({id:7,name:'Giang'});
-pushUpdate¦Update existing local ID atomically without draft.¦¦await ds.pushUpdate({id:1,name:'An mới'});
+pushUpdate¦Atomic authoritative local update; unknown IDs rejected unless explicit upsert:true, no dirty or transport writes.¦¦await ds.pushUpdate([{id:1,name:'An mới'},{id:9,name:'Mới'}],{upsert:true});
 pushDestroy¦Remove local records/handles/IDs atomically without dirty sync. Remote must refresh authoritative source.¦¦await ds.pushDestroy([ds.at(0),2]);
-pushInsert¦Indexed external local insertion.¦¦await ds.pushInsert(0,{id:8,name:'Hà'});
-pushMove¦Move stable ID to source index, local only.¦¦await ds.pushMove(8,2);`);
+pushInsert¦Atomic indexed authoritative local insertion of one record or array, whole original source not page.¦¦await ds.pushInsert(0,[{id:8,name:'Hà'},{id:9,name:'An'}]);
+pushMove¦Move one or more typed record references to final source index. Legacy numeric/numeric is ID,index; index-first ID uses array or pushMoveAt.¦¦await ds.pushMove(2,[8,9]);
+pushMoveAt¦Explicit index-first authoritative local move, final zero-based insertion position after removal; IDs/records/handles or array.¦¦await ds.pushMoveAt(2,8);`);
 add('DataSourceRequestStart',`requestId¦Monotonic local request ID.
 kind¦read/window/sync.
 query¦Cloned query for the logical request.
@@ -936,7 +937,16 @@ error¦Request error with kind/ID.
 requestStart¦Cancellable remote request.
 requestEnd¦Exactly one event per started logical request.
 sync¦Verified commit.
-push¦Local external update.`);
+push¦Committed authoritative local push event; detached item snapshots, actual sender and this, native kind plus canonical type.`);
+add('DataSourcePushEvent',`sender¦Actual DataSource instance.
+kind¦Legacy operation including insert and move.
+type¦Create/update/destroy or native move, insert maps to create.
+ids¦Detached typed affected IDs in input order.
+items¦Detached affected records, pre-delete and post-create/update/move.`);
+add('PushUpdateOptions',`upsert¦Explicit opt-in append unknown IDs; default false rejects unknown rows atomically.`);
+typeDesc.DataSourcePushEvent='Committed authoritative local push event with actual sender, detached affected rows and typed IDs; insert maps to create, move is native extension.';
+typeDesc.PushUpdateOptions='Explicit opt-in upsert for authoritative local records; strict existing-ID update remains default.';
+typeDesc.DataSourceEventHandler='Typed event handler context; push callback this is the DataSource, other native events retain their existing callback contract.';
 
 // Alpha.11 DataSource schema + declarative read transport.
 specs.find(c=>c.id==='datasource').types.push('DataSchema','DataModel','DataField','SchemaSelector','HttpReadOptions','DataTransport');
