@@ -1400,6 +1400,13 @@
       "test": "restrictDecimals blocks excessive typed digits at caret without truncating paste or composition",
       "assertion": "Actual Chromium desktop keyboard and emulated touch/insertText, vi-VN decimal and sign edits, en-US zero precision, scaled percentage, Arabic digit glyphs, selection replacement, strict false rounding. Real desktop clipboard paste is rejected at commit without changing value, touch simulated paste and composition fallback preserve data; deleting excess repairs field.",
       "limits": "Native beforeinput for cancellable non-IME text insertion; exact commit checks other input paths. Physical mobile keyboard and native IME not verified."
+    },
+    "multiselect.configuration.maxSelectedItems": {
+      "status": "partial",
+      "file": "tests/choice-mapper.test.mjs",
+      "test": "MultiSelect nullable selection limit: accessible cap, off-page counts, keyboard and bounded ranges",
+      "assertion": "Actual desktop/touch cap activation blocked, aria-disabled and accessible limit reason, keyboard deselect, typed identities distinct, invalid setter atomic, zero/null/same-alias/conflicting options. Remote 100k page counts off-page selected ID, chip removal restores option without reread; far range remains bounded at 20 rows/query.",
+      "limits": "Native alias and local nullable limit; independent remote maximum200 IDs retained for provider safety, so remote null is not unbounded. Physical mobile not verified."
     }
   }
 }

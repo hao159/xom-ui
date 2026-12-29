@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.91'){
+export function nativeCatalog(files,version='0.3.0-alpha.92'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -603,7 +603,8 @@ debounceMs¦MS chờ sau khi nhập; kết quả cũ không còn là lựa chọ
 `);
 add('MultiSelectOptions',`
 value¦Mảng ID string/number hữu hạn, duy nhất. Constructor và setValue kiểm tra maxSelected.¦[]¦value:[1]¦Mảng sai kiểu, NaN/Infinity, giá trị lặp hoặc nhiều hơn maxSelected bị từ chối.
-maxSelected¦Số tag tối đa, số nguyên không âm an toàn, áp dụng cả lựa chọn UI lẫn setValue.¦Không giới hạn nếu không đặt¦maxSelected:2
+maxSelected¦Số tag tối đa, số nguyên không âm an toàn, áp dụng cả lựa chọn UI lẫn setValue.¦Không giới hạn cục bộ nếu không đặt; remote tối đa 200¦maxSelected:2
+maxSelectedItems¦Nullable alias của maxSelected; null bỏ giới hạn ứng dụng, remote vẫn tối đa 200. Phải đồng nhất nếu khai báo cả hai. Đã chọn vẫn được bỏ chọn khi đạt giới hạn.¦null¦maxSelectedItems:2
 `);
 add('ChoiceWidget',`
 setValue¦Đặt giá trị đúng kiểu của control; kiểm tra type, số hữu hạn và giới hạn/duplicate trong MultiSelect. emit=false mặc định.¦emit=false¦widget.setValue(1,true);¦MultiSelect dùng mảng ID duy nhất không vượt maxSelected. DropDownList dùng ID string/finite number hoặc null; text controls dùng string.

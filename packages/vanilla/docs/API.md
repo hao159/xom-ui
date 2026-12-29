@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.91
+# Xóm UI Vanilla · API 0.3.0-alpha.92
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -695,3 +695,9 @@ filterable: {
 ```
 
 Mặc định một điều kiện. Bật extra để kết hợp hai điều kiện cùng cột bằng Và/Hoặc. Nhãn hiển thị là text, toán tử hợp lệ theo kiểu cột, toán tử không cần giá trị ẩn input. Áp dụng giữ nguyên bộ lọc cơ sở và cột khác, về trang đầu và chỉ tải lại một lần; giá trị sai hoặc onFilter từ chối không tải. Xóa lọc chỉ xóa cột đang mở. filterable:false ẩn UI lọc, filterMode cũ vẫn tương thích; cấu hình mâu thuẫn bị từ chối. Row filter dùng toán tử có giá trị ưu tiên contains/eq hoặc toán tử đầu tiên. Menu chưa hỗ trợ biểu diễn cây điều kiện tùy ý, template và toàn bộ nested Kendo options; vẫn partial. Backend chịu trách nhiệm xác thực và phân quyền.
+
+### Alpha.92: MultiSelect nullable selection limit
+
+`maxSelectedItems:2` is a compatible alias for `maxSelected:2`. Both names can be specified only if they agree. A non-negative safe integer limits the total selected typed IDs, including off-page selections. `maxSelectedItems:null` removes the application limit (local choices can select all eligible items); the existing independent remote safety cap of 200 IDs remains. Invalid or conflicting options and oversized initial/programmatic values throw before mutation, not after partial selection.
+
+At the cap, unselected options are visibly disabled with an accessible reason and cannot be activated by click/touch or keyboard. Selected eligible options and chips remain removable; deselection immediately restores availability. Disabled source items remain disabled. Loaded-page bulk selection remains atomic and cannot exceed the cap. This also applies to bounded remote pages and logical ranges; no entire-collection lookup is performed when enforcing the limit. Public migration reference: [MultiSelect maxSelectedItems](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/maxselecteditems). Remote null is deliberately not unbounded, so this audit row remains partial.

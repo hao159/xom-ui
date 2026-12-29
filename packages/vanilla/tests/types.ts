@@ -340,3 +340,6 @@ createDropDownList('#filter89',{filter:'none',items:[{value:1,label:'Một'}]});
 createComboBox('#filter89-combo',{filter:'none',paged:choicePager});
 
 const rangeFilterGrid:GridOptions<Order>={dataSource:source,columns:[{field:'amount',type:'number'}],filterable:{mode:'both',extra:true,operators:{number:{gte:'Từ',lte:'Đến',isnull:'Rỗng'}}}};void rangeFilterGrid;
+
+createMultiSelect('#multi-limit',{maxSelectedItems:2,items:[{value:1,label:'One'}]});
+createMultiSelect('#multi-limit-null',{maxSelectedItems:null});

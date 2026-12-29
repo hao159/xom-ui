@@ -21,3 +21,47 @@ test('multi bulk operations are limited to enabled loaded items, respect veto/ca
 test('remote bulk action uses one loaded page and mobile custom controls remain usable',async()=>{const {server,url}=await startServer();let browser;try{browser=await launch();const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await p.goto(url+'/demo/choices.html');await p.locator('#customize').tap();const dd=p.locator('#dropdown');await dd.getByRole('button',{name:'Mở lựa chọn'}).tap();await dd.getByText('Danh mục · Xóm UI').waitFor();assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await dd.locator('[role=option]').nth(1).tap();assert.equal(await p.evaluate(()=>choiceDemo.widgets.dropdown.value()),'1');await dd.getByRole('button',{name:'Xóa mục'}).tap();assert.equal(await p.evaluate(()=>choiceDemo.widgets.dropdown.value()),null);await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha14-custom-mobile.png'});
  const out=await p.evaluate(async()=>{const x=await import('/dist/index.js'),host=document.createElement('div');document.querySelector('main').prepend(host);let reads=0;const w=x.createMultiSelect(host,{value:[99999],maxSelected:20,checkboxes:true,selectAll:true,paged:{pageSize:20,read:async(q,s)=>{reads++;const r=await fetch('/api/choices?'+new URLSearchParams(q),{signal:s});return r.json()}}});await w.search('');const first=w.selectAllLoaded();const selected=w.value();const firstReads=reads;await w.goToPage(2);const capped=w.selectAllLoaded();const after=w.value();w.destroy();return{first,selected,firstReads,reads,capped,after}});assert(out.first);assert.equal(out.firstReads,1);assert.equal(out.reads,2);assert.equal(out.selected.length,20);assert(out.selected.includes(1)&&out.selected.includes('1')&&out.selected.includes(99999)&&!out.selected.includes(5));assert(!out.capped);assert.deepEqual(out.after,out.selected);
  }finally{await browser?.close();await new Promise(r=>server.close(r))}});
+
+test('MultiSelect nullable selection limit: accessible cap, off-page counts, keyboard and bounded ranges', {timeout:180000},async()=>{
+ const {server,url}=await startServer();let browser;
+ try{
+ browser=await launch();
+ for(const mobile of [false,true]){
+  const p=await browser.newPage(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{viewport:{width:1280,height:900}});
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/choices.html');
+  await p.evaluate(async()=>{
+   const x=await import('/dist/index.js'),root=document.querySelector('main');root.replaceChildren();
+   const host=document.createElement('div');host.id='limit';root.append(host);
+   const items=[{value:1,label:'One'},{value:'1',label:'String'},{value:2,label:'Disabled',disabled:true},{value:3,label:'Three'}];
+   window.limitTest={x,host,items,events:[],queries:[]};
+   window.mountLimit=(opts={})=>{limitTest.widget?.destroy();limitTest.events.length=0;limitTest.queries.length=0;const p=opts.remote;delete opts.remote;
+    const data=p?{paged:{pageSize:20,...(p==='range'?{scroll:{itemHeight:44,maxHeight:176,maxPages:5}}:{}),read:async(q,signal)=>{limitTest.queries.push(q);const r=await fetch('/api/choices?'+new URLSearchParams({term:q.term,take:String(q.take),offset:String(q.offset),filter:q.filter}),{signal});return r.json()}}}:{items};
+    limitTest.widget=x.createMultiSelect(host,{...data,...opts,adaptiveMode:'auto',checkboxes:true,selectAll:true,onSelecting:e=>limitTest.events.push(['select',e.dataItem.value]),onDeselect:i=>limitTest.events.push(['remove',i.value]),onChange:v=>limitTest.events.push(['change',v])});
+   };
+  });
+  const h=p.locator('#limit'),input=h.locator('.xv-control>input.xv-input'),pop=h.locator('.xv-popup');
+  const act=l=>mobile?l.tap():l.click(),value=()=>p.evaluate(()=>limitTest.widget.value()),events=()=>p.evaluate(()=>limitTest.events);
+  async function mount(opts){await p.evaluate(o=>mountLimit(o),opts);await act(h.locator('.xv-control>button').last());await pop.waitFor({state:'visible'});if(opts.remote==='range')await p.waitForFunction(()=>limitTest.widget.getRangeState().settled);else if(opts.remote)await p.waitForFunction(()=>limitTest.widget.getPageState().settled);}
+  async function blockedClick(l){assert.equal(await l.getAttribute('aria-disabled'),'true');const r=await l.boundingBox();assert(r&&r.width>0&&r.height>0);if(mobile)await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);else await p.mouse.click(r.x+r.width/2,r.y+r.height/2);}
+  const option=name=>pop.getByRole('option',{name,exact:true});
+  await mount({maxSelectedItems:2,value:[99]});await act(option('One'));assert.deepEqual(await value(),[99,1]);
+  assert.equal(await option('One').getAttribute('aria-disabled'),'false');assert.equal(await option('String').getAttribute('data-xv-selection-limit'),'true');assert.match(await option('String').getAttribute('aria-description'),/giới hạn 2/);assert.equal(await option('Disabled').getAttribute('aria-disabled'),'true');assert(await pop.locator('.xv-choice-bulk button').isDisabled());
+  const before=await events();await blockedClick(option('String'));assert.deepEqual(await value(),[99,1]);assert.deepEqual(await events(),before);
+  await input.press('ArrowDown');const activeId=await input.getAttribute('aria-activedescendant');assert(activeId);assert.equal(await p.locator('#'+activeId).getAttribute('aria-selected'),'true');await input.press('Enter');assert.deepEqual(await value(),[99]);assert.equal(await option('String').getAttribute('aria-disabled'),'false');
+  await act(option('String'));assert.deepEqual(await value(),[99,'1']);assert(await p.evaluate(()=>{try{limitTest.widget.setValue([99,1,'1']);return false}catch{return true}}));assert.deepEqual(await value(),[99,'1']);
+  await p.evaluate(()=>limitTest.widget.close());
+  await mount({maxSelectedItems:0});assert.equal(await pop.getByRole('option').count(),4);assert.equal(await pop.locator('[aria-disabled=true][role=option]').count(),4);await blockedClick(option('One'));assert.deepEqual(await value(),[]);assert.deepEqual(await events(),[]);await p.evaluate(()=>limitTest.widget.close());
+  await mount({maxSelectedItems:null});await act(option('One'));await act(option('String'));await act(option('Three'));assert.deepEqual(await value(),[1,'1',3]);await p.evaluate(()=>limitTest.widget.close());
+  await mount({maxSelected:1,maxSelectedItems:1});await act(option('One'));assert.equal(await option('String').getAttribute('aria-disabled'),'true');await p.evaluate(()=>limitTest.widget.close());
+  // Off-page selected IDs count toward limit; removing a chip restores availability
+  // without replacing the actual page or issuing a new provider request.
+  await mount({remote:'page',value:[99999],maxSelectedItems:2});let first=pop.getByRole('option').first();await act(first);assert.deepEqual(await value(),[99999,1]);await act(pop.getByRole('button',{name:'Trang sau'}));await p.waitForFunction(()=>limitTest.widget.getPageState().settled&&limitTest.widget.getPageState().offset===20);
+  first=pop.getByRole('option').first();assert.equal(await first.getAttribute('aria-disabled'),'true');await blockedClick(first);assert.deepEqual(await value(),[99999,1]);assert.equal(await p.evaluate(()=>limitTest.queries.length),2);
+  await act(h.getByRole('button',{name:'Bỏ 99999',exact:true}));assert.deepEqual(await value(),[1]);assert.equal(await first.getAttribute('aria-disabled'),'false');await act(first);assert.deepEqual(await value(),[1,21]);assert.equal(await p.evaluate(()=>limitTest.queries.length),2);await p.evaluate(()=>limitTest.widget.close());
+  // Far logical range retains the same cap and cannot select another item.
+  await mount({remote:'range',value:[99999],maxSelectedItems:1});await p.evaluate(()=>limitTest.widget.scrollToIndex(80000));await p.waitForFunction(()=>limitTest.widget.getRangeState().settled&&limitTest.widget.dataItem(80000)?.value===80001);
+  const far=pop.getByRole('option',{name:'Mặt hàng 080001'});assert.equal(await far.getAttribute('aria-disabled'),'true');await blockedClick(far);assert.deepEqual(await value(),[99999]);await act(h.getByRole('button',{name:'Bỏ 99999',exact:true}));await p.waitForFunction(()=>limitTest.widget.getRangeState().settled);assert.equal(await far.getAttribute('aria-disabled'),'false');await act(far);assert.deepEqual(await value(),[80001]);assert(await p.evaluate(()=>limitTest.queries.every(q=>q.take===20)));await p.evaluate(()=>limitTest.widget.close());
+  const invalid=await p.evaluate(()=>{const{x}=limitTest,h=document.createElement('div'),attempts=[{maxSelectedItems:-1},{maxSelectedItems:Infinity},{maxSelectedItems:1.5},{maxSelectedItems:'2'},{maxSelectedItems:null,maxSelected:2},{maxSelectedItems:3,maxSelected:2},{maxSelectedItems:0,value:[1]}];document.body.append(h);return attempts.map(opts=>{try{x.createMultiSelect(h,opts);return false}catch{return h.childElementCount===0}})});assert.deepEqual(invalid,Array(7).fill(true));assert.deepEqual(errors,[]);await p.close();
+ }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});

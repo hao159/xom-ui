@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.91",
+  "version": "0.3.0-alpha.92",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 200,
-    "componentSuiteOnly": 393
+    "namedTest": 201,
+    "componentSuiteOnly": 392
   },
   "rows": [
     {
@@ -4770,10 +4770,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/maxselecteditems",
       "component": "multiselect",
       "status": "partial",
-      "native": "maxSelected",
-      "why": "Giới hạn số IDs native.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "maxSelectedItems / maxSelected",
+      "why": "Validated nullable alias; typed/off-page count enforced in initial/programmatic/UI/bulk paths, accessible unselected cap state, selected options removable and keyboard navigation. null removes local application cap; independent remote safety cap 200 remains.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-mapper.test.mjs :: MultiSelect nullable selection limit: accessible cap, off-page counts, keyboard and bounded ranges",
+      "assertion": "Actual desktop/touch cap activation blocked, aria-disabled and accessible limit reason, keyboard deselect, typed identities distinct, invalid setter atomic, zero/null/same-alias/conflicting options. Remote 100k page counts off-page selected ID, chip removal restores option without reread; far range remains bounded at 20 rows/query.",
+      "limits": "Native alias and local nullable limit; independent remote maximum200 IDs retained for provider safety, so remote null is not unbounded. Physical mobile not verified."
     },
     {
       "name": "noDataTemplate",

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.91
+# Feature matrix — 0.3.0-alpha.92
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -212,3 +212,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 ### Alpha.91
 
 Grid filterable vẫn partial: menu hai điều kiện typed AND/OR, nhãn toán tử, unary, bảo toàn filter cột khác và veto; fixture HTTP desktop/mobile và kiểm tra cuộn ngoài thực tế. Không tuyên bố full Kendo nested filters.
+
+- Alpha.92: MultiSelect maxSelectedItems nullable alias and accessible selection-cap states, keyboard/removal and off-page ranges; independent remote 200-ID safety cap remains, therefore partial.
