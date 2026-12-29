@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.88
+# Feature matrix — 0.3.0-alpha.89
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -204,3 +204,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.88 — Pager bounded All: opt-in flat local or verified complete remote only, current ≤500, no implicit server fetch-all; drop All label when total grows. Text-only configured pager messages and compact responsive previous/next UI. True server-paged logical group contract still separate; Pager remains partial.
 
 - QA fixture (Alpha.88): the synthetic 100k grouped HTTP provider caches only identical full query/revision trees (≤2 entries, ≤100k records and ≤10k group nodes each) and clears on mutation. This prevents repeated fixture sorting from exhausting the existing 15s grouped-client deadline. No production timeout, request width, runtime cache, rendering assertion, or matrix status changed. HTTP oracle and original desktop/mobile grouped binding browser assertions remain required.
+
+- Alpha.89: explicit filter:none across the four choices, selectable loaded-prefix navigation or editable free text without per-keystroke requests; explicit native filtering operators retain bounded HTTP reads. Default contains preserved; unloaded remote typeahead is not supported.

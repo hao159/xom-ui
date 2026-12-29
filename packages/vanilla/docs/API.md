@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.88
+# Xóm UI Vanilla · API 0.3.0-alpha.89
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -674,3 +674,9 @@ pageable: {
 - Khi filter thay đổi thành tập >500, bỏ nhãn All và giữ 500/trang; không tuyên bố hiển thị toàn bộ. Chuyển về số bất kỳ hoạt động bình thường. All không được persist hay mang sang DataSource khác. `onPage` veto vẫn có hiệu lực; chọn cùng pageSize không thay query.
 - `responsive:true` compact theo chiều rộng nội bộ pager ≤360px: ẩn đầu/cuối và nút số ngoài trang hiện tại khi nút trước/sau được bật. Không xóa thao tác nếu previousNext:false. Mặc định giữ bố cục trước đây, không bắt buộc.
 - Nhãn chỉ dạng text, không render HTML. `display` nhận {0}=đầu {1}=cuối {2}=tổng; `of` nhận {0}=số trang. `itemsPerPage` là nhãn control; `all` là nhãn item All, cap được ghi kèm. Chưa hỗ trợ mọi template/nested Pager Kendo hoặc widget Pager độc lập.
+
+### Alpha.89: explicit unfiltered choices
+
+All four native choice widgets accept `filter:'none'`. DropDownList and MultiSelect use a select-only, focusable control with no mobile keyboard; click/tap, Space, arrow keys or the trigger open an unfiltered list. Printable keys move to an enabled matching prefix in the currently loaded local list, page or rendered range, without a network search; Enter commits the highlighted option. ComboBox and AutoComplete preserve free text without initiating filtering while typing, and the explicit popup trigger/arrow opens an unfiltered list. The visible input and accepted value remain distinct until committed; Escape restores the accepted value. In remote mode the provider receives an empty term with the existing `contains` operator, preserving provider contracts and page/range bounds; no filter event or extra search is fired by text input, and no hidden complete-collection scan occurs. Explicit `search(term)` in none mode opens the list and, for select-only choices, locates a prefix only among already loaded options; it does not fetch matching unloaded records.
+
+The existing native default `contains` is preserved for compatibility. Explicit `startswith`, `endswith`, `contains` and Xóm's `eq` work in the usual filtered mode. Kendo migration defaults differ (DropDownList/ComboBox no filter; MultiSelect/AutoComplete prefix), so specify the desired option when migrating. Remote typeahead does not locate arbitrary unloaded records. Public reference: [DropDownList](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filter), [ComboBox](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/filter), [MultiSelect](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/filter), [AutoComplete](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/filter).

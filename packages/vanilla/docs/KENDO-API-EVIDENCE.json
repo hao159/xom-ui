@@ -1358,6 +1358,34 @@
       "test": "Native cancellable closing: calendar and choice lifecycle, selection commit, real outside and touch",
       "assertion": "Actual desktop and mobile API close veto, Escape, outside or backdrop/dismiss; sender and aria state, return false, user selection commits, forced disable/readonly/resize/destroy, reentrant close ignored. Remote 100k ComboBox retains one verified request.",
       "limits": "Native onClosing/onClose; veto does not undo selection or text edits; forced destruction and viewport/state cleanup bypass it. Chromium desktop/mobile emulated."
+    },
+    "dropdownlist.configuration.filter": {
+      "status": "partial",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
+      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
+      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
+    },
+    "multiselect.configuration.filter": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
+      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
+      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
+    },
+    "autocomplete.configuration.filter": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
+      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
+      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
+    },
+    "combobox.configuration.filter": {
+      "status": "partial",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
+      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
+      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
     }
   }
 }

@@ -335,3 +335,6 @@ createDropDownList('#choice87',{onClosing:e=>{e.sender.items();return e.reason!=
 const boundedPager:GridPageOptions={pageSizes:[10,20,'all'],responsive:true,messages:{display:'{0}–{1} / {2}',all:'Tất cả'}};
 await pg?.pageSize('all');
 void boundedPager;
+
+createDropDownList('#filter89',{filter:'none',items:[{value:1,label:'Một'}]});
+createComboBox('#filter89-combo',{filter:'none',paged:choicePager});

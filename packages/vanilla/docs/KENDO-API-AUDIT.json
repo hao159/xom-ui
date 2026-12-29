@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.88",
+  "version": "0.3.0-alpha.89",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 386,
-    "partial": 207,
+    "native": 388,
+    "partial": 205,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 194,
-    "componentSuiteOnly": 399
+    "namedTest": 198,
+    "componentSuiteOnly": 395
   },
   "rows": [
     {
@@ -3811,9 +3811,11 @@
       "component": "dropdownlist",
       "status": "partial",
       "native": "filter + ignoreCase",
-      "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Explicit contains/startswith/endswith/eq and none; native select-only or unfiltered text entry, blank bounded remote query, loaded prefix navigation; native contains default preserved, no unloaded remote typeahead.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
+      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
+      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
     },
     {
       "name": "filterTitle",
@@ -4634,11 +4636,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/filter",
       "component": "multiselect",
-      "status": "partial",
+      "status": "native",
       "native": "filter + ignoreCase",
-      "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "All documented contains/startswith/endswith operators in actual local and bounded HTTP choices; explicit eq and none extensions. Native contains default retained for compatibility; specify startswith when migrating.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
+      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
+      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
     },
     {
       "name": "fixedGroupTemplate",
@@ -5401,11 +5405,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/filter",
       "component": "autocomplete",
-      "status": "partial",
+      "status": "native",
       "native": "filter + ignoreCase",
-      "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "All documented contains/startswith/endswith operators in actual local and bounded HTTP choices; explicit eq and none extensions. Native contains default retained for compatibility; specify startswith when migrating.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
+      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
+      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
     },
     {
       "name": "fixedGroupTemplate",
@@ -6189,9 +6195,11 @@
       "component": "combobox",
       "status": "partial",
       "native": "filter + ignoreCase",
-      "why": "Local contains/startswith/endswith/eq, paged query chuyển operator/case; chưa filter:none UI.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Explicit contains/startswith/endswith/eq and none; native select-only or unfiltered text entry, blank bounded remote query, loaded prefix navigation; native contains default preserved, no unloaded remote typeahead.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
+      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
+      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
     },
     {
       "name": "fixedGroupTemplate",

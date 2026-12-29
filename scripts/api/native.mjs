@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.88'){
+export function nativeCatalog(files,version='0.3.0-alpha.89'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -960,7 +960,7 @@ dataSource¦Native record array mapped through fields.¦¦dataSource:[{id:1,titl
 dataTextField¦Own-property path for display label.¦label¦dataTextField:'title'
 dataValueField¦Own-property path for stable choice ID.¦value¦dataValueField:'id'
 dataDisabledField¦Optional path for disabled boolean.¦¦dataDisabledField:'inactive'
-filter¦contains/startswith/endswith/eq, native matching and paged descriptor.¦contains¦filter:'startswith'
+filter¦contains/startswith/endswith/eq or none. none keeps list unfiltered, select-only prefix navigation on loaded records, text-choice editing without search requests. Remote descriptor sends blank term; default contains preserved.¦contains¦filter:'startswith'
 ignoreCase¦Case-insensitive matching and remote flag.¦true¦ignoreCase:false
 onFiltering¦Cancellable query callback before request/debounce.¦¦onFiltering:q=>q.term!=='block'`);
 add('ChoiceSourceOptions',`items¦Native Choice array, optional bounded seed for remote.

@@ -185,3 +185,59 @@ test('Alpha.84 cancellable native selecting event: owned DOM, detached data, sil
   }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('Explicit unfiltered choices and native filtering operators over bounded local and HTTP results',async()=>{
+ const {server,url}=await startServer();let b;
+ try{
+ b=await launch();
+ for(const mobile of [false,true]){
+  const p=await b.newPage(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{viewport:{width:1280,height:900}});
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/choice-search.html');
+  await p.evaluate(async()=>{
+   const m=await import('/dist/index.js');document.querySelector('#main').replaceChildren();
+   const factory={drop:m.createDropDownList,multi:m.createMultiSelect,auto:m.createAutoComplete,combo:m.createComboBox};
+   const items=[{value:1,label:'Trà xanh'},{value:2,label:'Trà đen',disabled:true},{value:3,label:'Cà phê'},{value:4,label:'Sữa trà'}];
+   window.setupFilter=({name,remote,filter,hold=false})=>{window.ft?.widget.destroy();const h=document.createElement('div');h.id='ft';document.querySelector('#main').replaceChildren(h);window.ft={queries:[],filtering:[]};
+    const opts={filter,ignoreCase:true,delay:0,adaptiveMode:'auto',onFiltering:q=>ft.filtering.push(q)};
+    if(remote)opts.paged={pageSize:20,read:async(q,signal)=>{const state=ft;state.queries.push(q);if(hold)await new Promise(resolve=>state.release=resolve);const r=await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:String(q.offset),take:String(q.take),filter:q.filter,ignoreCase:String(q.ignoreCase)}),hold?{}:{signal});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();state.finished=true;return data}};
+    else opts.items=items;
+    ft.widget=factory[name](h,opts);
+   };
+  });
+  const act=l=>mobile?l.tap():l.click(),h=p.locator('#ft'),input=h.locator('.xv-control>input.xv-input'),list=h.locator('.xv-popup');
+  const get=()=>p.evaluate(()=>({value:ft.widget.value(),items:ft.widget.getItems(),queries:ft.queries,filters:ft.filtering}));
+  async function setup(name,remote,filter){await p.evaluate(opts=>setupFilter(opts),{name,remote,filter});await act(h.locator('.xv-control>button').last());await list.getByRole('option').first().waitFor();if(remote)await p.waitForFunction(()=>ft.widget.getPageState().settled)}
+  for(const name of ['drop','multi','auto','combo']){
+   const text=name==='auto'||name==='combo';
+   for(const remote of [false,true]){
+    await setup(name,remote,'none');
+    assert.equal(await input.evaluate(e=>e.readOnly),!text);assert.equal(await input.getAttribute('aria-autocomplete'),'none');
+    const base=await get();assert.equal(base.items.length,remote?20:4);assert.equal(base.filters.length,0);
+    if(remote){assert.equal(base.queries.length,1);assert.equal(base.queries[0].term,'');assert.equal(base.queries[0].filter,'contains');assert.equal(base.queries[0].take,20)}
+    if(text){await input.fill('Văn bản riêng');await input.press('Enter');assert.equal(await input.inputValue(),'Văn bản riêng');assert.equal((await get()).value,'Văn bản riêng')}
+    else if(!mobile){if(remote){await input.press('M');assert.equal(await active(p,'ft').textContent(),base.items[0].label);await input.press('Enter');assert.deepEqual((await get()).value,name==='multi'?[base.items[0].value]:base.items[0].value)}else{await p.evaluate(()=>ft.widget.search('Trà đen'));assert.equal(await active(p,'ft').count(),0);await input.press('C');assert.equal(await active(p,'ft').textContent(),'Cà phê');await input.press('Enter');assert.deepEqual((await get()).value,name==='multi'?[3]:3)}}
+    else {const first=list.getByRole('option').first(),value=base.items[0].value;await act(first);assert.deepEqual((await get()).value,name==='multi'?[value]:value);}
+    await p.evaluate(()=>ft.widget.close());const after=await get();assert.equal(after.filters.length,0);assert.equal(after.queries.length,remote?1:0);
+   }
+   for(const op of ['contains','startswith','endswith'])for(const remote of [false,true]){
+    await setup(name,remote,op);
+    const term=remote?(op==='contains'?'0002':op==='startswith'?'Mặt hàng 0000':'00002'):'trà';
+    await input.fill(term);
+    if(remote)await p.waitForFunction(term=>{const st=ft.widget.getPageState();return st.settled&&st.term===term},term);
+    else{const count=op==='contains'?3:op==='startswith'?2:1;await p.waitForFunction(count=>ft.widget.getItems().length===count,count)}
+    const result=await get();assert(result.items.length>0);assert(result.items.every(item=>{const label=item.label.toLocaleLowerCase(),q=term.toLocaleLowerCase();return op==='contains'?label.includes(q):op==='startswith'?label.startsWith(q):label.endsWith(q)}));
+    if(remote){assert.equal(result.queries.at(-1).filter,op);assert.equal(result.queries.at(-1).term,term);assert.equal(result.queries.at(-1).take,20)}
+    assert.equal(result.filters.at(-1).filter,op);assert.equal(result.filters.at(-1).term,term);await p.evaluate(()=>ft.widget.close());
+   }
+  }
+  // An unfiltered initial read may finish while a free-text draft is being edited.
+  await p.evaluate(()=>setupFilter({name:'combo',remote:true,filter:'none',hold:true}));await act(h.locator('.xv-control>button').last());
+  await p.waitForFunction(()=>typeof ft.release==='function');await input.fill('Không đổi danh sách');assert.equal((await get()).queries.length,1);
+  await p.evaluate(()=>ft.release());await p.waitForFunction(()=>ft.widget.getPageState().settled);assert.equal(await input.inputValue(),'Không đổi danh sách');assert.equal((await get()).items.length,20);assert.equal((await get()).queries.length,1);await input.press('Enter');assert.equal((await get()).value,'Không đổi danh sách');
+  // A provider ignoring abort cannot reopen or bind a closed popup.
+  await p.evaluate(()=>setupFilter({name:'combo',remote:true,filter:'none',hold:true}));await act(h.locator('.xv-control>button').last());await p.waitForFunction(()=>typeof ft.release==='function');
+  await p.evaluate(()=>{ft.widget.close();ft.release()});await p.waitForFunction(()=>ft.finished===true);assert(await list.isHidden());assert.equal((await get()).queries.length,1);assert.equal(await p.evaluate(()=>ft.widget.getPageState().settled),false);
+  assert.deepEqual(errors,[]);await p.close();
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
