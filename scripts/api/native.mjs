@@ -169,6 +169,7 @@ getSelection¦Đọc mảng IDs đã chọn.¦¦console.log(grid.getSelection())
 clearSelection¦Xóa lựa chọn.¦¦grid.clearSelection();
 virtualState¦State debug: active/total/cachedPages/loading/error/rowHeight. Local grouped total tính cả group header.¦¦console.log(grid.virtualState());
 scrollToIndex¦Chỉ virtual; cuộn tới row index 0-based, clamp khi total sẵn.¦¦grid.scrollToIndex(500);
+scrollToItem¦Scroll internal viewport to typed stable record ID; optional bounded remote index resolver receives detached query, logical expansion/revision and AbortSignal. Resolves boolean after matching real owned record. No automatic page change or group expansion.¦¦await grid.scrollToItem(50000, async ({id,query,signal}) => { const result = await fetch('/api/orders/index',{method:'POST',body:JSON.stringify({id,query,grouped:false}),headers:{'Content-Type':'application/json'},signal}); if (!result.ok) throw Error('Index lookup failed'); return (await result.json()).index; });
 refresh¦Read lại source/page, reset remote cache.¦¦await grid.refresh();
 exportCsv¦Promise trả CSV UTF-8 BOM; scope page hoặc all local; remote page/window.¦scope:page, delimiter:',', sanitizeFormulas:true¦const csv=await grid.exportCsv({scope:'all'});¦Remote all không hỗ trợ; cần endpoint export phía server. Chưa có XLSX/PDF.
 destroy¦Gỡ event, popup, subscription, observer và source tự tạo. External DataSource tự dispose.¦¦grid.destroy();
@@ -314,7 +315,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.71'){
+export function nativeCatalog(files,version='0.3.0-alpha.72'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1665,5 +1666,14 @@ virtual¦Logical virtual mode.
 filtered¦Whether filter is applied.
 total¦Zero verified visible logical rows.`);
 
-specs.find(c=>c.id==='grid').types.push('GridSize');
+specs.find(c=>c.id==='grid').types.push('GridSize','GridScrollToItemContext','GridItemIndexResolver');
 add('GridOptions',`size¦Small/medium/large per-Grid density and actual row/control geometry. Explicit rowHeight wins; touch controls retain 44px floor.¦theme/default¦size:'small'`);
+
+add('GridScrollToItemContext',`id¦Typed stable record ID.¦¦
+query¦Detached current query; map under the same sort/filter/group.¦¦
+grouped¦True for logical grouped virtual rows.¦¦
+expandedGroups¦Current expanded paths only.¦¦
+includeFooters¦Whether logical group footers occupy index positions.¦¦
+revision¦Current grouped data revision, null for flat.¦¦
+total¦Current logical row count, including group rows if grouped.¦¦
+signal¦Abort signal for superseded or stale request; use in fetch.¦¦`);

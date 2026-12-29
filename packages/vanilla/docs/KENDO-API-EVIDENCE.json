@@ -910,6 +910,13 @@
       "test": "Grid native items and dataItem bind actual owned DOM record rows, local and bounded remote virtual",
       "assertion": "Chromium actual native TR to detached bound record, numeric/string identities, arbitrary missing-ID record, nested or cloned foreign rows rejected, stale after page or virtual scroll, actual mobile touch and HTTP flat/grouped virtual bounded without extra request.",
       "limits": "Native exact owned TR or existing stable ID path, no Kendo observable Model/jQuery selector; no fetch of unloaded remote rows."
+    },
+    "grid.methods.scrollToItem": {
+      "status": "native",
+      "file": "tests/grid-uid.test.mjs",
+      "test": "Grid scrollToItem scrolls actual internal viewport by typed ID and bounded HTTP index resolver",
+      "assertion": "Chromium actual visible row and internal scroll only, typed numeric/string ID, off-page/closed group rejection, local virtual plus HTTP 100k descending flat and expanded grouped resolver, repeat in-window no mapper, bounded requests/cache, invalid/wrong index and abort newest explicit scroll. Mobile touch triggers actual jump.",
+      "limits": "Async native Promise<boolean> and typed callback rather than jQuery callback shape; current conventional page only, collapsed groups not auto-expanded, remote provider determines logical index; stale/missing returns false, wrong uncached mapping may move window but never confirms another row."
     }
   }
 }

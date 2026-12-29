@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.71",
+  "version": "0.3.0-alpha.72",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 331,
-    "partial": 262,
+    "native": 332,
+    "partial": 261,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 130,
-    "componentSuiteOnly": 463
+    "namedTest": 131,
+    "componentSuiteOnly": 462
   },
   "rows": [
     {
@@ -1121,11 +1121,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/scrolltoitem",
       "component": "grid",
-      "status": "partial",
-      "native": "scrollToIndex",
-      "why": "Chỉ index virtual.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "scrollToItem(id,resolveIndex?)",
+      "why": "Typed stable ID scroll to actual current-page or local virtual row; bounded remote flat/grouped logical resolver with query/expansion/revision/abort and verified final identity; no implicit page change or fetch-all.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-uid.test.mjs :: Grid scrollToItem scrolls actual internal viewport by typed ID and bounded HTTP index resolver",
+      "assertion": "Chromium actual visible row and internal scroll only, typed numeric/string ID, off-page/closed group rejection, local virtual plus HTTP 100k descending flat and expanded grouped resolver, repeat in-window no mapper, bounded requests/cache, invalid/wrong index and abort newest explicit scroll. Mobile touch triggers actual jump.",
+      "limits": "Async native Promise<boolean> and typed callback rather than jQuery callback shape; current conventional page only, collapsed groups not auto-expanded, remote provider determines logical index; stale/missing returns false, wrong uncached mapping may move window but never confirms another row."
     },
     {
       "name": "select",

@@ -241,3 +241,9 @@ const idOrder:Order|undefined=compactGrid.dataItem(1);
 void boundOrder;void idOrder;
 // @ts-expect-error arbitrary DOM elements are not row bindings
 compactGrid.dataItem(document.createElement('div'));
+
+import type {GridScrollToItemContext,GridItemIndexResolver} from '../dist/index.js';
+const resolveOrderIndex:GridItemIndexResolver<Order>=async(ctx:GridScrollToItemContext<Order>)=>{const id:import('../dist/index.js').RowId=ctx.id;const signal:AbortSignal=ctx.signal;void id;void signal;return ctx.total?0:null};
+const goToOrder:Promise<boolean>=compactGrid.scrollToItem(1,resolveOrderIndex);void goToOrder;
+// @ts-expect-error index must be a zero-based number or null, not string
+compactGrid.scrollToItem(1,()=> '10');

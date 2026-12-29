@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.71 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.72 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.71.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.72.tgz
 ```
 
 ```ts
@@ -145,3 +145,5 @@ Alpha.58: [Server-generated identity](docs/HTTP-CRUD.md) with explicit typed rec
 - Alpha.70: Grid size small/medium/large theo từng instance, row/toolbar/editor thực và virtual geometry; current() getter/setter DOM/typed ID, focus độc lập selection, điều hướng bàn phím nhóm/virtual đã render. [API](docs/API.md).
 
 - Alpha.71: `items()` trực tiếp trả các TR bản ghi đang render, kể cả dòng không có ID. `dataItem(rowOrId)` đọc bản sao dữ liệu từ TR thực đang được liên kết hoặc ID phân kiểu; bỏ qua dòng nhóm, detail, placeholder, dòng khác Grid hoặc cũ; virtual server đọc đúng phần đã tải, không gọi thêm API. [API](docs/API.md).
+
+- Alpha.72: `scrollToItem(id, resolveIndex?)` cuộn trong Grid theo ID; dữ liệu local / virtual đã tải hoặc callback chỉ trả index logical từ server. Kiểm tra đúng ID thật, hủy khi nguồn/truy vấn/lệnh cuộn thay đổi, không tải toàn bộ. [API](docs/API.md).

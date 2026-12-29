@@ -1,14 +1,14 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.71)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.72)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 130 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 463 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 131 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 462 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 77 | 64 | 0 | 6 | 147 |
+| grid | 78 | 63 | 0 | 6 | 147 |
 | datasource | 30 | 30 | 0 | 0 | 60 |
 | datepicker | 27 | 17 | 0 | 1 | 45 |
 | datetimepicker | 29 | 19 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 29 | 29 | 0 | 3 | 61 |
 | combobox | 38 | 34 | 0 | 3 | 75 |
 | numerictextbox | 27 | 8 | 0 | 0 | 35 |
-| **Tổng** | 331 | 262 | 0 | 23 | 616 |
+| **Tổng** | 332 | 261 | 0 | 23 | 616 |
 
 ## grid
 
@@ -118,7 +118,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | methods | [saveAsPDF](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveaspdf) | Một phần / chuyển đổi | reports.exportGridPdf · Optional real PDF with groupedHeaders opt-in, actual download and lifecycle event; all remote prohibited, grouped fit-page only. | tests/grouped-pdf.test.mjs :: actual Chromium grouped PDF download follows final leaf event order, selection, remote scope and veto · Actual downloaded PDF follows visible order and callback removal; veto prevents download; selection scoped; 100k remote page yields ten records without fetch-all. · Optional native report module, not Kendo Workbook/Drawing Group or all remote. |
 | methods | [saveChanges](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/savechanges) | Có (native) | saveChanges() · Commit lô local hoặc remote callback transaction; editor đang mở phải hoàn tất. | Chỉ suite component, chưa có assertion riêng |
 | methods | [saveRow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saverow) | Có (native) | saveRow · Active editor validated save, returns staged/confirmed boolean; no synthetic batch receipt. | tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width · Programmatic saveRow returns false for incompatible original 12.345 with 2 decimal editor, no mutation. · Native guarded save; not all Kendo signatures. |
-| methods | [scrollToItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/scrolltoitem) | Một phần / chuyển đổi | scrollToIndex · Chỉ index virtual. | Chỉ suite component, chưa có assertion riêng |
+| methods | [scrollToItem](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/scrolltoitem) | Có (native) | scrollToItem(id,resolveIndex?) · Typed stable ID scroll to actual current-page or local virtual row; bounded remote flat/grouped logical resolver with query/expansion/revision/abort and verified final identity; no implicit page change or fetch-all. | tests/grid-uid.test.mjs :: Grid scrollToItem scrolls actual internal viewport by typed ID and bounded HTTP index resolver · Chromium actual visible row and internal scroll only, typed numeric/string ID, off-page/closed group rejection, local virtual plus HTTP 100k descending flat and expanded grouped resolver, repeat in-window no mapper, bounded requests/cache, invalid/wrong index and abort newest explicit scroll. Mobile touch triggers actual jump. · Async native Promise<boolean> and typed callback rather than jQuery callback shape; current conventional page only, collapsed groups not auto-expanded, remote provider determines logical index; stale/missing returns false, wrong uncached mapping may move window but never confirms another row. |
 | methods | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/select) | Một phần / chuyển đổi | getSelection / setSelection / selectCells · Chọn hàng hoặc ô theo ID + field, page phẳng. | Chỉ suite component, chưa có assertion riêng |
 | methods | [selectedKeyNames](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/selectedkeynames) | Có (native) | selectedKeyNames() · Stable ID của selection, typed native; cell mode trả unique row IDs. | Chỉ suite component, chưa có assertion riêng |
 | methods | [setDataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/setdatasource) | Có (native) | setDataSource · Native DataSource/array/config replacement, incoming query authoritative, ownership and stale-load guard; virtual grouped reader explicit. | tests/grid-source.test.mjs :: actual Grid source switching preserves layout, shared source ownership, query, deferred binding and edit guards · Local source swap preserves customer width270, clears selection, row height/pin, uses new page size/sort, shared second grid retains A; real HTTP first query filter50; old owned source disposed; autoBind false waits; disposed/draft/edit rejection. · Native source only; additional tests verify external/owned stale requests, grouped provider replacement, 100k virtual; no Kendo observable object. |

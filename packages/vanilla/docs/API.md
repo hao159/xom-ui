@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.71
+# Xóm UI Vanilla · API 0.3.0-alpha.72
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -532,3 +532,20 @@ const byId = grid.dataItem(1);
 - `dataItem(rowOrId)`: truyền chính TR được Grid tạo để nhận bản sao độc lập dữ liệu hiển thị, kể cả draft; dòng bị tháo hoặc thay thế, dòng nhóm/detail, TR sao chép và TR của Grid khác trả `undefined`. Query/page thay đổi làm binding cũ mất hiệu lực. Không sử dụng selector/jQuery hoặc Observable Model.
 - Lookup bằng ID số/chuỗi phân kiểu giữ hành vi cũ. Virtual phẳng và grouped logical chỉ đọc bản ghi đã tải, không tạo request mới; dữ liệu từ DOM khác với truy vấn toàn nguồn. Không dùng API này làm cơ chế xác thực người dùng.
 - Chromium desktop và mobile giả lập: test local ID phân kiểu/thiếu ID, nested Detail Grid, group collapse, remote 100k phẳng/grouped bằng HTTP, stale row và không thêm request. Chưa test điện thoại thật, WebKit/Firefox hoặc backend sản xuất.
+
+## Alpha.72 — Scroll đến ID
+```ts
+// Không cần resolver cho bản ghi đang render hoặc local virtual.
+await grid.scrollToItem(42);
+// Remote virtual: endpoint của ứng dụng tìm index trong đúng view.
+const ok = await grid.scrollToItem(50000, async ({signal, ...ctx}) => {
+  const r = await fetch('/api/orders/index', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(ctx), signal
+  });
+  if (!r.ok) throw Error('Index lookup failed');
+  const {index} = await r.json();
+  return index; // zero-based logical index, or null if not visible
+});
+```
+`GridItemIndexResolver<T>` nhận `GridScrollToItemContext<T>` gồm ID phân kiểu, query clone, grouped, expandedGroups, includeFooters, revision, total, AbortSignal. Callback chỉ được dùng khi remote virtual và ID chưa nằm trong cache bounded. Server phải tính index theo cùng thứ tự/filter/group, không trả index raw của database; group header/footer cũng chiếm index. Endpoint trong demo dùng fixture 100k, sản xuất tự cung cấp và kiểm tra quyền. Native API trả `Promise<boolean>`, không dùng jQuery. Kiểm tra đúng record đã render trước khi trả true; sai index đang tải có thể di chuyển cửa sổ nhưng không báo thành công, index ngoài range bị từ chối. Không tự đổi page thường, mở group đã đóng, tải dữ liệu toàn bộ hoặc chọn hàng. Lệnh mới, đổi source/query, refresh, thao tác trong viewport, đổi group hoặc dispose hủy pending; tối đa 15 giây. Không cam kết giao thức mapper proprietary hay backend production.
