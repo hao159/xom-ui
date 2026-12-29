@@ -107,3 +107,81 @@ test('Alpha.82 choice delay and enable aliases: exact trailing debounce, disable
   }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range',async()=>{
+ const {server,url}=await startServer();let b;
+ try{
+  b=await launch();
+  for(const mobile of [false,true]){
+   const p=await b.newPage(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{viewport:{width:1280,height:900}});
+   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(url+'/demo/choice-search.html');
+   await p.evaluate(async()=>{
+    const m=await import('/dist/index.js');document.querySelector('main').replaceChildren();
+    const items=[{value:1,label:'Một'},{value:2,label:'Hai'},{value:3,label:'Ba'},{value:4,label:'Bốn'},{value:5,label:'Năm'},{value:6,label:'Khóa',disabled:true}];
+    window.a84={widgets:{},events:[],legacy:[],changes:[],queries:[],nullVeto:true,farVeto:true,swap:false,reenter:false};
+    const factories={drop:m.createDropDownList,multi:m.createMultiSelect,auto:m.createAutoComplete,combo:m.createComboBox};
+    for(const [name,factory] of Object.entries(factories)){
+     const host=document.createElement('div');host.id='a84-'+name;host.style.cssText='margin:12px 0';document.querySelector('main').append(host);
+     const options={items,adaptiveMode:'auto',highlightFirst:true,onSelecting:e=>{
+      const value=e.dataItem?.value??null,entry={name,value,actual:e.item.isConnected&&(value===null?e.item.classList.contains('xv-choice-null'):e.sender.items().includes(e.item)),sameSender:e.sender===a84.widgets[name],label:e.dataItem?.label??null,before:e.sender.value(),preventedBefore:e.defaultPrevented};
+      a84.events.push(entry);
+      if(e.dataItem)e.dataItem.label='corrupt clone';
+      if(a84.reenter){a84.reenter=false;e.item.click();}
+      if(value===5&&a84.swap){a84.swap=false;e.sender.setItems([{value:7,label:'Mới'}]);return}
+      if(value===2||value===null&&a84.nullVeto||value===80001&&a84.farVeto){e.preventDefault();entry.preventedAfter=e.defaultPrevented}
+      if(value===3)return false;
+     },onSelect:item=>{a84.legacy.push({name,value:item.value,label:item.label})},onChange:value=>a84.changes.push({name,value})};
+     if(name==='drop'){options.optionLabel='Không chọn';options.value=1}
+     if(name==='multi')options.value=[1];
+     if(name==='auto')options.value='Một';
+     if(name==='combo'){delete options.items;options.paged={pageSize:20,scroll:{itemHeight:44,maxHeight:180,overscan:2,maxPages:5},read:async(q,signal)=>{a84.queries.push({...q});const r=await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:String(q.offset),take:String(q.take),filter:q.filter}),{signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}}}
+     a84.widgets[name]=factory(host,options);
+    }
+   });
+   const action=async l=>mobile?l.tap():l.click();
+   for(const name of ['drop','multi','auto']){
+    const host=p.locator('#a84-'+name),input=host.locator('input.xv-input'),trigger=host.locator('.xv-control>button').last();
+    await p.evaluate(name=>{const w=a84.widgets[name];w.value(name==='drop'?1:name==='multi'?[1]:'Một')},name);
+    assert.equal(await p.evaluate(()=>a84.events.length),0);await action(trigger);
+    const initial=await p.evaluate(name=>a84.widgets[name].value(),name);
+    await action(host.getByRole('option',{name:'Hai',exact:true}));assert.deepEqual(await p.evaluate(name=>a84.widgets[name].value(),name),initial);
+    assert(await p.evaluate(name=>a84.widgets[name].isOpen(),name));
+    if(!mobile){
+     // Keyboard navigation from current active first item: locate Ba with actual ARIA state.
+     for(let step=0;step<6;step++){if(await host.locator('[role=option][data-active=true]').count()===1&&await host.locator('[role=option][data-active=true]').textContent()==='Ba')break;await input.press('ArrowDown')}
+     assert.equal(await host.locator('[role=option][data-active=true]').textContent(),'Ba');
+     await input.press('Enter');
+    }else await action(host.getByRole('option',{name:'Ba',exact:true}));
+    assert.deepEqual(await p.evaluate(name=>a84.widgets[name].value(),name),initial);
+    assert.equal(await p.evaluate(()=>a84.legacy.length),0);assert.equal(await p.evaluate(()=>a84.changes.length),0);
+    // Reentrant click from inside callback must be blocked; detached label mutation never affects selected item.
+    await p.evaluate(()=>{a84.reenter=true});await action(host.getByRole('option',{name:'Bốn',exact:true}));
+    assert.deepEqual(await p.evaluate(name=>a84.widgets[name].value(),name),name==='drop'?4:name==='multi'?[1,4]:'Bốn');
+    const events=await p.evaluate(()=>a84.events);assert.deepEqual(events.map(e=>e.value),[2,3,4]);
+    assert(events.every(e=>e.actual&&e.sameSender&&!e.preventedBefore));assert(events[0].preventedAfter);
+    assert.deepEqual(await p.evaluate(()=>a84.legacy),[{name,value:4,label:'Bốn'}]);assert.equal(await p.evaluate(()=>a84.changes.length),1);
+    await p.evaluate(name=>{a84.widgets[name].close();a84.events.length=a84.legacy.length=a84.changes.length=0},name);
+    await action(trigger);await p.evaluate(name=>{a84.widgets[name].select(0);a84.widgets[name].close()},name);
+    assert.deepEqual(await p.evaluate(()=>[a84.events.length,a84.legacy.length,a84.changes.length]),[0,0,0]);
+   }
+   const drop=p.locator('#a84-drop');await action(drop.locator('.xv-control>button').last());
+   await action(drop.getByRole('option',{name:'Không chọn'}));assert.equal(await p.evaluate(()=>a84.widgets.drop.value()),1);
+   await p.evaluate(()=>{a84.nullVeto=false});await action(drop.getByRole('option',{name:'Không chọn'}));assert.equal(await p.evaluate(()=>a84.widgets.drop.value()),null);
+   assert.deepEqual(await p.evaluate(()=>a84.events.map(e=>[e.value,e.actual,e.sameSender])),[[null,true,true],[null,true,true]]);
+   await p.evaluate(()=>{a84.widgets.drop.close();a84.events.length=a84.legacy.length=a84.changes.length=0;a84.swap=true});
+   await action(drop.locator('.xv-control>button').last());await action(drop.getByRole('option',{name:'Năm'}));
+   assert.equal(await p.evaluate(()=>a84.widgets.drop.value()),null);assert.deepEqual(await p.evaluate(()=>a84.widgets.drop.getItems().map(x=>x.label)),['Mới']);assert.equal(await p.evaluate(()=>a84.legacy.length),0);
+   await p.evaluate(()=>{a84.widgets.drop.close();a84.events.length=a84.legacy.length=a84.changes.length=0});
+   const combo=p.locator('#a84-combo');await action(combo.locator('.xv-control>button').last());await p.waitForFunction(()=>a84.widgets.combo.getRangeState().settled);
+   await p.evaluate(()=>a84.widgets.combo.scrollToIndex(80000));await p.waitForFunction(()=>a84.widgets.combo.getRangeState().settled&&a84.widgets.combo.dataItem(80000)?.value===80001);
+   const target=combo.getByRole('option',{name:'Mặt hàng 080001',exact:true});
+   await action(target);assert.equal(await p.evaluate(()=>a84.widgets.combo.value()),'');assert.equal(await p.evaluate(()=>a84.legacy.length),0);
+   await p.evaluate(()=>{a84.farVeto=false});await action(target);assert.equal(await p.evaluate(()=>a84.widgets.combo.value()),'Mặt hàng 080001');
+   assert.deepEqual(await p.evaluate(()=>a84.events.map(e=>[e.value,e.actual,e.sameSender])),[[80001,true,true],[80001,true,true]]);
+   assert(await p.evaluate(()=>a84.queries.every(q=>q.take===20)));
+   assert.deepEqual(errors,[]);
+   assert(await p.evaluate(async()=>{const{createAutoComplete}=await import('/dist/index.js');const h=document.createElement('div');document.body.append(h);try{createAutoComplete(h,{onSelecting:42});return false}catch{return h.childElementCount===0}}));await p.close();
+  }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

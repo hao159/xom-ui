@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.83'){
+export function nativeCatalog(files,version='0.3.0-alpha.84'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1019,7 +1019,7 @@ add('ChoiceWidget',`getRangeState¦Verified logical scroll state; only with page
 scrollToIndex¦Request logical zero-based position in an open settled baseline.¦¦widget.scrollToIndex(50000);`);
 
 // Alpha.14 selected index mapping and choice control options.
-for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceLocateResult','ChoiceContent','ChoiceTemplate','ChoiceMessages','ChoiceBulkEvent');
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceLocateResult','ChoiceContent','ChoiceTemplate','ChoiceMessages','ChoiceBulkEvent','ChoiceSelectingEvent');
 add('ChoicePageOptions',`locateValue¦Selected ID to logical index; same revision required and loaded row verified.¦¦locateValue:async(value,q,s)=>({index:null,revision:q.revision})
 autoLocate¦Locate dropdown/multi selected ID when popup opens, only under empty term.¦true with locateValue¦autoLocate:false`);
 add('ChoiceLocateResult',`index¦Logical zero-based index or null if not present.
@@ -1738,3 +1738,10 @@ add('ChoiceOptions',`delay¦Độ trễ lọc khi gõ, 0–10000 ms. Cùng ý ng
 enable¦Cho phép nhập/chọn từ UI ngay khi tạo; nghịch đảo disabled, nếu khai cả hai phải nhất quán. enable() thay đổi lúc chạy; cascade có thể vẫn khoá.¦true¦enable:false`);
 
 add('ChoiceOptions',`height¦Chiều cao tối đa danh sách gợi ý, 80–640 px nguyên; danh sách ngắn tự co. Giới hạn viewport, virtual.maxHeight hoặc paged.scroll.maxHeight nhỏ hơn được ưu tiên. Header/footer/pager không tính vào chiều cao list.¦Mặc định Xóm UI theo chế độ và viewport¦height:180`);
+
+add('ChoiceOptions',`onSelecting¦Before user selects a rendered choice or null label. Native cancellable event, return false or preventDefault; programmatic value/select do not fire. Existing onSelect(item) remains compatible.¦¦onSelecting:e=>{if(e.dataItem?.value===2)e.preventDefault()}`);
+add('ChoiceSelectingEvent',`item¦Actual owned native option HTMLElement (including null label).
+dataItem¦Detached Choice or null for option label.
+sender¦Actual ChoiceWidget instance.
+defaultPrevented¦True if preventDefault was called.
+preventDefault¦Cancel selection synchronously, preserving current value and popup.`);

@@ -321,3 +321,6 @@ createDropDownList('#choice82',{enable:'yes'});
 createDropDownList('#choice83',{height:180,virtual:{maxHeight:120}});
 // @ts-expect-error height must be a number
 createDropDownList('#choice83',{height:'180px'});
+
+import type {ChoiceSelectingEvent} from '../dist/index.js';
+createDropDownList('#choice84',{onSelecting:(e:ChoiceSelectingEvent)=>{const node:HTMLElement=e.item;const prevented:boolean=e.defaultPrevented;if(e.dataItem?.value===2)e.preventDefault();void node;void prevented;e.sender.items()}});

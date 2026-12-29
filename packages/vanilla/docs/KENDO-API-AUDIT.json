@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.83",
+  "version": "0.3.0-alpha.84",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 372,
-    "partial": 221,
+    "native": 376,
+    "partial": 217,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 178,
-    "componentSuiteOnly": 415
+    "namedTest": 182,
+    "componentSuiteOnly": 411
   },
   "rows": [
     {
@@ -4328,11 +4328,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/select",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "onSelect",
-      "why": "Choice callback có thể veto UI bằng false.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onSelecting / onSelect",
+      "why": "Native synchronous user option activation event, actual owned DOM, detached projected Choice/null label, sender; veto via preventDefault or false, stale/reentrant changes fenced. Programmatic value/select silent; bulk separate.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range",
+      "assertion": "Mouse/tap veto via preventDefault, keyboard/return-false veto, actual owned item and same sender; reentrant click blocked, clone mutation harmless, null label veto and success, source-switch stale item rejected, silent select.",
+      "limits": "Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices."
     },
     {
       "name": "cascade",
@@ -5155,11 +5157,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/select",
       "component": "multiselect",
-      "status": "partial",
-      "native": "onSelect",
-      "why": "Choice callback có thể veto UI bằng false.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onSelecting / onSelect",
+      "why": "Native synchronous user option activation event, actual owned DOM, detached projected Choice/null label, sender; veto via preventDefault or false, stale/reentrant changes fenced. Programmatic value/select silent; bulk separate.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range",
+      "assertion": "Actual user two vetoed options, keyboard/tap accepted option with reentrant blocked and typed selection [1,4]; detached clone unchanged; programmatic select silent.",
+      "limits": "Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices."
     },
     {
       "name": "selectAllChange",
@@ -5878,11 +5882,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/select",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "onSelect",
-      "why": "Choice callback có thể veto UI bằng false.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onSelecting / onSelect",
+      "why": "Native synchronous user option activation event, actual owned DOM, detached projected Choice/null label, sender; veto via preventDefault or false, stale/reentrant changes fenced. Programmatic value/select silent; bulk separate.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range",
+      "assertion": "Actual user option veto from mouse/touch and keyboard, accepted item uses canonical label rather than modified event clone; programmatic selection silent.",
+      "limits": "Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices."
     },
     {
       "name": "kendoKeydown",
@@ -6730,11 +6736,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/select",
       "component": "combobox",
-      "status": "partial",
-      "native": "onSelect",
-      "why": "Choice callback có thể veto UI bằng false.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onSelecting / onSelect",
+      "why": "Native synchronous user option activation event, actual owned DOM, detached projected Choice/null label, sender; veto via preventDefault or false, stale/reentrant changes fenced. Programmatic value/select silent; bulk separate.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range",
+      "assertion": "Real verified 100k logical range far index80000, actual rendered DOM and projected record ID80001, veto preserves text then click/tap commits canonical label; bounded page size20.",
+      "limits": "Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices."
     },
     {
       "name": "cascade",

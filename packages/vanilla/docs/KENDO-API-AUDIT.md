@@ -1,10 +1,10 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.83)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.84)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 178 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 415 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 182 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 411 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
@@ -12,12 +12,12 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | datasource | 32 | 28 | 0 | 0 | 60 |
 | datepicker | 28 | 16 | 0 | 1 | 45 |
 | datetimepicker | 30 | 18 | 0 | 1 | 49 |
-| dropdownlist | 38 | 27 | 0 | 5 | 70 |
-| multiselect | 44 | 26 | 0 | 4 | 74 |
-| autocomplete | 35 | 23 | 0 | 3 | 61 |
-| combobox | 43 | 29 | 0 | 3 | 75 |
+| dropdownlist | 39 | 26 | 0 | 5 | 70 |
+| multiselect | 45 | 25 | 0 | 4 | 74 |
+| autocomplete | 36 | 22 | 0 | 3 | 61 |
+| combobox | 44 | 28 | 0 | 3 | 75 |
 | numerictextbox | 28 | 7 | 0 | 0 | 35 |
-| **Tổng** | 372 | 221 | 0 | 23 | 616 |
+| **Tổng** | 376 | 217 | 0 | 23 | 616 |
 
 ## grid
 
@@ -421,7 +421,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/databound) | Một phần / chuyển đổi | onDataBound · Verified current page/list sau lookup. | Chỉ suite component, chưa có assertion riêng |
 | events | [filtering](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/filtering) | Có (native) | onFiltering · Cancellable query before new search/debounce, no request on veto. | Chỉ suite component, chưa có assertion riêng |
 | events | [open](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/open) | Một phần / chuyển đổi | onOpen · Callback native không có event veto. | Chỉ suite component, chưa có assertion riêng |
-| events | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/select) | Một phần / chuyển đổi | onSelect · Choice callback có thể veto UI bằng false. | Chỉ suite component, chưa có assertion riêng |
+| events | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/select) | Có (native) | onSelecting / onSelect · Native synchronous user option activation event, actual owned DOM, detached projected Choice/null label, sender; veto via preventDefault or false, stale/reentrant changes fenced. Programmatic value/select silent; bulk separate. | tests/choice-search.test.mjs :: Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range · Mouse/tap veto via preventDefault, keyboard/return-false veto, actual owned item and same sender; reentrant click blocked, clone mutation harmless, null label veto and success, source-switch stale item rejected, silent select. · Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices. |
 | events | [cascade](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/cascade) | Có (native) | onCascade · Typed event on bind/change/source/destroy; no fake change event. | Chỉ suite component, chưa có assertion riêng |
 | events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/events/kendokeydown) | Có (native) | onKeyDown · Native key callback before handling and IME guard; return false/preventDefault veto. | Chỉ suite component, chưa có assertion riêng |
 
@@ -501,7 +501,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/databound) | Một phần / chuyển đổi | onDataBound · Verified current page/list sau lookup. | Chỉ suite component, chưa có assertion riêng |
 | events | [filtering](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/filtering) | Có (native) | onFiltering · Cancellable query before new search/debounce, no request on veto. | Chỉ suite component, chưa có assertion riêng |
 | events | [open](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/open) | Một phần / chuyển đổi | onOpen · Callback native không có event veto. | Chỉ suite component, chưa có assertion riêng |
-| events | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/select) | Một phần / chuyển đổi | onSelect · Choice callback có thể veto UI bằng false. | Chỉ suite component, chưa có assertion riêng |
+| events | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/select) | Có (native) | onSelecting / onSelect · Native synchronous user option activation event, actual owned DOM, detached projected Choice/null label, sender; veto via preventDefault or false, stale/reentrant changes fenced. Programmatic value/select silent; bulk separate. | tests/choice-search.test.mjs :: Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range · Actual user two vetoed options, keyboard/tap accepted option with reentrant blocked and typed selection [1,4]; detached clone unchanged; programmatic select silent. · Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices. |
 | events | [selectAllChange](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/selectallchange) | Một phần / chuyển đổi | onSelectAllChange · Loaded-item scope only. | Chỉ suite component, chưa có assertion riêng |
 | events | [deselect](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/deselect) | Có (native) | onDeselect · Cancellable explicit deselect, chip/remove/backspace and bulk/clear. | Chỉ suite component, chưa có assertion riêng |
 | events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/events/kendokeydown) | Có (native) | onKeyDown · Native key callback before handling and IME guard; return false/preventDefault veto. | tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto · ArrowDown veto leaves active item, Escape veto keeps popup open, ArrowUp and Enter select ID4. · Native key callback; tests Chromium. |
@@ -571,7 +571,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/databound) | Một phần / chuyển đổi | onDataBound · Verified current page/list sau lookup. | Chỉ suite component, chưa có assertion riêng |
 | events | [filtering](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/filtering) | Có (native) | onFiltering · Cancellable query before new search/debounce, no request on veto. | Chỉ suite component, chưa có assertion riêng |
 | events | [open](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/open) | Một phần / chuyển đổi | onOpen · Callback native không có event veto. | Chỉ suite component, chưa có assertion riêng |
-| events | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/select) | Một phần / chuyển đổi | onSelect · Choice callback có thể veto UI bằng false. | Chỉ suite component, chưa có assertion riêng |
+| events | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/select) | Có (native) | onSelecting / onSelect · Native synchronous user option activation event, actual owned DOM, detached projected Choice/null label, sender; veto via preventDefault or false, stale/reentrant changes fenced. Programmatic value/select silent; bulk separate. | tests/choice-search.test.mjs :: Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range · Actual user option veto from mouse/touch and keyboard, accepted item uses canonical label rather than modified event clone; programmatic selection silent. · Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices. |
 | events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/events/kendokeydown) | Có (native) | onKeyDown · Native key callback before handling and IME guard; return false/preventDefault veto. | tests/choice-search.test.mjs :: remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards · IME Enter ignored while composition; after end actual Enter emits exactly once. · Native key callback, synthetic IME fixture. |
 
 ## combobox
@@ -652,7 +652,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | events | [dataBound](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/databound) | Một phần / chuyển đổi | onDataBound · Verified current page/list sau lookup. | Chỉ suite component, chưa có assertion riêng |
 | events | [filtering](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/filtering) | Có (native) | onFiltering · Cancellable query before new search/debounce, no request on veto. | Chỉ suite component, chưa có assertion riêng |
 | events | [open](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/open) | Một phần / chuyển đổi | onOpen · Callback native không có event veto. | Chỉ suite component, chưa có assertion riêng |
-| events | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/select) | Một phần / chuyển đổi | onSelect · Choice callback có thể veto UI bằng false. | Chỉ suite component, chưa có assertion riêng |
+| events | [select](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/select) | Có (native) | onSelecting / onSelect · Native synchronous user option activation event, actual owned DOM, detached projected Choice/null label, sender; veto via preventDefault or false, stale/reentrant changes fenced. Programmatic value/select silent; bulk separate. | tests/choice-search.test.mjs :: Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range · Real verified 100k logical range far index80000, actual rendered DOM and projected record ID80001, veto preserves text then click/tap commits canonical label; bounded page size20. · Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices. |
 | events | [cascade](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/cascade) | Có (native) | onCascade · Typed event on bind/change/source/destroy; no fake change event. | Chỉ suite component, chưa có assertion riêng |
 | events | [kendoKeydown](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/events/kendokeydown) | Có (native) | onKeyDown · Native key callback before handling and IME guard; return false/preventDefault veto. | Chỉ suite component, chưa có assertion riêng |
 

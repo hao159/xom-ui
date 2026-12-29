@@ -1246,6 +1246,34 @@
       "test": "Alpha.83 explicit choice height, short lists, virtual scrolling, real HTTP and touch viewport",
       "assertion": "Real HTTP 100k logical range, 220px nested cap clipped to 180px, row80000 ID80001, <=9 DOM, take20, cache<=5; source replacement local short shrinks, then 112px remote cap, landscape viewport tested.",
       "limits": "Integer 80–640px maximum list viewport, separate header/footer/pager and safe viewport cap; defaults differ from Kendo. Actual desktop and mobile emulated Chromium; not physical phone."
+    },
+    "dropdownlist.events.select": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range",
+      "assertion": "Mouse/tap veto via preventDefault, keyboard/return-false veto, actual owned item and same sender; reentrant click blocked, clone mutation harmless, null label veto and success, source-switch stale item rejected, silent select.",
+      "limits": "Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices."
+    },
+    "multiselect.events.select": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range",
+      "assertion": "Actual user two vetoed options, keyboard/tap accepted option with reentrant blocked and typed selection [1,4]; detached clone unchanged; programmatic select silent.",
+      "limits": "Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices."
+    },
+    "autocomplete.events.select": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range",
+      "assertion": "Actual user option veto from mouse/touch and keyboard, accepted item uses canonical label rather than modified event clone; programmatic selection silent.",
+      "limits": "Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices."
+    },
+    "combobox.events.select": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "Alpha.84 cancellable native selecting event: owned DOM, detached data, silent methods and real range",
+      "assertion": "Real verified 100k logical range far index80000, actual rendered DOM and projected record ID80001, veto preserves text then click/tap commits canonical label; bounded page size20.",
+      "limits": "Native onSelecting with HTMLElement and detached Choice/null data; existing onSelect(item) remains. Bulk, deselect, programmatic methods separate. Chromium desktop/mobile emulated, not physical devices."
     }
   }
 }

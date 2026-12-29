@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.83
+# Xóm UI Vanilla · API 0.3.0-alpha.84
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -639,3 +639,6 @@ All four choices accept `delay` (0–10,000 ms, same semantics as existing `debo
 
 ### Alpha.83: choice suggestion-list height
 All four choice widgets accept integer `height:80..640` in pixels as a maximum suggestion-list viewport. Short lists shrink naturally, long lists scroll; local virtual and remote range geometry use the lower of `height` and their explicit nested `maxHeight`. Actual height also obeys the existing viewport/placement safety rules; headers, footers, option label and pager are separate controls. The default remains the existing mode-specific Xóm UI dimensions. Invalid values fail before mount, and the top-level cap persists across source switches.
+
+### Alpha.84: native cancellable option selection event
+All four choices expose `onSelecting(event)` before a user activates a rendered option by mouse/touch or keyboard. Its `item` is the actual current native option node, `dataItem` is a detached projected Choice (or null for DropDownList's empty label), and `sender` is the widget. Call `preventDefault()` or return false to stop selecting. Existing `onSelect(item)` is preserved and still receives the detached Choice for data options only. Explicit programmatic `value` and `select` do not fire either user event. Source, selection or popup changes from a callback invalidate the old activation; reentrant activation is blocked. Bulk selection and deselection retain their existing independent APIs.

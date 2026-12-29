@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.83
+# Feature matrix — 0.3.0-alpha.84
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -192,3 +192,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.82: four choice widgets accept validated native `delay` and `enable` options with deterministic input/disable/close tests. Xóm's 300 ms default and separate cascade/autoBind behavior are preserved.
 
 - Alpha.83: native choice suggestion-list height for all four widgets, including local virtual and remote range, touch/adaptive and source replacement. Integer 80–640px, viewport-safe cap, nested smaller sizes preserved.
+
+- Alpha.84: native cancellable user option selection events with actual owned DOM, typed detached item, sender and null option label; synchronous veto, stale activation guard and silent programmatic values. Existing callbacks preserved; bulk/deselect independent.
