@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.76
+# Xóm UI Vanilla · API 0.3.0-alpha.77
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -93,7 +93,7 @@ const grid = createGrid('#orders', {
 | `element`, `dataSource` | DOM container, instance nguồn dữ liệu |
 | `resizeColumn(field,width)` | clamp min/max và cập nhật col width; kéo cạnh cột hoặc ArrowLeft/Right cũng hỗ trợ |
 | `autoFit(field)` | đo title + các hàng đang render, không đo toàn server |
-| `reorderColumn(field,index)` | đổi vị trí index 0-based; menu trái/phải |
+| `reorderColumn(index,column)` / `reorderColumn(field,index)` | đổi vị trí leaf 0-based gồm cột ẩn, giữ pin regions; dùng `grid.columns[0]` hoặc field |
 | `showColumn(field,visible=true)` | ẩn / hiện; giữ ít nhất một cột |
 | `getColumns()` | bản sao metadata cột |
 | `pinColumn(field, side?:left|right|false)` | ghim cột trái/phải/bỏ ghim; default left; bố trí theo dải pinned-left/free/pinned-right |
@@ -608,3 +608,7 @@ grid.resumeBinding();
 - Chỉ phát trước khi render range có entry thật hoặc verified empty. Range có cache một phần vẫn có event với complete=false, chỉ entries đã tải; không biến placeholder thành dữ liệu. Bound event sau render có renderedRows đúng TR record (gồm overscan), nhóm header/footer không tính là record; empty dựa recordTotal. Không phát khi chỉ loader/placeholder/error, hoặc redraw cùng range/nội dung/generation. Range khác hoặc refresh cùng query có thể phát kể cả cache hit.
 - Veto đồng bộ tạm dừng hiển thị (xóa dòng tương tác cũ); resume quay về logical index đang chờ bằng cache đã xác minh, không fetch thêm nếu query/range không đổi. Query/source đổi trong callback làm quyết định stale bị bỏ; query đổi trong lúc pause sẽ load mới khi resume.
 - Chromium desktop/mobile, HTTP 100k flat/grouped, far-range veto/resume giữ cache/revision, clone safety, stale query reentry, refresh, empty/error, partial cache và group footer. Không coi callback là authorization server; không có dữ liệu toàn bộ hoặc Kendo proprietary event.
+
+### Pager layout (Alpha.77)
+
+`pageable:{numeric:false,previousNext:false,input:true,pageSizes:true,alwaysVisible:false}` giữ ô nhập trang và dropdown native; mặc định sizes 5/10/20/50/100, thêm size hiện tại. `alwaysVisible:false` chỉ ẩn sau khi tổng được xác minh nhỏ hơn pageSize, hiện lại khi đủ hoặc loading/error. Không tải toàn bộ dữ liệu bằng tùy chọn All. `grid.columns` cung cấp metadata leaf tách khỏi Grid (gồm cột ẩn), dùng `grid.reorderColumn(1,grid.columns[0])`; thay đổi metadata không sửa layout. Group metadata xem `getColumnGroups()`.

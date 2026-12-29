@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.76",
+  "version": "0.3.0-alpha.77",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 344,
-    "partial": 249,
+    "native": 346,
+    "partial": 247,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 142,
-    "componentSuiteOnly": 451
+    "namedTest": 144,
+    "componentSuiteOnly": 449
   },
   "rows": [
     {
@@ -18,11 +18,13 @@
       "kind": "fields",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/columns",
       "component": "grid",
-      "status": "partial",
-      "native": "getColumns",
-      "why": "Bản sao metadata.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "columns / getColumns",
+      "why": "Detached ordered leaf metadata including hidden fields, usable by reorderColumn; native groups exposed separately.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-events.test.mjs :: native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch",
+      "assertion": "Actual current canonical ordered snapshot includes hidden city; modifying width and reversing snapshot does not mutate Grid; metadata passed to actual reorder.",
+      "limits": "Leaf metadata snapshot, groups via getColumnGroups, caller-owned callbacks preserved."
     },
     {
       "name": "dataSource",
@@ -445,11 +447,11 @@
       "component": "grid",
       "status": "partial",
       "native": "pageable",
-      "why": "Numeric/first/last/size/jump/info/refresh; chưa toàn bộ tùy chọn.",
+      "why": "Native numeric/previousNext/alwaysVisible toggles, boolean or explicit bounded pageSizes, jump/info/refresh and validated settled query. Not all nested options, templates, responsive mode, or All sizes.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
-      "assertion": "Visible page button and controller navigate page 2 and change pageSize10; bounded HTTP offsets.",
-      "limits": "Only tested subset of pageable nested settings."
+      "evidence": "tests/grid-events.test.mjs :: native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch",
+      "assertion": "Real Chrome desktop/touch controls omit numeric and navigation, invalid/vetoed jump no HTTP; page 3 offset20/take10 then pageSize50 resets offset0, filter hides/re-shows actual pager.",
+      "limits": "Nested templates/messages, All size and proprietary responsive modes not implemented; simulated mobile, not physical device."
     },
     {
       "name": "pdf",
@@ -1052,11 +1054,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/reordercolumn",
       "component": "grid",
-      "status": "partial",
-      "native": "reorderColumn(field,index)",
-      "why": "Trật tự tham số native.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "reorderColumn(index,column) / reorderColumn(field,index)",
+      "why": "Actual leaf movement; index includes hidden leaves, accepts detached column field metadata, preserves header bands, native pin regions and no-op event suppression.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-events.test.mjs :: native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch",
+      "assertion": "Index-first column snapshot plus legacy field-first signatures reorder actual visible cells; hidden leaf moved, canonical event indices, invalid bounds/field reject atomically, no HTTP request.",
+      "limits": "Leaf indexes across flattened bands, native pin regions independent; no arbitrary proprietary column objects."
     },
     {
       "name": "resizeColumn",

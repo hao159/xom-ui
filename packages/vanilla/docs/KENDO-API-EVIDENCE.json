@@ -297,10 +297,10 @@
     },
     "grid.configuration.pageable": {
       "status": "partial",
-      "file": "tests/approval-migration.test.mjs",
-      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
-      "assertion": "Visible page button and controller navigate page 2 and change pageSize10; bounded HTTP offsets.",
-      "limits": "Only tested subset of pageable nested settings."
+      "file": "tests/grid-events.test.mjs",
+      "test": "native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch",
+      "assertion": "Real Chrome desktop/touch controls omit numeric and navigation, invalid/vetoed jump no HTTP; page 3 offset20/take10 then pageSize50 resets offset0, filter hides/re-shows actual pager.",
+      "limits": "Nested templates/messages, All size and proprietary responsive modes not implemented; simulated mobile, not physical device."
     },
     "grid.methods.refresh": {
       "status": "native",
@@ -994,6 +994,20 @@
       "test": "remote virtual verified dataBinding/dataBound windows, cancellation resume and actual grouped entries on desktop/mobile",
       "assertion": "Real HTTP 100k flat/grouped before/after ranges, actual DOM row IDs/count matches record entries, cloned callback mutation safe; same-query refresh emits, unchanged resize no churn, empty and error distinct, partial cached entries not placeholders, grouped header/footer metadata and mobile resume.",
       "limits": "Event reports actually rendered records including overscan; grouped rows are entries not record count. Remote partial range complete=false; not whole dataset or proprietary Kendo event object."
+    },
+    "grid.methods.reorderColumn": {
+      "status": "native",
+      "file": "tests/grid-events.test.mjs",
+      "test": "native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch",
+      "assertion": "Index-first column snapshot plus legacy field-first signatures reorder actual visible cells; hidden leaf moved, canonical event indices, invalid bounds/field reject atomically, no HTTP request.",
+      "limits": "Leaf indexes across flattened bands, native pin regions independent; no arbitrary proprietary column objects."
+    },
+    "grid.fields.columns": {
+      "status": "native",
+      "file": "tests/grid-events.test.mjs",
+      "test": "native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch",
+      "assertion": "Actual current canonical ordered snapshot includes hidden city; modifying width and reversing snapshot does not mutate Grid; metadata passed to actual reorder.",
+      "limits": "Leaf metadata snapshot, groups via getColumnGroups, caller-owned callbacks preserved."
     }
   }
 }

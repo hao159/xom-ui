@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.76
+# Feature matrix — 0.3.0-alpha.77
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -178,3 +178,5 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 - Alpha.75: native paste replace/insert toolbar and APIs, single value fills selected cells, rectangular top-left paste, atomic validated insert with caller ID/default factory, explicit onPasted detached type/items/cells/staged or committed; actual HTTP batch receipt retry and server duplicate rejection, flat settled page only.
 
 - Alpha.76: native remote virtual dataBinding/dataBound windows with typed verified indexed entries incl. group/footer, partial/empty explicit, cancellable safe pause/resume and stale query fence, no identical redraw/placeholder-only/error event. Actual 100k flat/grouped Chromium HTTP.
+
+- Alpha.77: native index-first reorder / detached columns field, compact pager switches and bounded default page sizes; desktop and simulated mobile HTTP test. Full nested pageable parity remains partial.

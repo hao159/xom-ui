@@ -160,9 +160,10 @@ element¦Host HTMLElement.¦¦console.log(grid.element);
 dataSource¦DataSource thuộc Grid hoặc truyền vào.¦¦console.log(grid.dataSource.snapshot);
 resizeColumn¦Đổi độ rộng cột, clamp min/max. Kéo chuột hoặc phím mũi tên cũng được.¦¦grid.resizeColumn('name',220);
 autoFit¦Đo title và ô đang render, không đọc toàn database.¦¦grid.autoFit('name');
-reorderColumn¦Đổi vị trí cột 0-based.¦¦grid.reorderColumn('name',0);
+reorderColumn¦Đổi vị trí leaf 0-based, kể cả cột ẩn. Hỗ trợ index-first với metadata từ columns và field-first cũ; giữ phân vùng ghim.¦¦grid.reorderColumn(0,grid.columns[1]);
 showColumn¦Hiện hoặc ẩn cột, giữ ít nhất một cột.¦visible=true¦grid.showColumn('amount',false);
-getColumns¦Trả bản sao metadata cột.¦¦console.log(grid.getColumns());
+getColumns¦Trả bản sao metadata leaf theo thứ tự canonical, gồm cột ẩn.¦¦console.log(grid.getColumns());
+columns¦Getter metadata leaf detached, gồm cột ẩn; thay đổi bản sao không đổi Grid.¦¦console.log(grid.columns);
 setColumnFilter¦Đặt filter UI riêng cột, AND với filter ban đầu của source.¦¦grid.setColumnFilter('name',{field:'name',operator:'contains',value:'An'});
 clearFilters¦Xóa filter UI và base filter.¦¦grid.clearFilters();
 select¦Get rendered selected native TR/TD array, or replace via exact owned DOM element/array. No selectors/jQuery or implicit off-window lookup.¦¦grid.select(grid.items().slice(0,2));
@@ -316,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.76'){
+export function nativeCatalog(files,version='0.3.0-alpha.77'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -674,7 +675,10 @@ search¦Áp search term ngay; UI search dùng debounce.¦¦await grid.search('An
 getSearch¦Term global search hiện tại.¦¦console.log(grid.getSearch());
 `);
 add('GridPageOptions',`
-pageSizes¦Danh sách số dòng mỗi trang, số nguyên 1–10000, không trùng.
+pageSizes¦true dùng mặc định 5,10,20,50,100; false ẩn; mảng số nguyên 1–10000, không trùng. Không dùng All.¦false¦pageSizes:true
+numeric¦Ẩn các nút trang số khi false.¦true¦numeric:false
+previousNext¦Ẩn đầu/trước/sau/cuối khi false.¦true¦previousNext:false
+alwaysVisible¦false ẩn pager khi tổng đã xác minh nhỏ hơn pageSize, hiện lại khi đủ hoặc đang tải.¦true¦alwaysVisible:false
 buttonCount¦Số nút trang số, 0–15.¦5
 input¦Bật nhập số trang và nút Đến.
 info¦Bật vùng range/total.¦true

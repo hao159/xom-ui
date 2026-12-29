@@ -280,3 +280,10 @@ insertGrid.setPasteMode('append');
 
 import type {GridBindingWindow,GridBindingWindowEntry,GridBoundEvent} from '../dist/index.js';
 createGrid<Order>('#window-events',{dataSource:source,columns:['id','name'],onDataBinding:(e:GridBindingEvent<Order>)=>{const w:GridBindingWindow<Order>|undefined=e.window;if(w){const entry:GridBindingWindowEntry<Order>|undefined=w.entries[0];if(entry?.kind==='record'){const record:Order=entry.data;void record}if(!w.complete)e.preventDefault()}},onDataBound:(e:GridBoundEvent<Order>)=>{const n:number=e.window?.recordTotal??e.snapshot.total;void n}});
+
+import type {GridPageOptions} from '../dist/index.js';
+const compactPager:GridPageOptions={pageSizes:true,numeric:false,previousNext:false,alwaysVisible:false,input:true};
+const reorder77=createGrid<Order>('#reorder77',{dataSource:source,columns:['id','name'],pageable:compactPager});
+reorder77.reorderColumn(0,reorder77.columns[1]);reorder77.reorderColumn(1,'id');reorder77.reorderColumn('name',0);
+// @ts-expect-error index-first overload requires a field string or column metadata
+reorder77.reorderColumn(0,{field:99});
