@@ -191,7 +191,7 @@ add('DatePicker',`
 constructor¦Constructor dùng host DOM/options; ưu tiên createDatePicker hoặc createDateTimePicker.¦¦const widget=new DatePicker('#picker',{format:'dd/MM/yyyy'});
 element¦Host HTMLElement.
 input¦Input HTML thực.
-value¦Trả Date clone hoặc null.¦¦console.log(widget.value());
+value¦Getter Date clone/null; setter Date, strict configured format string or null, silent default; invalid value preserves previous.¦¦widget.value(new Date(2026,11,27));
 setValue¦Đặt ngày hợp lệ; emit=false không gọi callback.¦emit=false¦widget.setValue(new Date(2026,11,27),true);
 valid¦Giá trị input hiện tại có hợp lệ không; kiểm tra trước submit.¦¦if(!widget.valid()) throw Error('Ngày sai');
 open¦Mở calendar DOM custom.¦¦widget.open();
@@ -231,7 +231,7 @@ add('ChoiceWidget',`
 constructor¦Constructor generic ChoiceWidget; ưu tiên factory từng control để đúng kiểu và initial value.¦¦// Ưu tiên const widget = createDropDownList('#picker',{items:[]});
 element¦Host HTMLElement.
 input¦HTMLInputElement của control.
-value¦Trả giá trị theo kiểu của control; mảng MultiSelect được clone.¦¦console.log(widget.value());
+value¦Native typed getter/setter, MultiSelect clone; silent typed setter. ComboBox remains text; no Kendo automatic remote prefetch/filter reset.¦¦widget.value(widget.value());
 setValue¦Đặt giá trị theo kiểu của control. Mặc định không emit onChange.¦emit=false¦widget.setValue(1,true);
 open¦Mở popup tìm và chọn.¦¦widget.open();
 close¦Đóng popup.¦¦widget.close();
@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.80'){
+export function nativeCatalog(files,version='0.3.0-alpha.81'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -523,7 +523,7 @@ add('NumericTextBox',`
 constructor¦Tạo control với host và NumericTextBoxOptions; factory tương đương.¦¦const widget=new NumericTextBox('#picker',{culture:'vi-VN',decimals:2});
 element¦HTMLElement wrapper control.
 input¦HTMLInputElement text có inputMode numeric/decimal, spinbutton semantics.
-value¦Lấy số hợp lệ đã commit hoặc null.¦¦console.log(widget.value());
+value¦Getter committed number/null; setter number, strict culture raw decimal string or null; silent default, no invalid mutation. Factor strings are raw values.¦¦widget.value(12345.67);
 setValue¦Đặt giá trị trong bounds/precision; throw nếu sai; emit=false mặc định.¦emit=false¦widget.setValue(12345.67,true);
 valid¦Kiểm tra input/required state trước submit. Không dùng giá trị cũ để bỏ qua lỗi nhập sai.¦¦if(!widget.valid()) throw Error('Số nhập chưa hợp lệ');
 enable¦Bật/tắt control.¦true¦widget.enable(false);

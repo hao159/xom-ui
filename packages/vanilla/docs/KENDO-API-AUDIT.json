@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.80",
+  "version": "0.3.0-alpha.81",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 356,
-    "partial": 237,
+    "native": 360,
+    "partial": 233,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 159,
-    "componentSuiteOnly": 434
+    "namedTest": 166,
+    "componentSuiteOnly": 427
   },
   "rows": [
     {
@@ -2945,11 +2945,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/value",
       "component": "datepicker",
-      "status": "partial",
-      "native": "value() / setValue(value)",
-      "why": "Getter và setter tách riêng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "value() / value(Date|string|null) / setValue",
+      "why": "Native cloned Date/null getter, strict configured primary/alternate format string or Date setter, verified bounds/disabled dates, invalid preserves value; silent by default.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Strict alternate date string 2028-02-29, clone safe, invalid/disabled/bounds/NaN/undefined rejected; programmatic Date setter repaints open calendar then actual click emits once.",
+      "limits": "Configured fixed formats, local calendar; no arbitrary Kendo locale patterns."
     },
     {
       "name": "change",
@@ -3494,11 +3496,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/value",
       "component": "datetimepicker",
-      "status": "partial",
-      "native": "value() / setValue(value)",
-      "why": "Getter và setter tách riêng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "value() / value(Date|string|null) / setValue",
+      "why": "Native cloned Date/null getter, strict configured primary/alternate format string or Date setter, verified bounds/disabled dates, invalid preserves value; silent by default.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Strict 12h datetime string to hour 21, DST nonexistent 02:30 and invalid 24-hour AM/PM rejected; silent null clear.",
+      "limits": "Minute precision, configured local calendar formats; no arbitrary locale formats."
     },
     {
       "name": "change",
@@ -4249,10 +4253,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/value",
       "component": "dropdownlist",
       "status": "partial",
-      "native": "value()/setValue()",
-      "why": "Getter setter riêng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "value() / value(typed) / setValue",
+      "why": "Native typed getter/setter, silent default; remote unresolved IDs and existing typed/text contract, not Kendo prefetch/reset-filter or ComboBox ID binding.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Typed string ID distinct from numeric ID, silent setter and null clear.",
+      "limits": "Remote resolver semantics retained; does not replicate prefetch/reset-filter behavior."
     },
     {
       "name": "change",
@@ -5070,10 +5076,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/value",
       "component": "multiselect",
       "status": "partial",
-      "native": "value()/setValue()",
-      "why": "Getter setter riêng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "value() / value(typed) / setValue",
+      "why": "Native typed getter/setter, silent default; remote unresolved IDs and existing typed/text contract, not Kendo prefetch/reset-filter or ComboBox ID binding.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Typed numeric and string IDs simultaneously, cloned getter, duplicate rejection and silent empty array clear.",
+      "limits": "Native array setter; string scalar/remote reset-filter not Kendo compatible."
     },
     {
       "name": "change",
@@ -5784,11 +5792,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/value",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "value()/setValue()",
-      "why": "Getter setter riêng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "value() / value(text) / setValue",
+      "why": "Native text getter/setter, resolves known local label, silent default; existing separator normalization.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Native text setter resolves local known choice, rejects numeric, silent default; actual input search and option selection emits once.",
+      "limits": "Native text contract, not proprietary observable binding."
     },
     {
       "name": "change",
@@ -6629,10 +6639,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/value",
       "component": "combobox",
       "status": "partial",
-      "native": "value()/setValue()",
-      "why": "Getter setter riêng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "value() / value(typed) / setValue",
+      "why": "Native typed getter/setter, silent default; remote unresolved IDs and existing typed/text contract, not Kendo prefetch/reset-filter or ComboBox ID binding.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Native typed text setter custom value and empty string clear, no synthetic onChange.",
+      "limits": "Legacy text contract is not Kendo selected ID value; bindingValue explicit."
     },
     {
       "name": "change",
@@ -7068,11 +7080,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/methods/value",
       "component": "numerictextbox",
-      "status": "partial",
-      "native": "value()/setValue()",
-      "why": "Getter/setter riêng.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "value() / value(number|string|null) / setValue",
+      "why": "Native committed number/null getter, typed number or strict localized raw numeric string setter, exact parse/precision/bounds, silent default.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Localized vi-VN raw 1.234,56, factor percent raw 0.1234 renders 12.34%, reject malformed, exponent, discarded precision, bound, NaN/undefined, explicit numeric setter, user spinner emits once.",
+      "limits": "Strict culture decimal parsing; factor string is raw value not display-scaled. No external locale data."
     },
     {
       "name": "change",

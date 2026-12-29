@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.80
+# Xóm UI Vanilla · API 0.3.0-alpha.81
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -627,3 +627,9 @@ grid.resumeBinding();
 - `widget.items()` trả mảng HTMLElement của data options hiện render khi popup mở, bỏ group headers, placeholder, nút retry và synthetic null optionLabel. Closed/loading/error trả rỗng (remote range có entries đã xác minh được trả theo DOM). Không query HTTP. `getItems()` vẫn là detached data Choices.
 - `dataItem(element)` trả projected Choice đã xác minh từ native option thuộc đúng widget; element stale, clone hoặc foreign trả undefined. Sửa dataset không đổi binding.
 - `select()` getter data index hoặc -1 nếu không có selection trong scope hiện tải; `select(index | element | predicate, emit=false)` setter không phát change mặc định. Predicate dành cho complete local nonvirtual; remote chỉ verified loaded node/index, không tải toàn DB. Stale/foreign/disabled bị từ chối, detached old DOM click không chọn item. Native indices vẫn loại synthetic optionLabel (khác cách Kendo đếm null label).
+
+### Native form value overloads (Alpha.81)
+
+- DatePicker/DateTimePicker: `value()` trả Date clone/null, `value(date | string | null)` đặt dữ liệu không phát onChange. Chuỗi chỉ chấp nhận format/parseFormats + timeFormat đang cấu hình, không tự Date.parse, reject invalid calendar, DST wall time, bounds và disableDates. Chuỗi rỗng hoặc null clear như setValue; trường bắt buộc vẫn chưa valid khi rỗng.
+- NumericTextBox: `value(number | localizedString | null)` đọc raw numeric value (factor chỉ hiển thị, không chia thêm khi setter string), parse đúng culture, reject exponential, sai grouping, precision loss, NaN/Infinity và bounds. Setter dùng precision/round hiện có, silent. Getter committed number/null.
+- Choice widgets: `value(typedValue)` là silent setter tương tự setValue; AutoComplete text, DropDownList typed ID/null, MultiSelect typed array, ComboBox text như trước. Remote resolver và custom text giữ hợp đồng native; không tự fetch toàn DB/reset filter hoặc đổi ComboBox sang Kendo ID.

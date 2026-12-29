@@ -1113,6 +1113,55 @@
       "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
       "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
       "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
+    },
+    "datepicker.methods.value": {
+      "status": "native",
+      "file": "tests/date-options.test.mjs",
+      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Strict alternate date string 2028-02-29, clone safe, invalid/disabled/bounds/NaN/undefined rejected; programmatic Date setter repaints open calendar then actual click emits once.",
+      "limits": "Configured fixed formats, local calendar; no arbitrary Kendo locale patterns."
+    },
+    "datetimepicker.methods.value": {
+      "status": "native",
+      "file": "tests/date-options.test.mjs",
+      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Strict 12h datetime string to hour 21, DST nonexistent 02:30 and invalid 24-hour AM/PM rejected; silent null clear.",
+      "limits": "Minute precision, configured local calendar formats; no arbitrary locale formats."
+    },
+    "numerictextbox.methods.value": {
+      "status": "native",
+      "file": "tests/date-options.test.mjs",
+      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Localized vi-VN raw 1.234,56, factor percent raw 0.1234 renders 12.34%, reject malformed, exponent, discarded precision, bound, NaN/undefined, explicit numeric setter, user spinner emits once.",
+      "limits": "Strict culture decimal parsing; factor string is raw value not display-scaled. No external locale data."
+    },
+    "autocomplete.methods.value": {
+      "status": "native",
+      "file": "tests/date-options.test.mjs",
+      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Native text setter resolves local known choice, rejects numeric, silent default; actual input search and option selection emits once.",
+      "limits": "Native text contract, not proprietary observable binding."
+    },
+    "dropdownlist.methods.value": {
+      "status": "partial",
+      "file": "tests/date-options.test.mjs",
+      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Typed string ID distinct from numeric ID, silent setter and null clear.",
+      "limits": "Remote resolver semantics retained; does not replicate prefetch/reset-filter behavior."
+    },
+    "multiselect.methods.value": {
+      "status": "partial",
+      "file": "tests/date-options.test.mjs",
+      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Typed numeric and string IDs simultaneously, cloned getter, duplicate rejection and silent empty array clear.",
+      "limits": "Native array setter; string scalar/remote reset-filter not Kendo compatible."
+    },
+    "combobox.methods.value": {
+      "status": "partial",
+      "file": "tests/date-options.test.mjs",
+      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
+      "assertion": "Native typed text setter custom value and empty string clear, no synthetic onChange.",
+      "limits": "Legacy text contract is not Kendo selected ID value; bindingValue explicit."
     }
   }
 }

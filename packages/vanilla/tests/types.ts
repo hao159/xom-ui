@@ -303,3 +303,11 @@ const choice80=createDropDownList('#choice80',{items:[{value:1,label:'Một'}]})
 const nodes80:HTMLElement[]=choice80.items();const index80:number=choice80.select();choice80.select(nodes80[0]);choice80.select(item=>item.value===1);choice80.dataItem(nodes80[0]);void index80;
 // @ts-expect-error no selector syntax
 choice80.select('.xv-option');
+
+const date81=createDatePicker('#date81');date81.value('29/02/2028');date81.value(new Date());date81.value(null);const value81:Date|null=date81.value();
+const num81=createNumericTextBox('#num81');num81.value('1.234,56');num81.value(null);const n81:number|null=num81.value();
+choice80.value(1);choice80.value(null);const id81=choice80.value();void value81;void n81;void id81;
+// @ts-expect-error DatePicker value excludes numeric inputs
+date81.value(123);
+// @ts-expect-error NumericTextBox value excludes objects
+num81.value({value:1});
