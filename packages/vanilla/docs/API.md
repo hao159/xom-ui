@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.95
+# Xóm UI Vanilla · API 0.3.0-alpha.96
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -739,3 +739,22 @@ Migration reference: [DropDownList](https://www.telerik.com/kendo-jquery-ui/docu
 ### Alpha.95: ordinary server-paged logical grouping
 
 Use `groupPaging:true, groupedPageRead: (request,signal)=>...` with an ordinary read-only remote DataSource (all server operations enabled). Each verified logical page is at most 1000 entries; no fetch-all. Header expansion changes logical total, not physical `recordTotal` or full filtered aggregates. Exact revision, request echo, typed IDs, path and recent-page overlap are checked before publishing; stale/failed read cannot publish a new page. [Contract and example](GROUP-PAGING.md#server-paged-logical-groups-alpha95). No implicit compatibility with Kendo wire format, schema/CRUD/offline, persisted expansion or virtual combination.
+
+
+### Committed value change events (alpha.96)
+
+DatePicker and DateTimePicker use `onChange(value, event: DateChangeEvent)`; NumericTextBox uses `onChange(value, event: NumericChangeEvent)`. The original first argument is preserved, and the actual widget is both `this` for a regular callback and `event.sender`. A callback runs only after the committed value has actually changed and can read the new value from the widget.
+
+```js
+const picker = createDatePicker('#date', {
+  onChange(value, event) {
+    console.log(this === event.sender, event.previous, event.value, event.source);
+  }
+});
+```
+
+`event.previous` and `event.value` are stable snapshots. Date getters return fresh detached Date instances, so modifying the callback's first argument, or modifying a Date returned by an event getter, cannot change committed state or future reads of that event. The event object is frozen.
+
+Date sources: `input` (valid Enter/blur/change), `calendar`, `today`, `time` (DateTimePicker), `programmatic`. Numeric sources: `input`, `spin-button`, `spin-keyboard`, `programmatic`. The native spin callback still follows a changed spin's value change; bounds/rounding/precision rules are unchanged. A valid clear emits null only if the committed value was non-null. No event for unchanged values, invalid uncommitted text, active composition, or disabled/read-only user edits. `value(newValue)` and `setValue(newValue)` remain silent; the existing native explicit `setValue(newValue,true)` emits once if changed, even during programmatic operation. Reentrant silent setters cannot rewrite an earlier event snapshot.
+
+Public migration references: [DatePicker change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/change), [DateTimePicker change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/change), [NumericTextBox change](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/change). Native strict validation remains deliberately distinct from accepting invalid text into a Kendo observable model; these three top-level event rows describe the verified native committed-value lifecycle, not full format or model parity.

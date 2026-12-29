@@ -185,7 +185,7 @@ format¦Sáu pattern ngày strict; DateTime nối timeFormat.¦dd/MM/yyyy¦forma
 placeholder¦Gợi ý nhập khi trống.¦Theo control¦placeholder:'dd/MM/yyyy'
 label¦Nhãn accessible cho input.¦¦label:'Ngày đặt'
 disabled¦Vô hiệu hóa control.¦false¦disabled:true
-onChange¦Callback với Date clone hoặc null.¦¦onChange:value=>console.log(value)
+onChange¦Committed Date/null change; legacy detached first value, frozen event with sender, previous/value Date snapshots and source. Programmatic default silent.¦¦onChange:function(value,e){console.log(this===e.sender,e.previous,e.value,e.source)}
 allowEmpty¦Cho phép xóa ngày.¦true¦allowEmpty:false
 `);
 add('DatePicker',`
@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.95'){
+export function nativeCatalog(files,version='0.3.0-alpha.96'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -518,7 +518,7 @@ disabled¦Tắt input và spinner.¦false¦disabled:true
 readonly¦Chỉ đọc, khác disabled.¦false¦readonly:true
 allowEmpty¦Cho phép giá trị null; valid() false nếu bắt buộc nhưng trống.¦true¦allowEmpty:false
 spinner¦Hiện nút tăng/giảm.¦true¦spinner:false
-onChange¦Callback number|null khi commit thực sự đổi giá trị.¦¦onChange:value=>console.log(value)
+onChange¦Committed number/null change; legacy first value and immutable event with sender, previous/value and input/spin/programmatic source. Default setters silent.¦¦onChange:function(value,e){console.log(this===e.sender,e.previous,e.value,e.source)}
 `);
 add('NumericTextBox',`
 constructor¦Tạo control với host và NumericTextBoxOptions; factory tương đương.¦¦const widget=new NumericTextBox('#picker',{culture:'vi-VN',decimals:2});

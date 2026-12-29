@@ -2,6 +2,12 @@ import {button,el,resolveHost,uid,type Host} from './dom.js';
 /** Original native affix; text is escaped, a supplied Node is cloned. */
 export interface NumericAdornment {text?:string;template?:string|Node|(()=>string|Node);separator?:boolean}
 export type NumericFormat = 'n'|'f'|'c'|'p'|`n${number}`|`f${number}`|`c${number}`|`p${number}`;
+export interface NumericChangeEvent {
+ readonly sender:NumericTextBox;
+ readonly previous:number|null;
+ readonly value:number|null;
+ readonly source:'input'|'spin-button'|'spin-keyboard'|'programmatic';
+}
 export interface NumericSpinEvent {previous:number|null;value:number;direction:1|-1;source:'button'|'keyboard'}
 /** A finite numeric value; null represents an intentionally empty field. */
 export interface NumericTextBoxOptions {
@@ -12,7 +18,7 @@ export interface NumericTextBoxOptions {
  inputMode?:'none'|'text'|'decimal'|'numeric'|'tel'|'search'|'email'|'url';
  size?:'small'|'medium'|'large';rounded?:'none'|'small'|'medium'|'large'|'full';fillMode?:'solid'|'outline'|'flat';
  upArrowText?:string;downArrowText?:string;selectOnFocus?:boolean;prefixOptions?:NumericAdornment;suffixOptions?:NumericAdornment;
- onChange?:(value:number|null)=>void;onSpin?:(event:NumericSpinEvent)=>void;onKeyDown?:(event:KeyboardEvent)=>boolean|void;
+ onChange?:(this:NumericTextBox,value:number|null,event:NumericChangeEvent)=>void;onSpin?:(event:NumericSpinEvent)=>void;onKeyDown?:(event:KeyboardEvent)=>boolean|void;
 }
 const esc=(s:string)=>s.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&');
 // Canonical shortest decimal spelling, including a finite exponent expansion.
@@ -109,8 +115,8 @@ export class NumericTextBox {
   if(violations(next)>violations(old))e.preventDefault();
  }
  private pending():number|null{if(this.input.value===this.lastPaint){if(this.current===null&&this.opts.allowEmpty===false)throw Error('Số không được để trống.');return this.current}const raw=this.input.value.trim();if(!raw){if(this.opts.allowEmpty!==false)return null;throw Error('Số không được để trống.')}const p=parseLocalized(raw,this.opts.culture??'vi-VN');if(!p)throw Error('Nhập đúng định dạng số.');if(this.opts.restrictDecimals&&p.fractionDigits>this.editPrecision)throw Error('Quá số chữ số thập phân.');return this.normalize(decimalShift(p.value,-this.shift),this.opts.autoAdjust===true)}
- private commit():boolean{if(this.disabled||this.readOnly||this.composing)return false;const before=this.current;let next:number|null;try{next=this.pending();this.setValue(next)}catch(e){this.error(e instanceof RangeError?'Số nằm ngoài giới hạn.':e instanceof Error?e.message:'Nhập đúng định dạng số.');return false}if(next!==before)this.opts.onChange?.(next);return true}
- private adjust(direction:1|-1,source:NumericSpinEvent['source']){if(this.disabled||this.readOnly||this.composing)return;const before=this.current;let v:number;try{const baseline=(this.input.value===this.lastPaint&&this.current===null?null:this.pending())??this.normalize(0,true);let n=units(baseline,this.precision,false)+BigInt(direction)*units(this.stepValue,this.precision,this.opts.round!==false);const lo=this.opts.min!==undefined?boundUnits(this.opts.min,this.precision,true):undefined,hi=this.opts.max!==undefined?boundUnits(this.opts.max,this.precision,false):undefined;if(lo!==undefined&&n<lo)n=lo;if(hi!==undefined&&n>hi)n=hi;v=exactNumber(unitsText(n,this.precision));this.setValue(v)}catch(e){this.error(e instanceof RangeError?'Số nằm ngoài giới hạn.':e instanceof Error?e.message:'Nhập đúng định dạng số.');return}if(v!==before){this.opts.onChange?.(v);this.opts.onSpin?.({previous:before,value:v,direction,source})}}
+ private commit():boolean{if(this.disabled||this.readOnly||this.composing)return false;const before=this.current;let next:number|null;try{next=this.pending();this.setValue(next)}catch(e){this.error(e instanceof RangeError?'Số nằm ngoài giới hạn.':e instanceof Error?e.message:'Nhập đúng định dạng số.');return false}if(next!==before)this.emitChange(before,next,'input');return true}
+ private adjust(direction:1|-1,source:NumericSpinEvent['source']){if(this.disabled||this.readOnly||this.composing)return;const before=this.current;let v:number;try{const baseline=(this.input.value===this.lastPaint&&this.current===null?null:this.pending())??this.normalize(0,true);let n=units(baseline,this.precision,false)+BigInt(direction)*units(this.stepValue,this.precision,this.opts.round!==false);const lo=this.opts.min!==undefined?boundUnits(this.opts.min,this.precision,true):undefined,hi=this.opts.max!==undefined?boundUnits(this.opts.max,this.precision,false):undefined;if(lo!==undefined&&n<lo)n=lo;if(hi!==undefined&&n>hi)n=hi;v=exactNumber(unitsText(n,this.precision));this.setValue(v)}catch(e){this.error(e instanceof RangeError?'Số nằm ngoài giới hạn.':e instanceof Error?e.message:'Nhập đúng định dạng số.');return}if(v!==before){this.emitChange(before,v,source==='button'?'spin-button':'spin-keyboard');this.opts.onSpin?.({previous:before,value:v,direction,source})}}
  value():number|null;
  value(value:number|string|null):void;
  value(value?:number|string|null):number|null|void{
@@ -118,7 +124,8 @@ export class NumericTextBox {
   if(typeof value==='string'){if(!value.trim()){this.setValue(null);return}const parsed=parseLocalized(value,this.opts.culture??'vi-VN');if(!parsed)throw RangeError('Invalid numeric value format');this.setValue(parsed.value);return}
   if(value!==null&&typeof value!=='number')throw TypeError('Invalid numeric value');this.setValue(value);
  }
- setValue(value:number|null,emit=false){const next=value===null?null:this.normalize(value),changed=next!==this.current;this.current=next;this.paint();this.error();if(next===null)this.input.removeAttribute('aria-valuenow');else this.input.setAttribute('aria-valuenow',String(next));if(emit&&changed)this.opts.onChange?.(this.value())}
+ private emitChange(previous:number|null,value:number|null,source:NumericChangeEvent['source']){if(previous!==value&&this.opts.onChange)this.opts.onChange.call(this,value,Object.freeze({sender:this,previous,value,source}))}
+ setValue(value:number|null,emit=false){const next=value===null?null:this.normalize(value),previous=this.current;this.current=next;this.paint();this.error();if(next===null)this.input.removeAttribute('aria-valuenow');else this.input.setAttribute('aria-valuenow',String(next));if(emit)this.emitChange(previous,next,'programmatic')}
  valid(){if(!this.input.validity.valid||this.composing)return false;try{return this.pending()===this.current}catch{return false}}
  private bounds(min?:number,max?:number){this.checkBounds(min,max);if(this.current!==null&&(min!==undefined&&this.current<min||max!==undefined&&this.current>max))throw RangeError('Current value outside new bounds');this.opts.min=min;this.opts.max=max;this.reflectBounds()}
  min():number|undefined;min(value:number|null):void;min(value?:number|null){if(arguments.length===0)return this.opts.min;this.bounds(value??undefined,this.opts.max)}

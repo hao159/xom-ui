@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.95",
+  "version": "0.3.0-alpha.96",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 393,
-    "partial": 200,
+    "native": 396,
+    "partial": 197,
     "gap": 0,
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 205,
-    "componentSuiteOnly": 388
+    "namedTest": 208,
+    "componentSuiteOnly": 385
   },
   "rows": [
     {
@@ -2960,11 +2960,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/change",
       "component": "datepicker",
-      "status": "partial",
-      "native": "onChange",
-      "why": "Date|null payload.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onChange(value,event)",
+      "why": "Actual changed committed native date/time, sender and callback context; detached Date snapshots and source. Programmatic default silent; invalid, no-op, IME and disabled/readOnly user edits do not emit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/value-change.test.mjs :: committed DatePicker DateTimePicker NumericTextBox change sender, snapshots and real user actions",
+      "assertion": "Real Chromium desktop and emulated touch: actual input/calendar/today/time and spin actions as applicable; sender/this, exact prior and committed values, no-op/invalid/disabled/readOnly/IME no event, silent programmatic default, explicit emission and stable reentrant event snapshots. Date object mutation cannot affect widget or later event reads.",
+      "limits": "Original native typed first argument, event second; strict native invalid input is not committed, explicit emit=true opt-in, no legacy Kendo MVVM model or arbitrary locale formats. IME simulated and mobile emulated."
     },
     {
       "name": "close",
@@ -3515,11 +3517,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/change",
       "component": "datetimepicker",
-      "status": "partial",
-      "native": "onChange",
-      "why": "Date|null payload.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onChange(value,event)",
+      "why": "Actual changed committed native date/time, sender and callback context; detached Date snapshots and source. Programmatic default silent; invalid, no-op, IME and disabled/readOnly user edits do not emit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/value-change.test.mjs :: committed DatePicker DateTimePicker NumericTextBox change sender, snapshots and real user actions",
+      "assertion": "Real Chromium desktop and emulated touch: actual input/calendar/today/time and spin actions as applicable; sender/this, exact prior and committed values, no-op/invalid/disabled/readOnly/IME no event, silent programmatic default, explicit emission and stable reentrant event snapshots. Date object mutation cannot affect widget or later event reads.",
+      "limits": "Original native typed first argument, event second; strict native invalid input is not committed, explicit emit=true opt-in, no legacy Kendo MVVM model or arbitrary locale formats. IME simulated and mobile emulated."
     },
     {
       "name": "close",
@@ -7171,11 +7175,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/events/change",
       "component": "numerictextbox",
-      "status": "partial",
-      "native": "onChange",
-      "why": "Native number|null.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "onChange(value,event)",
+      "why": "Actual changed committed native number, sender and callback context; prior/new value and input/spin/programmatic source. Default silent setters; invalid, no-op, IME and disabled/readOnly user edits do not emit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/value-change.test.mjs :: committed DatePicker DateTimePicker NumericTextBox change sender, snapshots and real user actions",
+      "assertion": "Real Chromium desktop and emulated touch: actual input/calendar/today/time and spin actions as applicable; sender/this, exact prior and committed values, no-op/invalid/disabled/readOnly/IME no event, silent programmatic default, explicit emission and stable reentrant event snapshots. Date object mutation cannot affect widget or later event reads.",
+      "limits": "Original native typed first argument, event second; strict native invalid input is not committed, explicit emit=true opt-in, no legacy Kendo MVVM model or arbitrary locale formats. IME simulated and mobile emulated."
     },
     {
       "name": "spin",

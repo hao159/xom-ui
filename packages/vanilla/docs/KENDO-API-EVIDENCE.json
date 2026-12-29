@@ -1435,6 +1435,27 @@
       "test": "native dataBound lifecycle on all four widgets, local, HTTP, paging and revision ranges",
       "assertion": "Desktop and touch Chromium: real sender/this, eager/lazy local and source replacement/mutation, real HTTP, accepted empty, paged and verified revision ranges; no event for minLength, failed/stale/destroyed read or virtual paint-only; reentrant source replacement and click/tap. Legacy items detached.",
       "limits": "Native projected Choice and event snapshot, no Kendo observable model. Remote query/page/window bounded; native autoBind default false. Not physical mobile or all browsers."
+    },
+    "datepicker.events.change": {
+      "status": "native",
+      "file": "tests/value-change.test.mjs",
+      "test": "committed DatePicker DateTimePicker NumericTextBox change sender, snapshots and real user actions",
+      "assertion": "Real Chromium desktop and emulated touch: actual input/calendar/today/time and spin actions as applicable; sender/this, exact prior and committed values, no-op/invalid/disabled/readOnly/IME no event, silent programmatic default, explicit emission and stable reentrant event snapshots. Date object mutation cannot affect widget or later event reads.",
+      "limits": "Original native typed first argument, event second; strict native invalid input is not committed, explicit emit=true opt-in, no legacy Kendo MVVM model or arbitrary locale formats. IME simulated and mobile emulated."
+    },
+    "datetimepicker.events.change": {
+      "status": "native",
+      "file": "tests/value-change.test.mjs",
+      "test": "committed DatePicker DateTimePicker NumericTextBox change sender, snapshots and real user actions",
+      "assertion": "Real Chromium desktop and emulated touch: actual input/calendar/today/time and spin actions as applicable; sender/this, exact prior and committed values, no-op/invalid/disabled/readOnly/IME no event, silent programmatic default, explicit emission and stable reentrant event snapshots. Date object mutation cannot affect widget or later event reads.",
+      "limits": "Original native typed first argument, event second; strict native invalid input is not committed, explicit emit=true opt-in, no legacy Kendo MVVM model or arbitrary locale formats. IME simulated and mobile emulated."
+    },
+    "numerictextbox.events.change": {
+      "status": "native",
+      "file": "tests/value-change.test.mjs",
+      "test": "committed DatePicker DateTimePicker NumericTextBox change sender, snapshots and real user actions",
+      "assertion": "Real Chromium desktop and emulated touch: actual input/calendar/today/time and spin actions as applicable; sender/this, exact prior and committed values, no-op/invalid/disabled/readOnly/IME no event, silent programmatic default, explicit emission and stable reentrant event snapshots. Date object mutation cannot affect widget or later event reads.",
+      "limits": "Original native typed first argument, event second; strict native invalid input is not committed, explicit emit=true opt-in, no legacy Kendo MVVM model or arbitrary locale formats. IME simulated and mobile emulated."
     }
   }
 }

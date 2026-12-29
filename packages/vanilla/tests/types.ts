@@ -356,3 +356,14 @@ if(event.items[0])event.items[0].label='bad';
 
 const logicalRemote=new DataSource<Order>({groupPaging:true,pageSize:20,group:[{field:'status',dir:'asc'}],read:async()=>({data:[],total:0}),groupedPageRead:async(q,signal)=>{signal.throwIfAborted();return {offset:q.offset,take:q.take,requestId:q.requestId,revision:'fixture',total:0,recordTotal:0,aggregates:{},rows:[]}}});
 logicalRemote.getGroupPage();
+
+import type {DateChangeEvent,NumericChangeEvent} from '../dist/index.js';
+createDatePicker('#date-change',{onChange(value,e:DateChangeEvent){const same=this===e.sender;const previous:Date|null=e.previous;void [same,value,previous,e.source];
+// @ts-expect-error immutable event property
+e.value=null;
+}});
+createDateTimePicker('#time-change',{onChange(value,e){const date:Date|null=e.value;void [date,value,e.sender]}});
+createNumericTextBox('#numeric-change',{onChange(value,e:NumericChangeEvent){const same=this===e.sender;const previous:number|null=e.previous;void [same,value,previous,e.source];
+// @ts-expect-error immutable event property
+e.previous=0;
+}});

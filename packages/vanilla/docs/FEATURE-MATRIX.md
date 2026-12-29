@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.95
+# Feature matrix — 0.3.0-alpha.96
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -224,3 +224,7 @@ Grid filterable vẫn partial: thêm opt-in autocomplete từ distinct local to�
 Choice dataBound — native sender/context; verified local/remote, paged/range binding. Chromium desktop + emulated touch: source mutation, accepted empty, stale/error, reentry/destroy, no minLength or paint-only event. Native autoBind default and bounded remote modes unchanged.
 
 - Alpha.95 — read-only ordinary server-paged logical groups through explicit `groupedPageRead`; bounded 1–1000 entries per request, verified revision/global aggregates/counts and typed paths/IDs, nested expansion and stale/cancel fencing. Actual 100,000-row HTTP fixture desktop and touch. Matrix unchanged: partial because schemas, mutation/offline, virtual and persisted expansion are excluded.
+
+### Alpha.96
+
+DatePicker/DateTimePicker/NumericTextBox change — actual sender/context and stable prior/current/source after committed changes, detached Date snapshots; no invalid/no-op/IME event. Existing silent programmatic APIs and explicit emit opt-in preserved. Chromium desktop/mobile-emulated actual keyboard/calendar/time/spin tests; not all physical/mobile browsers, date formats or Kendo model semantics.
