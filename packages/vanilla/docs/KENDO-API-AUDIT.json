@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.87",
+  "version": "0.3.0-alpha.88",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -447,11 +447,11 @@
       "component": "grid",
       "status": "partial",
       "native": "pageable",
-      "why": "Native numeric/previousNext/alwaysVisible toggles, boolean or explicit bounded pageSizes, jump/info/refresh and validated settled query. Not all nested options, templates, responsive mode, or All sizes.",
+      "why": "Native numeric/previousNext/alwaysVisible, explicit capped All (500 verified flat local/complete remote), numeric sizes, jump/info/refresh, text-only messages and opt-in responsive width compact layout. Partial nested messages/templates and proprietary Pager behavior; no unbounded remote All.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-events.test.mjs :: native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch",
-      "assertion": "Real Chrome desktop/touch controls omit numeric and navigation, invalid/vetoed jump no HTTP; page 3 offset20/take10 then pageSize50 resets offset0, filter hides/re-shows actual pager.",
-      "limits": "Nested templates/messages, All size and proprietary responsive modes not implemented; simulated mobile, not physical device."
+      "evidence": "tests/bounded-pager.test.mjs :: Actual bounded All page size, safe remote guards, explicit responsive pager and text-only messages in Chromium",
+      "assertion": "Actual Chromium desktop/touch local and HTTP: veto restores previous selection, verified 25/60 records use All without network reread, widen to 520 clears label and caps 500; server-paged disable/reject sends no request, numeric page works, source swap clears All marker, responsive Prev/Next retains navigation, custom display uses literal text.",
+      "limits": "All cap 500 for verified flat local or bounded complete remote only, no true server-paged or grouped/virtual All; supported message subset, no arbitrary templates or standalone Pager; simulated mobile."
     },
     {
       "name": "pdf",

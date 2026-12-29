@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.87
+# Xóm UI Vanilla · API 0.3.0-alpha.88
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -652,3 +652,25 @@ Opt in with `groupPaging:true, serverPaging:false, clientReadLimit:500`; verify 
 
 ### Alpha.87: native cancellable closing event
 DatePicker, DateTimePicker, DropDownList, MultiSelect (autoClose), AutoComplete and ComboBox accept `onClosing(event)`. Use `event.preventDefault()` or return false to keep an open popup; `sender`, `view`, `reason` and `defaultPrevented` expose the actual lifecycle. Reasons distinguish API, toggle, keyboard, outside, mobile backdrop, dismiss button and selection. Existing `onClose()` runs only after actual closure. Veto keeps the existing popup and reads alive, but does not undo an already accepted selection or text edit: veto the selection separately with `onSelecting`. Disabling, making readonly, destroying, incompatible viewport resize, desktop page scrolling and cascade/reset teardown are non-vetoable safety transitions. A nested close inside onClosing is ignored; forced close from the callback still wins. DateTimePicker reports the combined date view; independent time view lifecycle remains partial. See public [DatePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/events/close) and [DateTimePicker close API migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/events/close); no jQuery runtime or copied implementation.
+
+
+### Alpha.88: Pager — Tất cả có giới hạn, nhãn và responsive
+
+```ts
+pageable: {
+  pageSizes: [10, 20, 50, 'all'],
+  responsive: true,
+  messages: {
+    first: 'Trang đầu', previous: 'Trang trước', next: 'Trang sau',
+    last: 'Trang cuối', refresh: 'Tải lại trang',
+    itemsPerPage: 'Số dòng mỗi trang', page: 'Trang',
+    of: '/ {0}', display: '{0}–{1} / {2}',
+    empty: 'Không có bản ghi', all: 'Tất cả'
+  }
+}
+```
+
+- Item `'all'` chỉ khả dụng khi kết quả đã xác minh, không nhóm/virtual, local hoặc remote complete có cap, và tổng bản ghi hiện tại ≤500. Lệnh `await grid.pager?.pageSize('all')` yêu cầu option này đã bật; không bao giờ biến một trang remote thường thành fetch toàn DB. Nếu không đủ điều kiện, UI disable và API reject. Chọn All reset về trang đầu với pageSize thực 500; getter và Grid state vẫn dùng số.
+- Khi filter thay đổi thành tập >500, bỏ nhãn All và giữ 500/trang; không tuyên bố hiển thị toàn bộ. Chuyển về số bất kỳ hoạt động bình thường. All không được persist hay mang sang DataSource khác. `onPage` veto vẫn có hiệu lực; chọn cùng pageSize không thay query.
+- `responsive:true` compact theo chiều rộng nội bộ pager ≤360px: ẩn đầu/cuối và nút số ngoài trang hiện tại khi nút trước/sau được bật. Không xóa thao tác nếu previousNext:false. Mặc định giữ bố cục trước đây, không bắt buộc.
+- Nhãn chỉ dạng text, không render HTML. `display` nhận {0}=đầu {1}=cuối {2}=tổng; `of` nhận {0}=số trang. `itemsPerPage` là nhãn control; `all` là nhãn item All, cap được ghi kèm. Chưa hỗ trợ mọi template/nested Pager Kendo hoặc widget Pager độc lập.

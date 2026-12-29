@@ -8,7 +8,7 @@ import sp from '@sparticuz/chromium';
 test('Vanilla alpha: separately labeled API pages and static browser fixture preview from released candidate', {timeout:180000},async()=>{
  const root=resolve('_site'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.json':'application/json'};
  const catalog=JSON.parse(await readFile(resolve(root,'api/catalog.json'),'utf8'));
- const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.87');assert.equal(native.components,11);assert(native.members>500);
+ const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.88');assert.equal(native.components,11);assert(native.members>500);
  for(const name of ['configuration/ExcelOptions.groupedHeaders.html','configuration/PdfOptions.groupedHeaders.html','functions/exportGridPdf.html','functions/exportGridExcel.html','types/ReportColumnGroup.html'])assert((await stat(resolve(root,'api/native-alpha/reports',name))).isFile());
  // Ensure static preview assets match frozen candidate, not legacy dist.
  for(const f of ['index.js','data.js','grid.js','widgets.js','dom.js','grouped-window.js','numeric.js','clipboard.js','distinct.js','reports.js','xom-ui.css','xom-ui.iife.js','xom-ui.reports.iife.js','REPORT_LICENSES.txt']){

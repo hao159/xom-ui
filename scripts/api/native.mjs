@@ -317,7 +317,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.87'){
+export function nativeCatalog(files,version='0.3.0-alpha.88'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -675,7 +675,7 @@ search¦Áp search term ngay; UI search dùng debounce.¦¦await grid.search('An
 getSearch¦Term global search hiện tại.¦¦console.log(grid.getSearch());
 `);
 add('GridPageOptions',`
-pageSizes¦true dùng mặc định 5,10,20,50,100; false ẩn; mảng số nguyên 1–10000, không trùng. Không dùng All.¦false¦pageSizes:true
+pageSizes¦true dùng mặc định 5,10,20,50,100; false ẩn; mảng số nguyên 1–10000, không trùng hoặc 'all' (opt-in, ≤500 bản ghi flat đã xác minh local/complete remote, không fetch-all).¦false¦pageSizes:[10,20,'all']
 numeric¦Ẩn các nút trang số khi false.¦true¦numeric:false
 previousNext¦Ẩn đầu/trước/sau/cuối khi false.¦true¦previousNext:false
 alwaysVisible¦false ẩn pager khi tổng đã xác minh nhỏ hơn pageSize, hiện lại khi đủ hoặc đang tải.¦true¦alwaysVisible:false
@@ -683,6 +683,8 @@ buttonCount¦Số nút trang số, 0–15.¦5
 input¦Bật nhập số trang và nút Đến.
 info¦Bật vùng range/total.¦true
 refresh¦Bật nút tải lại.
+responsive¦Compact theo chiều rộng pager ≤360px khi previousNext bật; giữ nút trước/sau.¦false¦responsive:true
+messages¦Nhãn text first/previous/next/last/refresh/itemsPerPage/page/of/display/empty/all; display {0},{1},{2}.¦¦messages:{display:'{0}–{1} / {2}'}
 `);
 add('GridSortOptions',`mode¦single hoặc multiple.¦single\nallowUnsort¦Cho cycle asc/desc/none.¦true`);
 add('GridSearchOptions',`fields¦Field names có trong columns; mặc định cột string filterable.\ndebounceMs¦Độ trễ tìm kiếm UI.¦300\nplaceholder¦Placeholder search box.`);

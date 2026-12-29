@@ -331,3 +331,7 @@ createDropDownList('#choice85',{onOpening:e=>{e.sender.items();const view:'date'
 
 createDatePicker('#date87',{onClosing:e=>{e.sender.value();if(e.reason==='keyboard')e.preventDefault()}});
 createDropDownList('#choice87',{onClosing:e=>{e.sender.items();return e.reason!=='api'}});
+
+const boundedPager:GridPageOptions={pageSizes:[10,20,'all'],responsive:true,messages:{display:'{0}–{1} / {2}',all:'Tất cả'}};
+await pg?.pageSize('all');
+void boundedPager;

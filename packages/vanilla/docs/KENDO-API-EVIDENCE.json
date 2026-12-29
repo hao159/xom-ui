@@ -297,10 +297,10 @@
     },
     "grid.configuration.pageable": {
       "status": "partial",
-      "file": "tests/grid-events.test.mjs",
-      "test": "native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch",
-      "assertion": "Real Chrome desktop/touch controls omit numeric and navigation, invalid/vetoed jump no HTTP; page 3 offset20/take10 then pageSize50 resets offset0, filter hides/re-shows actual pager.",
-      "limits": "Nested templates/messages, All size and proprietary responsive modes not implemented; simulated mobile, not physical device."
+      "file": "tests/bounded-pager.test.mjs",
+      "test": "Actual bounded All page size, safe remote guards, explicit responsive pager and text-only messages in Chromium",
+      "assertion": "Actual Chromium desktop/touch local and HTTP: veto restores previous selection, verified 25/60 records use All without network reread, widen to 520 clears label and caps 500; server-paged disable/reject sends no request, numeric page works, source swap clears All marker, responsive Prev/Next retains navigation, custom display uses literal text.",
+      "limits": "All cap 500 for verified flat local or bounded complete remote only, no true server-paged or grouped/virtual All; supported message subset, no arbitrary templates or standalone Pager; simulated mobile."
     },
     "grid.methods.refresh": {
       "status": "native",
