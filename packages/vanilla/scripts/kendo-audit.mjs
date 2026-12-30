@@ -43,7 +43,7 @@ map('grid','configuration',{
  csv:P('exportCsv','Xuất page/all local, remote window/page; chưa tùy chọn đầy đủ.'),
  excel:P('reports.exportGridExcel / groupedHeaders','Optional real XLSX with multi-row merged group bands, leaf AutoFilter/freeze and typed data; flat default, not arbitrary Kendo Workbook options.'),
  pdf:P('reports.exportGridPdf / groupedHeaders','Optional real PDF, fit-page grouped bands and vertical header repetition; explicit horizontal grouping unsupported, not all Kendo PDF options.'),
- toolbar:P('toolbar / addToolbarAction','Toolbar có nút mặc định và custom action, không dùng template jQuery.'),
+ toolbar:P('toolbar / addToolbarAction','Typed native toolbar array/items, actual create/save/cancel/search/refresh/CSV/clearFilters commands, text-only labels, spacer/separator and sender/AbortSignal custom actions; safety recovery preserved. No Kendo ToolBar templates/overflow, global tools or implicit Reports dependency.'),
  noRecords:C('noRecords','Boolean or object with native safe text/Node template, verified empty only; old default icon/message, no proprietary template evaluation.'),
  navigatable:P('keyboard navigation','Native row/cell keyboard, viewport PageUp/Down, Ctrl+Home/End and cross-window arrows for flat and grouped virtual; actual group toggles and remote subtotal footers, verified focus without selection change and stale guards. Off-window selection extension and full Kendo keyboard semantics remain partial.'),
  size:C('size','Small/medium/large per Grid, actual row/header/filter/toolbar/editor geometry, fixed virtual row height, explicit rowHeight override; theme colors retained and touch controls floor.'),

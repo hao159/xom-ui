@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.126'){
+export function nativeCatalog(files,version='0.3.0-alpha.127'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1960,4 +1960,39 @@ moveNext¦Move right within same native pin section.¦Chuyển sang phải¦move
 movePrev¦Move left within same native pin section.¦Chuyển sang trái¦movePrev:'Sang trái'
 autoSizeColumn¦Native individual auto-fit action, not Kendo tabbed/global autosize.¦Tự vừa độ rộng¦autoSizeColumn:'Vừa nội dung'
 settings¦Adaptive header title; leaf title becomes subtitle.¦Leaf title¦settings:'Tùy chỉnh cột'
+`);
+
+specs.find(c=>c.id==='grid').types.push('GridToolbarOptions','GridToolbarItem','GridToolbarCommand','GridToolbarCommandItem','GridToolbarActionItem','GridToolbarActionEvent','GridToolbarSeparator','ToolbarActionItem','ToolbarActionEvent');
+Object.assign(typeDesc,{
+ GridToolbarOptions:'Explicit native command list; omitted or boolean keeps legacy behavior. Contextual batch and required recovery remain accessible.',
+ GridToolbarItem:'Native built-in name, command descriptor, typed custom callback, separator or spacer. No arbitrary ToolBar/jQuery template.',
+ GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters only. Commands reuse actual Grid operations and guards.',
+ GridToolbarCommandItem:'Built-in command label configuration; does not override native capability or retry status.',
+ GridToolbarActionItem:'Typed Grid specialization of the common ToolbarActionItem<TSender>, with actual Grid sender and source-scoped cancellation.',
+ GridToolbarActionEvent:'Typed Grid specialization of ToolbarActionEvent<TSender>, actual sender, command name and AbortSignal.',
+ GridToolbarSeparator:'Desktop structural separator or flexible spacing; hidden on mobile to keep command wrapping compact.',
+ ToolbarActionItem:'Generic component-owned action type with literal labels, disabled flag and typed sender/this/AbortSignal; current runtime implementation is Grid.',
+ ToolbarActionEvent:'Generic immutable action event shape with actual sender, name and AbortSignal.'
+});
+add('GridOptions',`toolbar¦Boolean legacy behavior or explicit native array/items object; built-ins use actual Grid methods, custom actions typed and source-scoped. Critical recovery stays available, no arbitrary Kendo template/overflow.¦true¦toolbar:{items:['search',{name:'create',text:'Tạo đơn'},{type:'spacer'},'csv']}`);
+add('GridToolbarOptions',`items¦Ordered native commands, typed custom actions and separators; duplicate names and unsupported item kinds rejected. Up to 64 items.¦Required¦items:['search',{name:'create',text:'Tạo đơn'},'refresh']`);
+add('GridToolbarCommandItem',`
+type¦Optional native button marker.¦button¦type:'button'
+name¦One supported native command name, not proprietary ToolBar arbitrary item.¦Required¦name:'create'
+text¦Literal command label; search input label/placeholder; dynamic batch retry/pending state takes precedence.¦Native localized label¦text:'Tạo đơn'
+title¦Literal tooltip; native disabled reason takes precedence.¦Native label/reason¦title:'Tạo đơn mới'
+`);
+add('GridToolbarSeparator',`type¦Desktop separator or flexible spacer; mobile hides structural spacing and wraps commands.¦Required¦type:'separator'`);
+add('ToolbarActionItem',`
+type¦Optional native button marker.¦button¦type:'button'
+name¦Unique typed command identifier; built-in/reserved names not allowed as custom.¦Required¦name:'inspect'
+text¦Literal display text.¦name¦text:'Kiểm tra'
+title¦Literal tooltip.¦undefined¦title:'Xem số hàng'
+disabled¦Initial fixed disabled custom item, independent of in-flight action guard.¦false¦disabled:true
+action¦Typed callback with actual sender as this, immutable event and AbortSignal. Pending action disabled/deduplicated; replacement or destroy aborts and suppresses stale result/error. Callback must honor signal.¦Required¦action({sender,signal}){signal.throwIfAborted();console.log(sender)}
+`);
+add('ToolbarActionEvent',`
+sender¦Actual owning typed component, also callback this.¦¦event.sender
+name¦Exact validated toolbar command name.¦¦event.name
+signal¦AbortSignal scoped to owning component/source/action.¦¦event.signal
 `);

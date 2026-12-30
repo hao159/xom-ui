@@ -1806,6 +1806,13 @@
       "test": "column menu scopes sort and filter, grouped visibility, labels and standalone real HTTP filtering",
       "assertion": "Scoped sort/filter flags leave title sort and inline filtering functional over exactly one HTTP request each; grouped visibility order and exclusion, checkbox changes layout without read, direct filter emits only filter lifecycle.",
       "limits": "Additional real mobile test checks nested sheet, safe literal labels, focus restore, touch target size. No modern/tabbed, toolbar-wide clearAllFilters/autosize or full Kendo nested parity."
+    },
+    "grid.configuration.toolbar": {
+      "status": "partial",
+      "file": "tests/grid-toolbar.test.mjs",
+      "test": "configured Grid toolbar orders actual controls, remote search refresh and native CSV",
+      "assertion": "Configured native order and label; local popup creates record, CSV real download, each remote search/clear/refresh sends exactly one request, old addToolbarAction works. Companion mobile test verifies custom action dedupe across render, source/destroy abort and stale error suppression; real batch lost-reply restores exact receipt/recovery.",
+      "limits": "Native command subset plus typed custom actions; no proprietary templates, ToolBar overflow, all built-in Kendo tools, automatic optional Reports. Browser fixture not production."
     }
   }
 }

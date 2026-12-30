@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.126
+# Feature matrix — 0.3.0-alpha.127
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -287,3 +287,5 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 - NumericTextBox: effective options field and validated atomic live numeric settings, exact current raw value/step, no dirty draft or IME reinterpretation, shared field patch and native DOM preserved; only supported native formats and explicit runtime subset.
 
 - Alpha.126: [nested column menu](GRID-COLUMN-MENU.md), nhóm/sort visibility list, flags và labels; không bao gồm mọi Kendo component type hoặc toolbar.
+
+- Alpha.127: [typed toolbar composition](GRID-TOOLBAR.md), lệnh native thực, custom action abort/dedupe và bảo toàn luồng batch. Chưa toàn bộ ToolBar.items, overflow và template.

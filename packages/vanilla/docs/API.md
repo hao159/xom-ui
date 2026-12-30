@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.126
+# Xóm UI Vanilla · API 0.3.0-alpha.127
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1315,3 +1315,7 @@ amount.setOptions({min:null,max:null,currency:null,format:null,factor:null});
 ### Tùy chỉnh menu cột (alpha.126)
 
 Menu sort/filter độc lập, nhóm/sort checkbox, cờ từng cột, nhãn literal, adaptive mode. Xem [hướng dẫn và giới hạn](GRID-COLUMN-MENU.md).
+
+### Thanh lệnh Grid theo nghiệp vụ (alpha.127)
+
+`toolbar` nhận mảng hoặc object items; typed built-ins, custom action với sender/name/signal và nhóm lệnh. Xem [hướng dẫn và giới hạn](GRID-TOOLBAR.md).

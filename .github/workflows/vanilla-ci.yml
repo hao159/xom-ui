@@ -63,6 +63,7 @@ jobs:
       - run: npm run test:grid-smart
       - run: npm run test:grid-adaptive
       - run: npm run test:grid-column-menu
+      - run: npm run test:grid-toolbar
       - run: npm run test:grid-stacked
       - run: npm run test:choice-paging
       - run: npm run test:choice-range

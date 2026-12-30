@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.126",
+  "version": "0.3.0-alpha.127",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 258,
-    "componentSuiteOnly": 336
+    "namedTest": 259,
+    "componentSuiteOnly": 335
   },
   "rows": [
     {
@@ -666,9 +666,11 @@
       "component": "grid",
       "status": "partial",
       "native": "toolbar / addToolbarAction",
-      "why": "Toolbar có nút mặc định và custom action, không dùng template jQuery.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Typed native toolbar array/items, actual create/save/cancel/search/refresh/CSV/clearFilters commands, text-only labels, spacer/separator and sender/AbortSignal custom actions; safety recovery preserved. No Kendo ToolBar templates/overflow, global tools or implicit Reports dependency.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-toolbar.test.mjs :: configured Grid toolbar orders actual controls, remote search refresh and native CSV",
+      "assertion": "Configured native order and label; local popup creates record, CSV real download, each remote search/clear/refresh sends exactly one request, old addToolbarAction works. Companion mobile test verifies custom action dedupe across render, source/destroy abort and stale error suppression; real batch lost-reply restores exact receipt/recovery.",
+      "limits": "Native command subset plus typed custom actions; no proprietary templates, ToolBar overflow, all built-in Kendo tools, automatic optional Reports. Browser fixture not production."
     },
     {
       "name": "width",

@@ -418,3 +418,11 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
 .xv-column-menu-group-title{font-size:.78rem;font-weight:600;color:var(--xv-muted);padding:0 6px;max-width:100%;overflow-wrap:anywhere}
 .xv-column-menu .xv-check-row{min-height:36px;overflow-wrap:anywhere}
 .xv-adaptive-content-only .xv-column-menu .xv-check-row{min-height:44px}
+
+/* Explicit native toolbar items stay together while contextual batch/group status remains separate. */
+.xv-toolbar-items{display:flex;flex-wrap:wrap;align-items:center;gap:var(--xv-gap);flex:1 0 0;min-width:0;max-width:100%}
+.xv-toolbar-items>.xv-btn{max-width:100%;overflow-wrap:anywhere}
+.xv-toolbar-separator{align-self:center;width:1px;height:24px;flex:0 0 1px;background:var(--xv-border)}
+.xv-toolbar-items>.xv-spacer{flex:1 1 8px;min-width:8px}
+.xv-toolbar-items>.xv-grid-search{flex:0 1 250px;max-width:100%;min-width:0}
+@media(max-width:768px){.xv-toolbar-items{flex-basis:100%}.xv-toolbar-items>.xv-btn,.xv-toolbar-items>.xv-input{min-height:44px}.xv-toolbar-items>.xv-grid-search{flex:1 0 100%;width:100%}.xv-toolbar-items>.xv-spacer,.xv-toolbar-separator{display:none}}

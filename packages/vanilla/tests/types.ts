@@ -554,3 +554,13 @@ createGrid<Order>('#noMenu',{dataSource:source,columns:['id'],columnMenu:false})
 const unsupportedMenu:import('../dist/index.js').GridColumnMenuOptions={componentType:'tabbed'};void unsupportedMenu;
 // @ts-expect-error invalid visibility-list sort
 const invalidMenuSort:import('../dist/index.js').GridColumnMenuVisibilityOptions={sort:'up'};void invalidMenuSort;
+
+
+const toolbarAction:import('../dist/index.js').ToolbarActionItem<import('../dist/index.js').Grid<Order>>={name:'checkOrder',text:'Kiểm tra',async action(event){const sender:import('../dist/index.js').Grid<Order>=event.sender;this===sender;event.signal.throwIfAborted();sender.dataSource.data().map(row=>row.amount)}};
+const toolbarConfig:import('../dist/index.js').GridToolbarOptions<Order>={items:[{name:'create',text:'Thêm đơn'},'search',{type:'separator'},toolbarAction,{type:'spacer'},'save','csv']};
+createGrid<Order>('#commands',{dataSource:source,columns:['id','name','amount'],toolbar:toolbarConfig});
+createGrid<Order>('#array-commands',{dataSource:source,columns:['id','name'],toolbar:['search','refresh']});
+// @ts-expect-error proprietary toolbar overflow option is not supported
+const unsupportedToolbar:import('../dist/index.js').GridToolbarOptions<Order>={items:['create'],overflow:'menu'};void unsupportedToolbar;
+// @ts-expect-error arbitrary markup/template is not a supported native item
+const unsupportedToolbarTemplate:import('../dist/index.js').GridToolbarItem<Order>={name:'custom',template:'<b>unsafe</b>'};void unsupportedToolbarTemplate;
