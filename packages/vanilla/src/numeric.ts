@@ -2,7 +2,10 @@ import {validateInputAppearance,applyInputAppearance,fieldOptionsSnapshot,mergeF
 import {button,el,resolveHost,uid,type Host} from './dom.js';
 /** Original native affix; text is escaped, a supplied Node is cloned. */
 export interface NumericAdornment {text?:string;template?:string|Node|(()=>string|Node);separator?:boolean}
-export type NumericFormat = 'n'|'f'|'c'|'p'|`n${number}`|`f${number}`|`c${number}`|`p${number}`;
+/** Standard numeric specifier or a validated, bounded custom display pattern. */
+export type NumericFormat = 'n'|'f'|'c'|'p'|'e'|'E'|`n${number}`|`f${number}`|`c${number}`|`p${number}`|`e${number}`|`E${number}`|(string&{});
+export interface NumericDisplayOptions{format?:NumericFormat;decimals?:number;culture?:string;currency?:string;useGrouping?:boolean}
+type NumericFormatter={format(value:number):string;readonly extended:boolean};
 export interface NumericChangeEvent extends WidgetValueChangeEvent<NumericTextBox,number|null,'input'|'spin-button'|'spin-keyboard'|'programmatic'> {
  readonly sender:NumericTextBox;
  readonly previous:number|null;
@@ -15,7 +18,7 @@ export interface NumericTextBoxOptions extends InputFieldOptions {
  value?:number|null; min?:number; max?:number; step?:number; decimals?:number;
  culture?:string; useGrouping?:boolean;
  allowEmpty?:boolean; spinner?:boolean;spinners?:boolean;
- format?:NumericFormat;currency?:string;/** Positive finite decimal edit scale; raw and scaled values must be safely representable. */factor?:number;round?:boolean;restrictDecimals?:boolean;autoAdjust?:boolean;
+ format?:NumericFormat;currency?:string;/** Positive finite decimal edit scale; raw and scaled values must be safely representable. */factor?:number;round?:boolean;restrictDecimals?:boolean;autoAdjust?:boolean;/** Reject a raw value or scaled edit that would require rounding/truncation. */rejectRoundedInput?:boolean;
  upArrowText?:string;downArrowText?:string;selectOnFocus?:boolean;prefixOptions?:NumericAdornment;suffixOptions?:NumericAdornment;
  onChange?:(this:NumericTextBox,value:number|null,event:NumericChangeEvent)=>void;onSpin?:(event:NumericSpinEvent)=>void;onKeyDown?:(event:KeyboardEvent)=>boolean|void;
 }
@@ -43,29 +46,151 @@ function exactNumber(raw:string){const n=Number(raw);if(!Number.isFinite(n)||Mat
 function boundUnits(value:number,places:number,lower:boolean){const v=decimalParts(value),{n,d}=rationalAtScale(v.coefficient,1n,places-v.scale),q=n/d,r=n%d;return lower&&r>0n?q+1n:!lower&&r<0n?q-1n:q}
 function checkedFactor(value:unknown):DecimalParts{if(typeof value!=='number'||!Number.isFinite(value)||value<=0)throw RangeError('Numeric factor must be positive and finite');return decimalParts(value)}
 function scaledValue(value:number,factor:DecimalParts){const v=decimalParts(value);return exactNumber(unitsText(v.coefficient*factor.coefficient,v.scale+factor.scale))}
-function dividedUnits(editValue:number,factor:DecimalParts,precision:number,round:boolean){const v=decimalParts(editValue),r=rationalAtScale(v.coefficient,factor.coefficient,precision+factor.scale-v.scale);return quantize(r.n,r.d,round)}
+function dividedUnits(editValue:number,factor:DecimalParts,precision:number,round:boolean,exact=false){const v=decimalParts(editValue),r=rationalAtScale(v.coefficient,factor.coefficient,precision+factor.scale-v.scale);if(exact&&r.n%r.d!==0n)throw Error('Giá trị không biểu diễn chính xác với cấu hình số.');return quantize(r.n,r.d,round)}
 function validBound(value:unknown):value is number{return typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<=Number.MAX_SAFE_INTEGER}
 function checkNumericBounds(min:number|undefined,max:number|undefined,precision:number){if(min!==undefined&&!validBound(min)||max!==undefined&&!validBound(max)||min!==undefined&&max!==undefined&&min>max)throw RangeError('Invalid numeric bounds');if(min!==undefined&&max!==undefined&&boundUnits(min,precision,true)>boundUnits(max,precision,false))throw RangeError('No representable number within bounds')}
+/** Compile bounded presentation grammar. No eval/template execution, HTML,
+ * numeric parsing, or conversion of scaled display text back into a Number. */
+type FormatToken={kind:'digit'|'decimal'|'group'|'percent'|'currency'|'letter'|'text';text:string;literal?:boolean};
+type NumericSection={prefix:FormatToken[];suffix:FormatToken[];integer:string;fraction:string;group:boolean;percent:number;exponent?:{marker:'e'|'E';sign:'always'|'negative';digits:number};literal:boolean};
+const displayLimit=100;
+function patternTokens(pattern:string):FormatToken[][]{
+ if(!pattern||pattern.length>128||/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(pattern))throw RangeError('Invalid numeric format length or control character');
+ const sections:FormatToken[][]=[[]];let quote:string|undefined;let quoteStart=0;
+ for(let i=0;i<pattern.length;i++){
+  const ch=pattern[i],tokens=sections[sections.length-1];
+  if(ch==='\\'){if(++i>=pattern.length)throw RangeError('Unterminated numeric format escape');tokens.push({kind:'text',text:pattern[i],literal:true});continue}
+  if(quote){if(ch===quote){if(quoteStart===tokens.length)tokens.push({kind:'text',text:'',literal:true});quote=undefined}else tokens.push({kind:'text',text:ch,literal:true});continue}
+  if(ch==='"'||ch==="'"){quote=ch;quoteStart=tokens.length;continue}
+  if(ch===';'){if(sections.length===3)throw RangeError('Too many numeric format sections');sections.push([]);continue}
+  const kind:FormatToken['kind']=ch==='0'||ch==='#'?'digit':ch==='.'?'decimal':ch===','?'group':ch==='%'?'percent':ch==='$'?'currency':ch==='e'||ch==='E'?'letter':'text';
+  tokens.push({kind,text:ch});
+ }
+ if(quote)throw RangeError('Unterminated numeric format quote');
+ return sections
+}
+function parseNumericSection(tokens:FormatToken[]):NumericSection{
+ const first=tokens.findIndex(t=>t.kind==='digit'||t.kind==='decimal'||t.kind==='group');
+ if(first<0){
+  // Explicit quoted/escaped literals are useful for exact zero (or deliberate
+  // display-only labels); a mistyped bare format like "bad" must keep rejecting.
+  if(!tokens.some(t=>t.literal)||tokens.some(t=>!t.literal&&t.text.trim()!==''))throw RangeError('Numeric format section requires a number or explicit literal');
+  return {prefix:tokens,suffix:[],integer:'',fraction:'',group:false,percent:0,literal:true}
+ }
+ let i=first,integer='',fraction='',fractional=false,group=false;
+ for(;i<tokens.length;i++){
+  const t=tokens[i];if(t.kind==='digit'){if(fractional)fraction+=t.text;else integer+=t.text;continue}
+  if(t.kind==='decimal'){if(fractional)throw RangeError('Multiple numeric decimal separators');fractional=true;continue}
+  if(t.kind==='group'){
+   if(fractional||tokens[i-1]?.kind!=='digit'||tokens[i+1]?.kind!=='digit')throw RangeError('Numeric grouping separator must sit between integer placeholders');
+   group=true;continue
+  }
+  break;
+ }
+ if(!integer.length&&!fraction.length)throw RangeError('Missing numeric placeholders');
+ if(integer.length>displayLimit||fraction.length>displayLimit)throw RangeError('Numeric display precision exceeds limit');
+ let exponent:NumericSection['exponent'];
+ if(tokens[i]?.kind==='letter'){
+  const marker=tokens[i].text as 'e'|'E';let j=i+1,sign: 'always'|'negative'='always';
+  if(tokens[j]?.kind==='text'&&!tokens[j].literal&&['+','-'].includes(tokens[j].text)){sign=tokens[j].text==='-'?'negative':'always';j++}
+  let digits=0;while(tokens[j]?.kind==='digit'&&tokens[j].text==='0'){digits++;j++}
+  if(digits){if(digits>6||group||!integer.length)throw RangeError('Invalid numeric exponent');exponent={marker,sign,digits};i=j}
+  else throw RangeError('Invalid numeric exponent; quote or escape literal e/E');
+ }
+ const prefix=tokens.slice(0,first),suffix=tokens.slice(i),affixes=[...prefix,...suffix];
+ // No interleaved placeholder masks, trailing comma scaling, or hidden secondary
+ // numeric runs. Punctuation/literals have to be escaped or quoted when ambiguous.
+ if(affixes.some(t=>t.kind==='digit'||t.kind==='decimal'||t.kind==='group'))throw RangeError('Unsupported interleaved numeric format');
+ const percent=affixes.filter(t=>t.kind==='percent').length;
+ return {prefix,suffix,integer,fraction,group,percent,exponent,literal:false}
+}
+function positiveDecimal(value:number):DecimalParts{const p=decimalParts(value);return {coefficient:p.coefficient<0n?-p.coefficient:p.coefficient,scale:p.scale}}
+function scaledUnits(value:DecimalParts,places:number){const r=rationalAtScale(value.coefficient,1n,places-value.scale);return quantize(r.n,r.d,true)}
+function decimalScientific(value:DecimalParts,places:number|undefined,leading=1){
+ const length=value.coefficient.toString().length;let exponent=value.coefficient===0n?0:length-value.scale-leading;
+ const digits=places??Math.max(0,length-leading),scaled={coefficient:value.coefficient,scale:value.scale+exponent};
+ let n=scaledUnits(scaled,digits);
+ if(n>=pow10(leading+digits)){n/=10n;exponent++}
+ return {n,digits,exponent}
+}
+function localeDisplay(culture:string){
+ const parts=new Intl.NumberFormat(culture,{useGrouping:false,maximumFractionDigits:1}),signed=new Intl.NumberFormat(culture,{useGrouping:false,signDisplay:'always'});
+ const glyphs=Array.from({length:10},(_,i)=>parts.formatToParts(i).find(p=>p.type==='integer')?.value??String(i)),local=(value:string)=>value.replace(/\d/g,d=>glyphs[Number(d)]);
+ const decimal=parts.formatToParts(1.1).find(p=>p.type==='decimal')?.value??'.',negative=parts.formatToParts(-1),index=negative.findIndex(p=>p.type==='integer');
+ const grouping=new Intl.NumberFormat(culture,{useGrouping:true,maximumFractionDigits:0}).formatToParts(1234567890123456789n),sizes=grouping.filter(p=>p.type==='integer').map(p=>Array.from(p.value).length),primary=sizes.at(-1)??3,secondary=sizes.at(-2)??primary,group=grouping.find(p=>p.type==='group')?.value??',';
+ const minus=negative.find(p=>p.type==='minusSign')?.value??'-',plus=signed.formatToParts(1).find(p=>p.type==='plusSign')?.value??'+';
+ const negativePrefix=negative.slice(0,index).map(p=>p.value).join(''),negativeSuffix=negative.slice(index+1).map(p=>p.value).join('');
+ const percent=new Intl.NumberFormat(culture,{style:'percent'}).formatToParts(1).find(p=>p.type==='percentSign')?.value??'%';
+ const integer=(digits:string,grouped:boolean)=>{if(!grouped)return local(digits);const chunks:string[]=[];for(let end=digits.length,len=primary;end>0;len=secondary){const start=Math.max(0,end-len);chunks.unshift(local(digits.slice(start,end)));end=start}return chunks.join(group)};
+ const exponent=(x:number,pad:number,always:boolean)=> (x<0?minus:always?plus:'')+local(String(Math.abs(x)).padStart(pad,'0'));
+ return {local,decimal,integer,exponent,negativePrefix,negativeSuffix,percent}
+}
+function validateDisplayOptions(options:NumericDisplayOptions){
+ if(options===null||typeof options!=='object'||options.culture!=null&&typeof options.culture!=='string'||options.currency!=null&&typeof options.currency!=='string'||options.format!==undefined&&typeof options.format!=='string'||options.useGrouping!=null&&typeof options.useGrouping!=='boolean')throw TypeError('Invalid numeric formatting option');
+ const decimals=options.decimals??2;if(!Number.isInteger(decimals)||decimals<0||decimals>12)throw RangeError('Invalid numeric decimals');
+ if(options.format!==undefined&&(!options.format.length||options.format.length>128||/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(options.format)))throw RangeError('Invalid numeric format');
+ return decimals
+}
+function currencySymbol(culture:string,code:string|undefined){if(!code||!/^[A-Z]{3}$/.test(code))throw RangeError('Currency code required');return new Intl.NumberFormat(culture,{style:'currency',currency:code}).formatToParts(1).find(p=>p.type==='currency')?.value??code}
+function compileNumericDisplay(options:NumericDisplayOptions):NumericFormatter{
+ const precision=validateDisplayOptions(options),culture=options.culture??'vi-VN',pattern=options.format,standard=pattern===undefined?null:/^([nfcpe])(0|[1-9][0-9]{0,2})?$/i.exec(pattern);
+ if(pattern===undefined||standard){
+  const mode=standard?.[1]?.toLowerCase(),digits=standard?.[2]===undefined?precision:Number(standard[2]);if(digits>displayLimit)throw RangeError('Invalid format precision');
+  if(mode==='e'){
+   const locale=localeDisplay(culture),places=standard![2]===undefined?undefined:digits,marker=standard![1];
+   return {extended:true,format:value=>{const x=decimalScientific(positiveDecimal(value),places),[whole,fraction='']=unitsText(x.n,x.digits).split('.');const body=locale.local(whole)+(fraction?locale.decimal+locale.local(fraction):'')+marker+locale.exponent(x.exponent,1,true);return value<0?locale.negativePrefix+body+locale.negativeSuffix:body}}
+  }
+  const nf:Intl.NumberFormatOptions={useGrouping:options.useGrouping??mode!=='f',maximumFractionDigits:digits};if(standard){nf.minimumFractionDigits=digits;if(mode==='c'){currencySymbol(culture,options.currency);nf.style='currency';nf.currency=options.currency}else if(mode==='p')nf.style='percent'}
+  const formatter=new Intl.NumberFormat(culture,nf);return {extended:false,format:value=>formatter.format(value)}
+ }
+ const tokenSections=patternTokens(pattern);if(!tokenSections[0].length)throw RangeError('Missing positive numeric format');const sections=tokenSections.map(tokens=>tokens.length?parseNumericSection(tokens):undefined),locale=localeDisplay(culture),usesCurrency=sections.some(s=>s&&[...s.prefix,...s.suffix].some(t=>t.kind==='currency')),currency=usesCurrency?currencySymbol(culture,options.currency):'',groupingAllowed=options.useGrouping!==false;
+ const affix=(tokens:FormatToken[])=>tokens.map(t=>t.kind==='currency'?currency:t.kind==='percent'?locale.percent:t.text).join('');
+ return {extended:true,format:value=>{
+  // Choose sections from the exact committed raw sign, not rounded display.
+  const section=(value<0?sections[1]:value===0?sections[2]:undefined)??sections[0]!,negative=value<0&&!sections[1];
+  let body:string;
+  if(section.literal)body=affix(section.prefix);
+  else{
+   const raw=positiveDecimal(value);raw.scale-=2*section.percent;const places=section.fraction.length,
+    scientific=section.exponent?decimalScientific(raw,places,section.integer.length):undefined,
+    n=scientific?.n??scaledUnits(raw,places),[whole,fraction='']=unitsText(n,places).split('.');
+   // Right-aligned placeholders: optional leading/trailing zeros disappear,
+   // required zeros are retained. Grouping happens after padding.
+   const significant=whole==='0'?'':whole,missing=Math.max(0,section.integer.length-significant.length),padded='0'.repeat(Array.from(section.integer.slice(0,missing)).filter(c=>c==='0').length)+significant;
+   const minFraction=section.fraction.lastIndexOf('0')+1;let decimals=fraction;while(decimals.length>minFraction&&decimals.endsWith('0'))decimals=decimals.slice(0,-1);
+   const digits=locale.integer(padded||((scientific&&!decimals)?'0':''),section.group&&groupingAllowed)+(decimals?locale.decimal+locale.local(decimals):'');
+   const exp=scientific&&section.exponent?section.exponent.marker+locale.exponent(scientific.exponent,section.exponent.digits,section.exponent.sign==='always'):'';
+   body=affix(section.prefix)+digits+exp+affix(section.suffix)
+  }
+  return negative?locale.negativePrefix+body+locale.negativeSuffix:body
+ }}
+}
+/** Pure, reusable formatter for Grid columns and other consumers. Compile once;
+ * strict Number storage/editing remains the caller's responsibility. */
+export function createNumericFormatter(options:NumericDisplayOptions={}):(value:number)=>string{
+ if(!options||typeof options!=='object'||Array.isArray(options)||![Object.prototype,null].includes(Object.getPrototypeOf(options)))throw TypeError('Invalid numeric display options');
+ const snapshot:NumericDisplayOptions={};for(const key of Reflect.ownKeys(options)){const d=Object.getOwnPropertyDescriptor(options,key);if(typeof key!=='string'||!['format','decimals','culture','currency','useGrouping'].includes(key)||!d||!('value' in d))throw TypeError('Invalid numeric display option');Object.defineProperty(snapshot,key,{value:d.value,enumerable:true})}
+ const formatter=compileNumericDisplay(snapshot);
+ return value=>{if(!validBound(value))throw RangeError('Numeric value outside allowed range');return formatter.format(value)}
+}
 function effectiveNumericOptions(opts:NumericTextBoxOptions){return {
- min:opts.min,max:opts.max,step:opts.step??1,decimals:opts.decimals??2,factor:opts.factor??1,format:opts.format,culture:opts.culture??'vi-VN',useGrouping:opts.useGrouping??!opts.format?.startsWith('f'),currency:opts.currency,round:opts.round!==false,restrictDecimals:opts.restrictDecimals===true,autoAdjust:opts.autoAdjust===true
+ min:opts.min,max:opts.max,step:opts.step??1,decimals:opts.decimals??2,factor:opts.factor??1,format:opts.format,culture:opts.culture??'vi-VN',useGrouping:opts.useGrouping??!/^f(?:\d+)?$/i.test(opts.format??''),currency:opts.currency,round:opts.round!==false,restrictDecimals:opts.restrictDecimals===true,autoAdjust:opts.autoAdjust===true
 }}
 function prepareNumericRuntime(options:NumericTextBoxOptions){
  const precision=options.decimals??2,stepValue=options.step??1,factor=checkedFactor(options.factor===undefined?1:options.factor);
  if(!Number.isInteger(precision)||precision<0||precision>12||!validBound(stepValue)||stepValue<=0)throw RangeError('Invalid numeric precision, step or factor');
  const editPrecision=Math.max(0,precision+factor.scale);checkNumericBounds(options.min,options.max,precision);
- if(units(stepValue,precision,options.round!==false)===0n)throw RangeError('Step smaller than precision');
- for(const v of [options.spinner,options.spinners,options.round,options.restrictDecimals,options.autoAdjust,options.selectOnFocus])if(v!==undefined&&typeof v!=='boolean')throw TypeError('Invalid numeric option');
+ if(units(stepValue,precision,options.round!==false)===0n)throw RangeError('Step smaller than precision');if(options.rejectRoundedInput===true&&exactNumber(unitsText(units(stepValue,precision,false),precision))!==stepValue)throw RangeError('Step would lose precision');
+ for(const v of [options.spinner,options.spinners,options.round,options.restrictDecimals,options.autoAdjust,options.selectOnFocus,options.rejectRoundedInput])if(v!==undefined&&typeof v!=='boolean')throw TypeError('Invalid numeric option');
  if(options.spinners!==undefined&&options.spinner!==undefined&&options.spinners!==options.spinner)throw Error('Conflicting spinner options');
  if(options.culture!=null&&typeof options.culture!=='string'||options.currency!=null&&typeof options.currency!=='string'||options.format!==undefined&&typeof options.format!=='string'||options.useGrouping!=null&&typeof options.useGrouping!=='boolean')throw TypeError('Invalid numeric formatting option');
- const culture=options.culture??'vi-VN',format=options.format===undefined?null:/^([nfcp])(0|[1-9][0-9]?)?$/.exec(options.format);if(options.format!==undefined&&!format)throw RangeError('Invalid numeric format');
- const digits=format?.[2]===undefined?precision:Number(format[2]);if(digits>12)throw RangeError('Invalid format precision');
- const nf:Intl.NumberFormatOptions={useGrouping:options.useGrouping??format?.[1]!=='f',maximumFractionDigits:digits};if(format){nf.minimumFractionDigits=digits;if(format[1]==='c'){if(!options.currency||! /^[A-Z]{3}$/.test(options.currency))throw RangeError('Currency code required');nf.style='currency';nf.currency=options.currency}else if(format[1]==='p'){nf.style='percent'}}
+ const culture=options.culture??'vi-VN',formatter=compileNumericDisplay(options);
  // Exact localized edit decimal, independent of Intl rounded display.
  const digitFormatter=new Intl.NumberFormat(culture,{useGrouping:false,maximumFractionDigits:1});
  const digitGlyphs=Array.from({length:10},(_,i)=>digitFormatter.formatToParts(i).find(part=>part.type==='integer')?.value??String(i));
  const decimalGlyph=digitFormatter.formatToParts(1.1).find(part=>part.type==='decimal')?.value??'.';
  const affix=(value:number)=>{const parts=digitFormatter.formatToParts(value),index=parts.findIndex(part=>part.type==='integer');return {prefix:parts.slice(0,index).map(part=>part.value).join(''),suffix:parts.slice(index+1).map(part=>part.value).join('')}};
- return {precision,stepValue,factor,editPrecision,digitGlyphs,decimalGlyph,positiveAffix:affix(1),negativeAffix:affix(-1),formatter:new Intl.NumberFormat(culture,nf)}
+ return {precision,stepValue,factor,editPrecision,digitGlyphs,decimalGlyph,positiveAffix:affix(1),negativeAffix:affix(-1),formatter}
 }
 function exactRuntimeValue(value:number,options:NumericTextBoxOptions,runtime:ReturnType<typeof prepareNumericRuntime>){
  const n=units(value,runtime.precision,false);
@@ -120,14 +245,14 @@ function parseLocalized(text:string,culture='vi-VN'):{value:number;fractionDigit
 export function parseNumber(text:string,culture='vi-VN'):number|null{return parseLocalized(text,culture)?.value??null}
 export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldConfigurable {
  readonly element:HTMLElement;readonly input:HTMLInputElement;
- private opts:NumericTextBoxOptions;private formatter:Intl.NumberFormat;
+ private opts:NumericTextBoxOptions;private formatter:NumericFormatter;
  private decimalGlyph='.';private digitGlyphs:string[]=[];private positiveAffix:{prefix:string;suffix:string};private negativeAffix:{prefix:string;suffix:string};private current:number|null=null;private status:HTMLSpanElement;private buttons:HTMLButtonElement[]=[];
  private events=new AbortController();private precision:number;private stepValue:number;private factor:DecimalParts;private editPrecision:number;private disabled=false;private readOnly=false;private lastPaint='';private composing=false;private selectMouse=false;private updatingFields=false;
  constructor(host:Host,options:NumericTextBoxOptions={}){
   this.opts={...options};for(const key of ['prefixOptions','suffixOptions'] as const){const a=options[key];if(a)this.opts[key]={...a,template:a.template instanceof Node?a.template.cloneNode(true):a.template}}const runtime=prepareNumericRuntime(options);validateInputAppearance(options,'numeric');
   this.precision=runtime.precision;this.stepValue=runtime.stepValue;this.factor=runtime.factor;this.editPrecision=runtime.editPrecision;this.digitGlyphs=runtime.digitGlyphs;this.decimalGlyph=runtime.decimalGlyph;this.positiveAffix=runtime.positiveAffix;this.negativeAffix=runtime.negativeAffix;this.formatter=runtime.formatter;
   const root=resolveHost(host);this.element=el('div','xv-widget xv-numeric');const control=el('div','xv-control');
-  this.input=el('input','xv-input');this.input.type='text';applyInputAppearance(this.element,this.input,options,this.editPrecision===0?'numeric':'decimal');this.input.autocomplete='off';this.input.required=options.allowEmpty===false;this.input.setAttribute('role','spinbutton');this.input.setAttribute('aria-label',options.label??'Số');this.reflectBounds();this.input.placeholder=options.placeholder??'';
+  this.input=el('input','xv-input');this.input.type='text';applyInputAppearance(this.element,this.input,options,this.editPrecision===0?'numeric':'decimal');this.input.autocomplete='off';this.input.required=options.allowEmpty===false;this.input.setAttribute('aria-required',String(options.allowEmpty===false));this.input.setAttribute('role','spinbutton');this.input.setAttribute('aria-label',options.label??'Số');this.reflectBounds();this.input.placeholder=options.placeholder??'';
   if(this.opts.prefixOptions)control.append(adornment(this.opts.prefixOptions,'prefix'));control.append(this.input);if(this.opts.suffixOptions)control.append(adornment(this.opts.suffixOptions,'suffix'));
   if((options.spinners??options.spinner)!==false){const group=el('div','xv-number-stepper');const up=button('+',()=>this.adjust(1,'button'),'xv-btn');up.setAttribute('aria-label',options.upArrowText??'Tăng giá trị');const down=button('−',()=>this.adjust(-1,'button'),'xv-btn');down.setAttribute('aria-label',options.downArrowText??'Giảm giá trị');this.buttons=[up,down];for(const b of this.buttons)b.addEventListener('pointerdown',e=>e.preventDefault(),{signal:this.events.signal});group.append(up,down);control.append(group)}
   this.status=el('span','xv-validation');this.status.id=uid('xv-numeric-error');this.status.hidden=true;this.status.setAttribute('role','status');this.input.setAttribute('aria-describedby',this.status.id);this.element.append(control,this.status);
@@ -144,7 +269,7 @@ export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldCo
  }
  private checkBounds(min?:number,max?:number){checkNumericBounds(min,max,this.precision)}
  private reflectBounds(){for(const [attr,v] of [['aria-valuemin',this.opts.min],['aria-valuemax',this.opts.max]] as const){if(v===undefined)this.input.removeAttribute(attr);else this.input.setAttribute(attr,String(v))}}
- private normalize(v:number,clamp=false):number{if(!validBound(v))throw RangeError('Numeric value outside allowed range');return this.normalizeUnits(units(v,this.precision,this.opts.round!==false),clamp)}
+ private normalize(v:number,clamp=false):number{if(!validBound(v))throw RangeError('Numeric value outside allowed range');if(this.opts.rejectRoundedInput&&exactNumber(unitsText(units(v,this.precision,false),this.precision))!==v)throw RangeError('Numeric value would lose precision');return this.normalizeUnits(units(v,this.precision,this.opts.round!==false),clamp)}
  private normalizeUnits(n:bigint,clamp=false):number{
   const safe=BigInt(Number.MAX_SAFE_INTEGER)*pow10(this.precision);
   if(n< -safe||n>safe)throw RangeError('Numeric precision outside safe Number range');
@@ -153,8 +278,9 @@ export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldCo
   const value=exactNumber(unitsText(n,this.precision));scaledValue(value,this.factor);return value
  }
  private editText(value:number):string{return editRuntimeText(value,{factor:this.factor,digitGlyphs:this.digitGlyphs,decimalGlyph:this.decimalGlyph,positiveAffix:this.positiveAffix,negativeAffix:this.negativeAffix})}
- private error(message=''){this.status.textContent=message;this.status.hidden=!message;this.input.setCustomValidity(message);this.input.setAttribute('aria-invalid',String(!!message))}
- private paint(edit=document.activeElement===this.input){this.lastPaint=this.current===null?'':edit?this.editText(this.current):this.formatter.format(this.current);this.input.value=this.lastPaint}
+ private error(message=''){if(!message&&this.element.dataset.xvRetainNumericValidation==='true'&&!this.status.hidden&&this.status.textContent){const height=this.status.getBoundingClientRect().height;if(height>0){this.status.style.minHeight=Math.ceil(height)+'px';this.status.dataset.xvRetainedNumericError='true'}}this.status.textContent=message;this.status.hidden=!message;this.input.setCustomValidity(message);this.input.setAttribute('aria-invalid',String(!!message))}
+ private paintText(text:string,edit:boolean){this.lastPaint=text;this.input.value=text;this.input.required=this.opts.allowEmpty===false&&!(this.formatter.extended&&!edit&&text===''&&this.current!==null);if(!edit&&this.formatter.extended&&text!=='')this.input.setAttribute('aria-valuetext',text);else this.input.removeAttribute('aria-valuetext')}
+ private paint(edit=document.activeElement===this.input&&!this.readOnly&&!this.disabled){this.paintText(this.current===null?'':edit?this.editText(this.current):this.formatter.format(this.current),edit)}
  /** Guard only cancellable non-IME text insertion. Other browser paths
   * still use exact commit validation, without truncation. */
  private restrictTypedDecimals(e:InputEvent){
@@ -172,7 +298,7 @@ export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldCo
   const old=input.value,next=old.slice(0,start)+e.data+old.slice(end);
   if(violations(next)>violations(old))e.preventDefault();
  }
- private pending():number|null{if(this.input.value===this.lastPaint){if(this.current===null&&this.opts.allowEmpty===false)throw Error('Số không được để trống.');return this.current}const raw=this.input.value.trim();if(!raw){if(this.opts.allowEmpty!==false)return null;throw Error('Số không được để trống.')}const p=parseLocalized(raw,this.opts.culture??'vi-VN');if(!p)throw Error('Nhập đúng định dạng số.');if(this.opts.restrictDecimals&&p.fractionDigits>this.editPrecision)throw Error('Quá số chữ số thập phân.');return this.normalizeUnits(dividedUnits(p.value,this.factor,this.precision,this.opts.round!==false),this.opts.autoAdjust===true)}
+ private pending():number|null{if(this.input.value===this.lastPaint){if(this.current===null&&this.opts.allowEmpty===false)throw Error('Số không được để trống.');return this.current}const raw=this.input.value.trim();if(!raw){if(this.opts.allowEmpty!==false)return null;throw Error('Số không được để trống.')}const p=parseLocalized(raw,this.opts.culture??'vi-VN');if(!p)throw Error('Nhập đúng định dạng số.');if(this.opts.restrictDecimals&&p.fractionDigits>this.editPrecision)throw Error('Quá số chữ số thập phân.');return this.normalizeUnits(dividedUnits(p.value,this.factor,this.precision,this.opts.round!==false,this.opts.rejectRoundedInput===true),this.opts.autoAdjust===true)}
  private commit():boolean{if(this.disabled||this.readOnly||this.composing)return false;const before=this.current;let next:number|null;try{next=this.pending();this.setValue(next)}catch(e){this.error(e instanceof RangeError?e.message==='Numeric precision outside safe Number range'?'Giá trị vượt độ chính xác an toàn.':'Số nằm ngoài giới hạn.':e instanceof Error?e.message:'Nhập đúng định dạng số.');return false}if(next!==before)this.emitChange(before,next,'input');return true}
  private adjust(direction:1|-1,source:NumericSpinEvent['source']){if(this.disabled||this.readOnly||this.composing)return;const before=this.current;let v:number;try{const baseline=(this.input.value===this.lastPaint&&this.current===null?null:this.pending())??this.normalize(0,true);let n=units(baseline,this.precision,false)+BigInt(direction)*units(this.stepValue,this.precision,this.opts.round!==false);const lo=this.opts.min!==undefined?boundUnits(this.opts.min,this.precision,true):undefined,hi=this.opts.max!==undefined?boundUnits(this.opts.max,this.precision,false):undefined;if(lo!==undefined&&n<lo)n=lo;if(hi!==undefined&&n>hi)n=hi;v=exactNumber(unitsText(n,this.precision));this.setValue(v)}catch(e){this.error(e instanceof RangeError?e.message==='Numeric precision outside safe Number range'?'Giá trị vượt độ chính xác an toàn.':'Số nằm ngoài giới hạn.':e instanceof Error?e.message:'Nhập đúng định dạng số.');return}if(v!==before){this.emitChange(before,v,source==='button'?'spin-button':'spin-keyboard');this.opts.onSpin?.({previous:before,value:v,direction,source})}}
  value():number|null;
@@ -188,10 +314,10 @@ export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldCo
  private bounds(min?:number,max?:number){this.checkBounds(min,max);if(this.current!==null&&(min!==undefined&&this.current<min||max!==undefined&&this.current>max))throw RangeError('Current value outside new bounds');this.opts.min=min;this.opts.max=max;this.reflectBounds()}
  min():number|undefined;min(value:number|null):void;min(value?:number|null){if(arguments.length===0)return this.opts.min;this.bounds(value??undefined,this.opts.max)}
  max():number|undefined;max(value:number|null):void;max(value?:number|null){if(arguments.length===0)return this.opts.max;this.bounds(this.opts.min,value??undefined)}
- step():number;step(value:number):void;step(value?:number){if(arguments.length===0)return this.stepValue;if(!validBound(value)||value<=0||units(value,this.precision,this.opts.round!==false)===0n)throw RangeError('Invalid numeric step');this.stepValue=value;this.opts.step=value}
+ step():number;step(value:number):void;step(value?:number){if(arguments.length===0)return this.stepValue;if(!validBound(value)||value<=0||units(value,this.precision,this.opts.round!==false)===0n||this.opts.rejectRoundedInput&&exactNumber(unitsText(units(value,this.precision,false),this.precision))!==value)throw RangeError('Invalid numeric step');this.stepValue=value;this.opts.step=value}
  getOptions():Readonly<NumericTextBoxOptions>{const copy={...this.opts};for(const key of ['prefixOptions','suffixOptions'] as const){const a=copy[key];if(a)copy[key]={...a,template:a.template instanceof Node?a.template.cloneNode(true):a.template}}return copy}
  /** Effective active configuration, including committed raw value, defaults and state. */
- get options():Readonly<NumericTextBoxOptions>{return {...this.getOptions(),...effectiveNumericOptions(this.opts),...this.getFieldOptions(),value:this.current,allowEmpty:this.opts.allowEmpty!==false,spinner:(this.opts.spinners??this.opts.spinner)!==false,spinners:(this.opts.spinners??this.opts.spinner)!==false,selectOnFocus:this.opts.selectOnFocus===true,inputMode:this.opts.inputMode??(this.editPrecision===0?'numeric':'decimal'),label:this.opts.label??'Số',placeholder:this.opts.placeholder??''}}
+ get options():Readonly<NumericTextBoxOptions>{return {...this.getOptions(),...effectiveNumericOptions(this.opts),...this.getFieldOptions(),value:this.current,allowEmpty:this.opts.allowEmpty!==false,spinner:(this.opts.spinners??this.opts.spinner)!==false,spinners:(this.opts.spinners??this.opts.spinner)!==false,selectOnFocus:this.opts.selectOnFocus===true,rejectRoundedInput:this.opts.rejectRoundedInput===true,inputMode:this.opts.inputMode??(this.editPrecision===0?'numeric':'decimal'),label:this.opts.label??'Số',placeholder:this.opts.placeholder??''}}
  /** Validate the entire numeric+shared field patch before changing anything. */
  setOptions(patch:NumericOptionsPatch):void{
   if(this.events.signal.aborted)throw Error('NumericTextBox disposed');
@@ -208,7 +334,7 @@ export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldCo
   const before=this.input.value,start=this.input.selectionStart,end=this.input.selectionEnd,direction=this.input.selectionDirection,full=start===0&&end===before.length;
   this.opts=next;this.precision=runtime.precision;this.stepValue=runtime.stepValue;this.factor=runtime.factor;this.editPrecision=runtime.editPrecision;this.digitGlyphs=runtime.digitGlyphs;this.decimalGlyph=runtime.decimalGlyph;this.positiveAffix=runtime.positiveAffix;this.negativeAffix=runtime.negativeAffix;this.formatter=runtime.formatter;
   this.reflectBounds();this.applyFieldSettings(nextFields);
-  const focused=document.activeElement===this.input&&!this.disabled&&!this.readOnly,text=focused?editText:displayText;this.lastPaint=text;this.input.value=text;this.error();
+  const focused=document.activeElement===this.input&&!this.disabled&&!this.readOnly,text=focused?editText:displayText;this.paintText(text,focused);this.error();
   if(focused&&start!==null&&end!==null){const offset=(p:number)=>Math.max(0,Math.min(text.length,text.length-(before.length-p)));this.input.setSelectionRange(full?0:offset(start),full?text.length:offset(end),direction??'none')}
  }
  getFieldOptions():InputFieldOptions{return fieldOptionsSnapshot(this.opts,this.disabled,this.readOnly)}

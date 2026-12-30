@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.137
+# Xóm UI Vanilla · API 0.3.0-alpha.138
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1086,7 +1086,7 @@ const amount = createNumericTextBox('#amount', {
 amount.value(); // 1234.56, raw
 ```
 
-`factor` nhận Number dương hữu hạn, default 1. Edit là raw nhân factor; khi commit chia chính xác bằng phân số thập phân BigInt. `format` (n/f/c/p) vẫn áp dụng giá trị raw khi blur; percent không nhân factor lần thứ hai. Setter số/chuỗi localized, min/max, step, spin event, submit Grid đều tính raw. Mọi bước nhân/chia và bound quantization dùng đơn vị thập phân nguyên, không nhân/chia floating point.
+`factor` nhận Number dương hữu hạn, default 1. Edit là raw nhân factor; khi commit chia chính xác bằng phân số thập phân BigInt. `format` (n/f/c/p/e và custom) vẫn áp dụng giá trị raw khi blur; percent không nhân factor lần thứ hai. Setter số/chuỗi localized, min/max, step, spin event, submit Grid đều tính raw. Mọi bước nhân/chia và bound quantization dùng đơn vị thập phân nguyên, không nhân/chia floating point.
 
 Raw dùng decimals hiện có (0–12), mặc định round half-away-from-zero; `round:false` cắt về 0. Ví dụ factor 3, edit nhập 2, decimals 2 → raw 0,67 và edit vẽ lại 2,01 (hoặc raw 0,66 / edit 1,98 khi truncate). Đây là rounding đã cấu hình, không đổi âm thành dương, không làm tròn hai lần. `restrictDecimals` kiểm tra precision edit suy ra từ raw decimals và scale thập phân canonical của factor; khi paste/IME vượt precision thì reject như trước.
 
@@ -1363,3 +1363,7 @@ Register the optional report engine with `enableGridReports(grid)` from `@hao159
 ## DataSource — subscription push
 
 `transport.push`, `getPushState()`, `holdPush()`, `retryPush()`, `remotePushEnabled`, `isPushRefreshing()`. Xem [Data push](DATA-PUSH.md) về lifecycle, giới hạn và ví dụ kết nối.
+
+## NumericTextBox — custom display & Grid exact filter
+
+[Numeric format](NUMERIC-FORMAT.md): `NumericDisplayOptions`, `createNumericFormatter`, `rejectRoundedInput`, `GridNumericFilterOptions` và `GridColumn.numericFilter`. Display-only, không làm tròn ngưỡng lọc raw, không thay đổi factor/precision.

@@ -666,3 +666,17 @@ const pushState:DataPushState=pushed.getPushState();const releasePush=pushed.hol
 const badPush:DataPushSubscribe=async(ctx)=>{ctx.invalidate()};
 // @ts-expect-error invalid callback type
 const badPushOptions:DataPushOptions={subscribe:subscribePush,onStateChange:'log'};
+
+// Custom display patterns accept validated authored strings, never numbers/functions.
+import {createNumericFormatter,type NumericDisplayOptions,type GridNumericFilterOptions,type NumericFormat} from '../dist/index.js';
+const customPattern:NumericFormat="#,##0.00;(#,##0.00);'Không phát sinh'";
+const displaySettings:NumericDisplayOptions={format:customPattern,culture:'vi-VN'};
+const moneyDisplay=createNumericFormatter(displaySettings);const displayText:string=moneyDisplay(-1234.565);
+const numericThreshold:GridNumericFilterOptions={format:'0.00%',culture:'vi-VN',factor:100,decimals:4,step:.0001};
+createGrid<Order>('#custom-numeric-grid',{dataSource:source,columns:[{field:'amount',type:'number',format:v=>moneyDisplay(v as number),numericEditor:{format:customPattern},numericFilter:numericThreshold}],filterable:{mode:'both'}});
+createNumericTextBox('#exact-threshold',{format:'0.00E+00',rejectRoundedInput:true});
+void displayText;
+// @ts-expect-error custom format must be a string
+createNumericFormatter({format:12});
+// @ts-expect-error filtering never permits silent clamping
+const badThreshold:GridNumericFilterOptions={autoAdjust:true};

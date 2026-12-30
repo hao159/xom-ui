@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.137
+# Feature matrix — 0.3.0-alpha.138
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -321,3 +321,7 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 ## Alpha.137 · server invalidation
 
 Native app-owned push subscription for ordinary server record pages. Coalesced verified query refresh, editor/draft/offline/uncertain holds, no polling or failed retry storm. See [Data push](DATA-PUSH.md). Direct Kendo pushed Model/SignalR, logical/virtual/complete modes remain partial.
+
+## Alpha.138 · Numeric display patterns
+
+Native documented n/f/c/p/e/E, custom required/optional digits, localized grouping/decimal/currency/percent, sign sections/quoted and escaped literals, exact Decimal-BigInt display rounding and exponent carry. Pure shared formatter and exact optional Grid numericFilter. Bounded syntax, native Intl and raw safe Number domain; no proprietary template language. [Numeric format](NUMERIC-FORMAT.md).

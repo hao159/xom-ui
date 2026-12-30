@@ -307,18 +307,20 @@ function optionEx(c,scope,fragment,name){
   if(scope==='GridOptions')return `createGrid('#orders',{\n  ${name==='dataSource'?'':'dataSource:orders,\\n  '}${name==='columns'?'':"columns:['id','name','amount'],\\n  "}${fragment}\n});`;
   if(scope==='GridVirtualOptions'&&name==='groupedRead')return `// Một phần cấu hình Grid remote; ds là DataSource có group descriptors.\ncreateGrid('#orders',{dataSource:ds,columns:['id','name','amount'],virtual:{${fragment}}});`;
   if(scope==='GridOptions.virtual'||scope==='GridVirtualOptions')return `createGrid('#orders',{dataSource:orders,columns:['id','name'],virtual:{${fragment}}});`;
+  if(scope==='GridColumn'&&name==='numericFilter')return `createGrid('#orders',{dataSource:orders,columns:[{field:'amount',type:'number',${fragment}}],filterable:{mode:'both'}});`;
   if(scope==='GridColumn')return `createGrid('#orders',{dataSource:orders,columns:[{ ${name==='field'?'':"field:'name', "}${fragment} }]});`;
   if(scope==='GridResizeOptions')return `createGrid('#orders',{dataSource:orders,columns:['id','name'],resizable:{${fragment}}});`;
   if(scope==='GridEditOptions')return name==='save'||name==='remove'?`// Một phần Grid remote; gắn vào editable của Grid có remote DataSource.\nconst options={editable:{${fragment}}};`:`createGrid('#orders',{dataSource:orders,columns:['id','name','amount'],editable:{${fragment}}});`;
  }
  if(c.id==='datasource')return scope==='DataSourceOptions'?`createDataSource({${fragment}});`:`// Descriptor dùng trong Query / DataSourceOptions\nconst descriptor={${fragment}};`;
+ if(c.id==='numerictextbox'&&scope==='NumericDisplayOptions')return `const formatNumber=createNumericFormatter({${fragment}}); console.log(formatNumber(1234.567));`;
  if(c.id==='numerictextbox')return `createNumericTextBox('#picker',{${fragment}});`;
  if(scope==='ChoiceVirtualOptions')return `create${c.name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],virtual:{${fragment}}});`;
  if(c.id==='theme')return `setTheme('#app',{${fragment}});`;
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.137'){
+export function nativeCatalog(files,version='0.3.0-alpha.138'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -490,7 +492,7 @@ groupScalar¦Chuẩn hóa Date thành ISO, undefined thành null và xác minh s
 groupPathKey¦Tạo định danh JSON ổn định cho path field/value.¦¦console.log(groupPathKey([{field:'city',value:'Huế'}]));
 `);
 // Phase 3 draft only until integrated 0.3 declarations and test evidence freeze.
-const numericSpec={id:'numerictextbox',name:'NumericTextBox',family:'Biểu mẫu',summary:'Nhập số theo locale, giới hạn, precision, spinner, validation strict và trạng thái read-only.',option:['NumericTextBoxOptions'],classes:['NumericTextBox'],types:[],funcs:['createNumericTextBox','parseNumber'],init:"const widget=createNumericTextBox('#picker',{culture:'vi-VN',min:0,max:1000000,decimals:2,value:250000});"};
+const numericSpec={id:'numerictextbox',name:'NumericTextBox',family:'Biểu mẫu',summary:'Nhập số theo locale, giới hạn, precision, spinner, validation strict và trạng thái read-only.',option:['NumericTextBoxOptions'],classes:['NumericTextBox'],types:[],funcs:['createNumericTextBox','parseNumber','createNumericFormatter'],init:"const widget=createNumericTextBox('#picker',{culture:'vi-VN',min:0,max:1000000,decimals:2,value:250000});"};
 const firstDate=specs.findIndex(c=>c.id==='datepicker');specs.splice(firstDate,0,numericSpec);
 specs.find(c=>c.id==='datetimepicker').option.unshift('DateTimeOptions');
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceVirtualOptions');
@@ -1328,13 +1330,13 @@ endTime¦Inclusive upper daily local minute, ignores date portion; absolute min/
 // Alpha.21 native NumericTextBox formats and state.
 specs.find(c=>c.id==='numerictextbox').types.push('NumericFormat','NumericAdornment','NumericSpinEvent');
 Object.assign(typeDesc,{
- NumericFormat:'n (number), f (no group), c (currency), p (percent); optional digits 0–12.',
+ NumericFormat:'Native n/f/c/p/e/E and bounded 0/#/decimal/group/%/currency/quoted/escaped/positive-negative-zero patterns. Display-only precision up to 100, raw Number precision unchanged.',
  NumericAdornment:'Original text or cloned Node template; optional separator.',
  NumericSpinEvent:'Actual changed user value, previous, direction and interaction source.'
 });
 add('NumericTextBoxOptions',`
-format¦Format unfocused display, separate from edit value. n/f/c/p + digits 0–12.¦locale number¦format:'n2'
-currency¦ISO currency code required for c format.¦¦currency:'VND'
+format¦Native display-only standard n/f/c/p/e/E and bounded custom 0/#/decimal/group/%/currency/literal/sign sections. Exact decimal display rounding, explicit ISO currency and Intl locale. Never rewrites raw value/edit precision.¦locale number¦format:"#,##0.00;(#,##0.00);'0'"
+currency¦ISO currency code required for c or active custom currency placeholder.¦¦currency:'VND'
 factor¦Positive finite decimal edit scale, exact BigInt rational product/division and raw precision quantization. Raw/visual safe canonical Number required; bounds/step and blur format stay raw.¦1¦factor:2.5
 round¦Half-away-from-zero or truncate toward zero.¦true¦round:false
 restrictDecimals¦Block excessive cancellable localized typing at the caret; reject excess paste/IME at exact commit, preserving previous value.¦false¦restrictDecimals:true
@@ -2164,3 +2166,16 @@ getPushState¦Detached current subscription/refresh status.¦¦console.log(ds.ge
 holdPush¦Defer automatic push refresh while external editor owns an unsaved draft; returns idempotent release callback. Reject hold during active refresh; ordinary explicit reads not blocked.¦¦const release=ds.holdPush(); release();
 retryPush¦Explicit retry for a pending invalidation after failure. No implicit connection recreation or write.¦¦ds.retryPush()
 isPushRefreshing¦True during an active push refresh cycle; external editors can avoid starting then.¦false¦ds.isPushRefreshing()`);
+
+// Alpha.138 documented native number-format grammar and exact shared Grid filters.
+specs.find(c=>c.id==='numerictextbox').types.push('NumericDisplayOptions');
+specs.find(c=>c.id==='grid').types.push('GridNumericFilterOptions');
+Object.assign(typeDesc,{NumericDisplayOptions:'Pure formatter configuration: original n/f/c/p/e, authored bounded custom display grammar, Intl culture and explicit currency. No editing or value mutation.',GridNumericFilterOptions:'Independent native exact number filter options for row/menu; never rounds/truncates/clamps a raw threshold or scaled edit.'});
+add('NumericTextBoxOptions',`rejectRoundedInput¦Opt-in exact raw threshold; rejects any quotient/step/value requiring rounding or truncation to raw precision. Used by Grid numericFilter; normal widget behavior unchanged.¦false¦rejectRoundedInput:true`);
+add('NumericDisplayOptions',`format¦Standard n/f/c/p/e/E or validated custom placeholder/section pattern. No arbitrary executable format.¦locale default¦format:'#,##0.00;(#,##0.00)'
+decimals¦Fallback standard display precision only, 0–12. Custom and explicit precision may show up to 100 digits independently.¦2¦decimals:3
+culture¦Intl.NumberFormat locale for digits, separators, group sizes, signs and symbols.¦vi-VN¦culture:'de-DE'
+currency¦Explicit ISO alpha-3 currency for active $ or c.¦undefined¦currency:'EUR'
+useGrouping¦Ordinary standard default, or false to suppress commas declared by a custom pattern. Does not add group placeholders to custom text.¦true¦useGrouping:false`);
+add('Functions',`createNumericFormatter¦Compile validated display grammar once for reusable pure Grid column callbacks. Takes finite safe Number, returns literal text. No parsing, DOM, mutation or network.¦¦const money=createNumericFormatter({format:'#,##0.00;(#,##0.00)',culture:'vi-VN'}); console.log(money(-12.345));`);
+add('GridColumn',`numericFilter¦Independent native NumericTextBox for row/menu conditions, exact raw number only. Optional locale, display pattern, factor and precision; rejects invalid/rounded input, preserves incompatible existing threshold until explicit replacement/clear.¦undefined¦numericFilter:{format:'0.00%',culture:'vi-VN',factor:100,decimals:4,step:.0001}`);

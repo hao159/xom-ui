@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.137",
+  "version": "0.3.0-alpha.138",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 436,
-    "partial": 158,
+    "native": 437,
+    "partial": 157,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 272,
-    "componentSuiteOnly": 322
+    "namedTest": 273,
+    "componentSuiteOnly": 321
   },
   "rows": [
     {
@@ -7024,11 +7024,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/format",
       "component": "numerictextbox",
-      "status": "partial",
-      "native": "format",
-      "why": "Intl n/f/c/p with digits 0–12; explicit currency. No arbitrary Kendo custom patterns.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "format / createNumericFormatter",
+      "why": "Original n/f/c/p/e/E, documented custom 0/#/decimal/group/%/$/sign sections/escaped and quoted literals, exact decimal display rounding, localized glyphs and explicit currency. Safe bounded display only, independent raw/factor/edit precision.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/numeric-format.test.mjs :: documented standard and custom numeric patterns, exact independent decimal and locale oracles",
+      "assertion": "Documented standard n/c/p/e plus native f/E; all documented custom token families, positive/negative/raw zero and normalized -0, exponent carry/padded width, explicit escaped currency/percent, vi/en/de/hi/ar localized groups and symbols, MAX_SAFE *100 exact BigInt rendering and 350 independent signed integer-thousandth rounding oracles. Actual desktop/touch exact value/focus/factor and actual Grid local/HTTP filter, invalid/veto zero reads, no rewritten incompatible threshold.",
+      "limits": "Native syntax max128 single-line chars, <=100 display digits, exponent width <=6, <=3 sign sections; no phone/interleaved masks, trailing comma scaling or executable Telerik template grammar. Intl culture (not proprietary Windows culture scripts); explicit ISO currency, existing raw Number precision 0–12/safe range. Section selected by exact committed raw sign; presentation-only rounding. Browser emulation, not physical devices."
     },
     {
       "name": "inputMode",

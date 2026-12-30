@@ -1904,6 +1904,13 @@
       "test": "real SSE and HTTP coalesce burst, retain filter/sort/group totals, defer actual inline editor and dispose across desktop and touch",
       "assertion": "Real app-owned SSE 20 invalidations -> one verified HTTP page read; same filter/group/sort and authoritative global/group total, untouched inline draft, exact cleanup. Independent loopback failure/veto/stale/page shrink + batch/offline/uncertain receipt cases; prior callback/HTTP CRUD tests retained.",
       "limits": "Ordinary nonvirtual server record pages; push is invalidation only, not pushed model data or SignalR. No runtime dependencies, no automatic retry after read failure; provider owns reconnect/auth. Unbounded/complete/logical/virtual push and proprietary Model/jqXHR remain partial."
+    },
+    "numerictextbox.configuration.format": {
+      "status": "native",
+      "file": "tests/numeric-format.test.mjs",
+      "test": "documented standard and custom numeric patterns, exact independent decimal and locale oracles",
+      "assertion": "Documented standard n/c/p/e plus native f/E; all documented custom token families, positive/negative/raw zero and normalized -0, exponent carry/padded width, explicit escaped currency/percent, vi/en/de/hi/ar localized groups and symbols, MAX_SAFE *100 exact BigInt rendering and 350 independent signed integer-thousandth rounding oracles. Actual desktop/touch exact value/focus/factor and actual Grid local/HTTP filter, invalid/veto zero reads, no rewritten incompatible threshold.",
+      "limits": "Native syntax max128 single-line chars, <=100 display digits, exponent width <=6, <=3 sign sections; no phone/interleaved masks, trailing comma scaling or executable Telerik template grammar. Intl culture (not proprietary Windows culture scripts); explicit ISO currency, existing raw Number precision 0–12/safe range. Section selected by exact committed raw sign; presentation-only rounding. Browser emulation, not physical devices."
     }
   }
 }

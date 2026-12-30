@@ -468,3 +468,8 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
 .xv-table tr[data-xv-row-move-armed=true]>td{box-shadow:inset 0 2px var(--xv-accent),inset 0 -2px var(--xv-accent)}
 .xv-row-drag[aria-pressed=true]{color:var(--xv-accent);background:color-mix(in srgb,var(--xv-accent) 13%,var(--xv-surface));outline:2px solid var(--xv-accent);outline-offset:-2px;border-radius:var(--xv-radius)}
 @media(max-width:600px){.xv-row-drag[aria-pressed]{flex-basis:44px!important;min-width:44px!important;width:44px!important;min-height:44px!important;height:44px!important;padding:6px 10px!important}}
+
+/* Preserve the error lane after a failed exact numeric filter; correction on
+ * blur must not move the Apply/second-condition hit target mid-gesture. */
+.xv-numeric[data-xv-retain-numeric-validation=true]>.xv-validation:not([hidden]){display:block}
+.xv-numeric[data-xv-retain-numeric-validation=true]>.xv-validation[data-xv-retained-numeric-error=true][hidden]{display:block!important;visibility:hidden}
