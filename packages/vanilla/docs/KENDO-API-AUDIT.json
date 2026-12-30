@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.138",
+  "version": "0.3.0-alpha.139",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 273,
-    "componentSuiteOnly": 321
+    "namedTest": 279,
+    "componentSuiteOnly": 315
   },
   "rows": [
     {
@@ -4935,9 +4935,11 @@
       "component": "multiselect",
       "status": "partial",
       "native": "prefixOptions",
-      "why": "Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Shared native original SVG names/variants or validated SVG DOM, decorative text/cloned Node, opt-in fresh interactive DOM factory with AbortSignal and owned native child state/popup/lifecycle; isolates form. Not arbitrary HTML/Kendo icon syntax.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/input-adornments.test.mjs :: shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     {
       "name": "suffixOptions",
@@ -4946,9 +4948,11 @@
       "component": "multiselect",
       "status": "partial",
       "native": "suffixOptions",
-      "why": "Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Shared native original SVG names/variants or validated SVG DOM, decorative text/cloned Node, opt-in fresh interactive DOM factory with AbortSignal and owned native child state/popup/lifecycle; isolates form. Not arbitrary HTML/Kendo icon syntax.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/input-adornments.test.mjs :: shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     {
       "name": "summarizeAfter",
@@ -5687,9 +5691,11 @@
       "component": "autocomplete",
       "status": "partial",
       "native": "prefixOptions",
-      "why": "Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Shared native original SVG names/variants or validated SVG DOM, decorative text/cloned Node, opt-in fresh interactive DOM factory with AbortSignal and owned native child state/popup/lifecycle; isolates form. Not arbitrary HTML/Kendo icon syntax.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/input-adornments.test.mjs :: shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     {
       "name": "rounded",
@@ -5733,9 +5739,11 @@
       "component": "autocomplete",
       "status": "partial",
       "native": "suffixOptions",
-      "why": "Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Shared native original SVG names/variants or validated SVG DOM, decorative text/cloned Node, opt-in fresh interactive DOM factory with AbortSignal and owned native child state/popup/lifecycle; isolates form. Not arbitrary HTML/Kendo icon syntax.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/input-adornments.test.mjs :: shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     {
       "name": "suggest",
@@ -6502,11 +6510,11 @@
       "component": "combobox",
       "status": "partial",
       "native": "prefixOptions",
-      "why": "Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.",
+      "why": "Shared native original SVG names/variants or validated SVG DOM, decorative text/cloned Node, opt-in fresh interactive DOM factory with AbortSignal and owned native child state/popup/lifecycle; isolates form. Not arbitrary HTML/Kendo icon syntax.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adornments.test.mjs :: multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
-      "assertion": "Combo prefix contains actual SVG icon while selection updates text.",
-      "limits": "Decorative text/icon/cloned Node subset, no arbitrary nested interactive Kendo template."
+      "evidence": "tests/input-adornments.test.mjs :: shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     {
       "name": "readonly",
@@ -6548,11 +6556,11 @@
       "component": "combobox",
       "status": "partial",
       "native": "suffixOptions",
-      "why": "Native SVG icon subset, text or cloned decorative Node, separator; not all Kendo interactive templates.",
+      "why": "Shared native original SVG names/variants or validated SVG DOM, decorative text/cloned Node, opt-in fresh interactive DOM factory with AbortSignal and owned native child state/popup/lifecycle; isolates form. Not arbitrary HTML/Kendo icon syntax.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adornments.test.mjs :: multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
-      "assertion": "Combo suffix text VN and no separator when false.",
-      "limits": "Decorative text/icon/cloned Node subset, no arbitrary nested interactive Kendo template."
+      "evidence": "tests/input-adornments.test.mjs :: shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     {
       "name": "suggest",
@@ -7094,9 +7102,11 @@
       "component": "numerictextbox",
       "status": "partial",
       "native": "prefixOptions",
-      "why": "Original safe text/Node and separator, not full Kendo icon/button templates.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Shared native original SVG names/variants or validated SVG DOM, decorative text/cloned Node, opt-in fresh interactive DOM factory with AbortSignal and owned native child state/popup/lifecycle; isolates form. Not arbitrary HTML/Kendo icon syntax.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/input-adornments.test.mjs :: shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     {
       "name": "restrictDecimals",
@@ -7184,9 +7194,11 @@
       "component": "numerictextbox",
       "status": "partial",
       "native": "suffixOptions",
-      "why": "Original safe text/Node and separator, not full Kendo icon/button templates.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Shared native original SVG names/variants or validated SVG DOM, decorative text/cloned Node, opt-in fresh interactive DOM factory with AbortSignal and owned native child state/popup/lifecycle; isolates form. Not arbitrary HTML/Kendo icon syntax.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/input-adornments.test.mjs :: shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     {
       "name": "upArrowText",

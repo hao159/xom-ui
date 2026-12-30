@@ -34,7 +34,7 @@ export function resetTheme(host:Host):void{
 }
 export function el<K extends keyof HTMLElementTagNameMap>(tag:K,classes='',text?:string):HTMLElementTagNameMap[K]{const n=document.createElement(tag);if(classes)n.className=classes;if(text!==undefined)n.textContent=text;return n}
 export function button(text:string,fn?:()=>void,classes='xv-btn'):HTMLButtonElement{const b=el('button',classes,text);b.type='button';if(fn)b.addEventListener('click',fn);return b}
-export function icon(name:string):SVGSVGElement{const paths:Record<string,string>={lock:'M6 11h12v9H6zm2 0V7a4 4 0 0 1 8 0v4m-4 3v3',unlock:'M6 11h12v9H6zm2 0V7a4 4 0 0 1 8 0m-4 7v3',grip:'M8 5h1M8 12h1M8 19h1M15 5h1M15 12h1M15 19h1',pin:'M9 4h6l-1 7 4 3H6l4-3-1-7zm3 10v7',pinTop:'M9 4h6l-1 7 4 3H6l4-3-1-7zm3 10v7M3 2h18',pinBottom:'M9 4h6l-1 7 4 3H6l4-3-1-7zm3 10v7M3 22h18',chevron:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',first:'M5 6v12M18 6l-6 6 6 6',last:'M19 6v12M6 6l6 6-6 6',calendar:'M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2zm2-2v4m10-4v4M3 9h18m-14 5h2m4 0h2m-8 3h2m4 0h2',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 3v6l4 2',more:'M5 12h.1m6.9 0h.1m6.9 0h.1',filter:'M3 4h18l-7 8v6l-4 2v-8z',sortAsc:'M8 20V4m-4 4l4-4 4 4m4 3h4m-4 4h3m-3 4h2',sortDesc:'M8 4v16m-4-4l4 4 4-4m4-12h4m-4 4h3m-3 4h2',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',trash:'M4 6h16m-13 0 1 14h8l1-14m-8 0V3h6v3',edit:'M4 20h4L20 8l-4-4L4 16zM14 6l4 4',check:'M5 12l5 5L20 7',refresh:'M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5',file:'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6',empty:'M5 4h14l3 8v8H2v-8zm-3 8h6l2 3h4l2-3h6',search:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5 12 6 6'};const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','18');s.setAttribute('height','18');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.7');s.setAttribute('stroke-linejoin','round');s.setAttribute('stroke-linecap','round');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI!,'path');p.setAttribute('d',paths[name]??paths.more);if(name==='more'){for(const cx of [5,12,19]){const dot=document.createElementNS(s.namespaceURI!,'circle');dot.setAttribute('cx',String(cx));dot.setAttribute('cy','12');dot.setAttribute('r','1.35');dot.setAttribute('fill','currentColor');dot.setAttribute('stroke','none');s.append(dot)}}else s.append(p);return s}
+export function icon(name:string):SVGSVGElement{const paths:Record<string,string>={gear:'M10 3h4l.7 3 1.9 1 2.8-1 2 3.5-2.3 2v2l2.3 2-2 3.5-2.8-1-1.9 1-.7 3h-4l-.7-3-1.9-1-2.8 1-2-3.5 2.3-2v-2l-2.3-2 2-3.5 2.8 1 1.9-1zm2 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6',lock:'M6 11h12v9H6zm2 0V7a4 4 0 0 1 8 0v4m-4 3v3',unlock:'M6 11h12v9H6zm2 0V7a4 4 0 0 1 8 0m-4 7v3',grip:'M8 5h1M8 12h1M8 19h1M15 5h1M15 12h1M15 19h1',pin:'M9 4h6l-1 7 4 3H6l4-3-1-7zm3 10v7',pinTop:'M9 4h6l-1 7 4 3H6l4-3-1-7zm3 10v7M3 2h18',pinBottom:'M9 4h6l-1 7 4 3H6l4-3-1-7zm3 10v7M3 22h18',chevron:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',first:'M5 6v12M18 6l-6 6 6 6',last:'M19 6v12M6 6l6 6-6 6',calendar:'M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2zm2-2v4m10-4v4M3 9h18m-14 5h2m4 0h2m-8 3h2m4 0h2',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 3v6l4 2',more:'M5 12h.1m6.9 0h.1m6.9 0h.1',filter:'M3 4h18l-7 8v6l-4 2v-8z',sortAsc:'M8 20V4m-4 4l4-4 4 4m4 3h4m-4 4h3m-3 4h2',sortDesc:'M8 4v16m-4-4l4 4 4-4m4-12h4m-4 4h3m-3 4h2',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',trash:'M4 6h16m-13 0 1 14h8l1-14m-8 0V3h6v3',edit:'M4 20h4L20 8l-4-4L4 16zM14 6l4 4',check:'M5 12l5 5L20 7',refresh:'M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5',file:'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6',empty:'M5 4h14l3 8v8H2v-8zm-3 8h6l2 3h4l2-3h6',search:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5 12 6 6'};const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','18');s.setAttribute('height','18');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.7');s.setAttribute('stroke-linejoin','round');s.setAttribute('stroke-linecap','round');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI!,'path');p.setAttribute('d',paths[name]??paths.more);if(name==='more'){for(const cx of [5,12,19]){const dot=document.createElementNS(s.namespaceURI!,'circle');dot.setAttribute('cx',String(cx));dot.setAttribute('cy','12');dot.setAttribute('r','1.35');dot.setAttribute('fill','currentColor');dot.setAttribute('stroke','none');s.append(dot)}}else s.append(p);return s}
 export function iconButton(name:string,label:string,fn:()=>void){const b=button('',fn,'xv-btn xv-icon-btn');b.title=label;b.setAttribute('aria-label',label);b.append(icon(name));return b}
 let seq=0;export const uid=(prefix='xv')=>`${prefix}-${++seq}`;
 export type PopupPoint = `${'top'|'center'|'bottom'} ${'left'|'center'|'right'}`;
@@ -65,6 +65,9 @@ export function validatePopupOptions(opts:PopupWidgetOptions & {autoWidth?:boole
 }
 /** Default overlays keep their existing placement. Opt-in point positioning fits within the viewport. */
 export type PopupCloseReason='api'|'selection'|'keyboard'|'toggle'|'outside'|'backdrop'|'dismiss-button';
+// Only currently open overlays; removed synchronously on hide/dispose. A
+// nested adornment's portal remains logically inside its owner's control.
+const activePopupAnchors=new Map<HTMLElement,HTMLElement>();
 export class Popup{
  node:HTMLDivElement;private ctl?:AbortController;private onDismiss?:(reason:PopupCloseReason,focusWasInside:boolean)=>void;private beforeDismiss?:(reason:PopupCloseReason)=>boolean;private decidingClose=false;private config?:PopupOptions;private animation?:false|PopupAnimation;private autoWidth=false;private motion?:Animation;private closing=false;private adaptiveMode:AdaptiveMode;private adaptiveContentOnly=false;private adaptiveTitle?:string;private adaptiveSubtitle?:string;private adaptive?:{dialog:HTMLDialogElement;placeholder:HTMLElement;control:HTMLElement;children:Element[];role:string|null;previousFocus:HTMLElement|null};relocating=false;private disposed=false;private suppressedKeydowns=new WeakSet<KeyboardEvent>();private portalHome:HTMLElement;private portalTarget?:HTMLElement;private portalDialog?:Element|null;private portalObserver?:MutationObserver;private portalRaf?:number;private portalStyle=new Map<string,{value:string;priority:string}>();
  /** The owning widget has handled this keystroke. */
@@ -130,11 +133,25 @@ export class Popup{
  }
  get open(){return !this.node.hidden&&!this.closing}
  private animate(which:'open'|'close'){const cfg=this.animation&&this.animation[which];if(!cfg||matchMedia('(prefers-reduced-motion: reduce)').matches||!this.node.animate)return;const duration=cfg.duration??120;if(!duration)return;return this.node.animate(which==='open'?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration,easing:'ease-out'})}
+ private ownsAdornedTarget(target:EventTarget|null,anchorToo=false){
+  if(!(target instanceof Node)||!this.dismissExempt)return false;
+  for(const [node,anchor] of activePopupAnchors){
+   const slot=anchor.closest('[data-xv-interactive-adornment=true]');
+   if(node===this.node||!slot||!this.dismissExempt.contains(slot))continue;
+   if(node.contains(target)||anchorToo&&anchor.parentElement?.contains(target))return true
+  }
+  return false
+ }
  show(onDismiss?:(reason:PopupCloseReason,focusWasInside:boolean)=>void,beforeDismiss?:(reason:PopupCloseReason)=>boolean){
   if(this.disposed)return;this.onDismiss=onDismiss;this.beforeDismiss=beforeDismiss;if(this.open){this.position();return}
   this.motion?.cancel();this.closing=false;this.restorePortal();this.node.inert=false;this.node.hidden=false;
+  // An owned nested native widget can open while its outer choice popup is
+  // open. Explicitly layer child above the parent, including local/portaled
+  // popup DOM, without raising unrelated overlays.
+  let depth=0;for(let node=this.anchor.parentElement;node;node=node.parentElement)if(node.matches('[data-xv-interactive-adornment=true]'))depth++;
+  if(depth)this.node.style.zIndex=String(5000+Math.min(depth,8));else this.node.style.removeProperty('z-index');
   if(this.shouldAdapt()){try{this.enterAdaptive()}catch(error){this.node.hidden=true;throw error}}else this.enterPortal();
-  this.position();this.motion=this.animate('open');this.ctl=new AbortController();const signal=this.ctl.signal;
+  this.position();this.motion=this.animate('open');this.ctl=new AbortController();const signal=this.ctl.signal;activePopupAnchors.set(this.node,this.anchor);
   const dialog=this.adaptive?.dialog;
   if(dialog){
    dialog.addEventListener('cancel',e=>{e.preventDefault();this.hide(false,'keyboard')},{signal});
@@ -142,11 +159,11 @@ export class Popup{
    dialog.addEventListener('pointerdown',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.hide(false,'backdrop')},{signal});
    window.addEventListener('resize',()=>{if(!this.shouldAdapt())this.hide(true);else this.position()},{signal});window.visualViewport?.addEventListener('resize',()=>this.position(),{signal});window.visualViewport?.addEventListener('scroll',()=>this.position(),{signal});
   }else{
-   document.addEventListener('pointerdown',e=>{if(!(e.target instanceof Node)||this.node.contains(e.target)||this.anchor.contains(e.target)||this.dismissExempt?.contains(e.target))return;this.hide(false,'outside');if(this.open&&this.beforeDismiss)e.preventDefault()},{capture:true,signal});
+   document.addEventListener('pointerdown',e=>{if(!(e.target instanceof Node)||this.node.contains(e.target)||this.anchor.contains(e.target)||this.dismissExempt?.contains(e.target)||this.ownsAdornedTarget(e.target))return;this.hide(false,'outside');if(this.open&&this.beforeDismiss)e.preventDefault()},{capture:true,signal});
    document.addEventListener('scroll',e=>{if(e.target instanceof Node&&this.node.contains(e.target))return;if(e.target instanceof Element&&!e.target.contains(this.anchor)&&!(this.portalTarget&&e.target.contains(this.portalTarget)))return;this.hide(true)},{capture:true,signal});
    window.addEventListener('resize',()=>this.hide(true),{signal});
   }
-  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&this.open&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&!this.suppressedKeydowns.has(e)){e.preventDefault();e.stopPropagation();this.hide(false,'keyboard');if(!dialog)this.anchor.focus()}};if(dialog)dialog.addEventListener('keydown',escape,{signal});else document.addEventListener('keydown',escape,{signal});
+  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&this.open&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&!this.suppressedKeydowns.has(e)&&!this.ownsAdornedTarget(e.target,true)){e.preventDefault();e.stopPropagation();this.hide(false,'keyboard');if(!dialog)this.anchor.focus()}};if(dialog)dialog.addEventListener('keydown',escape,{signal});else document.addEventListener('keydown',escape,{signal});
  }
  private collisionAxis(anchorStart:number,anchorSize:number,size:number,origin:number,point:number,mode:'fit'|'flip',viewport:number){
   const start=anchorStart+anchorSize*origin-size*point;
@@ -173,11 +190,11 @@ export class Popup{
   }
   this.node.style.top=`${(top-(frame?.top??0))/sy}px`;this.node.style.left=`${(left-(frame?.left??0))/sx}px`
  }
- hide(immediate=false,reason:PopupCloseReason='api'){if(!immediate&&this.open&&this.beforeDismiss){if(this.decidingClose)return;this.decidingClose=true;try{if(!this.beforeDismiss(reason))return}finally{this.decidingClose=false}}if(!this.open){if(immediate&&this.closing){this.motion?.cancel();this.closing=false;this.node.hidden=true;this.restorePortal()}return}const focusWasInside=this.node.contains(document.activeElement),focusPortal=!!this.portalTarget&&reason!=='outside'&&focusWasInside;this.ctl?.abort();this.ctl=undefined;this.motion?.cancel();this.node.inert=true;this.closing=true;
+ hide(immediate=false,reason:PopupCloseReason='api'){if(!immediate&&this.open&&this.beforeDismiss){if(this.decidingClose)return;this.decidingClose=true;try{if(!this.beforeDismiss(reason))return}finally{this.decidingClose=false}}activePopupAnchors.delete(this.node);if(!this.open){if(immediate&&this.closing){this.motion?.cancel();this.closing=false;this.node.hidden=true;this.restorePortal()}return}const focusWasInside=this.node.contains(document.activeElement),focusPortal=!!this.portalTarget&&reason!=='outside'&&focusWasInside;this.ctl?.abort();this.ctl=undefined;this.motion?.cancel();this.node.inert=true;this.closing=true;
   if(this.adaptive){this.node.hidden=true;this.leaveAdaptive(!this.disposed);this.closing=false;this.onDismiss?.(reason,focusWasInside);return}
   const motion=immediate?undefined:this.animate('close');this.motion=motion;if(motion){motion.finished.then(()=>{if(this.motion===motion&&this.closing){this.node.hidden=true;this.closing=false;this.restorePortal()}},()=>{})}else{this.node.hidden=true;this.closing=false;this.restorePortal()}if(focusPortal&&!this.disposed&&this.anchor.isConnected&&!(this.anchor instanceof HTMLInputElement&&this.anchor.disabled))this.anchor.focus({preventScroll:true});this.onDismiss?.(reason,focusWasInside)
  }
- destroy(){this.disposed=true;this.hide(true);this.motion?.cancel();this.node.remove()}
+ destroy(){this.disposed=true;activePopupAnchors.delete(this.node);this.hide(true);this.motion?.cancel();this.node.remove()}
 }
 export function debounce<T extends unknown[]>(fn:(...args:T)=>void,ms:number){let timer:ReturnType<typeof setTimeout>|undefined;const call=(...args:T)=>{clearTimeout(timer);timer=setTimeout(()=>fn(...args),ms)};call.cancel=()=>clearTimeout(timer);return call}
 export function emptyState(label='Không có dữ liệu',description='Thử đổi điều kiện lọc hoặc thêm dữ liệu mới.'):HTMLElement{const n=el('div','xv-empty');const sym=icon('empty');sym.setAttribute('width','48');sym.setAttribute('height','48');n.append(sym,el('strong','',label),el('small','',description));return n}

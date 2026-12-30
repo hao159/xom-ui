@@ -313,6 +313,7 @@ function optionEx(c,scope,fragment,name){
   if(scope==='GridEditOptions')return name==='save'||name==='remove'?`// Một phần Grid remote; gắn vào editable của Grid có remote DataSource.\nconst options={editable:{${fragment}}};`:`createGrid('#orders',{dataSource:orders,columns:['id','name','amount'],editable:{${fragment}}});`;
  }
  if(c.id==='datasource')return scope==='DataSourceOptions'?`createDataSource({${fragment}});`:`// Descriptor dùng trong Query / DataSourceOptions\nconst descriptor={${fragment}};`;
+ if(['InputAdornment','NumericAdornment','ChoiceAdornment'].includes(scope))return `create${c.name}('#picker',{${c.id==='numerictextbox'?'value:12,':"items:[{value:1,label:'An'}],"}prefixOptions:{${fragment}}});`;
  if(c.id==='numerictextbox'&&scope==='NumericDisplayOptions')return `const formatNumber=createNumericFormatter({${fragment}}); console.log(formatNumber(1234.567));`;
  if(c.id==='numerictextbox')return `createNumericTextBox('#picker',{${fragment}});`;
  if(scope==='ChoiceVirtualOptions')return `create${c.name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],virtual:{${fragment}}});`;
@@ -320,7 +321,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.138'){
+export function nativeCatalog(files,version='0.3.0-alpha.139'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1331,7 +1332,7 @@ endTime¦Inclusive upper daily local minute, ignores date portion; absolute min/
 specs.find(c=>c.id==='numerictextbox').types.push('NumericFormat','NumericAdornment','NumericSpinEvent');
 Object.assign(typeDesc,{
  NumericFormat:'Native n/f/c/p/e/E and bounded 0/#/decimal/group/%/currency/quoted/escaped/positive-negative-zero patterns. Display-only precision up to 100, raw Number precision unchanged.',
- NumericAdornment:'Original text or cloned Node template; optional separator.',
+ NumericAdornment:'Shared InputAdornment for numeric fields; decorative by default, explicit DOM factory for interactive owned content.',
  NumericSpinEvent:'Actual changed user value, previous, direction and interaction source.'
 });
 add('NumericTextBoxOptions',`
@@ -1349,8 +1350,8 @@ spinners¦Display spinner buttons; spinner previous alias.¦true¦spinners:false
 upArrowText¦Accessible up button name.¦Tăng giá trị¦upArrowText:'Increase'
 downArrowText¦Accessible down button name.¦Giảm giá trị¦downArrowText:'Decrease'
 selectOnFocus¦Select entire editable value at first focus.¦false¦selectOnFocus:true
-prefixOptions¦Original text/Node adornment before input.¦¦prefixOptions:{text:'USD'}
-suffixOptions¦Original text/Node adornment after input.¦¦suffixOptions:{text:'kg',separator:false}
+prefixOptions¦Shared text/icon/decorative template or explicit interactive InputAdornment before input.¦¦prefixOptions:{icon:{name:'gear',variant:'duotone'},separator:false}
+suffixOptions¦Shared InputAdornment after input; DOM actions or owned child through render(ctx).¦¦suffixOptions:{text:'kg',separator:false}
 onSpin¦Actual user spin change; no synthetic programmatic event.¦¦onSpin:e=>console.log(e.value,e.direction)
 onKeyDown¦Native input key veto before internal handling, skips IME.¦¦onKeyDown:e=>{if(e.key==='ArrowUp')return false}
 `);
@@ -1408,10 +1409,10 @@ add('ChoiceMessages',`minLength¦Message when the search term is below configure
 // Alpha.25 choice adornments, summary and null/selected templates.
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceAdornment','ChoiceAdornmentIcon');
 specs.find(c=>c.id==='dropdownlist').types.push('ChoiceOptionLabel');
-Object.assign(typeDesc,{ChoiceAdornment:'Original icon subset, text or cloned decorative Node, optional separator.',ChoiceAdornmentIcon:'Native SVG icon names.',ChoiceOptionLabel:'Nonempty label string or {label:string}; value always null.'});
+Object.assign(typeDesc,{ChoiceAdornment:'Shared InputAdornment for Choice fields; decorative by default, explicit interactive DOM factory.',ChoiceAdornmentIcon:'Native SVG icon names.',ChoiceOptionLabel:'Nonempty label string or {label:string}; value always null.'});
 add('ChoiceOptions',`
-prefixOptions¦Text, native SVG icon or cloned decorative Node before input.¦¦prefixOptions:{icon:'search'}
-suffixOptions¦Text, native SVG icon or cloned decorative Node after input.¦¦suffixOptions:{text:'món',separator:false}
+prefixOptions¦Shared native InputAdornment before input; text/icon, legacy decorative clone or explicit interactive DOM factory.¦¦prefixOptions:{icon:'search'}
+suffixOptions¦Shared native InputAdornment after input; optional owned child and lifecycle.¦¦suffixOptions:{text:'món',separator:false}
 `);
 add('ChoiceAdornment',`text¦Plain text; no HTML.
 icon¦Original known SVG icon name.
@@ -2179,3 +2180,19 @@ currency¦Explicit ISO alpha-3 currency for active $ or c.¦undefined¦currency:
 useGrouping¦Ordinary standard default, or false to suppress commas declared by a custom pattern. Does not add group placeholders to custom text.¦true¦useGrouping:false`);
 add('Functions',`createNumericFormatter¦Compile validated display grammar once for reusable pure Grid column callbacks. Takes finite safe Number, returns literal text. No parsing, DOM, mutation or network.¦¦const money=createNumericFormatter({format:'#,##0.00;(#,##0.00)',culture:'vi-VN'}); console.log(money(-12.345));`);
 add('GridColumn',`numericFilter¦Independent native NumericTextBox for row/menu conditions, exact raw number only. Optional locale, display pattern, factor and precision; rejects invalid/rounded input, preserves incompatible existing threshold until explicit replacement/clear.¦undefined¦numericFilter:{format:'0.00%',culture:'vi-VN',factor:100,decimals:4,step:.0001}`);
+
+// Alpha.139 shared interactive adornment contracts with independent DOM ownership.
+for(const c of specs.filter(x=>['numerictextbox','dropdownlist','multiselect','autocomplete','combobox'].includes(x.id)))c.types.push('InputAdornment','InputAdornmentContext','InputAdornmentState','InputAdornmentIcon','InputAdornmentIconName');
+Object.assign(typeDesc,{InputAdornment:'Shared prefix/suffix option with decorative literal text/clone, original SVG icon and explicit app-owned interactive DOM factory.',InputAdornmentContext:'Frozen factory context: side, once-aborted native signal, detached state and own(widget) for newly created detached native children.',InputAdornmentState:'Effective parent disabled/readonly state, detached and immutable.',InputAdornmentIcon:'Original icon name or supported descriptor with outline/solid/duotone, or bounded decorative SVG DOM Node.',InputAdornmentIconName:'Twelve native original icon names, no Kendo icon registry.'});
+const adornmentMembers=`text¦Literal text only; not HTML. Cannot combine with render.¦undefined¦text:'kg'
+icon¦Native original name, outline/solid/duotone descriptor, or validated same-document SVG DOM clone.¦undefined¦icon:{name:'gear',variant:'duotone'}
+template¦Text, Node or callback returning either; cloned and inert, no interactive listener transfer.¦undefined¦template:()=>document.createTextNode('USD')
+separator¦Native border between adornment and parent value input.¦true¦separator:false
+render¦Explicit trusted app-owned synchronous fresh native DOM factory. Context supplies AbortSignal, getState and own(widget); owned child state, popup, form isolation and cleanup. Never executes HTML.¦undefined¦render:ctx=>{const b=document.createElement('button');b.type='button';b.textContent='Xem';b.addEventListener('click',()=>console.log('Xem'),{signal:ctx.signal});return b}`;
+for(const name of ['InputAdornment','ChoiceAdornment','NumericAdornment'])add(name,adornmentMembers);
+add('InputAdornmentContext',`side¦Prefix or suffix position.
+signal¦Native AbortSignal, aborted once on construction failure or owner disposal.
+getState¦Frozen detached effective parent state; does not mutate owner.
+own¦Only during render; transfer newly created detached native widget whose element belongs to returned DOM. Inherits parent state; disposed once.`);
+add('InputAdornmentState',`disabled¦Parent is effectively disabled.
+readonly¦Parent is effectively readonly.`);

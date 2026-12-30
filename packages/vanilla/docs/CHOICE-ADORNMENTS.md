@@ -18,7 +18,7 @@ const city = createDropDownList('#city', {
 
 ## Adornments
 
-`prefixOptions` / `suffixOptions` cho MultiSelect, AutoComplete, ComboBox (native cũng có thể dùng với DropDownList). Hỗ trợ text, biểu tượng SVG có sẵn của Xóm UI (`search`, `check`, `filter`, `calendar`, `clock`, `plus`, `file`, `refresh`, `close`, `chevron`), và template dạng text/Node/callback. `separator:false` bỏ vạch phân cách. Nội dung Node được clone và trưng bày (không sao chép event listeners, phần Node trang trí inert); string không được phân tích như HTML. Form controls bên trong bản clone trang trí bị vô hiệu hóa và bỏ name/form để tránh gửi dữ liệu phụ. Không hỗ trợ mọi tên icon hoặc template/button của Kendo. Ô nhập thật không bị thay thế. MultiSelect có tiền/hậu tố giữ chip trên hàng riêng và tiền/hậu tố cùng hàng tìm kiếm; hỗ trợ màn 320px và adaptive.
+`prefixOptions` / `suffixOptions` cho MultiSelect, AutoComplete, ComboBox (native cũng có thể dùng với DropDownList). Dùng cấu hình chung [InputAdornment](INPUT-ADORNMENTS.md): text, 12 SVG bản địa/3 variant hoặc SVG DOM tĩnh, template trang trí clone/inert, separator mặc định true. Với nút hoặc widget lồng tương tác, opt-in render(ctx) trả DOM mới; ctx.own quản lý lifecycle, trạng thái và popup, callback app chịu trách nhiệm nghiệp vụ. Chuỗi vẫn literal, không thực thi HTML. Controls con không tự tham gia form. MultiSelect giữ chip trên hàng riêng; thử desktop, touch 390/320px và adaptive. Không tuyên bố mọi template/icon Kendo tương đương.
 
 ## Chip tóm tắt
 

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.138
+# Feature matrix — 0.3.0-alpha.139
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -325,3 +325,5 @@ Native app-owned push subscription for ordinary server record pages. Coalesced v
 ## Alpha.138 · Numeric display patterns
 
 Native documented n/f/c/p/e/E, custom required/optional digits, localized grouping/decimal/currency/percent, sign sections/quoted and escaped literals, exact Decimal-BigInt display rounding and exponent carry. Pure shared formatter and exact optional Grid numericFilter. Bounded syntax, native Intl and raw safe Number domain; no proprietary template language. [Numeric format](NUMERIC-FORMAT.md).
+
+Alpha.139: 437 native / 157 partial / 22 N/A giữ nguyên; 8 mục prefix/suffix của NumericTextBox, AutoComplete, MultiSelect và ComboBox được nâng hành vi native thực tế (SVG variants, DOM actions, nested widget owner/state/popup/abort/form isolation). Vẫn partial do input HTML template/font/icon riêng; native DropDownList cũng dùng cùng contract. [Shared adornments](INPUT-ADORNMENTS.md).

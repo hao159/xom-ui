@@ -164,17 +164,17 @@
     },
     "combobox.configuration.prefixOptions": {
       "status": "partial",
-      "file": "tests/choice-adornments.test.mjs",
-      "test": "multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
-      "assertion": "Combo prefix contains actual SVG icon while selection updates text.",
-      "limits": "Decorative text/icon/cloned Node subset, no arbitrary nested interactive Kendo template."
+      "file": "tests/input-adornments.test.mjs",
+      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     "combobox.configuration.suffixOptions": {
       "status": "partial",
-      "file": "tests/choice-adornments.test.mjs",
-      "test": "multi summary and single tag preserve IDs, deselect veto, readonly, affixes and mobile modal",
-      "assertion": "Combo suffix text VN and no separator when false.",
-      "limits": "Decorative text/icon/cloned Node subset, no arbitrary nested interactive Kendo template."
+      "file": "tests/input-adornments.test.mjs",
+      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     },
     "dropdownlist.configuration.filterTitle": {
       "status": "native",
@@ -1911,6 +1911,48 @@
       "test": "documented standard and custom numeric patterns, exact independent decimal and locale oracles",
       "assertion": "Documented standard n/c/p/e plus native f/E; all documented custom token families, positive/negative/raw zero and normalized -0, exponent carry/padded width, explicit escaped currency/percent, vi/en/de/hi/ar localized groups and symbols, MAX_SAFE *100 exact BigInt rendering and 350 independent signed integer-thousandth rounding oracles. Actual desktop/touch exact value/focus/factor and actual Grid local/HTTP filter, invalid/veto zero reads, no rewritten incompatible threshold.",
       "limits": "Native syntax max128 single-line chars, <=100 display digits, exponent width <=6, <=3 sign sections; no phone/interleaved masks, trailing comma scaling or executable Telerik template grammar. Intl culture (not proprietary Windows culture scripts); explicit ISO currency, existing raw Number precision 0–12/safe range. Section selected by exact committed raw sign; presentation-only rounding. Browser emulation, not physical devices."
+    },
+    "numerictextbox.configuration.prefixOptions": {
+      "status": "partial",
+      "file": "tests/input-adornments.test.mjs",
+      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+    },
+    "numerictextbox.configuration.suffixOptions": {
+      "status": "partial",
+      "file": "tests/input-adornments.test.mjs",
+      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+    },
+    "multiselect.configuration.prefixOptions": {
+      "status": "partial",
+      "file": "tests/input-adornments.test.mjs",
+      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+    },
+    "multiselect.configuration.suffixOptions": {
+      "status": "partial",
+      "file": "tests/input-adornments.test.mjs",
+      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+    },
+    "autocomplete.configuration.prefixOptions": {
+      "status": "partial",
+      "file": "tests/input-adornments.test.mjs",
+      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+    },
+    "autocomplete.configuration.suffixOptions": {
+      "status": "partial",
+      "file": "tests/input-adornments.test.mjs",
+      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
+      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
+      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
     }
   }
 }

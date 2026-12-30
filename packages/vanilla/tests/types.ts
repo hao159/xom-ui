@@ -680,3 +680,23 @@ void displayText;
 createNumericFormatter({format:12});
 // @ts-expect-error filtering never permits silent clamping
 const badThreshold:GridNumericFilterOptions={autoAdjust:true};
+
+// Alpha.139 shared adornment types: one typed factory across every native choice/number.
+import type {InputAdornment,InputAdornmentContext,InputAdornmentIcon,InputAdornmentState} from '../dist/index.js';
+const sharedIcon:InputAdornmentIcon={name:'gear',variant:'duotone'};
+const sharedAction:InputAdornment={icon:sharedIcon,separator:false,render(ctx:InputAdornmentContext){
+ const host=document.createElement('div');const state:Readonly<InputAdornmentState>=ctx.getState();
+ // @ts-expect-error context lifetime functions are readonly
+ ctx.getState=()=>state;
+ const child=ctx.own(createNumericTextBox(host,{value:1,readonly:state.readonly}));child.setValue(2);
+ ctx.signal.addEventListener('abort',()=>{}, {once:true});return host;
+}};
+createNumericTextBox('#amount',{prefixOptions:sharedAction,suffixOptions:{icon:'search'}});
+createAutoComplete('#auto',{prefixOptions:sharedAction});
+createComboBox('#combo',{suffixOptions:sharedAction});
+createDropDownList('#drop',{prefixOptions:sharedAction});
+createMultiSelect('#multi',{suffixOptions:sharedAction});
+// @ts-expect-error native icon variant is bounded
+const invalidAdornment:InputAdornment={icon:{name:'gear',variant:'wire'}};
+// @ts-expect-error native factory cannot return arbitrary object
+const invalidFactory:InputAdornment={render:()=>({html:'<b>'})};

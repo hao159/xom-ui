@@ -1,7 +1,7 @@
-import {validateInputAppearance,applyInputAppearance,fieldOptionsSnapshot,mergeFieldOptions,updateFieldConfig,type InputFieldOptions,type InputFieldPatch,type FieldConfigurable,type ValidatedValueWidget,type WidgetValueChangeEvent} from './input-contract.js';
+import {InputAdornmentPair,snapshotAdornment,type InputAdornment,validateInputAppearance,applyInputAppearance,fieldOptionsSnapshot,mergeFieldOptions,updateFieldConfig,type InputFieldOptions,type InputFieldPatch,type FieldConfigurable,type ValidatedValueWidget,type WidgetValueChangeEvent} from './input-contract.js';
 import {button,el,resolveHost,uid,type Host} from './dom.js';
-/** Original native affix; text is escaped, a supplied Node is cloned. */
-export interface NumericAdornment {text?:string;template?:string|Node|(()=>string|Node);separator?:boolean}
+/** Shared native input adornment; original decorative templates remain supported. */
+export interface NumericAdornment extends InputAdornment {text?:InputAdornment['text'];icon?:InputAdornment['icon'];template?:InputAdornment['template'];separator?:InputAdornment['separator'];render?:InputAdornment['render']}
 /** Standard numeric specifier or a validated, bounded custom display pattern. */
 export type NumericFormat = 'n'|'f'|'c'|'p'|'e'|'E'|`n${number}`|`f${number}`|`c${number}`|`p${number}`|`e${number}`|`E${number}`|(string&{});
 export interface NumericDisplayOptions{format?:NumericFormat;decimals?:number;culture?:string;currency?:string;useGrouping?:boolean}
@@ -220,7 +220,6 @@ function splitNumericPatch(raw:NumericOptionsPatch){
  }
  return {numeric,fields:fields as InputFieldPatch}
 }
-function adornment(opts:NumericAdornment,side:'prefix'|'suffix'){if(opts.text!==undefined&&typeof opts.text!=='string'||opts.separator!==undefined&&typeof opts.separator!=='boolean')throw TypeError('Invalid numeric adornment');const node=el('span','xv-number-adornment xv-number-'+side);if(opts.separator!==false)node.classList.add('xv-number-separator');const content=typeof opts.template==='function'?opts.template():opts.template??opts.text??'';if(typeof content==='string')node.textContent=content;else if(content instanceof Node)node.append(content.cloneNode(true));else throw TypeError('Invalid numeric adornment content');return node}
 /** Parse a localized, non-exponential decimal. Grouped input must have valid group lengths. */
 function parseLocalized(text:string,culture='vi-VN'):{value:number;fractionDigits:number}|null{
  if(text.length>1024)return null;
@@ -247,16 +246,20 @@ export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldCo
  readonly element:HTMLElement;readonly input:HTMLInputElement;
  private opts:NumericTextBoxOptions;private formatter:NumericFormatter;
  private decimalGlyph='.';private digitGlyphs:string[]=[];private positiveAffix:{prefix:string;suffix:string};private negativeAffix:{prefix:string;suffix:string};private current:number|null=null;private status:HTMLSpanElement;private buttons:HTMLButtonElement[]=[];
- private events=new AbortController();private precision:number;private stepValue:number;private factor:DecimalParts;private editPrecision:number;private disabled=false;private readOnly=false;private lastPaint='';private composing=false;private selectMouse=false;private updatingFields=false;
+ private events=new AbortController();private adornments?:InputAdornmentPair;private precision:number;private stepValue:number;private factor:DecimalParts;private editPrecision:number;private disabled=false;private readOnly=false;private lastPaint='';private composing=false;private selectMouse=false;private updatingFields=false;
  constructor(host:Host,options:NumericTextBoxOptions={}){
-  this.opts={...options};for(const key of ['prefixOptions','suffixOptions'] as const){const a=options[key];if(a)this.opts[key]={...a,template:a.template instanceof Node?a.template.cloneNode(true):a.template}}const runtime=prepareNumericRuntime(options);validateInputAppearance(options,'numeric');
+  this.opts={...options};for(const key of ['prefixOptions','suffixOptions'] as const){const a=snapshotAdornment(options[key]);if(a)this.opts[key]=a}const runtime=prepareNumericRuntime(options);validateInputAppearance(options,'numeric');
   this.precision=runtime.precision;this.stepValue=runtime.stepValue;this.factor=runtime.factor;this.editPrecision=runtime.editPrecision;this.digitGlyphs=runtime.digitGlyphs;this.decimalGlyph=runtime.decimalGlyph;this.positiveAffix=runtime.positiveAffix;this.negativeAffix=runtime.negativeAffix;this.formatter=runtime.formatter;
   const root=resolveHost(host);this.element=el('div','xv-widget xv-numeric');const control=el('div','xv-control');
   this.input=el('input','xv-input');this.input.type='text';applyInputAppearance(this.element,this.input,options,this.editPrecision===0?'numeric':'decimal');this.input.autocomplete='off';this.input.required=options.allowEmpty===false;this.input.setAttribute('aria-required',String(options.allowEmpty===false));this.input.setAttribute('role','spinbutton');this.input.setAttribute('aria-label',options.label??'Số');this.reflectBounds();this.input.placeholder=options.placeholder??'';
-  if(this.opts.prefixOptions)control.append(adornment(this.opts.prefixOptions,'prefix'));control.append(this.input);if(this.opts.suffixOptions)control.append(adornment(this.opts.suffixOptions,'suffix'));
+  control.append(this.input);
   if((options.spinners??options.spinner)!==false){const group=el('div','xv-number-stepper');const up=button('+',()=>this.adjust(1,'button'),'xv-btn');up.setAttribute('aria-label',options.upArrowText??'Tăng giá trị');const down=button('−',()=>this.adjust(-1,'button'),'xv-btn');down.setAttribute('aria-label',options.downArrowText??'Giảm giá trị');this.buttons=[up,down];for(const b of this.buttons)b.addEventListener('pointerdown',e=>e.preventDefault(),{signal:this.events.signal});group.append(up,down);control.append(group)}
   this.status=el('span','xv-validation');this.status.id=uid('xv-numeric-error');this.status.hidden=true;this.status.setAttribute('role','status');this.input.setAttribute('aria-describedby',this.status.id);this.element.append(control,this.status);
-  this.setValue(options.value??null);root.append(this.element);const signal=this.events.signal;
+  this.setValue(options.value??null);
+  this.disabled=options.disabled??false;this.readOnly=options.readonly??false;
+  this.adornments=new InputAdornmentPair(this.opts,'number',{disabled:this.disabled,readonly:this.readOnly});
+  if(this.adornments.before)control.insertBefore(this.adornments.before,this.input);if(this.adornments.after)this.input.after(this.adornments.after);
+  root.append(this.element);const signal=this.events.signal;
   this.input.addEventListener('pointerdown',()=>{this.selectMouse=document.activeElement!==this.input&&!!options.selectOnFocus},{signal});
   this.input.addEventListener('pointerup',e=>{if(this.selectMouse){e.preventDefault();this.selectMouse=false;this.input.select()}},{signal});
   this.input.addEventListener('focus',()=>{if(this.valid()&&!this.readOnly&&!this.disabled)this.paint(true);if(options.selectOnFocus)this.input.select()},{signal});
@@ -315,7 +318,7 @@ export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldCo
  min():number|undefined;min(value:number|null):void;min(value?:number|null){if(arguments.length===0)return this.opts.min;this.bounds(value??undefined,this.opts.max)}
  max():number|undefined;max(value:number|null):void;max(value?:number|null){if(arguments.length===0)return this.opts.max;this.bounds(this.opts.min,value??undefined)}
  step():number;step(value:number):void;step(value?:number){if(arguments.length===0)return this.stepValue;if(!validBound(value)||value<=0||units(value,this.precision,this.opts.round!==false)===0n||this.opts.rejectRoundedInput&&exactNumber(unitsText(units(value,this.precision,false),this.precision))!==value)throw RangeError('Invalid numeric step');this.stepValue=value;this.opts.step=value}
- getOptions():Readonly<NumericTextBoxOptions>{const copy={...this.opts};for(const key of ['prefixOptions','suffixOptions'] as const){const a=copy[key];if(a)copy[key]={...a,template:a.template instanceof Node?a.template.cloneNode(true):a.template}}return copy}
+ getOptions():Readonly<NumericTextBoxOptions>{const copy={...this.opts};for(const key of ['prefixOptions','suffixOptions'] as const){const a=snapshotAdornment(copy[key]);if(a)copy[key]=a}return copy}
  /** Effective active configuration, including committed raw value, defaults and state. */
  get options():Readonly<NumericTextBoxOptions>{return {...this.getOptions(),...effectiveNumericOptions(this.opts),...this.getFieldOptions(),value:this.current,allowEmpty:this.opts.allowEmpty!==false,spinner:(this.opts.spinners??this.opts.spinner)!==false,spinners:(this.opts.spinners??this.opts.spinner)!==false,selectOnFocus:this.opts.selectOnFocus===true,rejectRoundedInput:this.opts.rejectRoundedInput===true,inputMode:this.opts.inputMode??(this.editPrecision===0?'numeric':'decimal'),label:this.opts.label??'Số',placeholder:this.opts.placeholder??''}}
  /** Validate the entire numeric+shared field patch before changing anything. */
@@ -349,10 +352,10 @@ export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldCo
   this.updatingFields=true;try{this.disabled=next.disabled??false;this.readOnly=next.readonly??false;this.applyState()}finally{this.updatingFields=false}
  }
  focus(){this.input.focus()}
- private applyState(){this.input.disabled=this.disabled;this.input.readOnly=this.readOnly;for(const button of this.buttons)button.disabled=this.disabled||this.readOnly}
+ private applyState(){this.input.disabled=this.disabled;this.input.readOnly=this.readOnly;for(const button of this.buttons)button.disabled=this.disabled||this.readOnly;this.adornments?.setState({disabled:this.disabled,readonly:this.readOnly})}
  enable(value=true){if(!value&&this.valid())this.paint(false);this.disabled=!value;this.applyState()}
  setReadonly(value=true){if(value&&this.valid())this.paint(false);this.readOnly=value;this.applyState()}
  readonly(value=true){this.setReadonly(value)}
- destroy(){this.events.abort();this.element.remove()}
+ destroy(){this.adornments?.destroy();this.events.abort();this.element.remove()}
 }
 export function createNumericTextBox(host:Host,options:NumericTextBoxOptions={}){return new NumericTextBox(host,options)}

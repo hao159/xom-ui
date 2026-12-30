@@ -473,3 +473,19 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
  * blur must not move the Apply/second-condition hit target mid-gesture. */
 .xv-numeric[data-xv-retain-numeric-validation=true]>.xv-validation:not([hidden]){display:block}
 .xv-numeric[data-xv-retain-numeric-validation=true]>.xv-validation[data-xv-retained-numeric-error=true][hidden]{display:block!important;visibility:hidden}
+/* Explicit application-owned field actions, unlike inert legacy décor. */
+.xv-input-adornment-icon{width:17px;height:17px;flex:none}
+.xv-number-adornment{gap:4px}
+.xv-input-adornment[data-xv-interactive-adornment=true]{max-width:42%;min-width:0;flex:0 1 auto;overflow:visible;align-self:stretch;padding-inline:4px}
+.xv-input-adornment[data-xv-interactive-adornment=true]>.xv-input-adornment-content{display:flex;align-items:center;gap:4px;min-width:0;overflow:visible;white-space:normal}
+.xv-input-adornment[data-xv-interactive-adornment=true] .xv-widget{min-width:0;max-width:100%}
+.xv-input-adornment[data-xv-interactive-adornment=true]>.xv-input-adornment-content>button{min-width:32px;min-height:calc(var(--xv-control) - 6px);border-radius:var(--xv-radius);padding-inline:6px;white-space:nowrap}
+.xv-input-adornment[data-xv-interactive-adornment=true][aria-disabled=true]{opacity:.56}
+@media(max-width:600px),(pointer:coarse){
+ .xv-input-adornment[data-xv-interactive-adornment=true]>.xv-input-adornment-content button{min-height:44px;min-width:44px}
+ .xv-input-adornment[data-xv-interactive-adornment=true]{padding-inline:2px}
+}
+/* A factory may return an unstyled host around a nested input. Let that host
+ * shrink inside the adornment instead of expanding the mobile layout viewport. */
+.xv-input-adornment[data-xv-interactive-adornment=true]>.xv-input-adornment-content{max-width:100%;flex:1 1 auto}
+.xv-input-adornment[data-xv-interactive-adornment=true]>.xv-input-adornment-content>:not(button){min-width:0;max-width:100%;flex-shrink:1}
