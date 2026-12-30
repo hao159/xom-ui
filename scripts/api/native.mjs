@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.136'){
+export function nativeCatalog(files,version='0.3.0-alpha.137'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -2142,3 +2142,25 @@ add('GridOptions',`excel¦First-party optional XLSX configuration snapshot. Shar
 pdf¦First-party optional PDF configuration snapshot. Shared GridReportConfig plus PdfOptions.¦page¦pdf:{fileName:'orders.pdf',allPages:false,title:'Đơn hàng'}
 excelExport¦Canonical native XLSX event, sender and this Grid; mutable detached rows/columns/options, synchronous cancel via preventDefault/false. Alias onExcelExport; choose one.¦¦excelExport(e){e.options.sheetName='Orders'}
 pdfExport¦Canonical native PDF event, sender and this Grid, exact completion Promise and detached payload; veto download. Alias onPdfExport; choose one.¦¦pdfExport(e){e.promise?.then(bytes=>console.log(bytes.length),error=>console.error(error))}`);
+
+// Alpha.137 application-owned event stream, authoritative ordinary server-page invalidation.
+specs.find(c=>c.id==='datasource').types.push('DataPushSubscription','DataPushSubscribe','DataPushOptions','DataPushState');
+Object.assign(typeDesc,{DataPushSubscription:'App-owned connection lifecycle; invalidation carries no rows, credentials or target URL. Use signal to cancel asynchronous connection setup.',DataPushSubscribe:'Synchronous subscription factory returning void or one cleanup function. Connection/auth/reconnect belong to the app.',DataPushOptions:'Bounded debounce/max wait and detached push state callback for standard server record pages.',DataPushState:'Detached status, pending indication and attempted refresh count; no record mutation receipt.'});
+add('DataTransport',`push¦Optional application-owned SSE/WebSocket invalidation subscription. Start after first verified read, coalesce notices into ordinary current-query authoritative reads. No mutation or new implicit endpoint.¦undefined¦push:{subscribe:ctx=>{const s=new EventSource('/api/changes');s.onmessage=ctx.invalidate;return ()=>s.close()},debounceMs:250}`);
+add('DataPushSubscription',`signal¦Aborted at source disposal or failed subscription initialization. App must stop background connection setup.¦¦ctx.signal
+invalidate¦Schedule a coalesced authoritative read after committed server change or reconnection. No payload; never change records directly.¦¦ctx.invalidate()
+error¦Report connection failure; app owns recovery.¦¦ctx.error(new Error('Disconnected'))`);
+add('DataPushOptions',`subscribe¦One synchronous subscription factory after first verified read; return cleanup or void.¦¦subscribe:ctx=>{const s=new EventSource('/api/changes');s.onmessage=ctx.invalidate;return ()=>s.close()}
+debounceMs¦Quiet time and minimum spacing between automatic refresh starts, 100–5000ms.¦250¦debounceMs:250
+maxWaitMs¦Maximum coalescing delay while eligible, between debounceMs and 30000ms.¦max(1200,debounceMs)¦maxWaitMs:1200
+onStateChange¦Detached state callback; not a data or provider mutation event.¦undefined¦onStateChange:s=>console.log(s.phase)`);
+resultScopes.add('DataPushState');
+add('DataPushState',`phase¦disabled / waiting / idle / pending / paused / refreshing / error / disposed.
+pending¦Server invalidation not yet covered by a verified current read.
+refreshes¦Number of attempted auto-refresh cycles, not necessarily HTTP calls. Last-page correction can perform an additional read.
+error¦Bounded plain connection or read failure message.`);
+add('DataSource',`remotePushEnabled¦Read-only opt-in transport.push state.¦false¦ds.remotePushEnabled
+getPushState¦Detached current subscription/refresh status.¦¦console.log(ds.getPushState())
+holdPush¦Defer automatic push refresh while external editor owns an unsaved draft; returns idempotent release callback. Reject hold during active refresh; ordinary explicit reads not blocked.¦¦const release=ds.holdPush(); release();
+retryPush¦Explicit retry for a pending invalidation after failure. No implicit connection recreation or write.¦¦ds.retryPush()
+isPushRefreshing¦True during an active push refresh cycle; external editors can avoid starting then.¦false¦ds.isPushRefreshing()`);

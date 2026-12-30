@@ -1897,6 +1897,13 @@
       "test": "native saveAsExcel and saveAsPDF real desktop downloads, exact page/all/selection, same PDF promise, cancellation and optional provider",
       "assertion": "Actual instance call and optional toolbar download one XLSX; independent XML parser verifies exact page/all/selected records and header bands, numeric/boolean/string and inert formula, no hidden field. Veto/false/throw/reentry, stale query/column/dispose/registration and post-generation layout mutation never download stale bytes. Actual grouped HTTP one complete read, unchanged global aggregate and group subtotals, altered aggregate/subtotal rejection, cache reuse and mobile downloads in same test file.",
       "limits": "First-party optional Reports module must be enabled explicitly; full remote only verified nonvirtual record pages with remoteAllLimit 1–10000 and 250,000 cells, no unbounded remote/proxy or proprietary Workbook/Drawing Group. Mobile Chromium emulation, no physical devices."
+    },
+    "datasource.configuration.transport": {
+      "status": "partial",
+      "file": "tests/datasource-push.test.mjs",
+      "test": "real SSE and HTTP coalesce burst, retain filter/sort/group totals, defer actual inline editor and dispose across desktop and touch",
+      "assertion": "Real app-owned SSE 20 invalidations -> one verified HTTP page read; same filter/group/sort and authoritative global/group total, untouched inline draft, exact cleanup. Independent loopback failure/veto/stale/page shrink + batch/offline/uncertain receipt cases; prior callback/HTTP CRUD tests retained.",
+      "limits": "Ordinary nonvirtual server record pages; push is invalidation only, not pushed model data or SignalR. No runtime dependencies, no automatic retry after read failure; provider owns reconnect/auth. Unbounded/complete/logical/virtual push and proprietary Model/jqXHR remain partial."
     }
   }
 }

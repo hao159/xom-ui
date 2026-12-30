@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.136
+# Xóm UI Vanilla · API 0.3.0-alpha.137
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1359,3 +1359,7 @@ Xem [Grid CSV](GRID-CSV.md) cho `csv` nested options, `saveAsCSV`, raw `exportCs
 ### Native Excel/PDF instance export (Alpha.136)
 
 Register the optional report engine with `enableGridReports(grid)` from `@hao159/xom-ui-vanilla/reports`. `GridOptions.excel/pdf` accept the shared `GridReportConfig` (`scope`, `allPages`, `remoteAllLimit`) plus independent Excel/PDF formatting. `grid.saveAsExcel()` and `grid.saveAsPDF()` download actual files; `download:false` or veto returns bytes without downloading. The PDF event exposes the same operation Promise. The legacy free functions and callbacks remain supported. Verified nonvirtual remote all-pages must opt in to an explicit 1–10,000 record cap and at most 250,000 cells; no unbounded provider read, stale download, hidden-column default or workbook/drawing compatibility claim. [Detailed contract and demo](REPORTS.md#instance-methods-saveasexcel--saveaspdf-alpha136).
+
+## DataSource — subscription push
+
+`transport.push`, `getPushState()`, `holdPush()`, `retryPush()`, `remotePushEnabled`, `isPushRefreshing()`. Xem [Data push](DATA-PUSH.md) về lifecycle, giới hạn và ví dụ kết nối.

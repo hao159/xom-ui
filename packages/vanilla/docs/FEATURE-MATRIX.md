@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.136
+# Feature matrix — 0.3.0-alpha.137
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -317,3 +317,7 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 
 ### Alpha.136
 - Native `grid.saveAsExcel()` / `grid.saveAsPDF()` with optional first-party report registration, real binary file and one cancellable native event, same completion Promise in PDF event; local page/all/selection and bounded verified nonvirtual server record all-pages. Explicit limit 1–10,000 and 250,000 cells; one independent read or verified complete cache, exact query/page/revision/ID/global aggregate/visible group subtotal checks, no stale download, no hidden default or formula execution. Actual Chromium desktop/touch, independently parsed XLSX & PDF. Reports configs and event payload remain partial for proprietary workbook/drawing/proxy, unlimited remote and virtual/logical all; not full Kendo parity.
+
+## Alpha.137 · server invalidation
+
+Native app-owned push subscription for ordinary server record pages. Coalesced verified query refresh, editor/draft/offline/uncertain holds, no polling or failed retry storm. See [Data push](DATA-PUSH.md). Direct Kendo pushed Model/SignalR, logical/virtual/complete modes remain partial.

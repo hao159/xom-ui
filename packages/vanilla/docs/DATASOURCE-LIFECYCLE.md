@@ -36,3 +36,7 @@ Remote `requestStart` có requestId local, kind read/window/sync, query clone, p
 `pushCreate(row|rows)`, `pushUpdate(row|rows)` (stable ID tồn tại), `pushDestroy(id|ids)`, `pushInsert(index,row)`, `pushMove(id,index)` update atomically local, không tạo dirty draft, phát push event. Reject duplicate/missing ID hoặc batch đang dirty, không trộn external revision vào transaction. Remote push chưa tự sửa cache; app dùng authoritative refresh hoặc provider contract tương ứng. Không giả Model jQuery hoặc offline cache chưa triển khai.
 
 Demo `npm run demo` → `/demo/datasource.html` local/HTTP fixture 100k, request log, veto/failure/retry. Static docs preview local only. Tests: typed unit, real HTTP, reentrant/abort/pairing, lost receipt exact retry, browser desktop/mobile emulation.
+
+## App-owned realtime invalidation
+
+[Data push](DATA-PUSH.md) documents the opt-in subscription, detached status, coalesced verified read and cleanup; no implicit retry or mutation.

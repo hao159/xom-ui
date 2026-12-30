@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.136",
+  "version": "0.3.0-alpha.137",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 271,
-    "componentSuiteOnly": 323
+    "namedTest": 272,
+    "componentSuiteOnly": 322
   },
   "rows": [
     {
@@ -2045,9 +2045,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "transport.read | read callback",
-      "why": "GET/POST read and per-operation HTTP create/update/destroy JSON config, shared/operation parameterMap and synchronous URL factories; frozen idempotency request, verified typed receipt, explicit retry; atomic batch/callback retained. Opt-in server-generated ID with typed receipt, schema and loaded collision validation; last verified receipt. Callback read/create/update/destroy with detached input, explicit success/error, timeout, abort and immutable mutation retry; custom callbacks own mapping. Partial: no legacy observable Model, jqXHR or all nested config.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "App-owned transport.push invalidates an ordinary remote page with bounded coalesced authoritative reread, never guesses rows/totals or sends writes. GET/POST read and per-operation HTTP create/update/destroy JSON config, shared/operation parameterMap and synchronous URL factories; frozen idempotency request, verified typed receipt, explicit retry; atomic batch/callback retained. Opt-in server-generated ID with typed receipt, schema and loaded collision validation; last verified receipt. Callback read/create/update/destroy with detached input, explicit success/error, timeout, abort and immutable mutation retry; custom callbacks own mapping. Partial: no legacy observable Model, jqXHR or all nested config.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/datasource-push.test.mjs :: real SSE and HTTP coalesce burst, retain filter/sort/group totals, defer actual inline editor and dispose across desktop and touch",
+      "assertion": "Real app-owned SSE 20 invalidations -> one verified HTTP page read; same filter/group/sort and authoritative global/group total, untouched inline draft, exact cleanup. Independent loopback failure/veto/stale/page shrink + batch/offline/uncertain receipt cases; prior callback/HTTP CRUD tests retained.",
+      "limits": "Ordinary nonvirtual server record pages; push is invalidation only, not pushed model data or SignalR. No runtime dependencies, no automatic retry after read failure; provider owns reconnect/auth. Unbounded/complete/logical/virtual push and proprietary Model/jqXHR remain partial."
     },
     {
       "name": "type",

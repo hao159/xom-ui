@@ -655,3 +655,14 @@ const reportXlsx:Promise<Uint8Array>=reportGrid.saveAsExcel(xlsxOptions);const r
 reportGrid.saveAsExcel({scope:'unbounded'});
 // @ts-expect-error allPages must be boolean
 reportGrid.saveAsPDF({allPages:'yes'});
+
+// Application-owned server invalidation subscription, typed lifecycle and compatibility.
+import type {DataPushOptions,DataPushState,DataPushSubscription,DataPushSubscribe} from '../dist/index.js';
+const subscribePush:DataPushSubscribe=(ctx:DataPushSubscription)=>{const socket=new EventSource('/api/changes');socket.onmessage=()=>ctx.invalidate();ctx.signal.addEventListener('abort',()=>socket.close(),{once:true});return ()=>socket.close()};
+const remotePushOptions:DataPushOptions={subscribe:subscribePush,debounceMs:250,maxWaitMs:1200,onStateChange:(s:DataPushState)=>{const pending:boolean=s.pending;void pending;}};
+const pushed=new DataSource<Order>({transport:{read:{url:'/api/orders',method:'POST'},push:remotePushOptions},pageSize:25});
+const pushState:DataPushState=pushed.getPushState();const releasePush=pushed.holdPush();releasePush();pushed.retryPush();pushed.isPushRefreshing();void pushState;
+// @ts-expect-error subscription must be synchronous, not return a Promise
+const badPush:DataPushSubscribe=async(ctx)=>{ctx.invalidate()};
+// @ts-expect-error invalid callback type
+const badPushOptions:DataPushOptions={subscribe:subscribePush,onStateChange:'log'};

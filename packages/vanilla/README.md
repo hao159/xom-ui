@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.136 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.137 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.136.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.137.tgz
 ```
 
 ```ts
@@ -186,3 +186,7 @@ NumericTextBox `options` exposes an effective detached native snapshot; `setOpti
 - [Grid external rowReorder](docs/GRID-LAYOUT.md#sự-kiện-rowreorder-giữa-hai-grid-và-bấm-chuyển-bấm-alpha135): opt-in group, actual target event with immutable typed IDs and detached records, no automatic transfer; click/tap/keyboard move alternative.
 
 - [Native Excel/PDF report methods](docs/REPORTS.md#instance-methods-saveasexcel--saveaspdf-alpha136): `enableGridReports(grid)` first-party optional registration, `grid.saveAsExcel()` và `grid.saveAsPDF()`, export thực, default page, allPages remote có giới hạn rõ, lifecycle/veto và Promise PDF.
+
+## Đồng bộ theo sự kiện (Alpha.137)
+
+[Data push](docs/DATA-PUSH.md): transport.push opt-in để gộp thông báo SSE/WebSocket thành đọc lại trang server đã xác minh, giữ filter/group/aggregate và editor/draft, không polling hay retry storm.
