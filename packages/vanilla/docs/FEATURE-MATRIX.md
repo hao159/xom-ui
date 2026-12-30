@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.132
+# Feature matrix — 0.3.0-alpha.133
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -300,4 +300,9 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 
 ### Alpha.132
 - Native groupable object, per-column sort direction, group messages, column aggregate declarations on new UI groups; preserves explicit descriptors, old boolean options and veto.
-- Verified conventional group footer with literal/Node per-column template, expanded/collapsed behavior, whole filtered counts and subtotals across record pages (local and HTTP; never page sums). No new logical rows in existing virtual/groupPaging protocol. Custom comparator, sticky groups and arbitrary commercial templates remain partial.
+- Verified conventional group footer with literal/Node per-column template, expanded/collapsed behavior, whole filtered counts and subtotals across record pages (local and HTTP; never page sums). No new logical rows in existing virtual/groupPaging protocol. Custom comparator, sticky groups in virtual/logical/stacked modes and arbitrary commercial templates remain partial.
+
+### Alpha.133
+- Independent sticky group headers and verified footers within actual grouped record-page segments, with nested bounds, viewport budget, no new HTTP reads, mouse/touch/keyboard, and horizontal scroll. Conventional local/HTTP only; logical/virtual/stacked remain outside scope.
+- Balanced grouping control spacing and 32px desktop/44px mobile square icon targets; compact row toggle; existing virtual fixed heights unchanged.
+- Real Chromium geometry, boundary, read counts, touch, keyboard and snapshot verification: `npm run test:grid-sticky-groups`. Groupable umbrella remains partial.

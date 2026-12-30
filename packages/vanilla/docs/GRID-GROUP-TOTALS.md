@@ -46,11 +46,31 @@ createGrid<Order>('#orders', {
 
 ## Tùy chọn và thứ tự ưu tiên
 
-- `groupable: {enabled?, sort?: {dir?: 'asc'|'desc'}, messages?, footer?, showFooter?}`. Object bật vùng kéo cột mặc định, trừ khi `groupPanel:false` hoặc toolbar tắt. Giữ nguyên mặc định cũ: boolean/undefined có menu nhóm, panel cần `groupPanel:true`; false hoặc `enabled:false` tắt hành động nhóm của Grid (không đổi nhóm do app đã tạo).
+- `groupable: {enabled?, sort?: {dir?: 'asc'|'desc'}, messages?, footer?, showFooter?, stickyHeaders?, stickyFooters?}`. Object bật vùng kéo cột mặc định, trừ khi `groupPanel:false` hoặc toolbar tắt. Giữ nguyên mặc định cũ: boolean/undefined có menu nhóm, panel cần `groupPanel:true`; false hoặc `enabled:false` tắt hành động nhóm của Grid (không đổi nhóm do app đã tạo).
 - `columns[].groupable: boolean | {enabled?,sort?:{dir?}}`. Cột có hướng mặc định riêng sẽ ưu tiên trước Grid; không có dùng hướng Grid (asc mặc định). `false`/enabled:false ngăn tạo nhóm từ UI; không cấm dùng cột đó cho phép tổng hợp.
 - `messages.empty, caption, add, remove, footer` là chuỗi hiển thị, không HTML. Giới hạn 200 ký tự, không ký tự điều khiển.
 - `columns[].aggregates`: các tên count, sum, average, min, max; không trùng; tối đa 256 descriptors trên toàn bộ Grid. Khi kéo/thêm nhóm/menu cột tạo **nhóm mới**, mỗi descriptor mới mang tất cả khai báo aggregates của các cột (kể cả cột ẩn). Hướng, thứ tự và aggregates của nhóm có sẵn không bị ghi đè khi đảo chip, đổi hướng hoặc restore. DataSource có `group` khởi tạo/programmatic nên tự khai báo `aggregates` rõ ràng; không tự sửa một shared source.
 - `groupable.footer:true` là tiện ích native bật hàng tổng mặc định. Chỉ cần một `groupFooterTemplate` cũng bật hàng tổng. `showFooter:true` giữ footer khi thu gọn chính group đó; mặc định false. Khi showFooter:true không đặt footer, bật hàng tổng mặc định. Đóng group cha vẫn ẩn toàn bộ nhóm con. Mỗi group đang hiện trên trang có footer riêng, kể cả khi trang chỉ chứa một đoạn trong group lớn.
+
+## Ghim nhóm khi cuộn (Alpha.133)
+
+```ts
+groupable: {
+  sort: { dir: 'asc' },
+  footer: true,
+  showFooter: true,
+  stickyHeaders: true,
+  stickyFooters: true
+}
+```
+
+- Hai cờ boolean độc lập, mặc định false. `stickyFooters:true` cần `footer:true` (hoặc một `groupFooterTemplate`) để chỉ ghim footer đã xác minh; không tự tính tổng từ trang hiện tại. Cả hai cờ cùng dùng Grid cột nonvirtual conventional record page, local/HTTP; loại trừ virtual, logical `groupPaging`, stacked. Giữ chế độ cũ nếu không bật.
+- Ghim chính hàng `tr` của Grid, không nhân bản button hay bản ghi, không phát thêm request hoặc thay đổi `items()`. Khi cuộn qua vùng nhóm, header rời khỏi vùng ghim và footer không vượt qua vùng nhóm tương ứng. Có thể ghim các nhóm lồng nhau theo thứ tự cha–con. Footer của mỗi trang là tổng **toàn nhóm đã lọc** đã xác minh, không phải tổng của đoạn trang.
+- Tối đa bốn cấp đang ghim và 4.096 nhóm của trang. Không đủ chiều cao thì ưu tiên header, giữ chỗ cho ít nhất một hàng dữ liệu; giảm cấp ghim hoặc ngừng ghim, các hàng tự nhiên vẫn hiện. Nếu số nhóm vượt giới hạn, giữ layout bình thường và báo giới hạn.
+- Nhấp/tap header đang ghim để thu gọn, hỗ trợ focus và Enter; cuộn ngang không làm nút của header đang ghim trượt ra ngoài vùng hiển thị. Dọn trạng thái ghim khi thay truy vấn, lỗi dữ liệu, đổi source, hoặc destroy; không tạo thêm sticky totals không có metadata.
+- Điều khiển nhóm có spacing gọn và cân đối: nút icon 32×32 desktop, 44×44 ở mobile, padding ngang lớn hơn dọc; thao tác group chooser, menu và header conventional tối thiểu 44px chiều cao trên mobile. Grouped virtual vẫn giữ row height cố định.
+
+[Demo ghim nhóm local + HTTP](../demo/grid-sticky-groups.html). Đã thử geometry ở Chromium desktop 1280×900 và mobile giả lập 390×844: hai cấp header/footer; đoạn ranh giới; scroll ngang; mouse/tap/Enter; lỗi metadata và đổi trang, không thêm request vì cuộn. Không khẳng định tương đương mọi chế độ Kendo hoặc đã thử Safari/Firefox/điện thoại thật.
 
 ## Mẫu footer
 
@@ -64,8 +84,8 @@ Trả chuỗi bằng textContent hoặc một Node cùng document, mới tạo v
 - Remote thông thường: mỗi hành động tạo/đổi nhóm dùng query.group với descriptors và đúng một request trong trường hợp bình thường. Server phải trả `groups` có cây tương ứng page (leaves khớp data), **count và aggregates trên toàn nhóm sau lọc**. DataSource kiểm chứng đường dẫn, ID, count bounds, kiểu và sự đầy đủ của aggregate đã yêu cầu; server vẫn chịu trách nhiệm con số chính xác về dữ liệu thật. Nếu thiếu sum/mismatch, trả lỗi tải; Grid không hiện footer giả hoặc tổng page thay thế. Mở/thu gọn nhóm đã tải không cần request riêng cho footers (thêm, bỏ hoặc đổi descriptor vẫn cần server read). Tổng `snapshot.aggregates` toàn query độc lập với tổng nhóm.
 - Không thêm mỗi footer vào `data`, `items()` record, tổng records, selection, CSV/Reports hoặc offset/take. Bounded complete remote không cần thêm HTTP khi cache đã xác minh đáp ứng.
 - Các cấu hình footer mới chỉ hỗ trợ layout cột nonvirtual conventional record page. Không kết hợp với logical groupPaging, virtual (local/remote) hoặc stacked layout; từ chối rõ khi khởi tạo, thay source/layout không tương thích. Giao thức `groupedRead.includeFooters` cũ không đổi. Sort direction, panel và khai báo aggregates vẫn dùng được nếu các chế độ cũ hỗ trợ group.
-- Chưa hỗ trợ custom group comparator, sticky group headers/footers, Kendo string templates, full nested group/header templates, hoặc toàn bộ API thương mại. Ma trận top-level columns/groupable vẫn partial. Không tự nhận full Kendo parity.
+- Chưa hỗ trợ custom group comparator, sticky groups trong logical/virtual/stacked mode, Kendo string templates, full nested group/header templates, hoặc toàn bộ API thương mại. Ma trận top-level columns/groupable vẫn partial. Không tự nhận full Kendo parity.
 
 Demo local + HTTP: [group-totals.html](../demo/group-totals.html). Bản GitHub Pages dùng fixture trong trình duyệt, không truy cập backend.
 
-Đối chiếu hành vi từ tài liệu chính thức [groupable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/groupable), [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns) và [group aggregates](https://www.telerik.com/kendo-jquery-ui/documentation/controls/grid/grouping/aggregates); hiện thực native và API callback riêng.
+Đối chiếu hành vi từ tài liệu chính thức [groupable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/groupable), [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns), [sticky groups](https://www.telerik.com/kendo-jquery-ui/documentation/controls/grid/grouping/sticky-groups) và [group aggregates](https://www.telerik.com/kendo-jquery-ui/documentation/controls/grid/grouping/aggregates); hiện thực native và API callback riêng.

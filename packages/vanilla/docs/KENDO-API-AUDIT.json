@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.132",
+  "version": "0.3.0-alpha.133",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -368,11 +368,11 @@
       "component": "grid",
       "status": "partial",
       "native": "groupable",
-      "why": "Native groupable object enabled/sort.dir/messages and per-leaf direction; actual menu/drag/keyboard/touch group panel, per-column aggregate descriptors for new groups, reorder/sort/veto preserve existing descriptors. Conventional record-page group footers with full verified nested subtotals, optional showFooter on collapse. No custom compare or sticky groups, no new footer layout in virtual/logical groupPaging/stacked.",
+      "why": "Native groupable object enabled/sort.dir/messages and per-leaf direction; actual menu/drag/keyboard/touch group panel, per-column aggregate descriptors for new groups, reorder/sort/veto preserve existing descriptors. Conventional record-page group footers with full verified nested subtotals, optional showFooter on collapse. Conventional opt-in stickyHeaders/stickyFooters use actual scoped rows, bounded nested depth/page/viewport, no extra request; 44px mobile controls. No custom comparator or new footer/sticky layout in virtual/logical groupPaging/stacked.",
       "evidenceLevel": "named-test",
       "evidence": "tests/group-totals.test.mjs :: actual HTTP page and touch: one request per group with full nested descriptors, verified subtotals and missing aggregate fails closed",
-      "assertion": "Actual mobile HTTP filter60/page4: one query per new nested group with direction and count/sum/average descriptors; independently sum full matching 60-row fixture and compare every verified footer; collapse retains own footer without HTTP, alternate false hides, missing requested server sum fails closed. Companion desktop test covers drag, reorder/veto, filter/page and records-only CSV; fixture probes source/option snapshots, menu override and incompatible modes.",
-      "limits": "Native conventional footer layout only; no sticky groups, custom comparator, arbitrary Kendo template markup or additional logical/virtual rows. Boolean grouping behavior retained."
+      "assertion": "Actual mobile HTTP filter60/page4: one query per new nested group with direction and count/sum/average descriptors; independently sum full matching 60-row fixture and compare every verified footer; collapse retains own footer without HTTP, alternate false hides, missing requested server sum fails closed. Companion desktop test covers drag, reorder/veto, filter/page and records-only CSV; fixture probes source/option snapshots, menu override and incompatible modes. Alpha.133 companion test:grid-sticky-groups validates actual nested sticky geometry, boundary clipping, horizontal hover/touch hit targets, 360-record full verified totals, 0 additional reads on scroll/collapse, stable real row identity, source invalidation, and balanced desktop/mobile controls.",
+      "limits": "Conventional footer/sticky layout only: max four pinned depths, 4,096 page groups, viewport space budget; no custom comparator, arbitrary Kendo template markup or added logical/virtual/stacked rows. Boolean grouping behavior retained."
     },
     {
       "name": "height",

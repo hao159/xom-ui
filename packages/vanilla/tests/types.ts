@@ -610,7 +610,7 @@ void csvGrid.saveAsCSV({limitMode:'silent'});
 
 // Alpha.132: typed grouping declaration and exact native full-group footer context.
 import type { GridGroupableOptions, GridColumnGroupableOptions, GridGroupFooterContext, GridGroupAggregateName } from '../dist/index.js';
-const groupingConfig:GridGroupableOptions={enabled:true,sort:{dir:'desc'},messages:{empty:'Kéo cột'},footer:true,showFooter:true};
+const groupingConfig:GridGroupableOptions={enabled:true,sort:{dir:'desc'},messages:{empty:'Kéo cột'},footer:true,showFooter:true,stickyHeaders:true,stickyFooters:true};
 const groupDirection:GridColumnGroupableOptions={sort:{dir:'asc'}};
 const groupOperations:readonly GridGroupAggregateName[]=['count','sum','average'];
 createGrid<Order>('#native-group-totals',{dataSource:source,groupable:groupingConfig,columns:[
@@ -621,3 +621,7 @@ const invalidGroupSort:GridGroupableOptions={sort:{compare:()=>0}};
 // @ts-expect-error invalid names are rejected
 const invalidGroupAggregate:GridGroupAggregateName='median';
 void invalidGroupSort;void invalidGroupAggregate;
+
+// @ts-expect-error sticky flags must be boolean
+const invalidStickyGroup:GridGroupableOptions={stickyHeaders:'yes'};
+void invalidStickyGroup;

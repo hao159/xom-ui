@@ -114,7 +114,7 @@ filterMode¦none / row / menu / both; both bật đồng thời có chủ đích
 filterable¦Boolean hoặc GridFilterOptions: mode, extra và danh sách operator có kiểu/nhãn, hai điều kiện menu AND/OR. Không trộn mode mâu thuẫn.¦menu / extra:false¦filterable:{mode:'menu',extra:true}
 debounceMs¦Độ trễ lọc text; IME-aware.¦300 ms¦filterMode:'row',debounceMs:350
 sortable¦Cho phép sort từ UI.¦true¦sortable:false
-groupable¦Native object enables panel with direction, text labels, verified conventional footers and showFooter. Boolean/menu semantics retained.¦true¦groupable:{sort:{dir:'desc'},footer:true,showFooter:true}
+groupable¦Native object enables panel with direction, text labels, verified conventional footers, showFooter and opt-in stickyHeaders/stickyFooters. Boolean/menu semantics retained.¦true¦groupable:{sort:{dir:'desc'},footer:true,showFooter:true}
 resizable¦Cho resize cột; không phải row resizing.¦true¦resizable:true
 reorderable¦Cho chuyển vị trí cột qua menu.¦true¦reorderable:true
 selectable¦false, single hoặc multiple. Ctrl/Cmd chọn nhiều.¦false¦selectable:'multiple'
@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.132'){
+export function nativeCatalog(files,version='0.3.0-alpha.133'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -2087,12 +2087,14 @@ add('Functions',`toCsvWithReport¦Pure reusable CSV encoder with exact native re
 
 // Alpha.132 native grouping configuration and verified conventional footers.
 specs.find(c=>c.id==='grid').types.push('GridGroupableOptions','GridGroupSortOptions','GridGroupMessages','GridColumnGroupableOptions','GridGroupAggregateName','GridGroupFooterContext','GridGroupFooterTemplate');
-Object.assign(typeDesc,{GridGroupableOptions:'Native grouping configuration; object enables panel and opt-in conventional verified footer rows. No custom comparator or sticky group layout.',GridGroupSortOptions:'Serializable direction when creating a new group from UI.',GridGroupMessages:'Literal grouping panel and footer labels. No HTML.',GridColumnGroupableOptions:'Per-leaf grouping and direction override.',GridGroupAggregateName:'Five typed DataSource aggregate names.',GridGroupFooterContext:'Detached full-group verified context for a native column footer. No raw unseen records.',GridGroupFooterTemplate:'Literal string or synchronous detached same-document Node callback.'});
+Object.assign(typeDesc,{GridGroupableOptions:'Native grouping configuration; object enables panel and opt-in conventional verified footer rows. Opt-in sticky headers and verified footers for conventional record-page groups. No custom comparator or logical/virtual/stacked sticky group mode.',GridGroupSortOptions:'Serializable direction when creating a new group from UI.',GridGroupMessages:'Literal grouping panel and footer labels. No HTML.',GridColumnGroupableOptions:'Per-leaf grouping and direction override.',GridGroupAggregateName:'Five typed DataSource aggregate names.',GridGroupFooterContext:'Detached full-group verified context for a native column footer. No raw unseen records.',GridGroupFooterTemplate:'Literal string or synchronous detached same-document Node callback.'});
 add('GridGroupableOptions',`enabled¦Enable Grid grouping actions; false preserves caller-owned groups without further UI grouping.¦true¦enabled:true
 sort¦Default direction only for newly created UI group, not existing descriptors.¦asc¦sort:{dir:'desc'}
 messages¦Override grouping panel and footer labels.¦Vietnamese defaults¦messages:{empty:'Kéo cột vào đây'}
 footer¦Opt-in conventional group footer with complete filtered-group summary. Not virtual, logical paging, or stacked.¦false, or true for showFooter when omitted¦footer:true
-showFooter¦Retain the matching group's verified footer during its collapse; parent collapse hides child groups.¦false¦showFooter:true`);
+showFooter¦Retain the matching group's verified footer during its collapse; parent collapse hides child groups.¦false¦showFooter:true
+stickyHeaders¦Pin real nested header rows within their own current rendered group segment. Conventional nonvirtual columns; at most four pinned depths and 4,096 groups. No additional reads.¦false¦stickyHeaders:true
+stickyFooters¦Pin verified group footers inside their own rendered segment; requires footer:true or column footer template. Bounded by available viewport and group depth. No page-only sums.¦false¦stickyFooters:true`);
 add('GridGroupSortOptions',`dir¦Serializable ascending/descending direction.¦asc¦dir:'desc'`);
 add('GridColumnGroupableOptions',`enabled¦Permit this leaf to create a group; does not change its aggregate availability.¦true¦enabled:false
 sort¦Per-column direction wins over Grid groupable.sort.¦Grid direction¦sort:{dir:'asc'}`);

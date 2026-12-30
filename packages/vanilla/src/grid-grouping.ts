@@ -13,6 +13,8 @@ export interface GridGroupableOptions{
  sort?:GridGroupSortOptions;
  /** Native default aggregate footer; opt-in, conventional record pages only. */footer?:boolean;
  /** Keep configured footers visible when their own group collapses. */showFooter?:boolean;
+ /** Keep actual owned conventional group headers in view until their rendered group ends. */stickyHeaders?:boolean;
+ /** Keep verified existing group footer rows in view within their rendered group. */stickyFooters?:boolean;
 }
 export interface GridColumnGroupableOptions{enabled?:boolean;sort?:GridGroupSortOptions}
 export interface GridGroupFooterContext<T>{
@@ -27,7 +29,7 @@ export interface GridGroupFooterContext<T>{
  readonly collapsed:boolean;
 }
 export type GridGroupFooterTemplate<T>=string|((context:GridGroupFooterContext<T>)=>Node|string);
-export interface NormalizedGrouping{readonly enabled:boolean;readonly panel:boolean;readonly dir:'asc'|'desc';readonly footer:boolean;readonly showFooter:boolean;readonly messages:Readonly<GridGroupMessages>}
+export interface NormalizedGrouping{readonly enabled:boolean;readonly panel:boolean;readonly dir:'asc'|'desc';readonly footer:boolean;readonly showFooter:boolean;readonly stickyHeaders:boolean;readonly stickyFooters:boolean;readonly messages:Readonly<GridGroupMessages>}
 const operations=['count','sum','average','min','max'] as const;
 const object=(v:unknown,allowed:readonly string[]):Record<string,unknown>=>{
  if(!v||typeof v!=='object'||Array.isArray(v)||Object.getPrototypeOf(v)!==Object.prototype&&Object.getPrototypeOf(v)!==null)throw Error('Invalid grouping options');
@@ -40,10 +42,10 @@ function sort(v:unknown):GridGroupSortOptions|undefined{if(v===undefined)return;
 function messages(v:unknown):GridGroupMessages{if(v===undefined)return {};const o=object(v,['empty','caption','add','remove','footer']);for(const value of Object.values(o))if(typeof value!=='string'||!value.trim()||value.length>200||/[\x00-\x1f\x7f]/.test(value))throw Error('Invalid grouping message');return o as GridGroupMessages}
 export function normalizeGrouping(raw:boolean|GridGroupableOptions|undefined,panel:boolean|undefined):NormalizedGrouping{
  if(panel!==undefined&&typeof panel!=='boolean')throw Error('Invalid groupPanel');
- if(raw===undefined||typeof raw==='boolean')return Object.freeze({enabled:raw!==false,panel:raw!==false&&panel===true,dir:'asc',footer:false,showFooter:false,messages:Object.freeze({})});
- const o=object(raw,['enabled','messages','sort','footer','showFooter']),enabled=flag(o.enabled,true),showFooter=flag(o.showFooter,false);
+ if(raw===undefined||typeof raw==='boolean')return Object.freeze({enabled:raw!==false,panel:raw!==false&&panel===true,dir:'asc',footer:false,showFooter:false,stickyHeaders:false,stickyFooters:false,messages:Object.freeze({})});
+ const o=object(raw,['enabled','messages','sort','footer','showFooter','stickyHeaders','stickyFooters']),enabled=flag(o.enabled,true),showFooter=flag(o.showFooter,false);
  // Preserve historical boolean mode. Explicit object mode opts into the panel.
- return Object.freeze({enabled,panel:enabled&&panel!==false,dir:sort(o.sort)?.dir??'asc',footer:flag(o.footer,showFooter),showFooter,messages:Object.freeze({...messages(o.messages)})})
+ return Object.freeze({enabled,panel:enabled&&panel!==false,dir:sort(o.sort)?.dir??'asc',footer:flag(o.footer,showFooter),showFooter,stickyHeaders:flag(o.stickyHeaders,false),stickyFooters:flag(o.stickyFooters,false),messages:Object.freeze({...messages(o.messages)})})
 }
 export function snapshotColumnGrouping(value:boolean|GridColumnGroupableOptions|undefined):boolean|GridColumnGroupableOptions|undefined{
  if(value===undefined||typeof value==='boolean')return value;const o=object(value,['enabled','sort']),enabled=flag(o.enabled,true),s=sort(o.sort);return Object.freeze({enabled,...(s?{sort:s}:{})})
