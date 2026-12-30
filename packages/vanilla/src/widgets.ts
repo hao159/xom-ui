@@ -132,7 +132,13 @@ export class DatePicker implements ValidatedValueWidget<Date|null>,FieldConfigur
  private unavailable(v:Date){return this.excluded.has(+day(v))||typeof this.opts.disableDates==='function'&&this.opts.disableDates(day(v))}
  private inRange(v:Date){const val=this.datetime?v:day(v);const min=this.opts.min&&(this.datetime?this.opts.min:day(this.opts.min));const max=this.opts.max&&(this.datetime?this.opts.max:day(this.opts.max));return Number.isFinite(v.getTime())&&v.getFullYear()>=1&&v.getFullYear()<=9999&&(!min||val>=min)&&(!max||val<=max)&&!this.unavailable(v)&&(!this.datetime||timeMinute(v)>=this.minMinute&&timeMinute(v)<=this.maxMinute)}
  private normalized(value:Date){if(!(value instanceof Date)||!Number.isFinite(Date.prototype.getTime.call(value)))throw new TypeError('Invalid date value');const detached=new Date(Date.prototype.getTime.call(value));return this.datetime?detached:day(detached)}
- private error(message=''){this.status.textContent=message;this.status.hidden=!message;this.input.setAttribute('aria-invalid',message?'true':'false');this.input.setCustomValidity(message)}
+ private error(message=''){
+  // Grid-owned configured date fields retain space already occupied by an
+  // error. A blur commit may clear the error between pointerdown/click on
+  // the next control; do not move that control out from under the pointer.
+  if(!message&&this.element.dataset.xvRetainDateValidation==='true'&&!this.status.hidden&&this.status.textContent){const height=this.status.getBoundingClientRect().height;if(height>0){this.status.style.minHeight=Math.ceil(height)+'px';this.status.dataset.xvRetainedDateError='true'}}
+  this.status.textContent=message;this.status.hidden=!message;this.input.setAttribute('aria-invalid',message?'true':'false');this.input.setCustomValidity(message)
+ }
  private parseInput(raw:string){const primary=parseDate(raw,this.format,this.datetime,this.timeFormat);if(primary)return primary;const candidates=this.opts.parseFormats!.map(f=>parseDate(raw,f,this.datetime,this.timeFormat)).filter((v):v is Date=>v!==null);return candidates.length&&!candidates.some(v=>+v!==+candidates[0])?candidates[0]:null}
  private maskDisplay(value:Date){return formatDate(value,this.format,this.datetime,maskClock(this.timeFormat))}
  private prepareSegments(){const mask=this.segments;if(!mask)return false;if(maskValues(this.input.value,mask))return true;const v=this.parseInput(this.input.value);if(v){this.input.value=this.maskDisplay(v);return true}if(!this.input.value){this.input.value=mask.blank;this.selectDateSegment(0);return true}return false}

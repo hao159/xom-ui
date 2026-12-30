@@ -398,3 +398,9 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
 /* Shared appearance for Grid's native raw-input fallback. */
 .xv-input-appearance[data-xv-rounded=none]{border-radius:0}.xv-input-appearance[data-xv-rounded=small]{border-radius:4px}.xv-input-appearance[data-xv-rounded=medium]{border-radius:8px}.xv-input-appearance[data-xv-rounded=large]{border-radius:12px}.xv-input-appearance[data-xv-rounded=full]{border-radius:999px}
 .xv-input-appearance[data-xv-fill=outline]{background:transparent}.xv-input-appearance[data-xv-fill=flat]{background:var(--xv-alt);border-color:transparent}.xv-input-appearance[data-xv-fill=flat]:focus{border-color:var(--xv-accent)}
+
+/* Keep the previously visible Grid date error line(s) in flow after repair.
+   Empty hidden status remains inaccessible/invisible, without shifting the
+   control the user is currently clicking. Unconfigured fields unchanged. */
+.xv-date[data-xv-retain-date-validation=true]>.xv-validation:not([hidden]){display:block}
+.xv-date[data-xv-retain-date-validation=true]>.xv-validation[data-xv-retained-date-error=true][hidden]{display:block!important;visibility:hidden}

@@ -523,3 +523,11 @@ liveChoices.setFieldOptions({format:'dd/MM/yyyy'});
 // A121 ValueWidget remains structurally valid without implementing live patch methods.
 const structuralOnly:ValueWidget<number|null>={element:document.createElement('div'),input:document.createElement('input'),focus(){},enable(){},setReadonly(){},readonly(){},destroy(){},value(){return null},setValue(){}};
 void structuralOnly;
+
+// Scoped composable date options (not arbitrary widget constructor options).
+const dateFieldPreset: import('../dist/index.js').GridDateInputOptions={format:'yyyy-MM-dd',timeFormat:'HH:mm:ss',componentType:'modern',interval:{minute:5,second:5},min:new Date(2028,0,1),disableDates:[new Date(2028,0,2)]};
+const dateFieldColumn: import('../dist/index.js').GridColumn<{stamp:Date}>={field:'stamp',type:'datetime',dateEditor:dateFieldPreset,dateFilter:{format:'dd/MM/yyyy'}};void dateFieldColumn;
+// @ts-expect-error callback injection belongs to the owning Grid, not the preset
+const badDatePreset: import('../dist/index.js').GridDateInputOptions={onChange:()=>{}};void badDatePreset;
+// @ts-expect-error arbitrary string is not a native date format
+const badDateFormat: import('../dist/index.js').GridDateInputOptions={format:'M/d/yy'};void badDateFormat;

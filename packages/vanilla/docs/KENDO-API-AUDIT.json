@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.122",
+  "version": "0.3.0-alpha.123",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -240,11 +240,11 @@
       "component": "grid",
       "status": "partial",
       "native": "columns",
-      "why": "Flat and nested title/columns header groups, rowspan/colspan, split bands by leaf order/pin; actual leaf resize/filter/sort/group, stacked breadcrumbs. Group resize/hide and detached group state; native merged XLSX and fit-page PDF bands opt-in. Group templates and horizontally paginated PDF bands remain partial.",
+      "why": "Flat and nested title/columns header groups, rowspan/colspan, split bands by leaf order/pin; actual leaf resize/filter/sort/group, stacked breadcrumbs. Group resize/hide and detached group state; native merged XLSX and fit-page PDF bands opt-in. Independent scoped dateEditor/dateFilter native presets in actual editors and conditions, typed exact Date preservation. Group templates, arbitrary widget callbacks and horizontally paginated PDF bands remain partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/column-bands.test.mjs :: nested header rows and real leaf alignment, grouping/filter/sort, resize, hide, reorder and pin",
-      "assertion": "Three header levels align with actual body leaf geometry; group spans follow hide/reorder/pin, resize and group actions, mobile stacked paths.",
-      "limits": "Title/columns groups only. Group styling, group-level commands and hierarchical reports remain partial."
+      "evidence": "tests/grid-date-input.test.mjs :: Grid dateEditor composes native date options in popup/inline/incell, preserves exact source dates and rejects invalid records/options",
+      "assertion": "Three header levels align with actual body leaf geometry; group spans follow hide/reorder/pin, resize and group actions, mobile stacked paths. A123 actual DateEditor per-column presets apply exact formats/appearance and strict bounds in all edit modes on desktop/touch; hidden epoch precision/civil raw value preserved on unrelated edit, invalid typed value blocks saving, zero nested getter reads and detached options.",
+      "limits": "Title/columns groups only. Group styling, group-level commands and hierarchical reports remain partial. Date presets are native plain-data subsets, not arbitrary callbacks."
     },
     {
       "name": "columnMenu",
@@ -312,11 +312,11 @@
       "component": "grid",
       "status": "partial",
       "native": "editable",
-      "why": "Popup/inline/incell, local và remote paged transaction; remote virtual batch và nested tùy chọn còn thiếu.",
+      "why": "Popup/inline/incell, local và remote paged transaction; independent dateEditor preset with exact original Date/no silent incompatible-value rewrite; remote virtual batch và nested tùy chọn còn thiếu.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-numeric.test.mjs :: opt-in numeric editors in incell inline and popup, preserve original precision and real resizer width",
-      "assertion": "Actual incell Enter, inline row save and popup form save use same exact numeric value/validation path; invalid remains open.",
-      "limits": "Native editor subset; no arbitrary Kendo validator object."
+      "evidence": "tests/grid-date-input.test.mjs :: Grid dateEditor composes native date options in popup/inline/incell, preserves exact source dates and rejects invalid records/options",
+      "assertion": "Actual incell Enter, inline row save and popup form save use same exact numeric value/validation path; invalid remains open. A123 actual DateEditor per-column presets apply exact formats/appearance and strict bounds in all edit modes on desktop/touch; hidden epoch precision/civil raw value preserved on unrelated edit, invalid typed value blocks saving, zero nested getter reads and detached options.",
+      "limits": "Native editor subset; no arbitrary Kendo validator object. Date presets are native plain-data subsets, not arbitrary callbacks."
     },
     {
       "name": "encodeTitles",
@@ -351,11 +351,11 @@
       "component": "grid",
       "status": "partial",
       "native": "filterable / filterMode / setColumnFilter",
-      "why": "Native mode, optional two same-column conditions AND/OR, ordered typed operator labels, unary no-value, row debounce, bounded opt-in menu/row/both distinct autocomplete and checkbox distinct local/server provider. Nested predicates/templates and full Kendo config remain partial.",
+      "why": "Native mode, optional two same-column conditions AND/OR, ordered typed operator labels, unary no-value, row debounce, bounded opt-in menu/row/both distinct autocomplete and checkbox distinct local/server provider. Validated independent dateFilter preset for native row/menu conditions, exact typed Date, strict bounds and one request. Nested predicates/templates and full Kendo config remain partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-row-suggestions.test.mjs :: Grid inline distinct autocomplete preserves live filtering, exact HTTP context, stale abort, selection and clear on desktop/touch",
-      "assertion": "Actual local/HTTP desktop/emulated touch row suggestions with bounded raw distinct strings and same-column exclusion; one live debounced filter per burst/selection, prior selected value replay, free text, clear, veto, IME, ignored-abort stale response and already-rendered stale context rejection, mode/explicit source precedence. A93 condition-menu and A91 two-condition typed unary/filter tests retained.",
-      "limits": "Opt-in menu/row/both for eligible string columns, explicit remote provider required, bounded first page; row live, menu explicit apply. No fetch-all, arbitrary nested predicates/templates, full Kendo config or production authorization."
+      "evidence": "tests/grid-date-input.test.mjs :: Grid dateFilter row/menu and two conditions use strict shared native formats and one exact HTTP query",
+      "assertion": "Actual local/HTTP desktop/emulated touch row suggestions with bounded raw distinct strings and same-column exclusion; one live debounced filter per burst/selection, prior selected value replay, free text, clear, veto, IME, ignored-abort stale response and already-rendered stale context rejection, mode/explicit source precedence. A93 condition-menu and A91 two-condition typed unary/filter tests retained. A123 native dateFilter row/menu exact timestamp and OR conditions checked against actual bounded HTTP request count, invalid values no read, desktop/touch. Actual correction preserves next-control pointer geometry; row veto restores previous displayed value with no request, local incompatible prior filter explicitly marked and cleared; date-only existing raw timestamp retained on unchanged menu apply.",
+      "limits": "Opt-in menu/row/both for eligible string columns, explicit remote provider required, bounded first page; row live, menu explicit apply. No fetch-all, arbitrary nested predicates/templates, full Kendo config or production authorization. Arbitrary widget callbacks not supported."
     },
     {
       "name": "groupable",

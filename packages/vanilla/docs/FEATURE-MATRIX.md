@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.122
+# Feature matrix — 0.3.0-alpha.123
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -279,3 +279,5 @@ Alpha.120: independent actual two-edge sticky columns retain original order, rev
 Alpha.121 reuses typed appearance/field/lifecycle/value-event contracts across native inputs and Grid-owned filter/editor controls; see **Shared native input contracts** in API.md. External shared DataSource choice queries remain independent and caller-owned. No new Kendo compatibility rows promoted for this native architecture work.
 
 Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfiguration across Date/DateTime/Numeric and all four choices, including actual adaptive popup title/style, requested flags and detached snapshots; appearance-only changes preserve active input/draft. Date `setOptions` alias stays partial because broader Kendo dynamic option/reset/recreation semantics differ.
+
+- Grid date/time fields: independent validated dateEditor/dateFilter presets across popup/inline/incell and row/menu; strict typed Date/no-op preservation and bounded HTTP checks. Arbitrary Kendo nested editor/template options remain partial.

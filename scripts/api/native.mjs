@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.122'){
+export function nativeCatalog(files,version='0.3.0-alpha.123'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1896,3 +1896,10 @@ getFieldOptions¦Detached requested field appearance/text and interaction flags 
 setFieldOptions¦Atomic validated live shared field patch. Existing widget/input retained, appearance/text updates preserve draft, caret and open popup. Disable/readonly forces native close and cancels choice interaction; null resets component default. No configuration-induced change or value/source mutation.¦¦widget.setFieldOptions({size:'large',rounded:'full',readonly:true})
 `);
 add('DatePicker',`setOptions¦Native alias for supported shared field-only live patch. Retains current value/draft; no arbitrary calendar/range/format change or initial-value reset; still partial versus Kendo setOptions.¦¦widget.setOptions({label:'Ngày giao',size:'large'})`);
+
+specs.find(c=>c.id==='grid').types.push('GridDateInputOptions');
+typeDesc.GridDateInputOptions='Safe detached plain-data subset of native DatePicker/DateTimePicker options for date/datetime Grid fields. Independent editor/filter presets; time-specific options rejected on date-only columns. No callback/value/source injection.';
+add('GridColumn',`
+dateEditor¦Native date/datetime configuration in all Grid edit modes. Retains exact original Date on unchanged edits; incompatible original value blocks save. Explicit inputMode wins over shared appearance.¦undefined¦dateEditor:{format:'yyyy-MM-dd',dateInput:true,autoAdjust:false}
+dateFilter¦Independent native date/datetime configuration in row and menu/two-condition filters. Valid committed typed Date values, no invalid HTTP query; previous incompatible filter remains until replaced or cleared.¦undefined¦dateFilter:{format:'yyyy-MM-dd',timeFormat:'HH:mm:ss'}
+`);

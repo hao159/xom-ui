@@ -3,7 +3,7 @@
 <section class="panel"><h2>Biểu mẫu native</h2><div class="fields">
 <div><label>Ngày</label><div id="date"></div></div><div><label>Ngày giờ</label><div id="datetime"></div></div><div><label>Tiền</label><div id="numeric"></div></div><div><label>Trạng thái</label><div id="choice"></div></div><div><label>Nhiều lựa chọn</label><div id="multi"></div></div><div><label>Gợi ý</label><div id="auto"></div></div><div><label>ComboBox</label><div id="combo"></div></div></div>
 <div class="tools"><button id="disable">Tắt input</button><button id="enable">Bật input</button><button id="readonly">Chỉ đọc</button><button id="write">Cho sửa</button><button id="compact">Đổi gọn / nền phẳng</button><button id="resetField">Mặc định theo theme</button></div></section>
-<section class="panel"><h2>Grid dùng chung bộ cấu hình</h2><div class="tools"><button id="edit">Sửa đơn 1</button><button id="popup">Popup</button><button id="inline">Inline</button><button id="incell">Incell</button></div><p>Trạng thái ghi đè rounded=full; numericEditor.inputMode ghi đè keyboard hint. Grid không dùng chung giá trị hay onChange.</p><div id="grid"></div></section>
+<section class="panel"><h2>Grid dùng chung bộ cấu hình</h2><div class="tools"><button id="edit">Sửa đơn 1</button><button id="popup">Popup</button><button id="inline">Inline</button><button id="incell">Incell</button><button id="date-presets" aria-pressed="false">Cấu hình ngày giờ riêng</button></div><p>Trạng thái ghi đè rounded=full; numericEditor.inputMode ghi đè keyboard hint. Grid không dùng chung giá trị hay onChange.</p><div id="grid"></div></section>
 </main><script type="module">
 import {DataSource,createGrid,createDatePicker,createDateTimePicker,createNumericTextBox,createDropDownList,createMultiSelect,createAutoComplete,createComboBox} from '../dist/index.js';
 const appearance={size:'large',rounded:'medium',fillMode:'outline',inputMode:'text'};
@@ -33,7 +33,8 @@ const columns=[
  {field:'status',title:'Trạng thái',width:160,items:statuses,inputAppearance:columnAppearance},
  {field:'active',title:'Hoạt động',width:140,type:'boolean'},{field:'note',title:'Ghi chú',width:190}
 ];
-let grid,mode='popup';function init(next){grid?.destroy();mode=next;grid=createGrid('#grid',{dataSource:ds,size:'small',inputAppearance:appearance,columns,filterMode:'both',adaptiveMode:'auto',editable:{mode},height:420});window.sharedDemo={appearance,columnAppearance,handles,log,ds,grid,mode}}
+let grid,mode='popup',datePresets=false;function init(next){grid?.destroy();mode=next;grid=createGrid('#grid',{dataSource:ds,size:'small',inputAppearance:appearance,columns:datePresets?columns.map(c=>c.field==='created'?{...c,dateEditor:{format:'yyyy-MM-dd'},dateFilter:{format:'yyyy/MM/dd'}}:c.field==='scheduled'?{...c,dateEditor:{format:'yyyy-MM-dd',timeFormat:'HH:mm:ss',dateInput:true,autoCorrectParts:false,autoAdjust:false},dateFilter:{format:'yyyy/MM/dd',timeFormat:'HH:mm:ss',componentType:'modern',interval:{minute:5,second:5}}}:c):columns,filterMode:'both',adaptiveMode:'auto',editable:{mode},height:420});window.sharedDemo={appearance,columnAppearance,handles,log,ds,grid,mode}}
 for(const id of ['popup','inline','incell'])document.querySelector('#'+id).onclick=()=>init(id);
+document.querySelector('#date-presets').onclick=e=>{datePresets=!datePresets;e.currentTarget.setAttribute('aria-pressed',String(datePresets));init(mode)};
 document.querySelector('#edit').onclick=()=>mode==='incell'?grid.editCell(1,'amount'):grid.editRow(1);init(mode)
 </script></body></html>
