@@ -77,6 +77,54 @@ test('click-move-click and keyboard alternative use actual Grid handles, current
   await p.close()
  }
 }));
+// Observe the Grid's actual viewport-width CSS update (from ResizeObserver),
+// then both render frames. Merely changing viewport or waiting for DataSource
+// settled is not evidence that the resize/render cycle completed.
+async function resizeView(p,viewport){
+ const old=await p.evaluate(()=>['source','target'].map(key=>({width:rowTransfer[key].element.querySelector('.xv-grid-scroll').clientWidth,style:rowTransfer[key].element.style.getPropertyValue('--xv-grid-empty-width')})));
+ await p.setViewportSize(viewport);
+ await p.waitForFunction(previous=>['source','target'].every((key,i)=>{const grid=rowTransfer[key].element,width=grid.querySelector('.xv-grid-scroll').clientWidth;return width!==previous[i].width&&grid.style.getPropertyValue('--xv-grid-empty-width')===Math.max(1,width-24)+'px'}),old);
+ await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+}
+test('actual viewport resize and orientation preserve keyboard/click ownership but cancel stale pointer slots', {timeout:120000},async()=>setup(async(browser,url)=>{
+ for(const mobile of [false,true]){
+  const start=mobile?{width:390,height:844}:{width:1280,height:900},small=mobile?{width:844,height:390}:{width:940,height:900},p=await browser.newPage({viewport:start,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'}),api=[],pageErrors=[];p.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url())});p.on('pageerror',e=>pageErrors.push(e.message));await p.goto(url+'/demo/grid-row-transfer.html');await readiness(p);
+  const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  const first=handle(p,'source','1'),second=handle(p,'target',102),activate=l=>mobile?l.tap():l.click();
+  for(const keyPress of ['Enter','Space']){
+   // Immediately after a freshly mounted rendered row: no arbitrary sleep
+   // to let the initial Grid ResizeObserver run before focusing the handle.
+   await mount(p);await first.focus();await first.press(keyPress);await p.waitForFunction(()=>document.querySelector('#source tr[data-xv-row-move-armed]'));
+   await p.evaluate(()=>{window.resizeProof={row:rowTransfer.source.items()[1],handle:document.activeElement,snapshot:rowTransfer.sourceDs.snapshot.revision,width:rowTransfer.source.items()[1].getBoundingClientRect().width}});
+   await resizeView(p,small);
+   assert.deepEqual(await p.evaluate(()=>({same:resizeProof.row===rowTransfer.source.items()[1],connected:resizeProof.handle.isConnected,focus:resizeProof.handle===document.activeElement,armed:resizeProof.row.dataset.xvRowMoveArmed,revision:resizeProof.snapshot===rowTransfer.sourceDs.snapshot.revision,layoutChanged:Math.abs(resizeProof.row.getBoundingClientRect().width-resizeProof.width)>1,pressed:resizeProof.handle.getAttribute('aria-pressed')})),{same:true,connected:true,focus:true,armed:'true',revision:true,layoutChanged:true,pressed:'true'});
+   await second.focus();await second.press(keyPress);let s=await read(p);untouched(s);assert.deepEqual(s.events,[expectedExternal({after:false,newIndex:1,source:'keyboard'})]);
+   await resizeView(p,start);
+  }
+  // The same source grip survives real orientation/width changes with mouse
+  // or touch; a deliberate fresh target click selects the current drop slot.
+  await mount(p);await activate(first);await p.waitForFunction(()=>document.querySelector('#source tr[data-xv-row-move-armed]'));await resizeView(p,small);
+  assert.equal(await first.getAttribute('aria-pressed'),'true');const cell=row(p,'target',102).locator('[data-field=amount]');const rect=await cell.boundingBox();assert(rect);const position={x:Math.floor(rect.width/2),y:Math.floor(rect.height/2+4)};if(mobile)await cell.tap({position});else await cell.click({position});let s=await read(p);untouched(s);assert.deepEqual(s.events,[expectedExternal()]);await resizeView(p,start);
+  // Escape after resize and an actual source revision change still cancel.
+  await mount(p);await first.focus();await first.press('Enter');await p.waitForFunction(()=>document.querySelector('#source tr[data-xv-row-move-armed]'));await resizeView(p,small);await p.keyboard.press('Escape');s=await read(p);untouched(s);assert.deepEqual(s.events,[]);await resizeView(p,start);
+  await mount(p);await first.focus();await first.press('Enter');await p.waitForFunction(()=>document.querySelector('#source tr[data-xv-row-move-armed]'));await p.evaluate(()=>rowTransfer.sourceDs.sort([{field:'amount',dir:'asc'}]));await p.waitForFunction(()=>rowTransfer.sourceDs.snapshot.settled&&rowTransfer.source.items()[0]?.dataset.rowKey==='["number",2]'&&!document.querySelector('[data-xv-row-move-armed]'));s=await read(p);untouched(s);assert.deepEqual(s.events,[]);
+  // Active pointer slot geometry is intentionally conservative: do not
+  // commit at pre-resize coordinates after the original row has changed.
+  await mount(p);const release=await startDrag(p,mobile,'source','1','target',102);await p.waitForFunction(()=>document.querySelector('#target tr[data-xv-drop]'));await resizeView(p,small);await release();s=await read(p);untouched(s);assert.deepEqual(s.events,[]);await resizeView(p,start);
+  // Resize just the destination's own container. The original source rows
+  // cannot be used to authorize a stale target even without a source resize.
+  await mount(p);const releaseTarget=await startDrag(p,mobile,'source','1','target',102);await p.waitForFunction(()=>document.querySelector('#target tr[data-xv-drop]'));
+  const old=await p.evaluate(()=>{const dest=rowTransfer.target.element;const width=dest.querySelector('.xv-grid-scroll').clientWidth;dest.style.width=(width-40)+'px';return width});
+  await p.waitForFunction(previous=>{const dest=rowTransfer.target.element,width=dest.querySelector('.xv-grid-scroll').clientWidth;return width!==previous&&dest.style.getPropertyValue('--xv-grid-empty-width')===Math.max(1,width-24)+'px'},old);
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  // The browser may deliver pointer movement during layout and clear the
+  // guard before ResizeObserver runs. Require the user-visible cancellation,
+  // not destruction of a row node as a side effect of that cancellation.
+  assert.equal(await p.evaluate(()=>document.querySelectorAll('[data-xv-drop]').length),0);
+  await releaseTarget();s=await read(p);untouched(s);assert.deepEqual(s.events,[]);await mount(p);
+  await drag(p,mobile,'source','1','target',102);s=await read(p);untouched(s);assert.deepEqual(s.events,[expectedExternal()]);assert.deepEqual(pageErrors,[]);assert.deepEqual(api,[]);await cdp.detach();await p.close();
+ }
+}));
 test('row move config is validated before DOM, exact group is detached, empty and stale targets do not emit', {timeout:60000},async()=>setup(async(browser,url)=>{
  const p=await browser.newPage({viewport:{width:1280,height:900}});await p.goto(url+'/demo/grid-row-transfer.html');await readiness(p);
  const result=await p.evaluate(async()=>{const x=await import('/dist/index.js'),host=document.createElement('section');document.body.append(host);let getters=0;const accessor={get dropGroup(){getters++;return 'orders'}};const invalid=[{rows:{dropGroup:'*'}},{rows:{dropGroup:'x'.repeat(65)}},{rows:{clickMoveClick:'yes'}},{rows:accessor},{rows:{unknown:true}},{columns:'true'},{rows:null}].map(reorderable=>{try{x.createGrid(host,{dataSource:[{id:1}],columns:['id'],reorderable});return false}catch{return host.childElementCount===0}});host.remove();return {invalid,getters}});assert(result.invalid.every(Boolean));assert.equal(result.getters,0);
