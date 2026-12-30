@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.129
+# Xóm UI Vanilla · API 0.3.0-alpha.130
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1327,3 +1327,7 @@ Menu sort/filter độc lập, nhóm/sort checkbox, cờ từng cột, nhãn lit
 ### Vẽ lại popup lựa chọn
 
 Cả bốn choice widget hỗ trợ `refresh({read:false})` / `repaint()` để cập nhật mẫu từ dữ liệu đã tải, không gọi HTTP hay reset term/trang/scroll. Chọn `refreshMode:'repaint'` để `refresh()` có hành vi Kendo. Mặc định cũ vẫn reload. [Hướng dẫn](CHOICE-REFRESH.md).
+
+### Áp dụng toàn bộ truy vấn
+
+`ds.queryData(options)` thay toàn bộ descriptor, nhận page/pageSize và object/array sort/group/filter/aggregate; một ordinary remote request, Promise reject error/veto/stale. `ds.query` getter và `setQuery` partial giữ nguyên. Bỏ paging dùng kích thước trang gốc thay vì tải không giới hạn. [Hướng dẫn](DATA-QUERY.md).

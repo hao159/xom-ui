@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.129
+# Feature matrix — 0.3.0-alpha.130
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -293,3 +293,5 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 - Alpha.128: [shared ChoiceMessages](CHOICE-MESSAGES.md), toàn bộ khóa messages được liệt kê cho DropDownList, ComboBox, AutoComplete, MultiSelect cùng preset/override Grid, native no-data/clear/filter/tag/bulk labels; các hành vi selectAll/culture/template vẫn đánh giá riêng.
 
 - **Choice refresh:** `refreshMode:'repaint'`, `refresh({read:false})`, `repaint()` trên DropDownList, MultiSelect, AutoComplete, ComboBox. Vẽ lại option/group/footer từ projection đã tải, không bind/read/resolve; giữ state, viewport và legacy reload.
+
+- **DataSource queryData:** gộp thay thế toàn bộ query, một ordinary remote request, typed object/array, filter array AND, error/veto/stale rejection; bounded initial page size khi bỏ paging. Top-level Kendo query vẫn partial do khác cách gọi và unbounded paging.

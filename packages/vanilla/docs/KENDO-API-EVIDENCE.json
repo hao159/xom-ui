@@ -808,10 +808,10 @@
     },
     "datasource.methods.query": {
       "status": "partial",
-      "file": "tests/server-operations.test.mjs",
-      "test": "Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
-      "assertion": "setQuery with reordered object keys no duplicate remote read; readQuery independent server shape returns total4, current snapshot unchanged.",
-      "limits": "Native getter/setQuery, not Kendo query method."
+      "file": "tests/datasource-query.test.mjs",
+      "test": "actual 100k HTTP Grid composite query sends one request with paging, filter, sort, group and authoritative aggregates",
+      "assertion": "Actual HTTP payload contains all six canonical descriptor fields, offset 12 and take 12, exactly one request and one verified query commit. Global count/sum and groups match full fixture, real Grid IDs match server window. Reset, HTTP failure, exact-query veto and delayed supersession. Additional test cases prove typed local/remote descriptor validation, stale rejection, bounded cache and real grouped-page mobile.",
+      "limits": "Native queryData alias; detached query getter unchanged. Omitted pageSize uses configured bounded size, not unpaged Kendo fetch-all; group/CRUD offset correction may read twice and complete cache may skip read. No Kendo callbacks/comparators or jqXHR."
     },
     "grid.configuration.groupable": {
       "status": "partial",

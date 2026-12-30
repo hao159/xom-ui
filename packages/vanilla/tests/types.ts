@@ -586,3 +586,15 @@ for(const widget of [repaintDrop,repaintMulti,repaintAuto,repaintCombo]){widget.
 void repaintDrop.refresh({read:'false'});
 // @ts-expect-error Invalid interoperable mode
 createComboBox('#bad',{items:[],refreshMode:'auto'});
+
+import type {DataQueryOptions,DataQuerySort,DataQueryGroup} from '../dist/index.js';
+const migratedSort:DataQuerySort<TypedInvoice>={field:'date'};
+const migratedGroup:DataQueryGroup<TypedInvoice>={field:'paid',aggregates:[{field:'amount',aggregate:'sum'}] as const};
+const migratedQuery:DataQueryOptions<TypedInvoice>={page:2,pageSize:20,sort:migratedSort,group:migratedGroup,filter:[{field:'date',operator:'gte',value:new Date()}],aggregate:{field:'id',aggregate:'count'}};
+void typedDs.queryData(migratedQuery);void typedDs.queryData({});const existingDescriptor=typedDs.query;void existingDescriptor.take;
+// @ts-expect-error Page size must be numeric
+void typedDs.queryData({pageSize:'all'});
+// @ts-expect-error Executable comparator is not a supported descriptor
+void typedDs.queryData({sort:{field:'id',compare:()=>0}});
+// @ts-expect-error Unsupported root field
+void typedDs.queryData({take:20});

@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.129'){
+export function nativeCatalog(files,version='0.3.0-alpha.130'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -2021,3 +2021,22 @@ typeDesc.ChoiceRefreshOptions='Choice refresh invocation override; read:false re
 for(const scope of ['DropDownListOptions','MultiSelectOptions','AutoCompleteOptions','ComboBoxOptions'])add(scope,`refreshMode¦Shared instance refresh mode. repaint makes a no-arg refresh() only repaint verified loaded items. reload retains native default.¦reload¦refreshMode:'repaint'`);
 add('ChoiceRefreshOptions',`read¦Explicitly true to reload or false to repaint; omitted uses instance refreshMode. No source/selection mutation when false.¦instance mode¦{read:false}`);
 add('ChoiceWidget',`repaint¦Synchronously refresh currently loaded options, their templates and footer without any data read. Preserves current term/caret, typed value, focus, page, verified virtual window, pending requests and event counts. Header factory stays mounted.¦¦widget.repaint();`);
+
+specs.find(c=>c.id==='datasource').types.push('DataQueryOptions','DataQuerySort','DataQueryGroup');
+typeDesc.DataQueryOptions='Complete bounded query intent: all descriptors replaced, page 1 and original configured size if omitted. Object/array descriptors supported; no callback or arbitrary executable expressions.';
+typeDesc.DataQuerySort='One typed sort descriptor; direction defaults to ascending.';
+typeDesc.DataQueryGroup='One typed group descriptor; direction defaults to ascending and optional detached group aggregate descriptors.';
+add('DataSource',`queryData¦Atomic full query replacement with one ordinary verified remote read; omitted descriptors clear, paging defaults to original configured size. Rejects errors, veto, stale and disposed queries. Preserves native query getter and partial setQuery.¦page:1, configured pageSize¦await ds.queryData({page:2,pageSize:20,sort:{field:'id',dir:'desc'},filter:{field:'paid',operator:'eq',value:true}});¦No implicit fetch-all, group/CRUD correction may require another read, verified complete cache may require none.`);
+add('DataQueryOptions',`
+page¦Positive safe 1-based page, checked offset.¦1¦page:2
+pageSize¦Bounded positive integer, up to 10000 or 1000 logical grouped page. Omitted resets original size; never unbounded.¦configured size or 25¦pageSize:20
+sort¦Single sort descriptor or array; clear with null/omitted. Direction defaults asc.¦[]¦sort:{field:'amount',dir:'desc'}
+filter¦Typed filter leaf, nested group, or array root treated as AND; null/omitted/empty array clears.¦null¦filter:[{field:'paid',operator:'eq',value:true}]
+group¦One group or array of typed group descriptors, each may include aggregates. Null/omitted clears.¦[]¦group:{field:'city'}
+aggregate¦One aggregate or array; verified global metadata, omitted clears.¦[]¦aggregate:{field:'amount',aggregate:'sum'}
+`);
+add('DataQuerySort',`field¦Safe native record path.¦¦field:'id'
+dir¦Ascending or descending.¦asc¦dir:'desc'`);
+add('DataQueryGroup',`field¦Safe native record path.¦¦field:'city'
+dir¦Ascending or descending group order.¦asc¦dir:'desc'
+aggregates¦Detached per-group aggregate descriptors.¦[]¦aggregates:[{field:'amount',aggregate:'sum'}]`);

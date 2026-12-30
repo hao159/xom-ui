@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.129",
+  "version": "0.3.0-alpha.130",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -2353,12 +2353,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/query",
       "component": "datasource",
       "status": "partial",
-      "native": "query getter / setQuery",
-      "why": "Typed descriptor, không method Kendo.",
+      "native": "queryData(options) / query getter / setQuery",
+      "why": "Atomic whole-query replacement with one ordinary verified remote read, object/array descriptors, omitted sort/filter/group/aggregate cleared, explicit page/pageSize; rejects HTTP/error/veto/stale and preserves detached query getter and patch API. Omitted paging restores configured bounded page size rather than removing limits; no Kendo function descriptors or jqXHR.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Mixed bounded filter/sort/aggregate authority, typed wire cache, independent read and stale request",
-      "assertion": "setQuery with reordered object keys no duplicate remote read; readQuery independent server shape returns total4, current snapshot unchanged.",
-      "limits": "Native getter/setQuery, not Kendo query method."
+      "evidence": "tests/datasource-query.test.mjs :: actual 100k HTTP Grid composite query sends one request with paging, filter, sort, group and authoritative aggregates",
+      "assertion": "Actual HTTP payload contains all six canonical descriptor fields, offset 12 and take 12, exactly one request and one verified query commit. Global count/sum and groups match full fixture, real Grid IDs match server window. Reset, HTTP failure, exact-query veto and delayed supersession. Additional test cases prove typed local/remote descriptor validation, stale rejection, bounded cache and real grouped-page mobile.",
+      "limits": "Native queryData alias; detached query getter unchanged. Omitted pageSize uses configured bounded size, not unpaged Kendo fetch-all; group/CRUD offset correction may read twice and complete cache may skip read. No Kendo callbacks/comparators or jqXHR."
     },
     {
       "name": "read",
