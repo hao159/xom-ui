@@ -23,6 +23,35 @@ grid.unstickColumn('name');
 
 **Reorder:** column drag/arrow giữ nguyên pin region; thay đổi vị trí canonical của cột (kể cả cột ẩn được lưu layout). Không chuyển cột vào vùng pin bằng drag; dùng sticky APIs/menu. Row drag/arrow thực sự thay đổi source order local, cả source dataset giữ nguyên các ID và record. Chỉ current flat unsorted/unfiltered nonbatch, không pin hoặc virtual; không tự ghi server và không bỏ qua sort/filter. Hai row cùng page, vị trí before/after. Escape, pointer cancel hoặc thay đổi snapshot hủy drag chưa commit.
 
-Callbacks layout là thông báo sau thay đổi explicit, không veto. Column resize có thể phát nhiều lần lúc kéo, restoreLayout không phát riêng từng event. Native lock/stick cùng mô hình sticky bên trái/phải, không giả lập hai mô hình Telerik riêng. AutoFit đo text hiện render, không tải thêm records. Row reorder và pin không phải thao tác cấp quyền backend; ứng dụng muốn lưu order server cần contract riêng.
+Callbacks layout cũ là thông báo sau thay đổi explicit, không veto. Riêng canonical rowReorder dưới đây chạy trước default và cho phép veto. Column resize có thể phát nhiều lần lúc kéo, restoreLayout không phát riêng từng event. Native lock/stick cùng mô hình sticky bên trái/phải, không giả lập hai mô hình Telerik riêng. AutoFit đo text hiện render, không tải thêm records. Row reorder và pin không phải thao tác cấp quyền backend; ứng dụng muốn lưu order server cần contract riêng.
 
 Demo: `npm run demo` → `/demo/layout.html`. Chromium desktop và mobile emulation, pointer/keyboard/row pin, sticky geometry header/footer, no duplicate/aggregate, remote paged guard. Chưa có remote reorder, grouped/virtual row pin, physical-device cross-browser verification.
+
+
+## Sự kiện rowReorder giữa hai Grid và bấm-chuyển-bấm (Alpha.135)
+
+```ts
+const pool = { rows: { dropGroup: 'orders', clickMoveClick: true } };
+const pending = createGrid('#pending', {
+  dataSource: pendingSource, columns, selectable: 'multiple', reorderable: pool
+});
+const approved = createGrid('#approved', {
+  dataSource: approvedSource, columns, selectable: 'multiple', reorderable: pool,
+  rowReorder(e) {
+    if (!e.external) return; // default nội bảng vẫn dùng pushMoveAt
+    // Ứng dụng kiểm tra quyền, schema, ID và xử lý một transaction riêng.
+    // Package chỉ gửi đề xuất; không gọi add/remove/insert/update tự động.
+    console.log(e.sourceGrid, e.ids, e.records, e.insertIndex);
+    if (!canTransfer(e.records)) e.preventDefault();
+  }
+});
+```
+
+- `reorderable.rows` nhận boolean hoặc object `GridRowReorderOptions`. `rows:true` hoặc object mặc định bật `clickMoveClick` (bấm tay nắm để chọn rồi bấm hàng đích; nửa trên/dưới là trước/sau). Đặt false để chỉ kéo/keyboard. Trên mobile tay nắm hỗ trợ hai lần tap, vùng chạm 44×44. Enter/Space ở tay nắm chọn, Enter/Space khi focus tay nắm hoặc hàng đích chèn trước; phím mũi tên của tay nắm vẫn di chuyển nội bảng. Escape, click ngoài, đổi selection/snapshot, mất focus cửa sổ hoặc dispose hủy thao tác chưa hoàn thành. Legacy `rowReorderable:true` giữ hành vi kéo/phím mũi tên cũ.
+- `dropGroup` là tên nhóm exact opt-in đơn giản (1–64 ký tự a-z, A-Z, 0-9, `_.:-`). Hai Grid instance đang sống trên cùng document phải khai báo cùng nhóm, và đích có callback `rowReorder`. Không dùng selector tùy ý, không phát sự kiện tới Grid không thuộc nhóm. Không chấp nhận drop vào bảng trống (cần hàng đích thật), hàng không có ID hợp lệ, DOM stale, shadow/unowned rows, grouped/sorted/filtered, pinned, virtual, remote hoặc pending drafts. Kéo selected block yêu cầu mọi ID đều nằm trên trang đã tải.
+- Cùng Grid: event `external:false`, `sourceGrid === sender`, oldIndex/newIndex trang hiện thời của hàng được kéo, source indexes toàn bộ source; `insertIndex` tính sau khi lấy hàng đang di chuyển ra. `preventDefault()`, return false hoặc callback lỗi hủy default; kiểm chứng lại snapshot và selection trước đúng một `pushMoveAt` local. Legacy `onRowReorder` sau commit được giữ nguyên.
+- Khác Grid: callback chỉ chạy trên Grid **đích**, `this === e.sender`, `external:true`, `e.sourceGrid` là Grid nguồn. `oldIndex:-1` biểu thị external; `oldSourceIndex` là index thực trong source. `newIndex` là vị trí chèn zero-based trong trang đích, `newSourceIndex/insertIndex` là vị trí chèn vào toàn bộ source đích chưa có hàng mới. `row` và `rows` là DOM hàng nguồn sống tại thời điểm callback, `target` là hàng đích sống. `ids` giữ đúng kiểu number/string và thứ tự source, `records` là bản sao tách rời, array immutable. Không giữ DOM sau callback.
+- Không tự chuyển, xóa, copy, ghi DB, hoặc phát legacy post ở external; callback được phép tự xử lý. Hai nguồn có thể có schema khác nhau; app phải xác thực schema, quyền, collision và transaction. Không commit từng nguồn thiếu transaction nếu cần tính atomic. Veto/exception không chạy default và không rollback bất kỳ thao tác nào do chính callback đã tự làm. Không tin vào kết quả drop làm quyền backend.
+- Kiểm tra actual desktop mouse và mobile Chromium touch, click/tap/Enter, numeric 1 khác string "1", nested/veto/throw, page2 index, target/source bị đổi hoặc destroy, group không khớp, no data không tạo row giả; no HTTP hoặc mutation mặc định ngoài Grid. Đây là native canonical **event** (DOM API typed thay jQuery). Umbrella `reorderable` vẫn partial vì chưa hỗ trợ moving giữa group parents, remote persistence, virtual/stacked, toàn bộ Kendo drag column/dropTarget configuration. Chưa thử điện thoại vật lý, browser khác hoặc screen reader.
+
+[Demo hai bảng](../native-preview/grid-row-transfer.html). Tham khảo tài liệu chính thức [rowReorder](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/events/rowreorder), [reorderable.rows](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/reorderable/rows), [row drag and drop](https://www.telerik.com/kendo-jquery-ui/documentation/controls/grid/row-drag-drop), [external row index/empty target](https://www.telerik.com/kendo-jquery-ui/documentation/knowledge-base/drag-drop-to-empty-grid).

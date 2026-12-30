@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.134
+# Feature matrix — 0.3.0-alpha.135
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -310,3 +310,7 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 ### Alpha.134
 - Native DatePicker/DateTimePicker shared `DateMessages.dateInput`: localized, variable-length display-only segments while preserving strict numeric mask/value and actual keyboard/clipboard/touch caret behavior; accessible `weekColumnHeader`. Nested detached Grid per-column/editor/filter overlays and no raw markup. Weekday token not supported; top-level messages still partial.
 - Grid popup save now validates current native widget drafts before stale browser custom validity can block submission. Required/type/range/widget/custom validation all gate actual writes; corrected first click and keyboard path tested against loopback HTTP.
+
+### Alpha.135
+- Native canonical Grid rowReorder same-grid and group-scoped external target event: oldIndex=-1 external, target sender/this, real source and destination DOM, typed IDs, detached records, page/full insertion index, veto and stale guards. No implicit external writes. Event semantics complete for supported client row interactions; reorderable umbrella stays partial for group/virtual/remote persistence and broader drag/drop configuration.
+- Pointer/touch/keyboard and optional click-move-click; 44px mobile canonical handles. Stable same-grid push transaction + legacy post unchanged.

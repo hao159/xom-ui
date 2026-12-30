@@ -1717,18 +1717,18 @@
       "limits": "Native loaded eligible scope, bounded operation max 2000 and remote selected cap 200 including off-page IDs, never fetch-all; config remains partial. Canonical header event only; legacy post callback preserved. No physical mobile/cross-engine claim."
     },
     "grid.events.rowReorder": {
-      "status": "partial",
-      "file": "tests/grid-row-reorder.test.mjs",
-      "test": "canonical Grid rowReorder veto and stable multi-row movement on desktop and touch",
-      "assertion": "Actual pointer and emulated touch selected typed IDs, pre veto/false/exception, multi-row stable ordering and full/page index proof, keyboard focus, atomic one push and legacy post, selection/aggregate invariance, reentrant custom source/query/selection changes, page/pin/filter/sort/remote guards and cross-grid rejection.",
-      "limits": "Same-grid complete local flat unsorted/unfiltered settled page without pins or pending drafts; server persistence, cross-grid/dropTargets, selected off-page rows and virtual/group not implemented. Physical touch device and other browser engines untested."
+      "status": "native",
+      "file": "tests/grid-row-transfer.test.mjs",
+      "test": "authorized external rowReorder: real mouse, typed selected block, target callback and zero automatic writes",
+      "assertion": "Actual physical mouse and companion mobile touch drag between explicitly matching groups verifies destination sender/this, real selected source row and target DOM, typed numeric 1/string 1, detached records, oldIndex -1, exact destination page-relative/full insertion indexes on page 1/2, veto/false/throw/reentrant guard, stale snapshot and source/target destroy cancellation. Same-grid legacy event and transaction remain verified by grid-row-reorder.test; click/tap/Enter alternative and group mismatch/empty target zero mutation. No automatic external writes or HTTP requests.",
+      "limits": "Native event contract in supported client flat nonvirtual row-reorder scenarios; no jQuery object, no implicit cross-source mutation, grouped/virtual/stacked and remote order persistence remain outside reorderable umbrella. Empty targets require real row, as documented. Physical device/cross-browser/screen reader untested."
     },
     "grid.configuration.reorderable": {
       "status": "partial",
       "file": "tests/grid-row-reorder.test.mjs",
       "test": "canonical Grid rowReorder veto and stable multi-row movement on desktop and touch",
-      "assertion": "Actual pointer and emulated touch selected typed IDs, pre veto/false/exception, multi-row stable ordering and full/page index proof, keyboard focus, atomic one push and legacy post, selection/aggregate invariance, reentrant custom source/query/selection changes, page/pin/filter/sort/remote guards and cross-grid rejection.",
-      "limits": "Same-grid complete local flat unsorted/unfiltered settled page without pins or pending drafts; server persistence, cross-grid/dropTargets, selected off-page rows and virtual/group not implemented. Physical touch device and other browser engines untested."
+      "assertion": "Actual pointer and emulated touch selected typed IDs, pre veto/false/exception, multi-row stable ordering and full/page index proof, keyboard focus, atomic one push and legacy post, selection/aggregate invariance, reentrant custom source/query/selection changes, page/pin/filter/sort/remote guards and cross-grid rejection. Companion grid-row-transfer.test.mjs verifies clickMoveClick and exact group-scoped external destination callback, no default transfer or stale source/target event.",
+      "limits": "Native same-grid and group-scoped external callback only for complete local flat unsorted/unfiltered pages without pins/drafts; no grouped/virtual/stacked row movement, remote persistence, off-page selection, arbitrary Kendo draggable/dropTarget configuration."
     },
     "grid.events.columnLock": {
       "status": "native",

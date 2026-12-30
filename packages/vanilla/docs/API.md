@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.134
+# Xóm UI Vanilla · API 0.3.0-alpha.135
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1127,7 +1127,7 @@ Canonical [rowReorder](https://www.telerik.com/kendo-jquery-ui/documentation/api
 
 With canonical `reorderable:{rows:true}` and row selection enabled, only selected rows may be dragged. The entire selected block must be on the current page. Multiple selected rows move together in current source order, without duplicate rows or changing selection, totals or aggregates. Keyboard up/down skips other selected rows, moves before/after the next nonselected row, and restores focus to the origin handle. Legacy `rowReorderable:true` still allows unselected row handles, and selected rows form a block when selected; `reorderable:true` still enables columns. Legacy `onRowReorder` fires after committed local move with full-source indices. Programmatic `reorderRow(id,target,'after')` retains its single-row behavior and emits only the legacy post event. The default uses one atomic `DataSource.pushMoveAt`, no replace or outbound CRUD.
 
-Only complete local flat unsorted/unfiltered settled page without active editor, pins, dirty batch or virtual/grouping is supported. Releasing outside the owning Grid or cancellation does not move records. Server order persistence, cross-grid drag, dropTargets and off-page selected groups remain unsupported. Thus both reorderable and rowReorder remain partial. Actual Chromium desktop pointer and emulated touch tested; not physical mobile or other engines.
+Complete local flat unsorted/unfiltered settled page without active editor, pins, dirty batch or virtual/grouping is supported. Cancellation never moves records. Alpha.135 adds group-scoped external event and click-move-click; no automatic external transfer. Server/group/virtual order persistence and all Kendo dropTargets settings remain outside native reorderable; see [external rowReorder and its exact indexes](GRID-LAYOUT.md#sự-kiện-rowreorder-giữa-hai-grid-và-bấm-chuyển-bấm-alpha135). Actual Chromium desktop pointer and emulated touch tested; not physical mobile or other engines.
 
 ### DateTimePicker modern interval seconds (Alpha.118)
 
@@ -1349,3 +1349,8 @@ Xem [Grid CSV](GRID-CSV.md) cho `csv` nested options, `saveAsCSV`, raw `exportCs
 ### Shared localized date messages (Alpha.134)
 
 `DateMessages.dateInput` and `weekColumnHeader` localize native mask placeholders and provide an accessible week-column description; no change to typed Date parsing or runtime format. `GridOptions.dateMessages`, `GridColumn.dateMessages`, `GridDateInputOptions.messages` compose exact per-key overrides; purpose config wins. Native popup Save commits current widget drafts then validates form/widget/application constraints before any mutation. [Details/demo](DATE-SEGMENTS.md#nhãn-phần-nhập-và-số-tuần-alpha134). Weekday token and complete Kendo format/DateInput remain partial.
+
+
+### Grid external rowReorder (Alpha.135)
+
+`GridReorderableOptions.rows: boolean | GridRowReorderOptions` permits explicit `{clickMoveClick:true,dropGroup:'orders'}` in both locally eligible Grids. The destination's canonical `rowReorder` event supplies actual source row(s), `sourceGrid`, detached `records`, `ids`, `external:true`, `oldIndex:-1`, destination page/full insertion index, and veto. No external DataSource mutation or HTTP default. Without a matching group and destination callback, nothing is dispatched. Same-grid default and programmatic legacy post unchanged. [Complete scope, actual demo and application-owned transfer contract](GRID-LAYOUT.md#sự-kiện-rowreorder-giữa-hai-grid-và-bấm-chuyển-bấm-alpha135).

@@ -633,3 +633,12 @@ const dateTextColumn:import('../dist/index.js').GridColumn<{date:Date}>={field:'
 const dateTextGrid:import('../dist/index.js').GridOptions<{date:Date}>={dataSource:[],columns:[dateTextColumn],dateMessages:sharedDateText};void dateTextGrid;
 // @ts-expect-error nested messages are literal text, not callback template
 const invalidDateMessage:DateMessages={dateInput:{day:()=> 'Ngày'}};void invalidDateMessage;
+
+import type {GridRowReorderOptions,GridReorderableOptions} from '../dist/index.js';
+const rowDropOptions:GridRowReorderOptions={dropGroup:'orders',clickMoveClick:true};
+const rowDropConfig:GridReorderableOptions={rows:rowDropOptions,columns:true};
+createGrid<Order>('#external',{dataSource:source,columns:['id'],reorderable:rowDropConfig,rowReorder(e:GridRowReorderEvent<Order>){const external:boolean=e.external,records:readonly object[]=e.records,index:number=e.insertIndex;void [external,records,index,e.sourceGrid];e.preventDefault();}});
+// @ts-expect-error external groups must be explicitly named
+const invalidRowDrop:GridRowReorderOptions={dropGroup:true};void invalidRowDrop;
+// @ts-expect-error clickMoveClick is a boolean
+const invalidRowGesture:GridRowReorderOptions={clickMoveClick:'yes'};void invalidRowGesture;

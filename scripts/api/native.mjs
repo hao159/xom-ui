@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.134'){
+export function nativeCatalog(files,version='0.3.0-alpha.135'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -837,7 +837,7 @@ getExpandedRows¦Stable IDs đang mở trong page hiện tại.¦¦console.log(g
 expandGroup¦Expand typed path conventional group hoặc remote grouped logical path.¦¦grid.expandGroup([{field:'city',value:'Hà Nội'}]);
 collapseGroup¦Collapse typed path; không thay đổi totals.¦¦grid.collapseGroup([{field:'city',value:'Hà Nội'}]);`);
 // Alpha.8 row pinning and pointer reorder.
-specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridColumnLockEvent','GridColumnStickyEvent','GridRowChange','GridPinnableOptions','GridReorderableOptions','GridRowReorderEvent');
+specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnResizeEvent','GridColumnLockEvent','GridColumnStickyEvent','GridRowChange','GridPinnableOptions','GridReorderableOptions','GridRowReorderOptions','GridRowReorderEvent');
 typeDesc.GridPinnableOptions='Typed persistent local row pin initialization, edge policy and detached row eligibility; page scope optional.';
 add('GridPinnableOptions',`top¦Initial unique typed top pin IDs (maximum 20 total).¦[]¦top:[1]
 bottom¦Initial unique typed bottom pin IDs, disjoint from top.¦[]¦bottom:[3]
@@ -847,10 +847,10 @@ persist¦Object mode defaults true for complete local flat nonvirtual source; fa
 `);
 add('GridOptions',`pinnable¦Boolean: current-page pinning. Object: typed top/bottom IDs, pinRowLocation and detached isRowPinnable predicate; persistent complete local flat rows across paging/filter/sort and state restoration without changing query totals or page exports. Maximum 20; persistent remote/grouped/virtual/cell-range unsupported.¦false¦pinnable:{top:[1],bottom:[3],persist:true,isRowPinnable:({dataItem})=>dataItem.amount>0}
 rowReorderable¦Legacy row handle local flat unsorted/unfiltered nonbatch, no pins. Selected current-page rows move together; direct API remains single.¦false¦rowReorderable:true
-reorderable¦Boolean legacy columns or object columns/rows. Canonical rows:true requires selected rows when selectable; local same-grid only.¦false¦reorderable:{rows:true,columns:true}
+reorderable¦Boolean legacy columns or object columns/rows. Canonical rows:true requires selected rows when selectable; optional clickMoveClick and explicit group-scoped external event. Local flat rows only, no automatic cross-source transfer.¦false¦reorderable:{rows:{clickMoveClick:true,dropGroup:'orders'},columns:true}
 onRowPin¦Callback khi explicit pin.¦¦onRowPin:e=>console.log(e.ids)
 onRowUnpin¦Callback khi explicit unpin.¦¦onRowUnpin:e=>console.log(e.ids)
-rowReorder¦Canonical cancellable user row movement before default: live owned row/rows, typed IDs, page and source indexes, sender/this. Same-grid only.¦¦rowReorder(e){if(e.newIndex===0)e.preventDefault()}
+rowReorder¦Canonical cancellable user row movement before default: live owned row/rows, typed IDs, page and source indexes, sender/this. Group-scoped external target event has oldIndex=-1, sourceGrid, detached records and no automatic transfer.¦¦rowReorder(e){if(e.newIndex===0)e.preventDefault()}
 onRowReorder¦Legacy post-commit source order callback, full-source indexes.¦¦onRowReorder:e=>console.log(e.newIndex)
 onRowResize¦Callback height sau resize.¦¦onRowResize:e=>console.log(e.height)
 onColumnReorder¦Callback field và canonical old/new index.¦¦onColumnReorder:e=>console.log(e.field)
@@ -866,17 +866,23 @@ columnUnstick¦Canonical user-origin post release; declaration order preserved.�
 onColumnStick¦Legacy post callback.¦¦onColumnStick:e=>console.log(e.field)
 onColumnUnstick¦Legacy post callback.¦¦onColumnUnstick:e=>console.log(e.field)`);
 add('GridReorderableOptions',`columns¦Enable column movement within current pin region.¦false
-rows¦Enable same-grid local selected row drag and keyboard movement.¦false`);
-add('GridRowReorderEvent',`sender¦Actual Grid instance.
+rows¦Enable local selected row drag, keyboard or object clickMoveClick/group-scoped external event.¦false¦rows:{clickMoveClick:true,dropGroup:'orders'}`);
+typeDesc.GridRowReorderOptions='Canonical local row interaction options. Same-grid default; explicit named group for callback-only external target event.';
+add('GridRowReorderOptions',`clickMoveClick¦First activate the drag handle, then activate a valid target row to place before/after. Keyboard Enter or Space chooses before; Escape cancels.¦true in canonical rows mode¦clickMoveClick:false
+dropGroup¦Exact named opt-in group on both Grid instances for external event, target must handle rowReorder. No automatic transfer.¦undefined¦dropGroup:'orders'`);
+add('GridRowReorderEvent',`sender¦Actual Grid instance: same-grid owner or external destination.
 row¦Live owned origin row before mutation.
 rows¦Readonly selected moving row elements in source order.
 target¦Live owned target row.
 ids¦Immutable typed moved IDs in source order.
-oldIndex¦Origin former zero-based page-relative row index.
-newIndex¦Origin proposed zero-based page-relative index.
-oldSourceIndex¦Origin former full-source index.
-newSourceIndex¦Origin proposed full-source index.
-insertIndex¦Final full-source block insertion index after removing moved rows.
+sourceGrid¦Actual origin Grid instance; record schemas may differ for external drops.
+external¦True for explicitly group-scoped external destination notification; no default transfer.
+records¦Readonly array of detached source record snapshots in source order.
+oldIndex¦Origin former zero-based page-relative row index; -1 for external destination.
+newIndex¦Same-grid proposed origin page index or external destination page insertion index.
+oldSourceIndex¦Actual origin former full-source index even for external.
+newSourceIndex¦Same-grid proposed origin index or external destination full-source insertion index.
+insertIndex¦Same-grid full-source block insertion after removing moved rows; external full-source destination insertion before any transfer.
 position¦Before or after target.
 source¦Pointer or keyboard.
 defaultPrevented¦Whether default movement was vetoed.
