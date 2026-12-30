@@ -524,7 +524,7 @@
       "file": "tests/grid-export-events.test.mjs",
       "test": "Excel and PDF export events customize typed reports, prevent real downloads and preserve Grid data",
       "assertion": "Actual PDF with landscape MediaBox and custom filename; canceled explicit calls return bytes without download.",
-      "limits": "No Drawing Group or rendering progress promise; native report payload."
+      "limits": "First-party native event exposes the exact completion Promise; no Drawing Group or per-page rendering progress."
     },
     "grid.methods.highlight": {
       "status": "native",
@@ -832,21 +832,21 @@
       "file": "tests/grouped-reports.test.mjs",
       "test": "actual browser grouped export follows visible order and export event override, preserves selected/remote scope and veto",
       "assertion": "Real downloaded Excel ZIP merges adjacent ordered visible band leaves; callback removes a leaf, selection is scoped, 100k remote page exports ten records and rejects all.",
-      "limits": "Optional native report module, not full Kendo Workbook or arbitrary workbook customization."
+      "limits": "Optional first-party reporting module, grouped headers and bounded remote all via GridOptions.excel; no proprietary Workbook/proxy or arbitrary workbook customization."
     },
     "grid.configuration.pdf": {
       "status": "partial",
       "file": "tests/grouped-pdf.test.mjs",
       "test": "grouped PDF fits leaf widths, writes genuine nested colSpan bands and repeats exact headers vertically",
       "assertion": "Poppler parses real generated PDF layout, group/leaf positions, repeated bands, exact records, no out-of-page text; invalid horizontal grouping and oversize reject.",
-      "limits": "Optional native report module with fit-page grouped bands, no horizontal group-section splitting or Kendo Drawing Group."
+      "limits": "Optional native report module with bounded remote all and fit-page grouped bands, no horizontal group-section splitting or Kendo Drawing Group."
     },
     "grid.methods.saveAsPDF": {
-      "status": "partial",
-      "file": "tests/grouped-pdf.test.mjs",
-      "test": "actual Chromium grouped PDF download follows final leaf event order, selection, remote scope and veto",
-      "assertion": "Actual downloaded PDF follows visible order and callback removal; veto prevents download; selection scoped; 100k remote page yields ten records without fetch-all.",
-      "limits": "Optional native report module, not Kendo Workbook/Drawing Group or all remote."
+      "status": "native",
+      "file": "tests/grid-report-methods.test.mjs",
+      "test": "native saveAsExcel and saveAsPDF real desktop downloads, exact page/all/selection, same PDF promise, cancellation and optional provider",
+      "assertion": "Actual instance call produces Poppler-parsed PDF; exactly one event with sender/this and same returned completion Promise; page and local/bounded remote all use actual verified rows, selection and no hidden fields. Cancel/force-download override/veto, stale read, source, layout and selection guards tested with real file bytes and mobile touch; changed global/group totals, virtual all and no-revision page mismatch rejected.",
+      "limits": "First-party optional Reports module must be enabled explicitly; full remote only verified nonvirtual record pages with remoteAllLimit 1–10000 and 250,000 cells, no unbounded remote/proxy or proprietary Workbook/Drawing Group. Mobile Chromium emulation, no physical devices."
     },
     "grid.methods.getOptions": {
       "status": "partial",
@@ -1890,6 +1890,13 @@
       "test": "mobile adaptive 12h date/time messages show actual segment placeholders and retain typed dates",
       "assertion": "Actual mobile adaptive sheet: localized year/month/day/hour/minute/second/dayperiod labels and selection, 12h AM/PM typed commit, invalid incomplete draft does not change Date.",
       "limits": "Current numeric formats only; weekday token not supported. No physical-device or screen-reader audit."
+    },
+    "grid.methods.saveAsExcel": {
+      "status": "native",
+      "file": "tests/grid-report-methods.test.mjs",
+      "test": "native saveAsExcel and saveAsPDF real desktop downloads, exact page/all/selection, same PDF promise, cancellation and optional provider",
+      "assertion": "Actual instance call and optional toolbar download one XLSX; independent XML parser verifies exact page/all/selected records and header bands, numeric/boolean/string and inert formula, no hidden field. Veto/false/throw/reentry, stale query/column/dispose/registration and post-generation layout mutation never download stale bytes. Actual grouped HTTP one complete read, unchanged global aggregate and group subtotals, altered aggregate/subtotal rejection, cache reuse and mobile downloads in same test file.",
+      "limits": "First-party optional Reports module must be enabled explicitly; full remote only verified nonvirtual record pages with remoteAllLimit 1–10000 and 250,000 cells, no unbounded remote/proxy or proprietary Workbook/Drawing Group. Mobile Chromium emulation, no physical devices."
     }
   }
 }

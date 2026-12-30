@@ -825,13 +825,15 @@ function downloadBytes(bytes,fileName,mime,options) {
   }
   return bytes;
 }
-export async function saveExcel(options) {
+export async function saveExcel(options,assertCurrent) {
   const bytes=await createExcel(options),opts={...options,...options.excel};
+  assertCurrent?.();
   return downloadBytes(bytes,normalizeFilename(opts.fileName,'.xlsx','Grid.xlsx'),
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',opts);
 }
-export async function savePdf(options) {
+export async function savePdf(options,assertCurrent) {
   const bytes=await createPdf(options),opts={...options,...options.pdf};
+  assertCurrent?.();
   return downloadBytes(bytes,normalizeFilename(opts.fileName,'.pdf','Grid.pdf'),'application/pdf',opts);
 }
 export async function saveCsv(options) {

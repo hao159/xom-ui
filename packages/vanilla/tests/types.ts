@@ -642,3 +642,16 @@ createGrid<Order>('#external',{dataSource:source,columns:['id'],reorderable:rowD
 const invalidRowDrop:GridRowReorderOptions={dropGroup:true};void invalidRowDrop;
 // @ts-expect-error clickMoveClick is a boolean
 const invalidRowGesture:GridRowReorderOptions={clickMoveClick:'yes'};void invalidRowGesture;
+
+// Alpha.136 first-party optional native report methods and shared config.
+import {enableGridReports,type GridReportConfig,type GridExcelExportOptions,type GridPdfExportOptions} from '../dist/reports.js';
+const sharedReport:GridReportConfig={allPages:true,remoteAllLimit:1000};
+const reportGrid=createGrid<Order>('#report-methods',{dataSource:source,columns:['id','name','amount'],excel:{...sharedReport,fileName:'orders.xlsx'},pdf:{...sharedReport,title:'Đơn hàng'},excelExport(e){const sender:typeof reportGrid=this;e.rows[0]?.amount;e.options.sheetName='Đơn hàng';e.preventDefault()},pdfExport(e){const completion:Promise<Uint8Array>|undefined=e.promise;completion?.then(bytes=>bytes.byteLength);e.options.orientation='landscape'}});
+const unregisterReports=enableGridReports(reportGrid);
+const xlsxOptions:GridExcelExportOptions<Order>={scope:'page',columns:[{field:'amount',exportValue:row=>row.amount}],download:false};
+const pdfOptions:GridPdfExportOptions<Order>={allPages:false,landscape:true,download:false};
+const reportXlsx:Promise<Uint8Array>=reportGrid.saveAsExcel(xlsxOptions);const reportPdf:Promise<Uint8Array>=reportGrid.saveAsPDF(pdfOptions);unregisterReports();
+// @ts-expect-error invalid report scope
+reportGrid.saveAsExcel({scope:'unbounded'});
+// @ts-expect-error allPages must be boolean
+reportGrid.saveAsPDF({allPages:'yes'});

@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.135",
+  "version": "0.3.0-alpha.136",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 434,
-    "partial": 160,
+    "native": 436,
+    "partial": 158,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 270,
-    "componentSuiteOnly": 324
+    "namedTest": 271,
+    "componentSuiteOnly": 323
   },
   "rows": [
     {
@@ -341,12 +341,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/excel",
       "component": "grid",
       "status": "partial",
-      "native": "reports.exportGridExcel / groupedHeaders",
-      "why": "Optional real XLSX with multi-row merged group bands, leaf AutoFilter/freeze and typed data; flat default, not arbitrary Kendo Workbook options.",
+      "native": "GridOptions.excel / reports / groupedHeaders",
+      "why": "Optional first-party XLSX, fileName, allPages, explicit bounded verified remote record pages, multi-row merged bands, leaf AutoFilter/freeze and typed data. Flat default, not all Kendo Workbook/proxy options.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grouped-reports.test.mjs :: actual browser grouped export follows visible order and export event override, preserves selected/remote scope and veto",
       "assertion": "Real downloaded Excel ZIP merges adjacent ordered visible band leaves; callback removes a leaf, selection is scoped, 100k remote page exports ten records and rejects all.",
-      "limits": "Optional native report module, not full Kendo Workbook or arbitrary workbook customization."
+      "limits": "Optional first-party reporting module, grouped headers and bounded remote all via GridOptions.excel; no proprietary Workbook/proxy or arbitrary workbook customization."
     },
     {
       "name": "filterable",
@@ -467,12 +467,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pdf",
       "component": "grid",
       "status": "partial",
-      "native": "reports.exportGridPdf / groupedHeaders",
-      "why": "Optional real PDF, fit-page grouped bands and vertical header repetition; explicit horizontal grouping unsupported, not all Kendo PDF options.",
+      "native": "GridOptions.pdf / reports / groupedHeaders",
+      "why": "Optional first-party PDF, fileName, allPages, explicit bounded verified remote record pages, fit-page grouped bands and vertical repetition; no grouped horizontal splitting or all Kendo Drawing options.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grouped-pdf.test.mjs :: grouped PDF fits leaf widths, writes genuine nested colSpan bands and repeats exact headers vertically",
       "assertion": "Poppler parses real generated PDF layout, group/leaf positions, repeated bands, exact records, no out-of-page text; invalid horizontal grouping and oversize reject.",
-      "limits": "Optional native report module with fit-page grouped bands, no horizontal group-section splitting or Kendo Drawing Group."
+      "limits": "Optional native report module with bounded remote all and fit-page grouped bands, no horizontal group-section splitting or Kendo Drawing Group."
     },
     {
       "name": "pinnable",
@@ -1107,24 +1107,26 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveasexcel",
       "component": "grid",
-      "status": "partial",
-      "native": "reports.exportGridExcel",
-      "why": "Optional native binary XLSX, groupedHeaders opt-in, actual download and lifecycle event; no full remote export or Kendo workbook.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "grid.saveAsExcel() / enableGridReports",
+      "why": "Actual instance method with independently registered first-party optional binary Reports module, current page default, configured local all or explicitly bounded verified remote all, selection, one cancellable event and real XLSX download; no unbounded fetch or proprietary Workbook.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-report-methods.test.mjs :: native saveAsExcel and saveAsPDF real desktop downloads, exact page/all/selection, same PDF promise, cancellation and optional provider",
+      "assertion": "Actual instance call and optional toolbar download one XLSX; independent XML parser verifies exact page/all/selected records and header bands, numeric/boolean/string and inert formula, no hidden field. Veto/false/throw/reentry, stale query/column/dispose/registration and post-generation layout mutation never download stale bytes. Actual grouped HTTP one complete read, unchanged global aggregate and group subtotals, altered aggregate/subtotal rejection, cache reuse and mobile downloads in same test file.",
+      "limits": "First-party optional Reports module must be enabled explicitly; full remote only verified nonvirtual record pages with remoteAllLimit 1–10000 and 250,000 cells, no unbounded remote/proxy or proprietary Workbook/Drawing Group. Mobile Chromium emulation, no physical devices."
     },
     {
       "name": "saveAsPDF",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/methods/saveaspdf",
       "component": "grid",
-      "status": "partial",
-      "native": "reports.exportGridPdf",
-      "why": "Optional real PDF with groupedHeaders opt-in, actual download and lifecycle event; all remote prohibited, grouped fit-page only.",
+      "status": "native",
+      "native": "grid.saveAsPDF() / enableGridReports",
+      "why": "Actual instance method returns the exact completion Promise available in PDF event, real file download and veto, current page default or explicit local/bounded verified remote all; no Kendo Drawing Group/progress or arbitrary PDF layout.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grouped-pdf.test.mjs :: actual Chromium grouped PDF download follows final leaf event order, selection, remote scope and veto",
-      "assertion": "Actual downloaded PDF follows visible order and callback removal; veto prevents download; selection scoped; 100k remote page yields ten records without fetch-all.",
-      "limits": "Optional native report module, not Kendo Workbook/Drawing Group or all remote."
+      "evidence": "tests/grid-report-methods.test.mjs :: native saveAsExcel and saveAsPDF real desktop downloads, exact page/all/selection, same PDF promise, cancellation and optional provider",
+      "assertion": "Actual instance call produces Poppler-parsed PDF; exactly one event with sender/this and same returned completion Promise; page and local/bounded remote all use actual verified rows, selection and no hidden fields. Cancel/force-download override/veto, stale read, source, layout and selection guards tested with real file bytes and mobile touch; changed global/group totals, virtual all and no-revision page mismatch rejected.",
+      "limits": "First-party optional Reports module must be enabled explicitly; full remote only verified nonvirtual record pages with remoteAllLimit 1–10000 and 250,000 cells, no unbounded remote/proxy or proprietary Workbook/Drawing Group. Mobile Chromium emulation, no physical devices."
     },
     {
       "name": "saveChanges",
@@ -1687,7 +1689,7 @@
       "evidenceLevel": "named-test",
       "evidence": "tests/grid-export-events.test.mjs :: Excel and PDF export events customize typed reports, prevent real downloads and preserve Grid data",
       "assertion": "Actual PDF with landscape MediaBox and custom filename; canceled explicit calls return bytes without download.",
-      "limits": "No Drawing Group or rendering progress promise; native report payload."
+      "limits": "First-party native event exposes the exact completion Promise; no Drawing Group or per-page rendering progress."
     },
     {
       "name": "remove",

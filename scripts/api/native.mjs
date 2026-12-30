@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.135'){
+export function nativeCatalog(files,version='0.3.0-alpha.136'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -361,7 +361,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.135'){
     members.push({url,name,title:name,key:name,source:name,category:'types',signature:decl.signature,description:typeDesc[name]||`Kiểu công khai ${name} của native alpha.`,status:'Native preview · v'+version,optional:false,component:c.id,componentName:c.name});
    }
    for(const m of decl.members){
-    const cat=category==='methods'?(m.kind==='methods'?'methods':'properties'):category==='options'?(m.name.startsWith('on')||m.name==='change'&&['DropDownListOptions','ComboBoxOptions'].includes(name)?'events':'options'):name.endsWith('WindowStore')?(m.kind==='methods'?'methods':'properties'):'configuration';
+    const cat=category==='methods'?(m.kind==='methods'?'methods':'properties'):category==='options'?(m.name.startsWith('on')||name==='GridOptions'&&['excelExport','pdfExport'].includes(m.name)||m.name==='change'&&['DropDownListOptions','ComboBoxOptions'].includes(name)?'events':'options'):name.endsWith('WindowStore')?(m.kind==='methods'?'methods':'properties'):'configuration';
     member(name,m,cat,category==='configuration'?name+'.'+m.name:m.name);
    }
   }
@@ -2132,3 +2132,13 @@ field¦Column field receiving the template.¦¦ctx.field
 aggregates¦Detached requested verified values for all configured fields at this level.¦¦ctx.aggregates
 values¦Requested verified metrics of this exact column; missing key if not requested.¦¦ctx.values.sum
 collapsed¦True when own group is collapsed and footer retained.¦¦ctx.collapsed`);
+
+// Alpha.136 first-party optional report registration; core stays import-free.
+add('Grid',`saveAsExcel¦Actual XLSX via registered first-party Reports; current page by default, explicit bounded all remote, local all or selection. One cancellable native event; returns bytes.¦page¦const detach=enableGridReports(grid); await grid.saveAsExcel({allPages:true,remoteAllLimit:500});¦No implicit report engine load, proxy or unbounded remote read.
+saveAsPDF¦Actual PDF via optional registered Reports. Returns the exact promise exposed in pdfExport, with guarded download/veto.¦page¦await grid.saveAsPDF({scope:'page',fileName:'orders.pdf'});¦Native PDF, no Kendo Drawing Group or per-page progress.
+registerReportExports¦Internal first-party optional report bridge; returns scoped unregister; prefer enableGridReports(grid) imported from /reports.¦undefined¦const detach=enableGridReports(grid);
+withReportData¦Guarded native report snapshot callback for the separately loaded Reports entry; rejects stale read before event or final download. Not a network client by itself.¦page¦await grid.saveAsExcel({scope:'all',remoteAllLimit:1000});`);
+add('GridOptions',`excel¦First-party optional XLSX configuration snapshot. Shared GridReportConfig plus ExcelOptions.¦page¦excel:{fileName:'orders.xlsx',allPages:true,remoteAllLimit:500}
+pdf¦First-party optional PDF configuration snapshot. Shared GridReportConfig plus PdfOptions.¦page¦pdf:{fileName:'orders.pdf',allPages:false,title:'Đơn hàng'}
+excelExport¦Canonical native XLSX event, sender and this Grid; mutable detached rows/columns/options, synchronous cancel via preventDefault/false. Alias onExcelExport; choose one.¦¦excelExport(e){e.options.sheetName='Orders'}
+pdfExport¦Canonical native PDF event, sender and this Grid, exact completion Promise and detached payload; veto download. Alias onPdfExport; choose one.¦¦pdfExport(e){e.promise?.then(bytes=>console.log(bytes.length),error=>console.error(error))}`);

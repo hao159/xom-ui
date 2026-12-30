@@ -19,7 +19,7 @@ await exportGridPdf(grid, { scope: 'page', download: false }); // Uint8Array
 // On teardown: detach(); grid.destroy();
 ```
 
-**Scope:** `page` exports the current local or server page / bounded virtual window; `all` only works for local data. Server exports never fetch the complete remote database. For a full remote report, implement a dedicated server job with explicit authorization and resource limits.
+**Scope:** `page` exports the current local or server page / bounded virtual window; `all` supports local data or explicitly bounded verified ordinary server record pages (`remoteAllLimit`). There is no implicit fetch-all, and virtual/logical server all-pages remain unsupported. Large full remote reports require a dedicated authorized server job.
 
 For non-Grid data, use `createExcel({ rows, columns, ...options })` and `createPdf(...)` to return actual XLSX/PDF bytes, or `saveExcel` and `savePdf` to download in a browser. `columns` may be field strings or typed descriptors. Use explicit `exportValue` / `pdfValue` callbacks rather than running DOM cell renderers. XLSX preserves numeric, boolean and date cell types; strings starting with formulas are inert. PDF embeds a licensed font covering Vietnamese; use explicit custom TTF data or opt in to replacement for unsupported glyphs.
 
@@ -50,9 +50,9 @@ attachGridReports(grid);
 await grid.saveAsCSV({scope:'page', download:false});
 ```
 
-- CSV toolbar and `saveAsCSV` use the same synchronous event. For native CSV-only formatting and explicitly bounded remote all-pages (not Reports XLSX/PDF), see [Grid CSV](GRID-CSV.md). Mutate `csv` or `fileName`; `preventDefault()` / returning false prevents download and returns null. `exportCsv` and `exportSelectedToCSV` remain raw, side-effect-free helpers. Custom CSV strings are trusted application output; retain formula escaping when modifying them.
+- CSV toolbar and `saveAsCSV` use the same synchronous event. For native CSV-only formatting and explicitly bounded CSV remote all-pages, see [Grid CSV](GRID-CSV.md). Mutate `csv` or `fileName`; `preventDefault()` / returning false prevents download and returns null. `exportCsv` and `exportSelectedToCSV` remain raw, side-effect-free helpers. Custom CSV strings are trusted application output; retain formula escaping when modifying them.
 - Optional Reports events receive `sender`, `scope`, detached `rows`, `columns`, and `options`. Changes affect the file, not Grid records. Direct adapter calls and attached toolbar invoke exactly once; veto suppresses download but preserves the existing Uint8Array return contract. Explicit download:false cannot be overridden by event. Callbacks are synchronous; thrown/rejected callbacks do not download.
-- No full remote database reads. Scope 'all' remains local-only, server export must be a separately authorized app operation. Active editing and unsynced remote batch block export.
+- No implicit full remote database reads. Explicitly bounded verified ordinary remote all-pages may read exactly one complete record projection; larger exports require a separately authorized server operation. Active editing and unsynced remote batch block export.
 - Excel event uses native typed report model, not Kendo Workbook. PDF event does not offer Kendo Drawing Group or page progress promise. Those two are partial compatibility, not full parity.
 
 ## Grouped Excel headers (Alpha.65)
@@ -93,7 +93,7 @@ await exportGridExcel(grid, {
 - The existing event receives detached flat leaves including their paths;
   column removal/reordering/override changes the real worksheet geometry.
   `preventDefault()` suppresses download. No change to typed values, formula
-  escaping, scope, selection, or prohibition on full remote exports. CSV remains flat, and PDF remains flat by default. This is not a proprietary Workbook object.
+  escaping, scope, selection, or explicitly bounded remote all-pages guard. CSV remains flat, and PDF remains flat by default. This is not a proprietary Workbook object.
 - Demo: `/demo/column-bands.html` → Xuất Excel nhóm.
 
 ## Grouped PDF headers (Alpha.66)
@@ -127,3 +127,31 @@ await exportGridPdf(grid, {
   Actual Chromium downloads and event/veto/selection/100k remote page tests
   preserve the existing scoped export contract. Not a Kendo Drawing Group.
 - Demo: `/demo/column-bands.html` → Xuất PDF nhóm.
+
+
+## Instance methods saveAsExcel / saveAsPDF (Alpha.136)
+
+```ts
+import { createGrid } from '@hao159/xom-ui-vanilla';
+import { enableGridReports } from '@hao159/xom-ui-vanilla/reports';
+
+const grid = createGrid('#orders', {
+  dataSource, columns: ['id', 'customer', 'amount'],
+  excel: { fileName: 'orders.xlsx', allPages: true, remoteAllLimit: 500 },
+  pdf: { fileName: 'orders.pdf', allPages: false, title: 'Đơn hàng' },
+  excelExport(e) { /* e.rows, e.columns, e.options are detached */ },
+  pdfExport(e) { e.promise?.then(bytes => console.info(bytes.length), error => console.error(error)); }
+});
+const detach = enableGridReports(grid); // first-party optional module, no toolbar required
+await grid.saveAsExcel();
+await grid.saveAsPDF({ scope: 'page' });
+// A per-call scope/allPages overrides the configured scope.
+const bytes = await grid.saveAsExcel({ scope: 'selection', download: false });
+detach();
+```
+
+- Hai method thật của Grid tạo và tải **XLSX/PDF** bằng module Reports first-party đã bundle. Core không import module report, không tải proxy/server/font. `enableGridReports(grid)` đăng ký hai method mà không thêm nút; `attachGridReports(grid,{excel,pdf})` đăng ký cùng provider và thêm toolbar. Mỗi lần đăng ký trả detach độc lập; lần cuối tháo provider/hủy report pending. Chưa đăng ký, Grid reject với hướng dẫn rõ, không tải gì. Hỗ trợ ESM/CDN classic `XomUIVanillaReports.enableGridReports(grid)`. Các free function `exportGridExcel`/`exportGridPdf` cũ vẫn dùng trực tiếp.
+- `excel` / `pdf` của Grid là cấu hình snapshot dùng chung `GridReportConfig`: `scope` (`page` mặc định, `all`, `selection`), `allPages` (boolean, mặc định false), `remoteAllLimit` (nguyên 1–10.000). Cùng call không được cung cấp `scope` và `allPages` mâu thuẫn; per-call scope mới ghi đè scope cấu hình. Các tùy chọn `ExcelOptions`/`PdfOptions` dùng chung với free function; không tự đưa cột ẩn vào file. `download:false` trả bytes mà callback không thể ép tải. App vẫn có thể chủ động override cột/giá trị theo typed report descriptors; app chịu trách nhiệm quyền dữ liệu.
+- **Remote all-pages** cần limit explicit, Grid nonvirtual thông thường, snapshot settled/online, không draft/mutation pending. Dùng query hiện tại (filter, sort, group, aggregate), một independent read `offset:0,take:total` hoặc complete-cache đã xác minh; không đổi page, selection, totals, query; không read nếu total=0. Không chấp nhận vượt cap, hơn 250.000 ô, total/revision sai, trùng ID, hoặc dữ liệu trang hiện tại, tổng hợp toàn bộ query và subtotal nhóm đang thấy không khớp projection (kể cả provider không có revision). Không cắt âm thầm. Nếu backend không cung cấp revision thì đây là projection tại thời điểm đọc: không thể chứng minh bản ghi ngoài trang không đổi nếu ID, trang đang thấy, tổng và nhóm vẫn trùng. Để có snapshot isolation, dùng revision đáng tin cậy hoặc job server. Server vẫn phải kiểm tra phân quyền và resource limits. Không remote virtual/logical all, offline all hoặc proxy; xuất dataset lớn bằng job server có xác thực.
+- `excelExport` / `pdfExport` hoặc alias cũ `onExcelExport` / `onPdfExport` (chọn một tên mỗi loại) phát đúng một lần với Grid sender và `this`. PDF event cung cấp **chính Promise** mà `saveAsPDF` trả về; không có Drawing Group/progress theo từng trang. Thay đổi payload tạo file riêng, không ghi DataSource. `preventDefault()`, false hoặc `download:false` không tải (trả bytes như API cũ); lỗi callback, async callback, reentry, unverified read hay stale operation reject. Query/source/header/selection/viewport, dispose, detach được fence trước event và ngay trước download sau khi mã hóa bytes; không ghi file stale. Chưa hỗ trợ arbitrary Kendo Workbook, Drawing Group, proxy hay unrestricted remote all.
+- Demo [Xuất báo cáo thật](../native-preview/grid-report-methods.html), Chromium desktop và touch giả lập mobile, XLSX độc lập ZIP/XML parser và Poppler PDF; chưa thử Safari hay điện thoại vật lý. Tham khảo API chính thức [saveAsExcel](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/grid/methods/saveasexcel), [saveAsPDF](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/grid/methods/saveaspdf), [excel.allPages](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/grid/configuration/excel.allpages), [pdf.allPages](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/grid/configuration/pdf.allpages). Method native có hành vi độc lập; các umbrella config/event vẫn partial, không tuyên bố full Kendo Workbook/PDF parity.

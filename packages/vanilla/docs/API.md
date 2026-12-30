@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.135
+# Xóm UI Vanilla · API 0.3.0-alpha.136
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -110,6 +110,7 @@ const grid = createGrid('#orders', {
 | `scrollToIndex(index)` | cuộn đến index 0-based; chỉ virtual, clamp sau khi total sẵn sàng |
 | `refresh()` | tải lại data/page, reset cache remote; giữ expansion và xin revision mới khi nhóm server |
 | `exportCsv(options?)` | CSV string; dùng cấu hình `csv`, legacy mặc định page và BOM true. Current page/window, local all, selection hoặc full verified remote nonvirtual khi khai báo `remoteAllLimit`. Không fetch-all nếu vượt cap. Format, escaping, formula protection và báo cáo giới hạn: [Grid CSV](GRID-CSV.md). |
+| `saveAsExcel(options?)`, `saveAsPDF(options?)` | Actual binary export methods via optional first-party `enableGridReports(grid)`; default page, explicit local all/selection or verified bounded remote all; one cancellable event, PDF completion promise same as event. See [Reports](REPORTS.md#instance-methods-saveasexcel--saveaspdf-alpha136). |
 | `getExportData({scope?: page|all})` | Promise `{rows:T[],columns:GridColumn<T>[]}`; visible columns clone, local all filtered rows, page regular hoặc virtual viewport; reject remote all/stale/error/incomplete |
 | `addToolbarAction(label,handler)` | Thêm action tồn tại qua render; trả hàm deregister; handler có thể async; toolbar false thì không hiển thị |
 | `setGroupExpanded(path,expanded,anchorIndex?)`, `getExpandedGroups()` | Grouped remote: path `{field,value}[]`; expand parent trước, collapse dọn descendant; giữ anchor index khi nạp; trả boolean accepted/no-op/veto |
@@ -1354,3 +1355,7 @@ Xem [Grid CSV](GRID-CSV.md) cho `csv` nested options, `saveAsCSV`, raw `exportCs
 ### Grid external rowReorder (Alpha.135)
 
 `GridReorderableOptions.rows: boolean | GridRowReorderOptions` permits explicit `{clickMoveClick:true,dropGroup:'orders'}` in both locally eligible Grids. The destination's canonical `rowReorder` event supplies actual source row(s), `sourceGrid`, detached `records`, `ids`, `external:true`, `oldIndex:-1`, destination page/full insertion index, and veto. No external DataSource mutation or HTTP default. Without a matching group and destination callback, nothing is dispatched. Same-grid default and programmatic legacy post unchanged. [Complete scope, actual demo and application-owned transfer contract](GRID-LAYOUT.md#sự-kiện-rowreorder-giữa-hai-grid-và-bấm-chuyển-bấm-alpha135).
+
+### Native Excel/PDF instance export (Alpha.136)
+
+Register the optional report engine with `enableGridReports(grid)` from `@hao159/xom-ui-vanilla/reports`. `GridOptions.excel/pdf` accept the shared `GridReportConfig` (`scope`, `allPages`, `remoteAllLimit`) plus independent Excel/PDF formatting. `grid.saveAsExcel()` and `grid.saveAsPDF()` download actual files; `download:false` or veto returns bytes without downloading. The PDF event exposes the same operation Promise. The legacy free functions and callbacks remain supported. Verified nonvirtual remote all-pages must opt in to an explicit 1–10,000 record cap and at most 250,000 cells; no unbounded provider read, stale download, hidden-column default or workbook/drawing compatibility claim. [Detailed contract and demo](REPORTS.md#instance-methods-saveasexcel--saveaspdf-alpha136).

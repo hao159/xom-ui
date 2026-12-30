@@ -37,12 +37,25 @@ export interface PdfOptions extends CommonReportOptions {
   font?:{regular:string|Uint8Array|ArrayBuffer;bold?:string|Uint8Array|ArrayBuffer};
 }
 export interface DataReport<T extends object> { rows:readonly T[]; columns:readonly (ReportColumn<T>|ReportColumnGroup<T>|string)[]; }
-export interface ReportExportPayload<T extends object,O>{readonly scope:ReportScope;rows:T[];columns:ReportColumn<T>[];options:O}
+/** allPages is opt-in. An independent complete remote record read requires an explicit cap. */
+export interface GridReportConfig {scope?:ReportScope;allPages?:boolean;remoteAllLimit?:number}
+export type GridExcelConfig = ExcelOptions & GridReportConfig;
+export type GridPdfConfig = PdfOptions & GridReportConfig;
+export type GridExcelExportOptions<T extends object> = GridExcelConfig & {columns?:ReportColumn<T>[]};
+export type GridPdfExportOptions<T extends object> = GridPdfConfig & {columns?:ReportColumn<T>[]};
+export interface GridReportReadOptions {scope:ReportScope;remoteAllLimit?:number}
+export interface GridReportData<T extends object> {rows:T[];columns:GridColumn<T>[]}
+export interface GridReportProvider<T extends object>{excel:(options:GridExcelExportOptions<T>)=>Promise<Uint8Array>;pdf:(options:GridPdfExportOptions<T>)=>Promise<Uint8Array>}
+export interface ReportExportPayload<T extends object,O>{readonly scope:ReportScope;rows:T[];columns:ReportColumn<T>[];options:O;/** Same completion promise for the native PDF operation. */readonly promise?:Promise<Uint8Array>}
 export interface ExportGrid<T extends object> {
   prepareReportExport?(kind:'excel',payload:ReportExportPayload<T,ExcelOptions>):boolean;
   prepareReportExport?(kind:'pdf',payload:ReportExportPayload<T,PdfOptions>):boolean;
   getColumnGroups?():GridColumnGroupState<T>[];
-  getExportData(options?:{scope?:ReportScope}):Promise<{rows:T[];columns:GridColumn<T>[]}>;
+  getExportData(options?:{scope?:ReportScope}):Promise<GridReportData<T>>;
+  withReportData?<R>(request:GridReportReadOptions,consume:(data:GridReportData<T>,current:()=>void)=>Promise<R>):Promise<R>;
+  registerReportExports?(provider:GridReportProvider<T>):()=>void;
+  saveAsExcel?(options?:GridExcelExportOptions<T>):Promise<Uint8Array>;
+  saveAsPDF?(options?:GridPdfExportOptions<T>):Promise<Uint8Array>;
   addToolbarAction?(label:string,handler:()=>void|Promise<void>):()=>void;
 }
 export function createExcel<T extends object>(data:DataReport<T>&ExcelOptions):Promise<Uint8Array>{return excel(data)}
@@ -63,32 +76,69 @@ function columnGroupPaths<T extends object>(groups:readonly GridColumnGroupState
  }
  return result;
 }
-export async function exportGridExcel<T extends object>(grid:ExportGrid<T>, options:ExcelOptions&{scope?:ReportScope;columns?:ReportColumn<T>[]}={}):Promise<Uint8Array>{
-  const {scope='page',columns:override,...rest}=options;
-  const groups=rest.groupedHeaders===true?grid.getColumnGroups?.()??[]:[];
-  const data=await grid.getExportData({scope});
-  const paths=columnGroupPaths(groups,data.columns);
-  if(scope==='selection'&&override?.some(c=>!data.columns.some(s=>s.field===c.field)))throw Error('Selected report columns must be selected');
-  const payload:ReportExportPayload<T,ExcelOptions>={scope,rows:structuredClone(data.rows),columns:(override??reportColumns(data.columns)).map(c=>({...c,exportable:typeof c.exportable==='object'?{...c.exportable}:c.exportable,...(c.headerPath||paths.has(c.field)?{headerPath:(c.headerPath??paths.get(c.field)!).map(b=>({...b}))}:{})})),options:structuredClone(rest)};
-  const allowed=grid.prepareReportExport?.('excel',payload)!==false;
-  return saveExcel({...payload.options,rows:payload.rows,columns:payload.columns,download:allowed&&rest.download!==false&&payload.options.download!==false});
+/** Keep the two public spellings consistent and reject conflicting intent. */
+function reportScope(options:GridReportConfig):GridReportReadOptions {
+ const {scope,allPages,remoteAllLimit}=options;
+ if(scope!==undefined&&!['page','all','selection'].includes(scope)||allPages!==undefined&&typeof allPages!=='boolean'||scope!==undefined&&allPages!==undefined&&(scope==='all')!==allPages||remoteAllLimit!==undefined&&(!Number.isSafeInteger(remoteAllLimit)||remoteAllLimit<1||remoteAllLimit>10000))throw RangeError('Invalid report scope or remoteAllLimit');
+ return {scope:scope??(allPages?'all':'page'),remoteAllLimit}
 }
-export async function exportGridPdf<T extends object>(grid:ExportGrid<T>, options:PdfOptions&{scope?:ReportScope;columns?:ReportColumn<T>[]}={}):Promise<Uint8Array>{
-  const {scope='page',columns:override,...rest}=options;
-  const groups=rest.groupedHeaders===true?grid.getColumnGroups?.()??[]:[];
-  const data=await grid.getExportData({scope});
-  const paths=columnGroupPaths(groups,data.columns);
-  if(scope==='selection'&&override?.some(c=>!data.columns.some(s=>s.field===c.field)))throw Error('Selected report columns must be selected');
-  const payload:ReportExportPayload<T,PdfOptions>={scope,rows:structuredClone(data.rows),columns:(override??reportColumns(data.columns)).map(c=>({...c,exportable:typeof c.exportable==='object'?{...c.exportable}:c.exportable,...(c.headerPath||paths.has(c.field)?{headerPath:(c.headerPath??paths.get(c.field)!).map(b=>({...b}))}:{})})),options:structuredClone(rest)};
-  const allowed=grid.prepareReportExport?.('pdf',payload)!==false;
-  return savePdf({...payload.options,rows:payload.rows,columns:payload.columns,download:allowed&&rest.download!==false&&payload.options.download!==false});
+function runReport<T extends object,R>(grid:ExportGrid<T>,request:GridReportReadOptions,consume:(data:GridReportData<T>,current:()=>void)=>Promise<R>):Promise<R>{
+ if(grid.withReportData)return grid.withReportData(request,consume);
+ if(request.remoteAllLimit!==undefined&&request.scope==='all')return Promise.reject(Error('Bounded remote report requires native Grid'));
+ return Promise.resolve().then(()=>grid.getExportData({scope:request.scope})).then(data=>consume(data,()=>{}))
+}
+function snapshotReportColumns<T extends object>(columns:ReportColumn<T>[]|undefined):ReportColumn<T>[]|undefined{if(columns===undefined)return;if(!Array.isArray(columns))throw TypeError('Invalid report columns');return columns.map(c=>({...c,exportable:typeof c.exportable==='object'?{...c.exportable}:c.exportable,...(c.headerPath?{headerPath:c.headerPath.map(b=>({...b}))}:{})}))}
+function reportPayload<T extends object,O extends ExcelOptions|PdfOptions>(grid:ExportGrid<T>,data:GridReportData<T>,scope:ReportScope,override:ReportColumn<T>[]|undefined,rest:O):ReportExportPayload<T,O>{
+ const groups=rest.groupedHeaders===true?grid.getColumnGroups?.()??[]:[],paths=columnGroupPaths(groups,data.columns);
+ if(scope==='selection'&&override?.some(c=>!data.columns.some(s=>s.field===c.field)))throw Error('Selected report columns must be selected');
+ return {scope,rows:structuredClone(data.rows),columns:(override??reportColumns(data.columns)).map(c=>({...c,exportable:typeof c.exportable==='object'?{...c.exportable}:c.exportable,...(c.headerPath||paths.has(c.field)?{headerPath:(c.headerPath??paths.get(c.field)!).map(b=>({...b}))}:{})})),options:structuredClone(rest)}
+}
+function validateReportPayload<T extends object>(request:GridReportReadOptions,payload:ReportExportPayload<T,ExcelOptions|PdfOptions>){
+ if(request.scope==='all'&&request.remoteAllLimit!==undefined&&(!Array.isArray(payload.rows)||!Array.isArray(payload.columns)||payload.rows.length>request.remoteAllLimit||payload.rows.length*payload.columns.length>250000))throw RangeError('Bounded report exceeds explicit row or 250,000 cell limit')
+}
+export function exportGridExcel<T extends object>(grid:ExportGrid<T>, options:GridExcelExportOptions<T>={}):Promise<Uint8Array>{
+ try{
+  const request=reportScope(options),{scope:_scope,allPages:_all,remoteAllLimit:_cap,columns,...raw}=options,override=snapshotReportColumns(columns),rest=structuredClone(raw);
+  return runReport(grid,request,async(data,current)=>{
+   current();const payload=reportPayload(grid,data,request.scope,override,rest);
+   const allowed=grid.prepareReportExport?.('excel',payload)!==false;
+   current();validateReportPayload(request,payload);
+   return downloadExcel({...payload.options,rows:payload.rows,columns:payload.columns,download:allowed&&rest.download!==false&&payload.options.download!==false,excel:undefined,pdf:undefined},current)
+  })
+ }catch(error){return Promise.reject(error)}
+}
+export function exportGridPdf<T extends object>(grid:ExportGrid<T>, options:GridPdfExportOptions<T>={}):Promise<Uint8Array>{
+ try{
+  const request=reportScope(options),{scope:_scope,allPages:_all,remoteAllLimit:_cap,columns,...raw}=options,override=snapshotReportColumns(columns),rest=structuredClone(raw);
+  // Construct the promise before starting provider I/O. The first-party PDF
+  // callback can observe this exact completion promise, not a progress proxy.
+  let resolve!:(bytes:Uint8Array)=>void,reject!:(error:unknown)=>void;
+  const completion=new Promise<Uint8Array>((yes,no)=>{resolve=yes;reject=no});
+  void runReport(grid,request,async(data,current)=>{
+   current();const payload={...reportPayload(grid,data,request.scope,override,rest),promise:completion};
+   const allowed=grid.prepareReportExport?.('pdf',payload)!==false;
+   current();validateReportPayload(request,payload);
+   return downloadPdf({...payload.options,rows:payload.rows,columns:payload.columns,download:allowed&&rest.download!==false&&payload.options.download!==false,excel:undefined,pdf:undefined},current)
+  }).then(resolve,reject);return completion
+ }catch(error){return Promise.reject(error)}
+}
+/** Register the first-party optional native report methods without adding toolbar UI. */
+const enabled=new WeakMap<object,{refs:number;dispose:()=>void}>();
+export function enableGridReports<T extends object>(grid:ExportGrid<T>):()=>void{
+ if(!grid.registerReportExports)throw Error('Native Grid report registration unavailable');
+ let binding=enabled.get(grid);if(!binding){binding={refs:0,dispose:grid.registerReportExports({excel:opts=>exportGridExcel(grid,opts),pdf:opts=>exportGridPdf(grid,opts)})};enabled.set(grid,binding)}
+ binding.refs++;let closed=false;
+ return()=>{if(closed)return;closed=true;if(!--binding!.refs){enabled.delete(grid);binding!.dispose()}}
 }
 /** Register optional report actions with a grid that supports custom toolbar actions. */
-export function attachGridReports<T extends object>(grid:ExportGrid<T>,opts:{excel?:false|ExcelOptions&{scope?:ReportScope};pdf?:false|PdfOptions&{scope?:ReportScope};onError?:(error:Error)=>void}={}):()=>void{
-  if(!grid.addToolbarAction)throw new Error('Grid toolbar actions are unavailable; use exportGridExcel or exportGridPdf directly.');
-  let busy=false;const dispose:(()=>void)[]=[];
-  const run=async (fn:()=>Promise<Uint8Array>)=>{if(busy)return;busy=true;try{await fn()}catch(error){const e=error instanceof Error?error:new Error(String(error));if(opts.onError)opts.onError(e);else throw e}finally{busy=false}};
-  if(opts.excel!==false)dispose.push(grid.addToolbarAction('Excel',()=>run(()=>exportGridExcel(grid,opts.excel||{}))));
-  if(opts.pdf!==false)dispose.push(grid.addToolbarAction('PDF',()=>run(()=>exportGridPdf(grid,opts.pdf||{}))));
-  return()=>dispose.splice(0).forEach(f=>f());
+export function attachGridReports<T extends object>(grid:ExportGrid<T>,opts:{excel?:false|GridExcelExportOptions<T>;pdf?:false|GridPdfExportOptions<T>;onError?:(error:Error)=>void}={}):()=>void{
+ if(!grid.addToolbarAction)throw new Error('Grid toolbar actions are unavailable; use exportGridExcel or exportGridPdf directly.');
+ let busy=false;const dispose:(()=>void)[]=[];
+ const run=async (fn:()=>Promise<Uint8Array>)=>{if(busy)return;busy=true;try{await fn()}catch(error){const e=error instanceof Error?error:new Error(String(error));if(opts.onError)opts.onError(e);else throw e}finally{busy=false}};
+ try{
+  if(grid.registerReportExports)dispose.push(enableGridReports(grid));
+  if(opts.excel!==false)dispose.push(grid.addToolbarAction('Excel',()=>run(()=>grid.saveAsExcel?grid.saveAsExcel(opts.excel||{}):exportGridExcel(grid,opts.excel||{}))));
+  if(opts.pdf!==false)dispose.push(grid.addToolbarAction('PDF',()=>run(()=>grid.saveAsPDF?grid.saveAsPDF(opts.pdf||{}):exportGridPdf(grid,opts.pdf||{}))));
+ }catch(error){dispose.reverse().forEach(f=>f());throw error}
+ return()=>dispose.splice(0).reverse().forEach(f=>f());
 }

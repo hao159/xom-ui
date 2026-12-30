@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.135
+# Feature matrix — 0.3.0-alpha.136
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -15,7 +15,7 @@
 | Inline/incell edit | Có ordinary grid | draft/validation/save/cancel, remote MutationContext retry/abort; không inline/incell virtual |
 | Selection/keyboard navigation | Có, cơ bản | browser click/keyboard; chưa audit toàn bộ accessibility |
 | CSV export | Local full/page, remote viewport/page, opt-in bounded full record-paged CSV | Browser download, configured BOM/delimiter/line separator, formula/limits, verified remote and status |
-| Optional XLSX/PDF export | Có, module /reports nạp riêng; local all/page, remote viewport/page | Kiểm thử XLSX/PDF thật, Unicode, tải file Chromium và giới hạn tải remote |
+| Optional XLSX/PDF export | Có, module /reports nạp riêng; local all/page/selection, remote page/window hoặc explicit bounded record-paged all | Kiểm thử XLSX/PDF thật, Unicode, tải file Chromium và giới hạn tải remote |
 | NumericTextBox | Có, locale strict, precision/round, min/max/step, format/factor, spinner, affix, readonly | Đã kiểm thử parser, test:numeric-options desktop/mobile; JavaScript Number không phải decimal kế toán |
 | DatePicker/DateTimePicker | Có, local calendar + strict parse; ca làm việc, 4 mức chọn, templates, tuần ISO, 12h/24h | unit và test:date-options desktop/mobile/DST; còn mask, adaptive/time-list |
 | Independent DateTime date/time view events | Có native | Real desktop/adaptive touch calendar & clock, atomic veto, direct methods, strict date/minute commit and forced cleanup |
@@ -39,7 +39,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | DataSource transport/schema/model/parse, `serverPaging/Sorting/Filtering/Grouping/Aggregates`, model observable, `batch/autoSync`, `cancelChanges/hasChanges/sync`, lifecycle events | Query/remote callback typed và `subscribe`; hoạt động local CRUD trực tiếp; remote toàn quyền server. Không tương thích schema/transport, observable model hoặc batch synchronization, không Kendo model APIs. |
 | Server group virtual `groupedRead`, logical grouped entries, expansion state, snapshot token, virtualAggregates | Có explicit native `groupedRead`, logical slots/header/footer, bounded cache, expansion path, snapshot revision, recordTotal/global/group aggregate consistency validation, stale cancellation. Không tương thích wire API cũ nguyên dạng (native offset thay skip, type shapes riêng). Fallback paging khi thiếu groupedRead; bỏ group quay lại flat virtual. |
 | Remote CRUD qua DataSource transport | `GridEditOptions.save/remove` callback async có `AbortSignal` và MutationContext, server chịu trách nhiệm commit/validation; UI local CRUD và remote HTTP fixture create/update/delete, validation, same requestId retry after simulated lost response, no double commit, dispose abort; production durable server receipt/locking/auth chưa kiểm thử. |
-| Export Excel/XLSX, PDF, CSV | CSV thật, chống formula injection cho string, local all/page, remote page/window hoặc full khi explicit bounded CSV; XLSX/PDF thật qua module /reports tùy chọn, không tải toàn DB remote. Các tùy chọn advanced như selectedOnly, includeHidden chưa có. |
+| Export Excel/XLSX, PDF, CSV | CSV thật, chống formula injection cho string, local all/page, remote page/window hoặc full khi explicit bounded; XLSX/PDF thật qua module /reports tùy chọn, không tự tải toàn DB remote. Các tùy chọn advanced như selectedOnly, includeHidden chưa có. |
 | Excel-like row/column resize & autosize, `rowResize`, restore row heights | Column resize kéo/keyboard, autoFit sampled visible cells và menu reorder; row sizing stable ID, drag/keyboard/autoFit nonvirtual; pins left/right, responsive suspension. Chưa serialize/restore layout theo storage/teardown; virtual chiều cao cố định. |
 | Grid commands/search toolbar, locks, detail row, rowClass, `getOptions/setOptions`, events binding; inline/incell/popup editing | Toolbar Add/CSV/refresh, popup/inline/incell ordinary; column menu + pinned left/right. Chưa có master/detail, drag-reorder (hỗ trợ menu trái/phải), inline/incell virtual, binding/options restore, multi sort UI, cell-range selection, global search control, event compatibility. |
 | Navigation/focus/selection | Keyboard row ↑/↓ và Enter/Space, column/row resize arrows, incell F2/Enter/Esc and focus restore, choice listbox Arrow/Enter/Esc, date calendar tab/Enter và Alt+Down; không có full spreadsheet range navigation, tab order/focus advanced hoặc audit screen reader. |
@@ -314,3 +314,6 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 ### Alpha.135
 - Native canonical Grid rowReorder same-grid and group-scoped external target event: oldIndex=-1 external, target sender/this, real source and destination DOM, typed IDs, detached records, page/full insertion index, veto and stale guards. No implicit external writes. Event semantics complete for supported client row interactions; reorderable umbrella stays partial for group/virtual/remote persistence and broader drag/drop configuration.
 - Pointer/touch/keyboard and optional click-move-click; 44px mobile canonical handles. Stable same-grid push transaction + legacy post unchanged.
+
+### Alpha.136
+- Native `grid.saveAsExcel()` / `grid.saveAsPDF()` with optional first-party report registration, real binary file and one cancellable native event, same completion Promise in PDF event; local page/all/selection and bounded verified nonvirtual server record all-pages. Explicit limit 1–10,000 and 250,000 cells; one independent read or verified complete cache, exact query/page/revision/ID/global aggregate/visible group subtotal checks, no stale download, no hidden default or formula execution. Actual Chromium desktop/touch, independently parsed XLSX & PDF. Reports configs and event payload remain partial for proprietary workbook/drawing/proxy, unlimited remote and virtual/logical all; not full Kendo parity.
