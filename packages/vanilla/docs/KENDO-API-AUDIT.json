@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.140",
+  "version": "0.3.0-alpha.141",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 437,
-    "partial": 157,
+    "native": 438,
+    "partial": 156,
     "gap": 0,
     "not-applicable": 22
   },
@@ -4861,13 +4861,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/maxselecteditems",
       "component": "multiselect",
-      "status": "partial",
-      "native": "maxSelectedItems / maxSelected",
-      "why": "Validated nullable alias; typed/off-page count enforced in initial/programmatic/UI/bulk paths, accessible unselected cap state, selected options removable and keyboard navigation. null removes local application cap; independent remote safety cap 200 remains.",
+      "status": "native",
+      "native": "maxSelectedItems",
+      "why": "Explicit numeric nonnegative cap or null unlimited for local and paged/range remote; typed IDs incl off-page, cap-zero, user/keyboard/bulk/programmatic. Provider batches and large chip DOM remain bounded independently; legacy omission/maxSelected retains 200 remote default.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-mapper.test.mjs :: MultiSelect nullable selection limit: accessible cap, off-page counts, keyboard and bounded ranges",
-      "assertion": "Actual desktop/touch cap activation blocked, aria-disabled and accessible limit reason, keyboard deselect, typed identities distinct, invalid setter atomic, zero/null/same-alias/conflicting options. Remote 100k page counts off-page selected ID, chip removal restores option without reread; far range remains bounded at 20 rows/query.",
-      "limits": "Native alias and local nullable limit; independent remote maximum200 IDs retained for provider safety, so remote null is not unbounded. Physical mobile not verified."
+      "evidence": "tests/choice-large-limit.test.mjs :: explicit null and numeric limit above 200: actual paged bulk, individual cap, keyboard and bounded chips desktop and touch",
+      "assertion": "Real HTTP and Chromium desktop/touch load three verified 100-item pages; cap205 permits 205 typed IDs but disables 206th, keyboard deselect re-enables, null permits 300 with no extra HTTP, legacy omission caps200, zero disallows selection. Numeric and string IDs distinct; large chip review and removal use bounded visible 40-item pages and 44px touch targets.",
+      "limits": "Documented explicit maxSelectedItems numeric or null; pre-existing omitted/legacy maxSelected remote default 200 retained. No app selection cap for explicit null, per-request label resolver max200, per invocation <=4 default/20 explicit batches and loaded-only bulk <=2000; no fetch-all. Emulated touch, not physical mobile."
     },
     {
       "name": "noDataTemplate",

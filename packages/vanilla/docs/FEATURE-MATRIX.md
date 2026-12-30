@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.140
+# Feature matrix — 0.3.0-alpha.141
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -217,7 +217,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 
 Grid filterable vẫn partial: menu hai điều kiện typed AND/OR, nhãn toán tử, unary, bảo toàn filter cột khác và veto; fixture HTTP desktop/mobile và kiểm tra cuộn ngoài thực tế. Không tuyên bố full Kendo nested filters.
 
-- Alpha.92: MultiSelect maxSelectedItems nullable alias and accessible selection-cap states, keyboard/removal and off-page ranges; independent remote 200-ID safety cap remains, therefore partial.
+- Alpha.92: MultiSelect maxSelectedItems nullable alias and accessible selection-cap states, keyboard/removal and off-page ranges; at Alpha.92 the independent remote 200-ID selection cap remained, so it was then partial (extended in Alpha.141).
 
 ### Alpha.93
 
@@ -329,3 +329,5 @@ Native documented n/f/c/p/e/E, custom required/optional digits, localized groupi
 Alpha.139: 437 native / 157 partial / 22 N/A giữ nguyên; 8 mục prefix/suffix của NumericTextBox, AutoComplete, MultiSelect và ComboBox được nâng hành vi native thực tế (SVG variants, DOM actions, nested widget owner/state/popup/abort/form isolation). Vẫn partial do input HTML template/font/icon riêng; native DropDownList cũng dùng cùng contract. [Shared adornments](INPUT-ADORNMENTS.md).
 
 Alpha.140: 437 native / 157 partial / 22 N/A giữ nguyên. `get(id,{model:true})` / `at(index,{model:true})` tái sử dụng native model theo typed ID trong phạm vi đã xác minh; mặc định detached nên hai mục vẫn partial. Index warm O(1), handle/snapshot retired khi đổi page/xóa/tạo lại/cancel/rebind; HTTP và browser với oracle 100.000 record thực tế. [Guide](DATA-LOOKUP.md).
+
+Alpha.141: 438 native / 156 partial / 22 N/A. Promote only explicit `multiselect.configuration.maxSelectedItems`: null bỏ cap tổng, numeric >200 và zero đúng; legacy mặc định remote200 không đổi. Transport resolver ≤200 IDs/lô, tối đa 4 lô tự động, 1–20 explicit; chip review 40/page, typed IDs, atomic metadata and no fetch-all. [Guide](CHOICE-LIMIT.md).

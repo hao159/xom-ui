@@ -312,6 +312,7 @@ function optionEx(c,scope,fragment,name){
   if(scope==='GridResizeOptions')return `createGrid('#orders',{dataSource:orders,columns:['id','name'],resizable:{${fragment}}});`;
   if(scope==='GridEditOptions')return name==='save'||name==='remove'?`// Một phần Grid remote; gắn vào editable của Grid có remote DataSource.\nconst options={editable:{${fragment}}};`:`createGrid('#orders',{dataSource:orders,columns:['id','name','amount'],editable:{${fragment}}});`;
  }
+ if(scope==='ChoiceResolveSelectionOptions')return `await widget.resolveSelection({${fragment}});`;
  if(c.id==='datasource')return scope==='DataSourceOptions'?`createDataSource({${fragment}});`:`// Descriptor dùng trong Query / DataSourceOptions\nconst descriptor={${fragment}};`;
  if(['InputAdornment','NumericAdornment','ChoiceAdornment'].includes(scope))return `create${c.name}('#picker',{${c.id==='numerictextbox'?'value:12,':"items:[{value:1,label:'An'}],"}prefixOptions:{${fragment}}});`;
  if(c.id==='numerictextbox'&&scope==='NumericDisplayOptions')return `const formatNumber=createNumericFormatter({${fragment}}); console.log(formatNumber(1234.567));`;
@@ -321,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.140'){
+export function nativeCatalog(files,version='0.3.0-alpha.141'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -612,7 +613,7 @@ debounceMs¦MS chờ sau khi nhập; kết quả cũ không còn là lựa chọ
 add('MultiSelectOptions',`
 value¦Mảng ID string/number hữu hạn, duy nhất. Constructor và setValue kiểm tra maxSelected.¦[]¦value:[1]¦Mảng sai kiểu, NaN/Infinity, giá trị lặp hoặc nhiều hơn maxSelected bị từ chối.
 maxSelected¦Số tag tối đa, số nguyên không âm an toàn, áp dụng cả lựa chọn UI lẫn setValue.¦Không giới hạn cục bộ nếu không đặt; remote tối đa 200¦maxSelected:2
-maxSelectedItems¦Nullable alias của maxSelected; null bỏ giới hạn ứng dụng, remote vẫn tối đa 200. Phải đồng nhất nếu khai báo cả hai. Đã chọn vẫn được bỏ chọn khi đạt giới hạn.¦null¦maxSelectedItems:2
+maxSelectedItems¦Explicit nonnegative numeric cap or null unlimited, including remote selected IDs across verified pages/ranges. Typed count, zero, keyboard/deselect/bulk.¦legacy remote 200 when omitted¦maxSelectedItems:null¦Each resolver request <=200, default four batches. Legacy omitted/maxSelected remote cap retained; large chip review 40 at a time.
 `);
 add('ChoiceWidget',`
 setValue¦Đặt giá trị đúng kiểu của control; kiểm tra type, số hữu hạn và giới hạn/duplicate trong MultiSelect. emit=false mặc định.¦emit=false¦widget.setValue(1,true);¦MultiSelect dùng mảng ID duy nhất không vượt maxSelected. DropDownList dùng ID string/finite number hoặc null; text controls dùng string.
@@ -1034,7 +1035,7 @@ response¦Normalize read response with query context; DataSource also verifies p
 
 // Alpha.12 remote choice pages and mapping.
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id))){
- c.types.push('ChoiceFilter','ChoiceQuery','ChoicePageResult','ChoicePageOptions','ChoicePageState','ChoiceSourceOptions');
+ c.types.push('ChoiceFilter','ChoiceQuery','ChoicePageResult','ChoicePageOptions','ChoicePageState','ChoiceSourceOptions','ChoiceResolveSelectionOptions');
  c.funcs.push('mapChoices','validateChoicePage');
 }
 add('ChoiceOptions',`paged¦Bounded remote page provider; exclusive with read callback.¦¦paged:{pageSize:20,read:async(q,s)=>({items:[],total:0})}
@@ -1059,7 +1060,8 @@ filter¦Typed filter operator.
 ignoreCase¦Case flag.`);
 add('ChoicePageOptions',`read¦Read a verified page with AbortSignal.¦¦read:async(q,s)=>({items:[],total:0})
 pageSize¦Between 1 and 200.¦50¦pageSize:20
-resolveValues¦Resolve selected missing IDs in one bounded request.¦¦resolveValues:async(ids,s)=>ids.map(value=>({value,label:String(value)}))`);
+resolveValues¦Resolve requested selected missing IDs; never more than 200 per provider call. Large explicit MultiSelect uses serial atomic bounded batches.¦¦resolveValues:async(ids,s)=>ids.map(value=>({value,label:String(value)}))`);
+add('ChoiceResolveSelectionOptions',`maxBatches¦Bounded per-invocation label requests for large explicit remote MultiSelect, integer 1–20; default 4; each <=200 IDs.¦4¦maxBatches:8`);
 add('ChoicePageResult',`items¦Exactly the requested page length consistent with total.
 total¦Safe nonnegative total for current term.`);
 add('ChoicePageState',`term¦Accepted search descriptor.
@@ -1071,7 +1073,7 @@ settled¦True only after verified result.
 error¦String message if failure.`);
 add('ChoiceWidget',`getPageState¦Verified page metadata, requires paged source.¦¦console.log(widget.getPageState());
 goToPage¦Go to one-based page when popup open and settled.¦¦await widget.goToPage(2);
-resolveSelection¦Resolve missing selected IDs in one bounded batch, without value changes.¦¦await widget.resolveSelection();
+resolveSelection¦Resolve selected missing IDs; large explicit MultiSelect default 4 sequential requests (maxBatches 1–20), each <=200, without selection change events.¦¦await widget.resolveSelection({maxBatches:8});¦Unverified labels remain IDs. Stale/rebound/destroyed requests never publish; no fetch-all.
 setDataSource¦Atomically replace native choices/records/read/paged and cancel stale requests.¦¦widget.setDataSource({dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'});
 refresh¦Repaint loaded choice projection with read:false or refreshMode:'repaint', no new read or dataBound. The default legacy call reloads current term/page and resolves missing IDs.¦reload¦await widget.refresh({read:false});`);
 add('Functions',`mapChoices¦Map records via own-property paths to typed choices, optional disabled and group fields.¦¦const choices=mapChoices([{id:1,title:'An',region:'Nam'}],'title','id',undefined,'region');

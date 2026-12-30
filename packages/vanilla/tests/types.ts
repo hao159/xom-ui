@@ -716,3 +716,14 @@ source.get(1,{model:false});
 source.get({});
 // @ts-expect-error default get is a record, not the native model
 const wrongModel:RecordHandle<Order>|undefined=source.get(1);
+
+// Alpha.141: canonical explicit maxSelectedItems is nullable, independent of
+// provider per-request capacity. Label resolution rounds are explicitly bounded.
+import type {ChoiceResolveSelectionOptions} from '../dist/index.js';
+const largeChoice=createMultiSelect('#staff',{maxSelectedItems:null,tagMode:'single',paged:{read:async()=>({items:[],total:0}),resolveValues:async(ids,signal)=>{signal.throwIfAborted();return ids.map(value=>({value,label:String(value)}))}}});
+largeChoice.setValue([1,'1']);const resolveOptions:ChoiceResolveSelectionOptions={maxBatches:8};await largeChoice.resolveSelection(resolveOptions);
+createMultiSelect('#bounded-staff',{maxSelectedItems:500});
+// @ts-expect-error numeric/null selection cap
+createMultiSelect('#invalid-cap',{maxSelectedItems:'500'});
+// @ts-expect-error resolution batch count must be number
+largeChoice.resolveSelection({maxBatches:'8'});

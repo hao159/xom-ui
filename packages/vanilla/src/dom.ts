@@ -175,17 +175,22 @@ export class Popup{
  position(){if(this.adaptive){const viewport=window.visualViewport,dialog=this.adaptive.dialog;if(viewport){dialog.style.setProperty('--xv-adaptive-height',Math.max(1,viewport.height)+'px');dialog.style.setProperty('--xv-adaptive-bottom',Math.max(0,window.innerHeight-viewport.offsetTop-viewport.height)+'px')}return}
   const r=(this.positionAnchor??this.anchor).getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,p=this.config,frame=this.portalFrame(),sx=frame?.sx??1,sy=frame?.sy??1;
   const limit=Math.max(1,vw-16);this.node.style.minWidth=`${Math.min(p?.width??r.width,limit)/sx}px`;this.node.style.maxWidth=`${limit/sx}px`;
-  const heightLimit=p?.collision?Math.max(1,vh-16):Math.min(Math.max(1,vh-16),Math.max(100,Math.max(r.top-8,vh-r.bottom-8)));
+  // The implicit anchored layout must fit the actual popup, including the
+  // 4px gap and 8px viewport margin; a 260px minimum does not imply that a
+  // taller dynamic submenu fits below. Explicit collision modes keep their
+  // own axis behavior and explicit origin/position need no implicit gap.
+  const gap=4,above=r.top-8,below=vh-r.bottom-8,fitAbove=above-gap,fitBelow=below-gap;
+  const heightLimit=p?.collision?Math.max(1,vh-16):Math.min(Math.max(1,vh-16),Math.max(100,Math.max(p?.origin||p?.position?above:fitAbove,p?.origin||p?.position?below:fitBelow)));
   this.node.style.maxHeight=`${Math.min(p?.maxHeight??Infinity,heightLimit)/sy}px`;
   if(p||this.autoWidth){this.node.style.boxSizing='border-box';this.node.style.width=p?.width!==undefined?`${Math.min(p.width,limit)/sx}px`:this.autoWidth?'max-content':''}
-  const rect=this.node.getBoundingClientRect(),above=r.top-8,below=vh-r.bottom-8;let top=below>=Math.min(rect.height,260)||below>=above?r.bottom+4:Math.max(8,r.top-rect.height-4),left=r.left;
+  const rect=this.node.getBoundingClientRect();let top=fitBelow>=rect.height||fitAbove<rect.height&&fitBelow>=fitAbove?r.bottom+gap:r.top-rect.height-gap,left=r.left;
   const [oy,ox]=(p?.origin??'bottom left').split(' '),[py,px]=(p?.position??'top left').split(' '),v=(x:string)=>x==='top'?0:x==='bottom'?1:.5,h=(x:string)=>x==='left'?0:x==='right'?1:.5;
   if(p?.collision){
    const [vertical,horizontal=vertical]=p.collision.split(' ') as ['fit'|'flip',('fit'|'flip')?];
    top=this.collisionAxis(r.top,r.height,rect.height,v(oy),v(py),vertical,vh);
    left=this.collisionAxis(r.left,r.width,rect.width,h(ox),h(px),horizontal,vw)
   }else{
-   if(p?.origin||p?.position){top=r.top+r.height*v(oy)-rect.height*v(py);left=r.left+r.width*h(ox)-rect.width*h(px);if(oy==='bottom'&&py==='top'&&top+rect.height>vh-8&&above>=rect.height)top=r.top-rect.height;else if(oy==='top'&&py==='bottom'&&top<8&&below>=rect.height)top=r.bottom;top=Math.min(top,vh-8-rect.height)}else if(p||this.autoWidth){top=Math.min(top,vh-8-rect.height)}
+   if(p?.origin||p?.position){top=r.top+r.height*v(oy)-rect.height*v(py);left=r.left+r.width*h(ox)-rect.width*h(px);if(oy==='bottom'&&py==='top'&&top+rect.height>vh-8&&above>=rect.height)top=r.top-rect.height;else if(oy==='top'&&py==='bottom'&&top<8&&below>=rect.height)top=r.bottom;top=Math.min(top,vh-8-rect.height)}else{top=Math.min(top,vh-8-rect.height)}
    top=Math.max(8,top);left=Math.max(8,Math.min(left,vw-8-rect.width))
   }
   this.node.style.top=`${(top-(frame?.top??0))/sy}px`;this.node.style.left=`${(left-(frame?.left??0))/sx}px`

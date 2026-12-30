@@ -78,6 +78,7 @@ jobs:
       - run: npm run test:choice-refresh
       - run: npm run test:choice-range
       - run: npm run test:choice-mapper
+      - run: npm run test:choice-large-limit
       - run: npm run test:choice-cascade
       - run: npm run test:shared-input
       - run: npm run test:live-fields

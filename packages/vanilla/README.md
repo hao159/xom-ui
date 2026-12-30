@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.140 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.141 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.140.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.141.tgz
 ```
 
 ```ts
@@ -173,6 +173,7 @@ NumericTextBox `options` exposes an effective detached native snapshot; `setOpti
 
 - [Choice refresh](docs/CHOICE-REFRESH.md) — vẽ lại popup đã tải không request mạng, hoặc đọc lại có chủ đích; tương thích chế độ reload cũ.
 
+- [MultiSelect nhiều ID, maxSelectedItems và resolver theo lô](docs/CHOICE-LIMIT.md) — không giới hạn ứng dụng khi chọn null, không fetch-all, DOM giới hạn.
 - [Tra cứu bản ghi DataSource O(1), ID typed và stable native model](docs/DATA-LOOKUP.md) — không gọi thêm mạng, mặc định snapshot.
 - [DataSource queryData](docs/DATA-QUERY.md) — gộp filter/sort/group/aggregate/paging thành một truy vấn typed, không tự fetch-all.
 

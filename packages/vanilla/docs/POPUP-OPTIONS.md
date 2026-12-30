@@ -19,3 +19,5 @@ const picker = createDropDownList('#country', {
 - Từ chối option không hợp lệ trước khi gắn DOM; không silently bỏ qua ngoại trừ autoWidth bị vô hiệu ở virtual list.
 
 Adaptive mode là tùy chọn riêng (ADAPTIVE.md), dùng native modal thay popup neo ở màn nhỏ.
+
+Alpha.141: implicit anchored placement checks the complete measured popup height, including 4px anchor gap and 8px viewport margins. On a lower host header a tall dynamic filter opens above if it fits, otherwise uses the roomier side with bounded internal scroll and viewport clamp; explicit per-axis fit/flip and modal adaptive semantics are unchanged. Actual shifted Grid distinct filter desktop 1280×800 and touch 390×844 / 320×740 regression.

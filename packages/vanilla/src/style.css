@@ -489,3 +489,11 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
  * shrink inside the adornment instead of expanding the mobile layout viewport. */
 .xv-input-adornment[data-xv-interactive-adornment=true]>.xv-input-adornment-content{max-width:100%;flex:1 1 auto}
 .xv-input-adornment[data-xv-interactive-adornment=true]>.xv-input-adornment-content>:not(button){min-width:0;max-width:100%;flex-shrink:1}
+
+/* Large explicitly configured remote MultiSelect: never render every selection
+   at once. The authored cap and the bounded label transport remain independent. */
+.xv-selection-nav{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;position:sticky;top:0;z-index:1;background:var(--xv-surface);padding:3px 5px;border-radius:var(--xv-radius)}
+.xv-selection-nav .xv-icon-btn{min-width:32px;min-height:32px}.xv-selection-nav .xv-choice-summary{white-space:nowrap;margin-left:auto}
+.xv-selection-range{font-variant-numeric:tabular-nums;font-size:.86em;color:var(--xv-muted)}
+.xv-selection-resolve{white-space:normal;text-align:center}
+@media(max-width:600px){.xv-selection-nav .xv-icon-btn,.xv-chips[data-xv-large=true] .xv-choice-summary{min-height:44px}.xv-selection-nav .xv-icon-btn{min-width:44px}.xv-chips[data-xv-large=true][data-xv-expanded=true]{max-height:224px}.xv-chips[data-xv-large=true][data-xv-expanded=true] span.xv-chip .xv-btn{min-width:44px;min-height:44px}}

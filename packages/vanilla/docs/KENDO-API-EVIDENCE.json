@@ -1402,11 +1402,11 @@
       "limits": "Native beforeinput for cancellable non-IME text insertion; exact commit checks other input paths. Physical mobile keyboard and native IME not verified."
     },
     "multiselect.configuration.maxSelectedItems": {
-      "status": "partial",
-      "file": "tests/choice-mapper.test.mjs",
-      "test": "MultiSelect nullable selection limit: accessible cap, off-page counts, keyboard and bounded ranges",
-      "assertion": "Actual desktop/touch cap activation blocked, aria-disabled and accessible limit reason, keyboard deselect, typed identities distinct, invalid setter atomic, zero/null/same-alias/conflicting options. Remote 100k page counts off-page selected ID, chip removal restores option without reread; far range remains bounded at 20 rows/query.",
-      "limits": "Native alias and local nullable limit; independent remote maximum200 IDs retained for provider safety, so remote null is not unbounded. Physical mobile not verified."
+      "status": "native",
+      "file": "tests/choice-large-limit.test.mjs",
+      "test": "explicit null and numeric limit above 200: actual paged bulk, individual cap, keyboard and bounded chips desktop and touch",
+      "assertion": "Real HTTP and Chromium desktop/touch load three verified 100-item pages; cap205 permits 205 typed IDs but disables 206th, keyboard deselect re-enables, null permits 300 with no extra HTTP, legacy omission caps200, zero disallows selection. Numeric and string IDs distinct; large chip review and removal use bounded visible 40-item pages and 44px touch targets.",
+      "limits": "Documented explicit maxSelectedItems numeric or null; pre-existing omitted/legacy maxSelected remote default 200 retained. No app selection cap for explicit null, per-request label resolver max200, per invocation <=4 default/20 explicit batches and loaded-only bulk <=2000; no fetch-all. Emulated touch, not physical mobile."
     },
     "dropdownlist.events.dataBound": {
       "status": "native",

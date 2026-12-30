@@ -222,3 +222,18 @@ test('Native cancellable closing: calendar and choice lifecycle, selection commi
  }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('implicit popup collision fits tall dynamic Grid filter above a shifted host and small viewports',async()=>{
+ const {server,url}=await startServer();let browser;try{browser=await launch();
+ for(const [width,height,targetY] of [[1280,800,431],[390,844,408],[320,740,356]]){
+  const mobile=width<800,p=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile}),act=l=>mobile?l.tap():l.click(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/distinct.html');await p.waitForFunction(()=>window.distinctDemo&&distinctDemo.grid.items().length===15);
+  // A real host toolbar/header can push an anchored Grid lower in the viewport.
+  // Do not alter the Popup or its DOM: shift only the surrounding document.
+  await p.evaluate(y=>{const anchor=document.querySelector('[aria-label="Menu Khu vực"]'),space=document.createElement('div');space.style.height=Math.max(0,y-anchor.getBoundingClientRect().top)+'px';document.body.prepend(space)},targetY);
+  const anchor=p.getByRole('button',{name:'Menu Khu vực',exact:true});await act(anchor);await act(p.getByRole('button',{name:'Lọc theo giá trị ›'}));const checkbox=p.locator('.xv-distinct-panel input[data-key="string:Hà Nội"]');await checkbox.check();
+  const panel=p.locator('.xv-distinct-open'),apply=panel.getByRole('button',{name:'Lọc',exact:true}),r=await panel.boundingBox(),a=await anchor.boundingBox();assert(r&&a);assert(r.x>=7&&r.y>=7&&r.x+r.width<=width-7&&r.y+r.height<=height-7,JSON.stringify({width,height,anchor:a,popup:r}));
+  if(!mobile){assert(r.y+r.height<=a.y-3,'a full-height popup fits above, not below the shifted host');assert((await apply.boundingBox()).y>=0)}
+  await act(apply);await p.waitForFunction(()=>distinctDemo.ds.total()===40);assert.deepEqual(errors,[]);await p.close()
+ }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});
