@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.127",
+  "version": "0.3.0-alpha.128",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 425,
-    "partial": 169,
+    "native": 429,
+    "partial": 165,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 259,
-    "componentSuiteOnly": 335
+    "namedTest": 263,
+    "componentSuiteOnly": 331
   },
   "rows": [
     {
@@ -3988,11 +3988,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/messages",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "messages",
-      "why": "Custom Vietnamese/other labels for current native states; not all Kendo keys.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "messages / ChoiceMessages",
+      "why": "All documented mode-specific message keys are wired to actual native controls and states; plain snapshot and shared Grid defaults/column override. Native defaults, loaded-scope count and other independent API limits remain explicit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-messages.test.mjs :: DropDownList official messages isolate inline and popup placeholders and empty state",
+      "assertion": "Actual inline filter placeholder only while open, dedicated popup search placeholder distinct from committed field, literal noData on empty, caller mutation cannot change snapshot; typed numeric/string selection preserved; companion mobile adaptive and real 100k paged tests.",
+      "limits": "All documented filterInputPlaceholder and noData keys; separate field/popup placement follows native API. noDataTemplate overrides; remote gating/loading/error are distinct."
     },
     {
       "name": "minLength",
@@ -4823,11 +4825,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/messages",
       "component": "multiselect",
-      "status": "partial",
-      "native": "messages",
-      "why": "Custom Vietnamese/other labels for current native states; not all Kendo keys.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "messages / ChoiceMessages",
+      "why": "All documented mode-specific message keys are wired to actual native controls and states; plain snapshot and shared Grid defaults/column override. Native defaults, loaded-scope count and other independent API limits remain explicit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-messages.test.mjs :: MultiSelect official tag arrow bulk and noData messages on touch preserve typed IDs and readonly",
+      "assertion": "Mobile actual clear title/click, deleteTag tooltip and per-item accessible label, downArrow title, singleTag count, selectAll label in mixed/checked/unchecked, noData, typed IDs unchanged and readonly disables destructive controls.",
+      "limits": "All six documented keys; native selectAll only selects eligible loaded items, displayed loaded-count suffix and scope guard intentional. Independent selectAll API stays partial."
     },
     {
       "name": "minLength",
@@ -5608,11 +5612,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/messages",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "messages",
-      "why": "Custom Vietnamese/other labels for current native states; not all Kendo keys.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "messages / ChoiceMessages",
+      "why": "All documented mode-specific message keys are wired to actual native controls and states; plain snapshot and shared Grid defaults/column override. Native defaults, loaded-scope count and other independent API limits remain explicit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-messages.test.mjs :: ComboBox and AutoComplete official clear and noData messages retain actual value/event semantics",
+      "assertion": "Actual AutoComplete clear title/accessibility and click changes committed value once; empty noData text/icon with unmatched search; literal HTML-style label stays text, no image injection.",
+      "limits": "All documented AutoComplete clear/noData message keys. Suggestion, separator and virtual behavior assessed separately."
     },
     {
       "name": "minLength",
@@ -6419,11 +6425,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/messages",
       "component": "combobox",
-      "status": "partial",
-      "native": "messages",
-      "why": "Custom Vietnamese/other labels for current native states; not all Kendo keys.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "messages / ChoiceMessages",
+      "why": "All documented mode-specific message keys are wired to actual native controls and states; plain snapshot and shared Grid defaults/column override. Native defaults, loaded-scope count and other independent API limits remain explicit.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-messages.test.mjs :: ComboBox and AutoComplete official clear and noData messages retain actual value/event semantics",
+      "assertion": "Actual ComboBox clear title/accessibility and click changes committed value once, empty noData text/icon after unmatched search, literal content; shared Grid presets tested separately.",
+      "limits": "All documented ComboBox clear/noData message keys; not a claim of ComboBox value/model or template compatibility."
     },
     {
       "name": "minLength",

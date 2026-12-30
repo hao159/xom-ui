@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.127
+# Xóm UI Vanilla · API 0.3.0-alpha.128
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1319,3 +1319,7 @@ Menu sort/filter độc lập, nhóm/sort checkbox, cờ từng cột, nhãn lit
 ### Thanh lệnh Grid theo nghiệp vụ (alpha.127)
 
 `toolbar` nhận mảng hoặc object items; typed built-ins, custom action với sender/name/signal và nhóm lệnh. Xem [hướng dẫn và giới hạn](GRID-TOOLBAR.md).
+
+### Bộ ngôn ngữ lựa chọn dùng chung (alpha.128)
+
+`ChoiceMessages` cung cấp đầy đủ các khóa messages công khai của bốn choice widget, có preset `GridOptions.choiceMessages` và override `GridColumn.choiceMessages`. Xem [hướng dẫn và giới hạn](CHOICE-MESSAGES.md).

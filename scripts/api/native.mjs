@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.127'){
+export function nativeCatalog(files,version='0.3.0-alpha.128'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1995,4 +1995,22 @@ add('ToolbarActionEvent',`
 sender¦Actual owning typed component, also callback this.¦¦event.sender
 name¦Exact validated toolbar command name.¦¦event.name
 signal¦AbortSignal scoped to owning component/source/action.¦¦event.signal
+`);
+
+
+specs.find(c=>c.id==='grid').types.push('ChoiceMessages');
+typeDesc.ChoiceMessages='Shared native literal choice text presets: all documented Kendo DropDownList, ComboBox, AutoComplete and MultiSelect messages keys, plus native loading/gated/retry and paging aliases. Reuse one plain object across standalone choice widgets, Grid defaults or a column override.';
+for(const scope of ['DropDownListOptions','ComboBoxOptions','AutoCompleteOptions','MultiSelectOptions'])add(scope,`messages¦Shared literal ChoiceMessages. All documented keys relevant to this choice mode; native extended loading/gating/retry and legacy aliases retained. Snapshot; no value/source/event options.¦Vietnamese defaults¦messages:{noData:'Không có kết quả',clear:'Xóa mục',filterInputPlaceholder:'Tìm lựa chọn'}`);
+add('GridOptions',`choiceMessages¦Shared choice text-only preset for actual Grid editor/filter choice widgets including operator and logical comboboxes and page-size picker. Column keys override for field controls. Detached; no values/source/validation injected.¦Vietnamese defaults¦choiceMessages:{open:'Mở mục',noData:'Không có dữ liệu',filterInputPlaceholder:'Tìm mục'}`);
+add('GridColumn',`choiceMessages¦Override individual Grid shared ChoiceMessages keys for the leaf's native choice controls in filters/editors. getColumns returns detached copy. No effect on unrelated input types or paging.¦Grid choiceMessages¦choiceMessages:{noData:'Không có trạng thái',filterInputPlaceholder:'Tìm trạng thái'}`);
+add('ChoiceMessages',`
+filterInputPlaceholder¦DropDownList filter input placeholder (popup separate input or inline only while open; closed field label preserved, no filter mode ignored).¦Native field/filter hint¦filterInputPlaceholder:'Tìm món'
+noData¦Default native no-data template text only for actual empty data/result; user noDataTemplate overrides. Loading/gated/error remain separate.¦Không có dữ liệu¦noData:'Không có kết quả'
+clear¦Clear-button title and accessible action label when clearButton enabled. Native actual committed clear.¦Xóa lựa chọn¦clear:'Xóa giá trị'
+deleteTag¦MultiSelect removal tooltip exactly as supplied; accessible name appends selected item's label. Overrides native remove alias.¦remove or Bỏ¦deleteTag:'Gỡ thẻ'
+downArrow¦MultiSelect arrow tooltip and accessible label if arrow visible. Overrides native open alias.¦open or Mở danh sách¦downArrow:'Mở nhóm lựa chọn'
+selectAll¦Sticky loaded-scope toggle label in all checked/mixed states; loaded count suffix remains explicit, no extra fetching.¦Chọn/Bỏ chọn mục đã tải¦selectAll:'Chọn mục'
+singleTag¦MultiSelect single tag count suffix, preserving real selected count; available with tagMode single.¦mục đã chọn¦singleTag:'mục trong giỏ'
+open¦Native legacy open-button label; MultiSelect downArrow takes precedence.¦Mở danh sách¦open:'Mở mục'
+remove¦Native legacy chip removal prefix; MultiSelect deleteTag takes precedence.¦Bỏ¦remove:'Gỡ'
 `);

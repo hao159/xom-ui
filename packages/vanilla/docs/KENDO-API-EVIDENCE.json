@@ -1813,6 +1813,34 @@
       "test": "configured Grid toolbar orders actual controls, remote search refresh and native CSV",
       "assertion": "Configured native order and label; local popup creates record, CSV real download, each remote search/clear/refresh sends exactly one request, old addToolbarAction works. Companion mobile test verifies custom action dedupe across render, source/destroy abort and stale error suppression; real batch lost-reply restores exact receipt/recovery.",
       "limits": "Native command subset plus typed custom actions; no proprietary templates, ToolBar overflow, all built-in Kendo tools, automatic optional Reports. Browser fixture not production."
+    },
+    "dropdownlist.configuration.messages": {
+      "status": "native",
+      "file": "tests/choice-messages.test.mjs",
+      "test": "DropDownList official messages isolate inline and popup placeholders and empty state",
+      "assertion": "Actual inline filter placeholder only while open, dedicated popup search placeholder distinct from committed field, literal noData on empty, caller mutation cannot change snapshot; typed numeric/string selection preserved; companion mobile adaptive and real 100k paged tests.",
+      "limits": "All documented filterInputPlaceholder and noData keys; separate field/popup placement follows native API. noDataTemplate overrides; remote gating/loading/error are distinct."
+    },
+    "combobox.configuration.messages": {
+      "status": "native",
+      "file": "tests/choice-messages.test.mjs",
+      "test": "ComboBox and AutoComplete official clear and noData messages retain actual value/event semantics",
+      "assertion": "Actual ComboBox clear title/accessibility and click changes committed value once, empty noData text/icon after unmatched search, literal content; shared Grid presets tested separately.",
+      "limits": "All documented ComboBox clear/noData message keys; not a claim of ComboBox value/model or template compatibility."
+    },
+    "autocomplete.configuration.messages": {
+      "status": "native",
+      "file": "tests/choice-messages.test.mjs",
+      "test": "ComboBox and AutoComplete official clear and noData messages retain actual value/event semantics",
+      "assertion": "Actual AutoComplete clear title/accessibility and click changes committed value once; empty noData text/icon with unmatched search; literal HTML-style label stays text, no image injection.",
+      "limits": "All documented AutoComplete clear/noData message keys. Suggestion, separator and virtual behavior assessed separately."
+    },
+    "multiselect.configuration.messages": {
+      "status": "native",
+      "file": "tests/choice-messages.test.mjs",
+      "test": "MultiSelect official tag arrow bulk and noData messages on touch preserve typed IDs and readonly",
+      "assertion": "Mobile actual clear title/click, deleteTag tooltip and per-item accessible label, downArrow title, singleTag count, selectAll label in mixed/checked/unchecked, noData, typed IDs unchanged and readonly disables destructive controls.",
+      "limits": "All six documented keys; native selectAll only selects eligible loaded items, displayed loaded-count suffix and scope guard intentional. Independent selectAll API stays partial."
     }
   }
 }

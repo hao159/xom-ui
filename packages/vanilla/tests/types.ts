@@ -564,3 +564,13 @@ createGrid<Order>('#array-commands',{dataSource:source,columns:['id','name'],too
 const unsupportedToolbar:import('../dist/index.js').GridToolbarOptions<Order>={items:['create'],overflow:'menu'};void unsupportedToolbar;
 // @ts-expect-error arbitrary markup/template is not a supported native item
 const unsupportedToolbarTemplate:import('../dist/index.js').GridToolbarItem<Order>={name:'custom',template:'<b>unsafe</b>'};void unsupportedToolbarTemplate;
+
+
+const commonChoiceMessages:import('../dist/index.js').ChoiceMessages={filterInputPlaceholder:'Tìm món',noData:'Không có',clear:'Xóa',deleteTag:'Gỡ',downArrow:'Mở lựa chọn',selectAll:'Chọn mục',singleTag:'mục trong giỏ'};
+const localChoiceOptions={items:[{value:1,label:'One'}],messages:commonChoiceMessages};
+createAutoComplete('#shared-auto',localChoiceOptions);createMultiSelect('#shared-multi',{...localChoiceOptions,tagMode:'single',clearButton:true});
+createGrid<Order>('#shared-grid',{dataSource:source,columns:['id',{field:'status',choiceMessages:{noData:'Không có trạng thái'}}],choiceMessages:commonChoiceMessages});
+// @ts-expect-error messages must be literal strings
+const wrongChoiceMessage:import('../dist/index.js').ChoiceMessages={singleTag:1};void wrongChoiceMessage;
+// @ts-expect-error unknown localization key
+const unknownChoiceMessage:import('../dist/index.js').ChoiceMessages={ arbitrary:'no' };void unknownChoiceMessage;

@@ -66,6 +66,7 @@ jobs:
       - run: npm run test:grid-toolbar
       - run: npm run test:grid-stacked
       - run: npm run test:choice-paging
+      - run: npm run test:choice-messages
       - run: npm run test:choice-range
       - run: npm run test:choice-mapper
       - run: npm run test:choice-cascade
