@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.121 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.122 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.121.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.122.tgz
 ```
 
 ```ts
@@ -162,3 +162,5 @@ Alpha.88: pager hỗ trợ All có giới hạn 500 bản ghi local/complete rem
 
 ### Shared input options
 Reuse one `InputAppearanceOptions` object across DatePicker, DateTimePicker, NumericTextBox and choice widgets; Grid accepts `inputAppearance` with per-column overrides for its own built-in filter/editor value controls. Shared structural lifecycle and value types allow form-wide management without forcing disparate component APIs to inherit each other. See [API: Shared native input contracts](docs/API.md#shared-native-input-contracts-alpha121).
+
+Live field options: use `setFieldOptions({size:'small',readonly:true})` on a mounted native widget and `null` to reset a shared field to its default. This does not recreate the control or reset its value. See [live field options](docs/API.md#live-field-options-alpha122).

@@ -7,4 +7,4 @@ export {setTheme,getTheme,resetTheme,type Theme,type ThemeOptions,type ThemeStat
 
 export * from './distinct.js';
 
-export type {InputSize,InputRounded,InputFillMode,InputMode,InputAppearanceOptions,InputFieldOptions,WidgetLifecycle,ValueWidget,ValidatedValueWidget,WidgetValueChangeEvent} from './input-contract.js';
+export type {InputSize,InputRounded,InputFillMode,InputMode,InputAppearanceOptions,InputFieldOptions,InputFieldPatch,WidgetLifecycle,ValueWidget,ValidatedValueWidget,FieldConfigurable,ConfigurableValueWidget,WidgetValueChangeEvent} from './input-contract.js';

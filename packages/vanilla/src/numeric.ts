@@ -1,4 +1,4 @@
-import {validateInputAppearance,applyInputAppearance,type InputFieldOptions,type ValidatedValueWidget,type WidgetValueChangeEvent} from './input-contract.js';
+import {validateInputAppearance,applyInputAppearance,fieldOptionsSnapshot,mergeFieldOptions,updateFieldConfig,type InputFieldOptions,type InputFieldPatch,type FieldConfigurable,type ValidatedValueWidget,type WidgetValueChangeEvent} from './input-contract.js';
 import {button,el,resolveHost,uid,type Host} from './dom.js';
 /** Original native affix; text is escaped, a supplied Node is cloned. */
 export interface NumericAdornment {text?:string;template?:string|Node|(()=>string|Node);separator?:boolean}
@@ -63,11 +63,11 @@ function parseLocalized(text:string,culture='vi-VN'):{value:number;fractionDigit
  return Number.isFinite(result)&&Math.abs(result)<=Number.MAX_SAFE_INTEGER&&expand(raw)===expand(String(result))?{value:result,fractionDigits:segments[1]?.length??0}:null;
 }
 export function parseNumber(text:string,culture='vi-VN'):number|null{return parseLocalized(text,culture)?.value??null}
-export class NumericTextBox implements ValidatedValueWidget<number|null> {
+export class NumericTextBox implements ValidatedValueWidget<number|null>,FieldConfigurable {
  readonly element:HTMLElement;readonly input:HTMLInputElement;
  private opts:NumericTextBoxOptions;private formatter:Intl.NumberFormat;
  private decimalGlyph='.';private digitGlyphs:string[]=[];private positiveAffix:{prefix:string;suffix:string};private negativeAffix:{prefix:string;suffix:string};private current:number|null=null;private status:HTMLSpanElement;private buttons:HTMLButtonElement[]=[];
- private events=new AbortController();private precision:number;private stepValue:number;private factor:DecimalParts;private editPrecision:number;private disabled=false;private readOnly=false;private lastPaint='';private composing=false;private selectMouse=false;
+ private events=new AbortController();private precision:number;private stepValue:number;private factor:DecimalParts;private editPrecision:number;private disabled=false;private readOnly=false;private lastPaint='';private composing=false;private selectMouse=false;private updatingFields=false;
  constructor(host:Host,options:NumericTextBoxOptions={}){
   this.opts={...options};for(const key of ['prefixOptions','suffixOptions'] as const){const a=options[key];if(a)this.opts[key]={...a,template:a.template instanceof Node?a.template.cloneNode(true):a.template}}this.precision=options.decimals??2;this.stepValue=options.step??1;this.factor=checkedFactor(options.factor===undefined?1:options.factor);
   if(!Number.isInteger(this.precision)||this.precision<0||this.precision>12||!validBound(this.stepValue)||this.stepValue<=0)throw new RangeError('Invalid numeric precision, step or factor');
@@ -97,7 +97,7 @@ export class NumericTextBox implements ValidatedValueWidget<number|null> {
   this.input.addEventListener('pointerup',e=>{if(this.selectMouse){e.preventDefault();this.selectMouse=false;this.input.select()}},{signal});
   this.input.addEventListener('focus',()=>{if(this.valid()&&!this.readOnly&&!this.disabled)this.paint(true);if(options.selectOnFocus)this.input.select()},{signal});
   this.input.addEventListener('compositionstart',()=>this.composing=true,{signal});this.input.addEventListener('compositionend',()=>this.composing=false,{signal});
-  this.input.addEventListener('blur',()=>{if(this.commit()||this.readOnly&&this.valid())this.paint(false);this.selectMouse=false},{signal});
+  this.input.addEventListener('blur',()=>{if(!this.updatingFields&&(this.commit()||this.readOnly&&this.valid()))this.paint(false);this.selectMouse=false},{signal});
   this.input.addEventListener('beforeinput',e=>this.restrictTypedDecimals(e as InputEvent),{signal});
   this.input.addEventListener('input',()=>{if(this.input.validity.customError&&!this.disabled&&!this.readOnly&&!this.composing){try{this.pending();this.error()}catch{}}},{signal});this.input.addEventListener('change',()=>this.commit(),{signal});
   this.input.addEventListener('keydown',e=>{if(this.composing||e.isComposing||e.keyCode===229)return;if(this.opts.onKeyDown?.(e)===false||e.defaultPrevented){e.preventDefault();return}if(e.key==='Enter'){e.preventDefault();this.commit()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();this.adjust(e.key==='ArrowUp'?1:-1,'keyboard')}},{signal});
@@ -151,6 +151,14 @@ export class NumericTextBox implements ValidatedValueWidget<number|null> {
  max():number|undefined;max(value:number|null):void;max(value?:number|null){if(arguments.length===0)return this.opts.max;this.bounds(this.opts.min,value??undefined)}
  step():number;step(value:number):void;step(value?:number){if(arguments.length===0)return this.stepValue;if(!validBound(value)||value<=0||units(value,this.precision,this.opts.round!==false)===0n)throw RangeError('Invalid numeric step');this.stepValue=value;this.opts.step=value}
  getOptions():Readonly<NumericTextBoxOptions>{const copy={...this.opts};for(const key of ['prefixOptions','suffixOptions'] as const){const a=copy[key];if(a)copy[key]={...a,template:a.template instanceof Node?a.template.cloneNode(true):a.template}}return copy}
+ getFieldOptions():InputFieldOptions{return fieldOptionsSnapshot(this.opts,this.disabled,this.readOnly)}
+ setFieldOptions(patch:InputFieldPatch):void{
+  if(this.events.signal.aborted)throw Error('NumericTextBox disposed');
+  const next=mergeFieldOptions(this.getFieldOptions(),patch);updateFieldConfig(this.opts,next);
+  applyInputAppearance(this.element,this.input,next,this.editPrecision===0?'numeric':'decimal',true);
+  this.input.setAttribute('aria-label',next.label??'Số');this.input.placeholder=next.placeholder??'';
+  this.updatingFields=true;try{this.disabled=next.disabled??false;this.readOnly=next.readonly??false;this.applyState()}finally{this.updatingFields=false}
+ }
  focus(){this.input.focus()}
  private applyState(){this.input.disabled=this.disabled;this.input.readOnly=this.readOnly;for(const button of this.buttons)button.disabled=this.disabled||this.readOnly}
  enable(value=true){if(!value&&this.valid())this.paint(false);this.disabled=!value;this.applyState()}

@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.121",
+  "version": "0.3.0-alpha.122",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -72,6 +72,7 @@
     "test:choice-range": "node --test --test-concurrency=1 tests/choice-range.test.mjs",
     "test:choice-mapper": "node --test --test-concurrency=1 tests/choice-mapper.test.mjs",
     "test:choice-cascade": "node --test --test-concurrency=1 tests/choice-cascade.test.mjs tests/choice-cascade-change.test.mjs",
+    "test:live-fields": "node --test --test-concurrency=1 tests/live-fields.test.mjs",
     "test:shared-input": "node --test --test-concurrency=1 tests/shared-input.test.mjs",
     "test:choice-adapter": "node --test --test-concurrency=1 tests/choice-adapter.test.mjs",
     "test:grid-state": "node --test --test-concurrency=1 tests/grid-state.test.mjs",

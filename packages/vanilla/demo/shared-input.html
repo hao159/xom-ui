@@ -2,7 +2,7 @@
 <h1>Một bộ cấu hình, nhiều component</h1><p>Chia sẻ size/rounded/fillMode giữa các input. Grid dùng cùng bộ cấu hình cho giá trị lọc và editor, giữ nguyên kiểu dữ liệu.</p>
 <section class="panel"><h2>Biểu mẫu native</h2><div class="fields">
 <div><label>Ngày</label><div id="date"></div></div><div><label>Ngày giờ</label><div id="datetime"></div></div><div><label>Tiền</label><div id="numeric"></div></div><div><label>Trạng thái</label><div id="choice"></div></div><div><label>Nhiều lựa chọn</label><div id="multi"></div></div><div><label>Gợi ý</label><div id="auto"></div></div><div><label>ComboBox</label><div id="combo"></div></div></div>
-<div class="tools"><button id="disable">Tắt input</button><button id="enable">Bật input</button><button id="readonly">Chỉ đọc</button><button id="write">Cho sửa</button></div></section>
+<div class="tools"><button id="disable">Tắt input</button><button id="enable">Bật input</button><button id="readonly">Chỉ đọc</button><button id="write">Cho sửa</button><button id="compact">Đổi gọn / nền phẳng</button><button id="resetField">Mặc định theo theme</button></div></section>
 <section class="panel"><h2>Grid dùng chung bộ cấu hình</h2><div class="tools"><button id="edit">Sửa đơn 1</button><button id="popup">Popup</button><button id="inline">Inline</button><button id="incell">Incell</button></div><p>Trạng thái ghi đè rounded=full; numericEditor.inputMode ghi đè keyboard hint. Grid không dùng chung giá trị hay onChange.</p><div id="grid"></div></section>
 </main><script type="module">
 import {DataSource,createGrid,createDatePicker,createDateTimePicker,createNumericTextBox,createDropDownList,createMultiSelect,createAutoComplete,createComboBox} from '../dist/index.js';
@@ -20,6 +20,9 @@ const handles={
  combo:createComboBox('#combo',{...appearance,label:'ComboBox',items:statuses,onChange:events('combo')})
 };
 for(const [id,method,value] of [['disable','enable',false],['enable','enable',true],['readonly','setReadonly',true],['write','setReadonly',false]])document.querySelector('#'+id).onclick=()=>Object.values(handles).forEach(h=>h[method](value));
+document.querySelector('#compact').onclick=()=>Object.values(handles).forEach(h=>h.setFieldOptions({size:'small',rounded:'full',fillMode:'flat'}));
+document.querySelector('#resetField').onclick=()=>Object.values(handles).forEach(h=>h.setFieldOptions({size:null,rounded:null,fillMode:null,inputMode:null}));
+
 const row1={id:1,created:date1,scheduled:date1,amount:1234.56,status:1,active:true,note:'Ghi chú đầu'},row2={id:2,created:date2,scheduled:date2,amount:20,status:2,active:false,note:'Ghi chú sau'};
 const ds=new DataSource({data:[row1,row2],pageSize:10});
 const columnAppearance={rounded:'full'};

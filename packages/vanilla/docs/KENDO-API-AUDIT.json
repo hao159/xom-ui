@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.121",
+  "version": "0.3.0-alpha.122",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 23
   },
   "evidenceCounts": {
-    "namedTest": 253,
-    "componentSuiteOnly": 340
+    "namedTest": 255,
+    "componentSuiteOnly": 338
   },
   "rows": [
     {
@@ -2971,10 +2971,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/setoptions",
       "component": "datepicker",
       "status": "partial",
-      "native": "setBounds / enable / setReadonly",
-      "why": "Chưa dynamic mọi option.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "setOptions / setFieldOptions / setBounds / enable / setReadonly",
+      "why": "Actual atomic live shared field patch with detached snapshot, appearance/text/disabled/readonly, null reset, retains current value/draft and actual popup. Not all Date options, no widget recreation or original initial-value reset.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/live-fields.test.mjs :: Live shared field patch preserves exact widget, draft and value, adaptive title and atomic validation on desktop and touch",
+      "assertion": "Real same adaptive dialog and input after valid appearance/label patch; exact current civil date or datetime retained, invalid mixed patches leave all fields unchanged, forced readonly closes and no committed change.",
+      "limits": "Only shared field patch, not all Date options or Kendo initial-value reset/recreation semantics."
     },
     {
       "name": "value",
@@ -3529,10 +3531,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/setoptions",
       "component": "datetimepicker",
       "status": "partial",
-      "native": "setBounds / enable / setReadonly",
-      "why": "Chưa dynamic mọi option.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "setOptions / setFieldOptions / setBounds / enable / setReadonly",
+      "why": "Actual atomic live shared field patch with detached snapshot, appearance/text/disabled/readonly, null reset, retains current value/draft and actual popup. Not all Date options, no widget recreation or original initial-value reset.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/live-fields.test.mjs :: Live shared field patch preserves exact widget, draft and value, adaptive title and atomic validation on desktop and touch",
+      "assertion": "Real same adaptive dialog and input after valid appearance/label patch; exact current civil date or datetime retained, invalid mixed patches leave all fields unchanged, forced readonly closes and no committed change.",
+      "limits": "Only shared field patch, not all Date options or Kendo initial-value reset/recreation semantics."
     },
     {
       "name": "toggle",

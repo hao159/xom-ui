@@ -70,6 +70,17 @@ export class Popup{
  /** The owning widget has handled this keystroke. */
  suppressKeydown(event:KeyboardEvent){this.suppressedKeydowns.add(event)}
  get isAdaptive(){return !!this.adaptive}
+ /** Keep the actual relocated control and title synchronized without closing or recreating Popup. */
+ refreshFieldPresentation(host:HTMLElement){
+  const state=this.adaptive;
+  if(state&&!this.adaptiveContentOnly){
+   for(const key of ['xvSize','xvRounded','xvFill'] as const){if(host.dataset[key]===undefined)delete state.dialog.dataset[key];else state.dialog.dataset[key]=host.dataset[key]}
+   const title=state.dialog.querySelector<HTMLElement>('.xv-adaptive-title');if(title)title.textContent=this.adaptiveTitle??this.anchor.getAttribute('aria-label')??'Chọn giá trị';
+   if(this.anchor instanceof HTMLInputElement)state.placeholder.textContent=this.anchor.value||this.anchor.placeholder;
+  }
+  if(this.open){if(this.portalTarget)this.syncPortalStyles();this.position()}
+ }
+
  get adaptiveAvailable(){return this.shouldAdapt()}
  private shouldAdapt(){return this.adaptiveMode==='auto'&&window.innerWidth<=768&&typeof HTMLDialogElement!=='undefined'&&typeof HTMLDialogElement.prototype.showModal==='function'}
  private enterAdaptive(){

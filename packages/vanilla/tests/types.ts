@@ -508,3 +508,18 @@ const badAppearance:InputAppearanceOptions={value:1};
 const sharedGridOpts:GridOptions<Order>={dataSource:source,inputAppearance:sharedAppearance,columns:[{field:'name',inputAppearance:{rounded:'full'}},{field:'amount',type:'number',numericEditor:{inputMode:'decimal'}}]};
 const genericChange=(event:WidgetValueChangeEvent<ValidatedValueWidget<number|null>,number|null,'input'>)=>event.sender.value();
 void [badAppearance,sharedGridOpts,genericChange];
+
+import type {InputFieldPatch,FieldConfigurable,ConfigurableValueWidget} from '../dist/index.js';
+const livePatch:InputFieldPatch={size:'small',rounded:null,placeholder:'Nhập…',readonly:true,disabled:null};
+const liveDate=createDatePicker('#date',{value:new Date()});
+const liveFields:FieldConfigurable[]=[liveDate,createNumericTextBox('#numeric'),createMultiSelect('#multi')];
+liveFields.forEach(w=>w.setFieldOptions(livePatch));
+const liveChoices:ConfigurableValueWidget<import('../dist/index.js').ChoiceValue[]>=createMultiSelect('#multi');
+liveChoices.setFieldOptions({inputMode:'search'});liveChoices.setValue([1]);liveDate.setOptions({label:'Ngày giao'});
+// @ts-expect-error live patch cannot inject source or value
+liveDate.setOptions({value:new Date()});
+// @ts-expect-error live patch cannot inject incompatible component options
+liveChoices.setFieldOptions({format:'dd/MM/yyyy'});
+// A121 ValueWidget remains structurally valid without implementing live patch methods.
+const structuralOnly:ValueWidget<number|null>={element:document.createElement('div'),input:document.createElement('input'),focus(){},enable(){},setReadonly(){},readonly(){},destroy(){},value(){return null},setValue(){}};
+void structuralOnly;

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.121
+# Xóm UI Vanilla · API 0.3.0-alpha.122
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1218,3 +1218,20 @@ const grid = createGrid('#grid',{
 - Grid `inputAppearance` merges grid default then per-column `inputAppearance`, then explicit `numericEditor.inputMode`. Applies to built-in value fields in filter row/menu and popup/inline/incell editors (including plain input fallback), not toolbar, pager, operator selector or distinct checkbox list. The Grid retains its own labels, source, typed values, required checks and filter/CRUD policy. Unknown keys, accessors or invalid tokens in appearance presets are rejected before binding. Input changes are detached snapshots; mutating caller objects or `getColumns()` results cannot alter existing controls. No appearance state is serialized with Grid data/layout.
 - Share an externally owned `DataSource` intentionally when several controls consume the same records. Local choices subscribe to committed full local rows; remote choices capture a verified bound query scope and use bounded independent `readQuery` for their own filters/pages. Their term, pagination and cancellation do not mutate Grid descriptors/snapshot or other widgets. Destroy consumers independently; app owns external source disposal. Do not put dataSource into a common appearance preset.
 - Future Scheduler/TreeView/ListView/Chart should compose only appropriate shared interfaces and DataSource/Theme/Popup services, not inherit form-only or Grid-specific options. This is an extensibility foundation, not a claim those components or all Kendo API options are implemented.
+
+### Live field options (alpha.122)
+
+```ts
+import type {FieldConfigurable,InputFieldPatch} from '@hao159/xom-ui-vanilla';
+const fields:FieldConfigurable[] = [date, amount, status];
+const compact:InputFieldPatch = {size:'small', rounded:'full', fillMode:'flat'};
+fields.forEach(widget => widget.setFieldOptions(compact));
+fields.forEach(widget => widget.setFieldOptions({readonly:true}));
+fields.forEach(widget => widget.setFieldOptions({readonly:null,size:null,rounded:null,fillMode:null}));
+date.setOptions({label:'Ngày giao'}); // same explicit field-only subset
+console.log(date.getFieldOptions()); // detached requested field state
+```
+
+Supported across all seven native inputs: size, rounded, fillMode, inputMode, label, placeholder, disabled, readonly. Omitted or undefined retains the current setting; null resets to the component default (interaction flags false). Strict patch accepts plain own data properties only, rejects unsupported names, accessors, invalid enum/flag/text before touching state. A valid patch does not replace the widget/native input, query, committed value, callback or data source. Appearance-only updates preserve the active draft, selection, composition and open popup, including actual adaptive dialog title/style. State changes that disable/restrict user interaction close the popup even with a normal closing veto, cancel outstanding choice search, and retain committed data; uncommitted dropdown/multi search is dismissed as in native close, text-input drafts preserved without committing them. State flags reflect requested user settings; cascade may independently block a choice. Theme and special keyboard hints still apply. Text labels/hints are literal, maximum 1024 characters. Use existing enable/readonly methods if only changing one flag; destroyed widgets reject new patches. Getters return detached requested fields, not live DOM or private configuration.
+
+**Compatibility boundary:** DatePicker and DateTimePicker now expose `setOptions` for the same explicit subset, not arbitrary dynamic format/range/value/calendar configuration. Official [DatePicker setOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/datepicker/methods/setoptions) and [DateTimePicker setOptions](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/ui/datetimepicker/methods/setoptions) accept broader options and may reset an initial value or recreate the component. Native deliberately preserves current value and instance; those audit rows remain partial. Existing A121 ValueWidget structural interface unchanged; opt-in `FieldConfigurable` / `ConfigurableValueWidget<V>` adds live configuration. Grid still uses construction-time appearance presets for its owned controls; this API is for widget instances, not an arbitrary Grid reconfigure command.

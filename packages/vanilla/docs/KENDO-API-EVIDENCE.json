@@ -1771,6 +1771,20 @@
       "test": "independent in-place sticky columns clamp both edges, release in reverse and preserve fixed pins on desktop and touch",
       "assertion": "Actual forward/reverse horizontal geometry on desktop and touch, fixed leading column and multiple sticky column alignment with head/filter/body; order retained, user post events sender/this/detached column, direct index/field silent canonical, sticky state persistence and lock precedence, responsive suspension, 100k virtual no extra read.",
       "limits": "Native opt-in flat headers without row/detail templates or stacked mode. Grouped first sticky suspended, no column virtualization. Responsive effective sticky may suspend; legacy non-opt-in stick method preserves edge-pin behavior. No physical touch or cross-engine claim."
+    },
+    "datepicker.methods.setOptions": {
+      "status": "partial",
+      "file": "tests/live-fields.test.mjs",
+      "test": "Live shared field patch preserves exact widget, draft and value, adaptive title and atomic validation on desktop and touch",
+      "assertion": "Real same adaptive dialog and input after valid appearance/label patch; exact current civil date or datetime retained, invalid mixed patches leave all fields unchanged, forced readonly closes and no committed change.",
+      "limits": "Only shared field patch, not all Date options or Kendo initial-value reset/recreation semantics."
+    },
+    "datetimepicker.methods.setOptions": {
+      "status": "partial",
+      "file": "tests/live-fields.test.mjs",
+      "test": "Live shared field patch preserves exact widget, draft and value, adaptive title and atomic validation on desktop and touch",
+      "assertion": "Real same adaptive dialog and input after valid appearance/label patch; exact current civil date or datetime retained, invalid mixed patches leave all fields unchanged, forced readonly closes and no committed change.",
+      "limits": "Only shared field patch, not all Date options or Kendo initial-value reset/recreation semantics."
     }
   }
 }

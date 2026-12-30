@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.121'){
+export function nativeCatalog(files,version='0.3.0-alpha.122'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1883,3 +1883,16 @@ readonly¦Prevent user changes, retain programmatic API.¦false¦readonly:true
 `);
 add('GridOptions',`inputAppearance¦Shared native value editor and filter appearance preset only. Column override wins; numericEditor.inputMode remains explicit; Grid controls values, labels, validation, data source and filter operators.¦Theme/default¦inputAppearance:{size:'medium',rounded:'large',fillMode:'outline'}`);
 add('GridColumn',`inputAppearance¦Override individual shared appearance keys for this field's native filter and editor. No raw callback/source/validation injection. Snapshot detached from caller and getColumns.¦Grid inputAppearance¦inputAppearance:{rounded:'full',inputMode:'numeric'}`);
+
+for(const c of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox','numerictextbox'].includes(c.id)))c.types.push('InputFieldPatch','FieldConfigurable','ConfigurableValueWidget');
+Object.assign(typeDesc,{
+ InputFieldPatch:'Live shared field-only patch; undefined/omitted leaves unchanged, null resets component default. Invalid keys/accessors reject before mutation. No value, source, format or callback injection.',
+ FieldConfigurable:'Opt-in live field configuration capability independent of existing ValueWidget contract.',
+ ConfigurableValueWidget:'ValueWidget plus FieldConfigurable; compose without forcing unrelated widget APIs.'
+});
+resultScopes.add('FieldConfigurable');resultScopes.add('ConfigurableValueWidget');
+for(const scope of ['DatePicker','ChoiceWidget','NumericTextBox'])add(scope,`
+getFieldOptions¦Detached requested field appearance/text and interaction flags (choice cascade may still block). No data source or value.¦¦console.log(widget.getFieldOptions())
+setFieldOptions¦Atomic validated live shared field patch. Existing widget/input retained, appearance/text updates preserve draft, caret and open popup. Disable/readonly forces native close and cancels choice interaction; null resets component default. No configuration-induced change or value/source mutation.¦¦widget.setFieldOptions({size:'large',rounded:'full',readonly:true})
+`);
+add('DatePicker',`setOptions¦Native alias for supported shared field-only live patch. Retains current value/draft; no arbitrary calendar/range/format change or initial-value reset; still partial versus Kendo setOptions.¦¦widget.setOptions({label:'Ngày giao',size:'large'})`);
