@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.131
+# Xóm UI Vanilla · API 0.3.0-alpha.132
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1335,3 +1335,7 @@ Cả bốn choice widget hỗ trợ `refresh({read:false})` / `repaint()` để 
 ### CSV có giới hạn
 
 Xem [Grid CSV](GRID-CSV.md) cho `csv` nested options, `saveAsCSV`, raw `exportCsv`, selected, `toCsvWithReport` và opt-in remote toàn tập đã xác minh.
+
+### Alpha.132 · Groupable settings, per-column aggregate and verified group footer
+
+`groupable: boolean | GridGroupableOptions` supports object `enabled`, default `sort.dir`, text-only `messages`, native `footer` and `showFooter`. Object enables group panel unless explicitly disabled; legacy boolean/menu semantics retained. `GridColumn.groupable` accepts direction override, `aggregates` requests exact count/sum/average/min/max for **new UI groups**, without modifying explicit existing descriptors. `GridColumn.groupFooterTemplate` takes a detached `GridGroupFooterContext<T>` and renders literal text or cloned detached Node. Full filtered group counts and requested aggregates come from the whole local group tree or verified server page group metadata, never page-only sums. Conventional record paging (including nested groups). Missing metadata fails closed. Explicit footer config incompatible with virtual, logical groupPaging and stacked layout. See [Grid group totals](GRID-GROUP-TOTALS.md) for all options and an actual local/HTTP demo. Custom comparator/sticky groups and executable Kendo templates remain partial.

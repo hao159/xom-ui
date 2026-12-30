@@ -39,6 +39,7 @@ jobs:
       - run: npm run test:partial-cancel
       - run: npm run test:record-handle
       - run: npm run test:group-panel
+      - run: npm run test:group-totals
       - run: npm run test:column-bands
       - run: npm run test:group-resize
       - run: npm run test:remote-batch

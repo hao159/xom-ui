@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.131
+# Feature matrix — 0.3.0-alpha.132
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -297,3 +297,7 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 - **DataSource queryData:** gộp thay thế toàn bộ query, một ordinary remote request, typed object/array, filter array AND, error/veto/stale rejection; bounded initial page size khi bỏ paging. Top-level Kendo query vẫn partial do khác cách gọi và unbounded paging.
 
 - **CSV native config**: BOM/lineSeparator/delimiter/filename/formula protection and explicit reject/truncate report; remote full opt-in limit clip-free, no proxy. Legacy defaults unchanged when csv omitted.
+
+### Alpha.132
+- Native groupable object, per-column sort direction, group messages, column aggregate declarations on new UI groups; preserves explicit descriptors, old boolean options and veto.
+- Verified conventional group footer with literal/Node per-column template, expanded/collapsed behavior, whole filtered counts and subtotals across record pages (local and HTTP; never page sums). No new logical rows in existing virtual/groupPaging protocol. Custom comparator, sticky groups and arbitrary commercial templates remain partial.

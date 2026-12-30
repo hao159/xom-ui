@@ -607,3 +607,17 @@ void csvGrid.saveAsCSV({allPages:true,scope:'all',remoteAllLimit:100,download:fa
 createGrid('#csv-bad',{dataSource:[{id:1}],columns:['id'],csv:{proxyURL:'/save'}});
 // @ts-expect-error Only explicit reject or truncate
 void csvGrid.saveAsCSV({limitMode:'silent'});
+
+// Alpha.132: typed grouping declaration and exact native full-group footer context.
+import type { GridGroupableOptions, GridColumnGroupableOptions, GridGroupFooterContext, GridGroupAggregateName } from '../dist/index.js';
+const groupingConfig:GridGroupableOptions={enabled:true,sort:{dir:'desc'},messages:{empty:'Kéo cột'},footer:true,showFooter:true};
+const groupDirection:GridColumnGroupableOptions={sort:{dir:'asc'}};
+const groupOperations:readonly GridGroupAggregateName[]=['count','sum','average'];
+createGrid<Order>('#native-group-totals',{dataSource:source,groupable:groupingConfig,columns:[
+ {field:'status',groupable:groupDirection},{field:'amount',aggregates:groupOperations,groupable:false,groupFooterTemplate:(ctx:GridGroupFooterContext<Order>)=>String(ctx.values.sum??'—')}
+]});
+// @ts-expect-error arbitrary comparator cannot be serialized into a provider query
+const invalidGroupSort:GridGroupableOptions={sort:{compare:()=>0}};
+// @ts-expect-error invalid names are rejected
+const invalidGroupAggregate:GridGroupAggregateName='median';
+void invalidGroupSort;void invalidGroupAggregate;

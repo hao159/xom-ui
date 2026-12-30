@@ -815,10 +815,10 @@
     },
     "grid.configuration.groupable": {
       "status": "partial",
-      "file": "tests/group-panel.test.mjs",
-      "test": "actual Chromium drag column, reorder group chips, direction, mobile add and veto; remote HTTP grouped paging",
-      "assertion": "Desktop header drag and mobile chooser apply ordered group descriptors, onGroup veto preserves query, real HTTP remote total 100k.",
-      "limits": "Native controls and bounded supported grouping; not all Kendo nested groupable options."
+      "file": "tests/group-totals.test.mjs",
+      "test": "actual HTTP page and touch: one request per group with full nested descriptors, verified subtotals and missing aggregate fails closed",
+      "assertion": "Actual mobile HTTP filter60/page4: one query per new nested group with direction and count/sum/average descriptors; independently sum full matching 60-row fixture and compare every verified footer; collapse retains own footer without HTTP, alternate false hides, missing requested server sum fails closed. Companion desktop test covers drag, reorder/veto, filter/page and records-only CSV; fixture probes source/option snapshots, menu override and incompatible modes.",
+      "limits": "Native conventional footer layout only; no sticky groups, custom comparator, arbitrary Kendo template markup or additional logical/virtual rows. Boolean grouping behavior retained."
     },
     "grid.configuration.resizable": {
       "status": "partial",

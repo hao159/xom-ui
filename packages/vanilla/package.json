@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.131",
+  "version": "0.3.0-alpha.132",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -52,6 +52,7 @@
     "demo:remote-batch": "node demo/batch-server.mjs",
     "test:group-resize": "node --test --test-concurrency=1 tests/group-resize.test.mjs",
     "test:column-bands": "node --test --test-concurrency=1 tests/column-bands.test.mjs",
+    "test:group-totals": "node --test --test-concurrency=1 tests/group-totals.test.mjs",
     "test:group-panel": "node --test --test-concurrency=1 tests/group-panel.test.mjs",
     "test:record-handle": "node --test --test-concurrency=1 tests/record-handle.test.mjs",
     "test:partial-cancel": "node --test --test-concurrency=1 tests/partial-cancel.test.mjs",

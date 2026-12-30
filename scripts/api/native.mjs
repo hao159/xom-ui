@@ -114,7 +114,7 @@ filterMode¦none / row / menu / both; both bật đồng thời có chủ đích
 filterable¦Boolean hoặc GridFilterOptions: mode, extra và danh sách operator có kiểu/nhãn, hai điều kiện menu AND/OR. Không trộn mode mâu thuẫn.¦menu / extra:false¦filterable:{mode:'menu',extra:true}
 debounceMs¦Độ trễ lọc text; IME-aware.¦300 ms¦filterMode:'row',debounceMs:350
 sortable¦Cho phép sort từ UI.¦true¦sortable:false
-groupable¦Cho phép group từ UI.¦true¦groupable:true
+groupable¦Native object enables panel with direction, text labels, verified conventional footers and showFooter. Boolean/menu semantics retained.¦true¦groupable:{sort:{dir:'desc'},footer:true,showFooter:true}
 resizable¦Cho resize cột; không phải row resizing.¦true¦resizable:true
 reorderable¦Cho chuyển vị trí cột qua menu.¦true¦reorderable:true
 selectable¦false, single hoặc multiple. Ctrl/Cmd chọn nhiều.¦false¦selectable:'multiple'
@@ -139,7 +139,7 @@ maxWidth¦Rộng tối đa px.¦1200¦maxWidth:400
 hidden¦Ẩn cột; vẫn giữ metadata.¦false¦hidden:true
 sortable¦Cho sort cột.¦Theo cấu hình Grid¦sortable:false
 filterable¦Cho filter cột.¦Theo cấu hình Grid¦filterable:false
-groupable¦Cho nhóm cột.¦Theo cấu hình Grid¦groupable:false
+groupable¦Enable/disable UI grouping per leaf; optional per-column direction takes precedence.¦Grid default¦groupable:{sort:{dir:'asc'}}
 resizable¦Cho resize cột.¦Theo cấu hình Grid¦resizable:false
 editable¦Cho sửa trường; ID hiện hữu không cho đổi.¦Theo editable Grid¦editable:false
 required¦Validation bắt buộc khi edit.¦false¦required:true
@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.131'){
+export function nativeCatalog(files,version='0.3.0-alpha.132'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -370,7 +370,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.131'){
   for(const t of c.types)type(t,'configuration');
   for(const f of c.funcs){const decl=functions.get(f);if(!decl)throw Error('Missing native export '+f);member('Functions',decl,'functions')}
   for(const m of members)if(m.category==='types')m.related=members.filter(n=>n!==m&&n.source===m.name).map(n=>n.url);
-  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix','native-kendo-audit','native-remote-batch',...(c.id==='grid'?['native-reports']:[]),...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
+  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix','native-kendo-audit','native-remote-batch',...(c.id==='grid'?['native-reports','native-grid-group-totals']:[]),...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
  }
  return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup/inline/incell CRUD, column pin, row resize thường, date/numeric/choice controls và CSV, Reports độc lập. Chưa full Kendo API parity, grouped list paging từ server chỉ hỗ trợ giao thức read-only riêng, tree-grid, remote virtual batch editing hay spreadsheet fill/copy; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
 }
@@ -2083,3 +2083,30 @@ add('CsvColumn',`field¦Native safe record path.
 title¦Header title; fallback field.
 hidden¦Excluded when true.`);
 add('Functions',`toCsvWithReport¦Pure reusable CSV encoder with exact native report. No DOM, downloads or external request.¦¦const {csv,limits}=toCsvWithReport(rows,['id','name'],{maxRows:100,limitMode:'truncate'});`);
+
+
+// Alpha.132 native grouping configuration and verified conventional footers.
+specs.find(c=>c.id==='grid').types.push('GridGroupableOptions','GridGroupSortOptions','GridGroupMessages','GridColumnGroupableOptions','GridGroupAggregateName','GridGroupFooterContext','GridGroupFooterTemplate');
+Object.assign(typeDesc,{GridGroupableOptions:'Native grouping configuration; object enables panel and opt-in conventional verified footer rows. No custom comparator or sticky group layout.',GridGroupSortOptions:'Serializable direction when creating a new group from UI.',GridGroupMessages:'Literal grouping panel and footer labels. No HTML.',GridColumnGroupableOptions:'Per-leaf grouping and direction override.',GridGroupAggregateName:'Five typed DataSource aggregate names.',GridGroupFooterContext:'Detached full-group verified context for a native column footer. No raw unseen records.',GridGroupFooterTemplate:'Literal string or synchronous detached same-document Node callback.'});
+add('GridGroupableOptions',`enabled¦Enable Grid grouping actions; false preserves caller-owned groups without further UI grouping.¦true¦enabled:true
+sort¦Default direction only for newly created UI group, not existing descriptors.¦asc¦sort:{dir:'desc'}
+messages¦Override grouping panel and footer labels.¦Vietnamese defaults¦messages:{empty:'Kéo cột vào đây'}
+footer¦Opt-in conventional group footer with complete filtered-group summary. Not virtual, logical paging, or stacked.¦false, or true for showFooter when omitted¦footer:true
+showFooter¦Retain the matching group's verified footer during its collapse; parent collapse hides child groups.¦false¦showFooter:true`);
+add('GridGroupSortOptions',`dir¦Serializable ascending/descending direction.¦asc¦dir:'desc'`);
+add('GridColumnGroupableOptions',`enabled¦Permit this leaf to create a group; does not change its aggregate availability.¦true¦enabled:false
+sort¦Per-column direction wins over Grid groupable.sort.¦Grid direction¦sort:{dir:'asc'}`);
+add('GridGroupMessages',`empty¦Literal empty group panel hint.¦Kéo tiêu đề cột vào đây hoặc chọn cột¦empty:'Kéo để nhóm'
+caption¦Panel caption.¦Nhóm theo¦caption:'Gom nhóm'
+add¦Group chooser button label.¦Thêm nhóm¦add:'Nhóm mới'
+remove¦Remove action text (group title appended in panel).¦Bỏ nhóm¦remove:'Xóa nhóm'
+footer¦Default group-footer label.¦Tổng nhóm¦footer:'Cộng nhóm'`);
+add('GridColumn',`aggregates¦Validated unique count/sum/average/min/max names; applied to all new UI group descriptors. Existing/programmatic groups unchanged; no page sums.¦undefined¦aggregates:['count','sum']
+groupFooterTemplate¦Native conventional footer template for this column; literal string or synchronous detached Node callback from verified full-group metadata. No HTML/template evaluation.¦undefined¦groupFooterTemplate:ctx=>String(ctx.values.sum??'—')`);
+resultScopes.add('GridGroupFooterContext');
+add('GridGroupFooterContext',`path¦Detached typed whole group path (including nested levels).¦¦ctx.path
+count¦Verified full filtered group record count, not page segment length.¦¦ctx.count
+field¦Column field receiving the template.¦¦ctx.field
+aggregates¦Detached requested verified values for all configured fields at this level.¦¦ctx.aggregates
+values¦Requested verified metrics of this exact column; missing key if not requested.¦¦ctx.values.sum
+collapsed¦True when own group is collapsed and footer retained.¦¦ctx.collapsed`);

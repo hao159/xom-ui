@@ -426,3 +426,6 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
 .xv-toolbar-items>.xv-spacer{flex:1 1 8px;min-width:8px}
 .xv-toolbar-items>.xv-grid-search{flex:0 1 250px;max-width:100%;min-width:0}
 @media(max-width:768px){.xv-toolbar-items{flex-basis:100%}.xv-toolbar-items>.xv-btn,.xv-toolbar-items>.xv-input{min-height:44px}.xv-toolbar-items>.xv-grid-search{flex:1 0 100%;width:100%}.xv-toolbar-items>.xv-spacer,.xv-toolbar-separator{display:none}}
+
+/* Conventional verified group footer uses real Grid cells, preserving column alignment. */
+.xv-group-footer[data-xv-group-footer] td{background:color-mix(in srgb,var(--xv-accent) 5%,var(--xv-surface));border-block-start:1px solid var(--xv-border);vertical-align:middle;line-height:1.35;font-size:12px;white-space:normal;overflow-wrap:anywhere}.xv-group-footer-label,.xv-group-footer-value{display:block}.xv-group-footer-label{font-weight:650;color:var(--xv-text)}.xv-group-footer-value{font-variant-numeric:tabular-nums;color:var(--xv-text)}.xv-group-footer-label+.xv-group-footer-value{margin-top:2px}.xv-group-footer-unavailable{color:var(--xv-muted)}

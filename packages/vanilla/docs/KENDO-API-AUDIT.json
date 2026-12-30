@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.131",
+  "version": "0.3.0-alpha.132",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -240,7 +240,7 @@
       "component": "grid",
       "status": "partial",
       "native": "columns",
-      "why": "Flat and nested title/columns header groups, rowspan/colspan, split bands by leaf order/pin; actual leaf resize/filter/sort/group, stacked breadcrumbs. Group resize/hide and detached group state; native merged XLSX and fit-page PDF bands opt-in. Independent scoped dateEditor/dateFilter native presets in actual editors and conditions, typed exact Date preservation. Group templates, arbitrary widget callbacks and horizontally paginated PDF bands remain partial.",
+      "why": "Flat and nested title/columns header groups, rowspan/colspan, split bands by leaf order/pin; actual leaf resize/filter/sort/group, stacked breadcrumbs. Group resize/hide and detached group state; native merged XLSX and fit-page PDF bands opt-in. Independent scoped dateEditor/dateFilter native presets in actual editors and conditions, typed exact Date preservation. Verified per-column aggregate declaration on newly created UI groups; typed literal/Node conventional groupFooterTemplate. Group header templates, arbitrary widget callbacks and horizontally paginated PDF bands remain partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grid-date-input.test.mjs :: Grid dateEditor composes native date options in popup/inline/incell, preserves exact source dates and rejects invalid records/options",
       "assertion": "Three header levels align with actual body leaf geometry; group spans follow hide/reorder/pin, resize and group actions, mobile stacked paths. A123 actual DateEditor per-column presets apply exact formats/appearance and strict bounds in all edit modes on desktop/touch; hidden epoch precision/civil raw value preserved on unrelated edit, invalid typed value blocks saving, zero nested getter reads and detached options.",
@@ -368,11 +368,11 @@
       "component": "grid",
       "status": "partial",
       "native": "groupable",
-      "why": "Nhóm từ menu hoặc opt-in groupPanel: actual header drag/drop, reorder group chips, direction, remove and mobile add/action; preserves current descriptor and onGroup veto. Nested Kendo groupable options still partial.",
+      "why": "Native groupable object enabled/sort.dir/messages and per-leaf direction; actual menu/drag/keyboard/touch group panel, per-column aggregate descriptors for new groups, reorder/sort/veto preserve existing descriptors. Conventional record-page group footers with full verified nested subtotals, optional showFooter on collapse. No custom compare or sticky groups, no new footer layout in virtual/logical groupPaging/stacked.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/group-panel.test.mjs :: actual Chromium drag column, reorder group chips, direction, mobile add and veto; remote HTTP grouped paging",
-      "assertion": "Desktop header drag and mobile chooser apply ordered group descriptors, onGroup veto preserves query, real HTTP remote total 100k.",
-      "limits": "Native controls and bounded supported grouping; not all Kendo nested groupable options."
+      "evidence": "tests/group-totals.test.mjs :: actual HTTP page and touch: one request per group with full nested descriptors, verified subtotals and missing aggregate fails closed",
+      "assertion": "Actual mobile HTTP filter60/page4: one query per new nested group with direction and count/sum/average descriptors; independently sum full matching 60-row fixture and compare every verified footer; collapse retains own footer without HTTP, alternate false hides, missing requested server sum fails closed. Companion desktop test covers drag, reorder/veto, filter/page and records-only CSV; fixture probes source/option snapshots, menu override and incompatible modes.",
+      "limits": "Native conventional footer layout only; no sticky groups, custom comparator, arbitrary Kendo template markup or additional logical/virtual rows. Boolean grouping behavior retained."
     },
     {
       "name": "height",
