@@ -546,3 +546,11 @@ w.setOptions({value:5});
 // @ts-expect-error detached getter is read-only in TypeScript
 w.options.value=5;
 };void numericLiveShape;
+
+const groupedMenu:import('../dist/index.js').GridColumnMenuOptions={sortable:false,filterable:true,adaptiveMode:'auto',columns:{sort:'asc',groups:[{title:'Đơn hàng',columns:['Số tiền']}]},messages:{buttonTitle:'Tùy chọn {0}',settings:'Cấu hình'}};
+createGrid<Order>('#menu',{dataSource:source,columns:[{field:'amount',title:'Số tiền',menu:true},{field:'name',columnMenu:false}],columnMenu:groupedMenu});
+createGrid<Order>('#noMenu',{dataSource:source,columns:['id'],columnMenu:false});
+// @ts-expect-error proprietary component type is not supported
+const unsupportedMenu:import('../dist/index.js').GridColumnMenuOptions={componentType:'tabbed'};void unsupportedMenu;
+// @ts-expect-error invalid visibility-list sort
+const invalidMenuSort:import('../dist/index.js').GridColumnMenuVisibilityOptions={sort:'up'};void invalidMenuSort;

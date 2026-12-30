@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.125'){
+export function nativeCatalog(files,version='0.3.0-alpha.126'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1914,4 +1914,50 @@ typeDesc.NumericOptionsPatch='Atomic live subset of native numeric and shared fi
 add('NumericTextBox',`
 options¦Effective detached active configuration, current raw value, actual bounds/precision/factor/state and cloned affixes; requested initial getOptions snapshot remains separate. Read-only property, do not mutate live internals.¦¦console.log(widget.options)
 setOptions¦Validated atomic native numeric+shared field patch. Current raw value/changed step must remain exactly representable, dirty or IME numeric change rejects; same input and spinner, no change/spin callback. Not arbitrary constructor replacement.¦¦widget.setOptions({culture:'en-US',format:'c2',currency:'USD',decimals:3,step:0.005,factor:2.5})
+`);
+
+
+specs.find(c=>c.id==='grid').types.push('GridColumnMenuOptions','GridColumnMenuVisibilityOptions','GridColumnMenuGroup','GridColumnMenuMessages');
+Object.assign(typeDesc,{
+ GridColumnMenuOptions:'Native nested Grid column-menu options; independent from header sorting/row filtering and layout. Not Kendo modern/tabbed component type.',
+ GridColumnMenuVisibilityOptions:'Sort the visibility list by title and organize displayed leaf titles in labeled groups; never reorder canonical Grid columns.',
+ GridColumnMenuGroup:'One labeled visibility section, referring to exact unique displayed leaf titles. Missing, excluded, repeated or ambiguous title rejected.',
+ GridColumnMenuMessages:'Literal text overrides for supported native actions. No HTML interpolation; buttonTitle supports {0} for displayed leaf title.'
+});
+add('GridOptions',`columnMenu¦Boolean or native nested column-menu configuration. false hides column menus; dedicated menu filter remains independently available. Omitted preserves existing true default (unlike Kendo).¦true¦columnMenu:{sortable:false,filterable:true,columns:{sort:'asc'},adaptiveMode:'auto'}`);
+add('GridColumn',`
+columnMenu¦false suppresses this leaf header menu; independently enabled menu filter gets dedicated trigger. Body/header sorting and programmatic APIs unaffected.¦true¦columnMenu:false
+menu¦false excludes this leaf from visibility lists, not the actual Grid nor other visibility APIs.¦true¦menu:false
+`);
+add('GridColumnMenuOptions',`
+sortable¦Enable sort actions in column menu only; global/leaf sortable still governs actual sorting.¦true¦sortable:false
+filterable¦Enable condition/distinct filter actions in column menu only; row filtering remains independent.¦true¦filterable:false
+columns¦Boolean visibility action or nested list sorting/grouping; does not change data source or column order.¦true¦columns:{sort:'asc',groups:[{title:'Đơn hàng',columns:['Mã đơn','Số tiền']}]}
+adaptiveMode¦Effective mobile adaptive popup and its nested filter pickers. Inherits Grid adaptiveMode when omitted.¦Grid adaptiveMode¦adaptiveMode:'auto'
+messages¦Literal menu text overrides with detached snapshot; supported action keys only.¦Vietnamese defaults¦messages:{buttonTitle:'Tùy chọn {0}',columns:'Chọn cột'}
+`);
+add('GridColumnMenuVisibilityOptions',`
+sort¦asc/desc by displayed title using Vietnamese collator; equal labels keep canonical order. null/undefined current column order.¦null¦sort:'desc'
+groups¦Declared section order, members exact displayed leaf titles; each leaf at most once; ungrouped eligible leaves follow the groups. Unknown/excluded/ambiguous/repeated members reject.¦null¦groups:[{title:'Thông tin',columns:['Khách hàng','Thành phố']}]
+`);
+add('GridColumnMenuGroup',`
+title¦Literal unique nonempty section title.¦Required¦title:'Đơn hàng'
+columns¦Exact unique leaf titles; field is the displayed fallback if title omitted.¦Required¦columns:['Mã đơn','Số tiền']
+`);
+add('GridColumnMenuMessages',`
+buttonTitle¦Accessible header button label, replaces every {0} with literal displayed column title.¦Menu {0}¦buttonTitle:'Tùy chọn {0}'
+columns¦Visibility submenu label; native disclosure marker appended.¦Cột hiển thị¦columns:'Chọn cột'
+filter¦Condition filter submenu label; native disclosure marker appended.¦Bộ lọc¦filter:'Điều kiện'
+sortAscending¦Ascending sort action.¦Sắp xếp tăng¦sortAscending:'Tăng dần'
+sortDescending¦Descending sort action.¦Sắp xếp giảm¦sortDescending:'Giảm dần'
+groupColumn¦Group action.¦Nhóm theo cột¦groupColumn:'Gom nhóm'
+ungroupColumn¦Ungroup action.¦Bỏ nhóm¦ungroupColumn:'Bỏ gom nhóm'
+lock¦Left-lock action when native lock mode enabled.¦Khóa cột bên trái¦lock:'Khóa trái'
+unlock¦Unlock action when native lock mode enabled.¦Mở khóa cột¦unlock:'Mở khóa'
+stick¦Sticky action when native sticky mode enabled.¦Dính cột khi cuộn¦stick:'Dính cột'
+unstick¦Unstick action in native sticky mode.¦Bỏ dính cột¦unstick:'Bỏ dính'
+moveNext¦Move right within same native pin section.¦Chuyển sang phải¦moveNext:'Sang phải'
+movePrev¦Move left within same native pin section.¦Chuyển sang trái¦movePrev:'Sang trái'
+autoSizeColumn¦Native individual auto-fit action, not Kendo tabbed/global autosize.¦Tự vừa độ rộng¦autoSizeColumn:'Vừa nội dung'
+settings¦Adaptive header title; leaf title becomes subtitle.¦Leaf title¦settings:'Tùy chỉnh cột'
 `);

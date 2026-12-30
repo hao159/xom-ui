@@ -37,7 +37,7 @@ map('grid','configuration',{columns:P('columns','Flat and nested title/columns h
 map('grid','configuration',{
  dataSource:P('dataSource','DataSource native hoặc mảng; không nhận Kendo DataSource/observable.'),
  filterable:P('filterable / filterMode / setColumnFilter','Native mode, optional two same-column conditions AND/OR, ordered typed operator labels, unary no-value, row debounce, bounded opt-in menu/row/both distinct autocomplete and checkbox distinct local/server provider. Validated independent dateFilter preset for native row/menu conditions, exact typed Date, strict bounds and one request. Nested predicates/templates and full Kendo config remain partial.'),
- columnMenu:P('Menu native','Sort, condition/checkbox filter, columns, group, pin, auto-fit; chưa toàn bộ nested options.'),
+ columnMenu:P('Menu native','Nested sortable/filterable/columns/adaptiveMode/messages; visibility group/title-sort, per-leaf columnMenu/menu flags, standalone filter when hidden. No Kendo modern/tabbed, global toolbar/clear-all/autosize-all.'),
  editable:P('editable','Popup/inline/incell, local và remote paged transaction; independent dateEditor preset with exact original Date/no silent incompatible-value rewrite; remote virtual batch và nested tùy chọn còn thiếu.'),
  scrollable:P('virtual','Local/remote flat and grouped window scrolling; bounded verified keyboard jumps through logical headers, records and remote subtotal footers, with cancellation. Full Kendo nested scrollable remains partial.'),
  csv:P('exportCsv','Xuất page/all local, remote window/page; chưa tùy chọn đầy đủ.'),

@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.125",
+  "version": "0.3.0-alpha.126",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 257,
-    "componentSuiteOnly": 337
+    "namedTest": 258,
+    "componentSuiteOnly": 336
   },
   "rows": [
     {
@@ -253,9 +253,11 @@
       "component": "grid",
       "status": "partial",
       "native": "Menu native",
-      "why": "Sort, condition/checkbox filter, columns, group, pin, auto-fit; chưa toàn bộ nested options.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "why": "Nested sortable/filterable/columns/adaptiveMode/messages; visibility group/title-sort, per-leaf columnMenu/menu flags, standalone filter when hidden. No Kendo modern/tabbed, global toolbar/clear-all/autosize-all.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-column-menu.test.mjs :: column menu scopes sort and filter, grouped visibility, labels and standalone real HTTP filtering",
+      "assertion": "Scoped sort/filter flags leave title sort and inline filtering functional over exactly one HTTP request each; grouped visibility order and exclusion, checkbox changes layout without read, direct filter emits only filter lifecycle.",
+      "limits": "Additional real mobile test checks nested sheet, safe literal labels, focus restore, touch target size. No modern/tabbed, toolbar-wide clearAllFilters/autosize or full Kendo nested parity."
     },
     {
       "name": "csv",

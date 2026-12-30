@@ -412,3 +412,9 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
 .xv-choice-popup-search>.xv-input:focus-visible{border-color:var(--xv-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--xv-accent),transparent 84%)}
 .xv-choice[data-xv-filter-placement=popup]>.xv-control>.xv-input{cursor:pointer}
 @media(max-width:768px){.xv-adaptive .xv-choice-popup-search>.xv-input{font-size:16px;min-height:44px}}
+
+/* Column-visibility sections belong to the popup only, not the Grid layout. */
+.xv-column-menu-group{border:0;border-top:1px solid var(--xv-border);padding:4px 0 0;margin:8px 0 0;min-width:0}
+.xv-column-menu-group-title{font-size:.78rem;font-weight:600;color:var(--xv-muted);padding:0 6px;max-width:100%;overflow-wrap:anywhere}
+.xv-column-menu .xv-check-row{min-height:36px;overflow-wrap:anywhere}
+.xv-adaptive-content-only .xv-column-menu .xv-check-row{min-height:44px}

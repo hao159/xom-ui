@@ -1799,6 +1799,13 @@
       "test": "NumericTextBox effective options and atomic live number configuration preserve exact value, same input and draft on desktop/touch",
       "assertion": "Actual Chromium desktop/touch options field reflects current raw value/defaults, live culture/format/factor/precision/step/bounds and disabled/readonly, cloned affix mutation isolation. 25 full-state invalid patches reject atomically with zero getter calls; dirty, no-op, field-only, IME and clean focus/caret. Exact raw money, percent 3 division, negative/boundary scaling, restrict/round/autoAdjust and real spinner; same DOM and no synthetic change. Four malformed constructor formatter scalars rejected before DOM binding with zero coercion. Effective default inputMode updates from decimal to numeric with exact live precision.",
       "limits": "Native detached read-only field, no mutable internal options; setOptions explicit numeric/shared subset, not arbitrary constructor replacement or proprietary custom format syntax."
+    },
+    "grid.configuration.columnMenu": {
+      "status": "partial",
+      "file": "tests/grid-column-menu.test.mjs",
+      "test": "column menu scopes sort and filter, grouped visibility, labels and standalone real HTTP filtering",
+      "assertion": "Scoped sort/filter flags leave title sort and inline filtering functional over exactly one HTTP request each; grouped visibility order and exclusion, checkbox changes layout without read, direct filter emits only filter lifecycle.",
+      "limits": "Additional real mobile test checks nested sheet, safe literal labels, focus restore, touch target size. No modern/tabbed, toolbar-wide clearAllFilters/autosize or full Kendo nested parity."
     }
   }
 }

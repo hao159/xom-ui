@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.125
+# Xóm UI Vanilla · API 0.3.0-alpha.126
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1311,3 +1311,7 @@ amount.setOptions({min:null,max:null,currency:null,format:null,factor:null});
 - The whole patch is validated before modifying existing state or DOM. Unknown properties, accessors, invalid range/format/locale/step and mixed invalid field settings reject. Declared scalar formatter options are validated without coercing objects at construction as well. Current value must remain exactly representable at the new decimal precision, inside the new bounds and exactly safely scalable using the same BigInt rational pipeline as the constructor; changing step/precision/round must not silently quantize the step. Old legacy method/constructor semantics are unchanged. A display format may round visually (e.g. c2 displays 1234.575 as $1,234.58) without changing the raw value.
 - A genuine numeric settings change during a dirty draft or IME is rejected, not reinterpreted/committed with another culture or scale. Finish the existing edit or explicitly restore with setValue first. No-op numeric changes and shared field-only patches preserve the draft and caret. Accepted changes keep the same input/spinner, focus, and relative selection when reformatted; requested disabled/readonly behavior still applies. No configuration event masquerades as a user value change or spin. Subsequent actual input/spin uses the new options (including explicit rounding and autoAdjust behavior).
 - This closes the documented read purpose of Kendo [NumericTextBox options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/fields/options) in a native safe snapshot. The new setOptions is a bounded native runtime subset, not arbitrary replacement of constructor config: `value`, spinner/affix templates, callbacks and providers are not accepted. Full proprietary custom formats/affix options remain partial. No changes to Grid's raw typed money, data source or server mutation/storage behavior.
+
+### Tùy chỉnh menu cột (alpha.126)
+
+Menu sort/filter độc lập, nhóm/sort checkbox, cờ từng cột, nhãn literal, adaptive mode. Xem [hướng dẫn và giới hạn](GRID-COLUMN-MENU.md).
