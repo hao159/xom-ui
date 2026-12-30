@@ -50,7 +50,7 @@ attachGridReports(grid);
 await grid.saveAsCSV({scope:'page', download:false});
 ```
 
-- CSV toolbar and `saveAsCSV` use the same synchronous event. Mutate `csv` or `fileName`; `preventDefault()` / returning false prevents download and returns null. `exportCsv` and `exportSelectedToCSV` remain raw, side-effect-free helpers. Custom CSV strings are trusted application output; retain formula escaping when modifying them.
+- CSV toolbar and `saveAsCSV` use the same synchronous event. For native CSV-only formatting and explicitly bounded remote all-pages (not Reports XLSX/PDF), see [Grid CSV](GRID-CSV.md). Mutate `csv` or `fileName`; `preventDefault()` / returning false prevents download and returns null. `exportCsv` and `exportSelectedToCSV` remain raw, side-effect-free helpers. Custom CSV strings are trusted application output; retain formula escaping when modifying them.
 - Optional Reports events receive `sender`, `scope`, detached `rows`, `columns`, and `options`. Changes affect the file, not Grid records. Direct adapter calls and attached toolbar invoke exactly once; veto suppresses download but preserves the existing Uint8Array return contract. Explicit download:false cannot be overridden by event. Callbacks are synchronous; thrown/rejected callbacks do not download.
 - No full remote database reads. Scope 'all' remains local-only, server export must be a separately authorized app operation. Active editing and unsynced remote batch block export.
 - Excel event uses native typed report model, not Kendo Workbook. PDF event does not offer Kendo Drawing Group or page progress promise. Those two are partial compatibility, not full parity.

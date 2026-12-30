@@ -103,6 +103,7 @@ jobs:
       - run: npm run test:choice-group
       - run: npm run test:grid-source
       - run: npm run test:grid-export-events
+      - run: npm run test:grid-csv-config
       - run: npm run test:grid-highlights
       - run: npm run test:grid-context
       - run: npm run test:accent-filter

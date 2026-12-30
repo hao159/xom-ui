@@ -1869,6 +1869,13 @@
       "test": "four official choice refresh methods repaint native options and templates without rebinding or losing drafts",
       "assertion": "Actual native option nodes and item/group/footer templates are rebuilt in all four widgets; stale node invalid, typed value, filter/suggestion caret, active-descendant, focus, scroll and event counts unchanged. Additional browser cases verify real 100k page/range with no added HTTP/resolve, pending/error/gated and mobile, explicit legacy reload.",
       "limits": "Explicit refresh({read:false}) or refreshMode:'repaint'; default Xóm UI refresh remains reload. Loaded/verified items only, virtual viewport bounded. No drop-in jQuery contract."
+    },
+    "grid.configuration.csv": {
+      "status": "partial",
+      "file": "tests/grid-csv-config.test.mjs",
+      "test": "real bounded full remote grouped CSV reads exactly once without changing Grid query, fails on count/revision/IDs and unsafe size",
+      "assertion": "Actual downloaded CSV bytes for exactly 30 filtered/grouped remote records match independent server projection; one offset 0/take 30 HTTP read, query/data page unchanged. Oversized 100k source and explicit rejecting limits cause no read. Count/revision/duplicate ID mismatch reject; opted-in truncation reports omitted rows. Companion cases verify configured toolbar/context/download/selection bytes, BOM, formula escape, stale query/column/source and mobile/cache.",
+      "limits": "Explicit remoteAllLimit 1–10000; nonvirtual record-paged verified data only. Reject default or opt-in truncate report; 32 MiB output safety; no proxy/forceProxy or group/footer export. Config present default differs from legacy absent. No unbounded Kendo parity."
     }
   }
 }

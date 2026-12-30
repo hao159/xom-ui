@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.130",
+  "version": "0.3.0-alpha.131",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 267,
-    "componentSuiteOnly": 327
+    "namedTest": 268,
+    "componentSuiteOnly": 326
   },
   "rows": [
     {
@@ -265,10 +265,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/csv",
       "component": "grid",
       "status": "partial",
-      "native": "exportCsv",
-      "why": "Xuất page/all local, remote window/page; chưa tùy chọn đầy đủ.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "native": "GridOptions.csv / saveAsCSV / exportCsv / toCsvWithReport",
+      "why": "Native fileName, allPages, delimiter, lineSeparator, includeUTF8BOM, preventFormulaInjection, maxRows/maxColumns/maxCellLength with explicit reject/truncate report. Remote full for bounded opt-in verified nonvirtual record page, one independent read or complete cache; fence query/source/column/revision/count/ID. Preserves legacy defaults. No proxy/forceProxy, no unbounded remote or logical/virtual all, explicit limits differ from Kendo.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-csv-config.test.mjs :: real bounded full remote grouped CSV reads exactly once without changing Grid query, fails on count/revision/IDs and unsafe size",
+      "assertion": "Actual downloaded CSV bytes for exactly 30 filtered/grouped remote records match independent server projection; one offset 0/take 30 HTTP read, query/data page unchanged. Oversized 100k source and explicit rejecting limits cause no read. Count/revision/duplicate ID mismatch reject; opted-in truncation reports omitted rows. Companion cases verify configured toolbar/context/download/selection bytes, BOM, formula escape, stale query/column/source and mobile/cache.",
+      "limits": "Explicit remoteAllLimit 1–10000; nonvirtual record-paged verified data only. Reject default or opt-in truncate report; 32 MiB output safety; no proxy/forceProxy or group/footer export. Config present default differs from legacy absent. No unbounded Kendo parity."
     },
     {
       "name": "contextMenu",

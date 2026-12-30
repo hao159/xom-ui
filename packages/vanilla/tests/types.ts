@@ -598,3 +598,12 @@ void typedDs.queryData({pageSize:'all'});
 void typedDs.queryData({sort:{field:'id',compare:()=>0}});
 // @ts-expect-error Unsupported root field
 void typedDs.queryData({take:20});
+
+import {toCsvWithReport,type GridCsvConfig,type CsvLimitReport,type CsvFormatOptions} from '../dist/index.js';
+const csvConfig:GridCsvConfig={fileName:'orders.csv',allPages:true,remoteAllLimit:500,delimiter:'|',lineSeparator:'\n',maxRows:100,maxCellLength:32767,maxColumns:20,limitMode:'truncate',includeUTF8BOM:false,preventFormulaInjection:true};
+const csvGrid=createGrid('#csv',{dataSource:[{id:1,name:'A'}],columns:['id','name'],csv:csvConfig,onCsvExport:e=>{const limits:Readonly<CsvLimitReport>|undefined=e.limits;void limits}});
+void csvGrid.saveAsCSV({allPages:true,scope:'all',remoteAllLimit:100,download:false});void csvGrid.exportCsv({scope:'page',maxColumns:1});const csvFormat:CsvFormatOptions={delimiter:';',lineSeparator:'\r\n',maxRows:1};const csvResult=toCsvWithReport([{id:1}],['id'],csvFormat);const omitted:number=csvResult.limits.omittedRows;void omitted;
+// @ts-expect-error Grid intentionally does not send files to arbitrary proxies
+createGrid('#csv-bad',{dataSource:[{id:1}],columns:['id'],csv:{proxyURL:'/save'}});
+// @ts-expect-error Only explicit reject or truncate
+void csvGrid.saveAsCSV({limitMode:'silent'});

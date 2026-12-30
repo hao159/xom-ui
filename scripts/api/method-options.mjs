@@ -9,9 +9,9 @@ const members=[
  ['grid','methods','GroupedWindowStore.reset','keepExpansion','keepExpansion?: boolean','false','Cho giữ paths group đã mở khi reset cache.','groupedWindow.reset({keepExpansion:true});'],
  ['grid','methods','GroupedWindowStore.reset','keepRevision','keepRevision?: boolean','false','Giữ revision khi reset rõ ràng; nếu backend đã đổi dữ liệu, refresh để lấy revision mới.','groupedWindow.reset({keepExpansion:true,keepRevision:true});'],
  ['grid','methods','getExportData','scope',"scope?: 'page' | 'all'",'page','page cho trang hoặc visible virtual records; all chỉ local. Remote all bị từ chối.','const result=await grid.getExportData({scope:"page"});'],
- ['grid','methods','exportCsv','scope',"scope?: 'page' | 'all'",'page','Chọn page/window hiện tại hoặc toàn query local.','const csv=await grid.exportCsv({scope:"all"});'],
- ['grid','methods','exportCsv','delimiter','delimiter?: string',',','Ký tự phân tách cột, comma/semicolon/tab.','const csv=await grid.exportCsv({delimiter:";"});'],
- ['grid','methods','exportCsv','sanitizeFormulas','sanitizeFormulas?: boolean','true','Chống công thức CSV trong dữ liệu chuỗi; chỉ tắt nếu dữ liệu hoàn toàn tin cậy.','const csv=await grid.exportCsv({sanitizeFormulas:true});'],
+ ['grid','methods','exportCsv','scope',"scope?: GridCsvScope",'legacy page; theo GridCsvConfig nếu đã khai báo','Chọn page/window đã xác minh, local all, selection hoặc remote all có giới hạn rõ ràng.','const csv=await grid.exportCsv({scope:"all"});'],
+ ['grid','methods','exportCsv','delimiter','delimiter?: string',',','Một ký tự in được hoặc tab, không dùng quote/ký tự xuống dòng/điều khiển.','const csv=await grid.exportCsv({delimiter:";"});'],
+ ['grid','methods','exportCsv','sanitizeFormulas','sanitizeFormulas?: boolean','true','Alias cũ chỉ áp dụng cho ô dữ liệu; dùng preventFormulaInjection để cấu hình cả header lẫn dữ liệu.','const csv=await grid.exportCsv({sanitizeFormulas:true});'],
  ['grid','functions','toCsv','delimiter','delimiter?: string',',','Ký tự phân tách cột.','const csv=toCsv(orders,["id","name"],{delimiter:";"});'],
  ['grid','functions','toCsv','sanitizeFormulas','sanitizeFormulas?: boolean','true','Prefix chuỗi bắt đầu ký tự công thức.','const csv=toCsv(orders,["id","name"],{sanitizeFormulas:true});'],
  ['reports','functions','attachGridReports','excel','excel?: false | (ExcelOptions & { scope?: ReportScope; })','{}','false không gắn nút Excel; object cấu hình xlsx và scope.','const detach=attachGridReports(grid,{excel:{scope:"page",fileName:"orders.xlsx"}});'],
@@ -27,9 +27,14 @@ export function appendMethodOptionPages(edition) {
  for(const [component,cat,parentKey,name,signature,defaultValue,description,example] of members){
   const c=edition.components.find(x=>x.id===component),parent=c?.members.find(m=>m.category===cat&&m.key===parentKey);
   if(!parent)throw Error('Method option parent not found: '+component+'.'+parentKey);
-  if(!parent.signature.includes(name+'?'))throw Error('Method option signature missing: '+parentKey+'.'+name);
+  // Some declarations reuse a named options interface rather than inline
+  // fields. Only accept an explicit verified type member for these public
+  // parents; preserve their previous discoverable method-option URLs.
+  const named=component==='grid'&&parentKey==='exportCsv'?'GridCsvOptions':component==='grid'&&parentKey==='toCsv'?'CsvFormatOptions':null;
+  const typed=named&&parent.signature.includes('options?: '+named)&&c.members.find(m=>m.category==='configuration'&&m.source===named&&m.name===name);
+  if(!parent.signature.includes(name+'?')&&!(typed&&typed.optional))throw Error('Method option signature missing: '+parentKey+'.'+name);
   const key=parentKey+'.'+name,url=`${edition.edition}/${component}/configuration/${key}.html`;
-  const entry={key,title:key,name,source:parentKey+' options',category:'configuration',url,signature,description,defaultValue,example,optional:true,status:'Native '+edition.version,component,componentName:c.name,related:[parent.url]};
+  const entry={key,title:key,name,source:parentKey+' options',category:'configuration',url,signature:typed?typed.signature:signature,description,defaultValue,example,optional:true,status:'Native '+edition.version,component,componentName:c.name,related:[parent.url]};
   if(c.members.some(m=>m.url===url))throw Error('Duplicate nested method option '+url);
   c.members.push(entry);parent.related=[...(parent.related||[]),url];count++;
  }

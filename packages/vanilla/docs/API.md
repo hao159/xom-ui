@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.130
+# Xóm UI Vanilla · API 0.3.0-alpha.131
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -109,7 +109,7 @@ const grid = createGrid('#orders', {
 | `virtualState()` | `{active,grouped,total,recordTotal,revision,expandedGroups,cachedPages,cachedRows,inFlight,loading,error,rowHeight}`; grouped remote total là logical slots; recordTotal là underlying records |
 | `scrollToIndex(index)` | cuộn đến index 0-based; chỉ virtual, clamp sau khi total sẵn sàng |
 | `refresh()` | tải lại data/page, reset cache remote; giữ expansion và xin revision mới khi nhóm server |
-| `exportCsv({scope,delimiter,sanitizeFormulas})` | Promise string UTF-8 BOM. scope `'page'` (default) hoặc `'all'` local only. Remote virtual page lấy các leaf records đang nằm trong viewport đã tải, không header/footer. Báo lỗi nếu window chưa settled/incomplete. Delimiter `,` (default), `;`, tab; formula strings prefix `'` mặc định. Remote all phải làm ở server. |
+| `exportCsv(options?)` | CSV string; dùng cấu hình `csv`, legacy mặc định page và BOM true. Current page/window, local all, selection hoặc full verified remote nonvirtual khi khai báo `remoteAllLimit`. Không fetch-all nếu vượt cap. Format, escaping, formula protection và báo cáo giới hạn: [Grid CSV](GRID-CSV.md). |
 | `getExportData({scope?: page|all})` | Promise `{rows:T[],columns:GridColumn<T>[]}`; visible columns clone, local all filtered rows, page regular hoặc virtual viewport; reject remote all/stale/error/incomplete |
 | `addToolbarAction(label,handler)` | Thêm action tồn tại qua render; trả hàm deregister; handler có thể async; toolbar false thì không hiển thị |
 | `setGroupExpanded(path,expanded,anchorIndex?)`, `getExpandedGroups()` | Grouped remote: path `{field,value}[]`; expand parent trước, collapse dọn descendant; giữ anchor index khi nạp; trả boolean accepted/no-op/veto |
@@ -1331,3 +1331,7 @@ Cả bốn choice widget hỗ trợ `refresh({read:false})` / `repaint()` để 
 ### Áp dụng toàn bộ truy vấn
 
 `ds.queryData(options)` thay toàn bộ descriptor, nhận page/pageSize và object/array sort/group/filter/aggregate; một ordinary remote request, Promise reject error/veto/stale. `ds.query` getter và `setQuery` partial giữ nguyên. Bỏ paging dùng kích thước trang gốc thay vì tải không giới hạn. [Hướng dẫn](DATA-QUERY.md).
+
+### CSV có giới hạn
+
+Xem [Grid CSV](GRID-CSV.md) cho `csv` nested options, `saveAsCSV`, raw `exportCsv`, selected, `toCsvWithReport` và opt-in remote toàn tập đã xác minh.

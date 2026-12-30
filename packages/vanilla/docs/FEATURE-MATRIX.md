@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.130
+# Feature matrix — 0.3.0-alpha.131
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -14,7 +14,7 @@
 | Excel-style row sizing | Có nonvirtual, stable row ID | drag/keyboard/manual resize, autoFit wrapped content, cap map; không variable-height virtual |
 | Inline/incell edit | Có ordinary grid | draft/validation/save/cancel, remote MutationContext retry/abort; không inline/incell virtual |
 | Selection/keyboard navigation | Có, cơ bản | browser click/keyboard; chưa audit toàn bộ accessibility |
-| CSV export | Có, local full/page; remote viewport/page | browser download; Unicode/quotes/formula unit |
+| CSV export | Local full/page, remote viewport/page, opt-in bounded full record-paged CSV | Browser download, configured BOM/delimiter/line separator, formula/limits, verified remote and status |
 | Optional XLSX/PDF export | Có, module /reports nạp riêng; local all/page, remote viewport/page | Kiểm thử XLSX/PDF thật, Unicode, tải file Chromium và giới hạn tải remote |
 | NumericTextBox | Có, locale strict, precision/round, min/max/step, format/factor, spinner, affix, readonly | Đã kiểm thử parser, test:numeric-options desktop/mobile; JavaScript Number không phải decimal kế toán |
 | DatePicker/DateTimePicker | Có, local calendar + strict parse; ca làm việc, 4 mức chọn, templates, tuần ISO, 12h/24h | unit và test:date-options desktop/mobile/DST; còn mask, adaptive/time-list |
@@ -39,7 +39,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | DataSource transport/schema/model/parse, `serverPaging/Sorting/Filtering/Grouping/Aggregates`, model observable, `batch/autoSync`, `cancelChanges/hasChanges/sync`, lifecycle events | Query/remote callback typed và `subscribe`; hoạt động local CRUD trực tiếp; remote toàn quyền server. Không tương thích schema/transport, observable model hoặc batch synchronization, không Kendo model APIs. |
 | Server group virtual `groupedRead`, logical grouped entries, expansion state, snapshot token, virtualAggregates | Có explicit native `groupedRead`, logical slots/header/footer, bounded cache, expansion path, snapshot revision, recordTotal/global/group aggregate consistency validation, stale cancellation. Không tương thích wire API cũ nguyên dạng (native offset thay skip, type shapes riêng). Fallback paging khi thiếu groupedRead; bỏ group quay lại flat virtual. |
 | Remote CRUD qua DataSource transport | `GridEditOptions.save/remove` callback async có `AbortSignal` và MutationContext, server chịu trách nhiệm commit/validation; UI local CRUD và remote HTTP fixture create/update/delete, validation, same requestId retry after simulated lost response, no double commit, dispose abort; production durable server receipt/locking/auth chưa kiểm thử. |
-| Export Excel/XLSX, PDF, CSV | CSV thật, chống formula injection cho string, local all/page, remote page/window; XLSX/PDF thật qua module /reports tùy chọn, không tải toàn DB remote. Các tùy chọn advanced như selectedOnly, includeHidden chưa có. |
+| Export Excel/XLSX, PDF, CSV | CSV thật, chống formula injection cho string, local all/page, remote page/window hoặc full khi explicit bounded CSV; XLSX/PDF thật qua module /reports tùy chọn, không tải toàn DB remote. Các tùy chọn advanced như selectedOnly, includeHidden chưa có. |
 | Excel-like row/column resize & autosize, `rowResize`, restore row heights | Column resize kéo/keyboard, autoFit sampled visible cells và menu reorder; row sizing stable ID, drag/keyboard/autoFit nonvirtual; pins left/right, responsive suspension. Chưa serialize/restore layout theo storage/teardown; virtual chiều cao cố định. |
 | Grid commands/search toolbar, locks, detail row, rowClass, `getOptions/setOptions`, events binding; inline/incell/popup editing | Toolbar Add/CSV/refresh, popup/inline/incell ordinary; column menu + pinned left/right. Chưa có master/detail, drag-reorder (hỗ trợ menu trái/phải), inline/incell virtual, binding/options restore, multi sort UI, cell-range selection, global search control, event compatibility. |
 | Navigation/focus/selection | Keyboard row ↑/↓ và Enter/Space, column/row resize arrows, incell F2/Enter/Esc and focus restore, choice listbox Arrow/Enter/Esc, date calendar tab/Enter và Alt+Down; không có full spreadsheet range navigation, tab order/focus advanced hoặc audit screen reader. |
@@ -295,3 +295,5 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 - **Choice refresh:** `refreshMode:'repaint'`, `refresh({read:false})`, `repaint()` trên DropDownList, MultiSelect, AutoComplete, ComboBox. Vẽ lại option/group/footer từ projection đã tải, không bind/read/resolve; giữ state, viewport và legacy reload.
 
 - **DataSource queryData:** gộp thay thế toàn bộ query, một ordinary remote request, typed object/array, filter array AND, error/veto/stale rejection; bounded initial page size khi bỏ paging. Top-level Kendo query vẫn partial do khác cách gọi và unbounded paging.
+
+- **CSV native config**: BOM/lineSeparator/delimiter/filename/formula protection and explicit reject/truncate report; remote full opt-in limit clip-free, no proxy. Legacy defaults unchanged when csv omitted.

@@ -174,7 +174,7 @@ virtualState¦State debug: active/total/cachedPages/loading/error/rowHeight. Loc
 scrollToIndex¦Chỉ virtual; cuộn tới row index 0-based, clamp khi total sẵn.¦¦grid.scrollToIndex(500);
 scrollToItem¦Scroll internal viewport to typed stable record ID; optional bounded remote index resolver receives detached query, logical expansion/revision and AbortSignal. Resolves boolean after matching real owned record. No automatic page change or group expansion.¦¦await grid.scrollToItem(50000, async ({id,query,signal}) => { const result = await fetch('/api/orders/index',{method:'POST',body:JSON.stringify({id,query,grouped:false}),headers:{'Content-Type':'application/json'},signal}); if (!result.ok) throw Error('Index lookup failed'); return (await result.json()).index; });
 refresh¦Read lại source/page, reset remote cache.¦¦await grid.refresh();
-exportCsv¦Promise trả CSV UTF-8 BOM; scope page hoặc all local; remote page/window.¦scope:page, delimiter:',', sanitizeFormulas:true¦const csv=await grid.exportCsv({scope:'all'});¦Remote all không hỗ trợ; cần endpoint export phía server. Chưa có XLSX/PDF.
+exportCsv¦Return native CSV using configured format and scope; remote page/window or explicit bounded verified all.¦legacy page, BOM true¦const csv=await grid.exportCsv({scope:'all'});¦Remote all requires remoteAllLimit and settled nonvirtual record source.
 destroy¦Gỡ event, popup, subscription, observer và source tự tạo. External DataSource tự dispose.¦¦grid.destroy();
 `);
 add('DateOptions',`
@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.130'){
+export function nativeCatalog(files,version='0.3.0-alpha.131'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -414,7 +414,7 @@ setGroupExpanded¦Mở/thu group path remote; anchorIndex tùy chọn giữ vị
 getExpandedGroups¦Danh sách paths group mở đã clone.¦¦console.log(grid.getExpandedGroups());
 refresh¦Làm mới page hoặc cache virtual. Grouped refresh giữ expand, lấy revision mới.¦¦await grid.refresh();
 getExportData¦Trả rows/columns hữu hiệu; scope all chỉ local. Page thường dùng page hiện tại; virtual dùng viewport visible, loại group headers/footers và từ chối dữ liệu chưa đủ.¦scope:page¦const {rows,columns}=await grid.getExportData({scope:'page'});¦Không fetch-all remote. Nếu cache chưa settle, thử lại sau khi tải.
-exportCsv¦Dùng getExportData export CSV UTF-8 BOM; scope page hoặc all local. Virtual chỉ visible records, scope all remote bị từ chối.¦scope:page, delimiter:',', sanitizeFormulas:true¦const csv=await grid.exportCsv({scope:'all'});¦Excel/PDF từ optional reports entrypoint, không phải core.
+exportCsv¦Return CSV from verified page/window, local all, selection or explicitly bounded verified remote all (nonvirtual record-paged only). Uses configured format and safety fences.¦legacy page/BOM true¦await grid.exportCsv({scope:'all',remoteAllLimit:500});¦Excel/PDF keep optional Reports and remote limits.
 `);
 add('GridEditOptions',`
 save¦Callback remote create/update với row, previous|null, AbortSignal và MutationContext. commit xong Grid đọc lại.¦¦save:async (row,previous,signal,ctx)=>{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':ctx.requestId},body:JSON.stringify({row,previous,kind:ctx.kind}),signal});if(!r.ok)throw Error('Save failed');}¦Backend kiểm tra request ID và thực hiện commit nguyên tử; không tự ghi vào production.
@@ -1496,15 +1496,15 @@ groupedRead¦Explicit new grouped virtual provider; old provider not carried ove
 
 // Alpha.34 native export lifecycle.
 specs.find(c=>c.id==='grid').types.push('GridCsvOptions','GridCsvExportEvent','GridReportExportEvent');
-typeDesc.GridCsvOptions='Native CSV download options; local all or bounded page/selection.';
+typeDesc.GridCsvOptions='Per-invocation CSV override: verified page/window, local all, selection or opt-in bounded remote all; override nested formatting and limits without changing Grid config.';
 typeDesc.GridCsvExportEvent='Synchronous mutable CSV payload and cancellable download.';
 typeDesc.GridReportExportEvent='Optional Reports event payload; native typed model, not Kendo workbook/drawing.';
 add('Grid',`saveAsCSV¦Download customized CSV, or return string when download:false; null on veto.¦¦await grid.saveAsCSV({fileName:'orders.csv',download:false});`);
 add('GridOptions',`onCsvExport¦Synchronous mutable csv/fileName and cancel via preventDefault or false.¦¦onCsvExport:e=>{e.fileName='orders.csv'}
 onExcelExport¦Optional report event with detached rows/columns/options, veto download only.¦¦onExcelExport:e=>{e.options.sheetName='Orders'}
 onPdfExport¦Optional report event with detached rows/columns/options; no Drawing Group progress.¦¦onPdfExport:e=>{e.options.orientation='landscape'}`);
-add('GridCsvOptions',`scope¦page, all local, or loaded selection.¦all local/page remote¦scope:'page'
-delimiter¦Comma, semicolon or tab.¦comma¦delimiter:';'
+add('GridCsvOptions',`scope¦Page, local all, explicitly bounded remote all, or loaded selection; explicit scope wins allPages.¦legacy save all local/page remote¦scope:'page'
+delimiter¦One printable character or tab except quote/newline/control; all values quoted.¦comma¦delimiter:';'
 sanitizeFormulas¦Escape formula-shaped strings.¦true¦sanitizeFormulas:true
 fileName¦Valid basename, .csv added if absent.¦xom-ui.csv¦fileName:'orders.csv'
 download¦False returns customized string without download.¦true¦download:false`);
@@ -2040,3 +2040,46 @@ dir¦Ascending or descending.¦asc¦dir:'desc'`);
 add('DataQueryGroup',`field¦Safe native record path.¦¦field:'city'
 dir¦Ascending or descending group order.¦asc¦dir:'desc'
 aggregates¦Detached per-group aggregate descriptors.¦[]¦aggregates:[{field:'amount',aggregate:'sum'}]`);
+
+const csvGrid=specs.find(c=>c.id==='grid');csvGrid.types.push('GridCsvConfig','CsvFormatOptions','CsvLimitMode','CsvLineSeparator','CsvLimitReport','CsvResult','CsvColumn');csvGrid.funcs.push('toCsvWithReport');
+typeDesc.GridCsvConfig='Detached Grid CSV defaults and explicit verified remote all-read bound. An explicit configuration defaults to page/no BOM; omitted configuration retains legacy defaults.';
+typeDesc.CsvFormatOptions='Reusable native CSV formatter options, no DOM/network. UTF-8 output, formula protection, explicit limits and report.';
+typeDesc.CsvLimitMode='Reject an exceeded limit (default) or explicitly truncate and report omissions.';
+typeDesc.CsvLineSeparator='Standard CRLF, LF or CR row separator.';
+typeDesc.CsvLimitReport='Pre-event immutable count of original/exported/omitted records, columns and cells.';
+typeDesc.CsvResult='CSV string with immutable native limit report.';
+typeDesc.CsvColumn='Ordered native CSV field/title metadata, optionally hidden.';
+add('GridOptions',`csv¦Native CSV format/default scope, safe explicit remoteAllLimit, snapshots options before mount. Without csv preserves legacy defaults.¦legacy defaults¦csv:{fileName:'orders.csv',allPages:true,remoteAllLimit:500,includeUTF8BOM:true}`);
+const csvFields=`
+delimiter¦One printable character or tab (not quote/newline/control).¦,¦delimiter:';'
+lineSeparator¦CRLF, LF or CR.¦CRLF¦lineSeparator:'\n'
+includeUTF8BOM¦Prefix UTF-8 BOM if true. Configured Grid default false; legacy no csv default true.¦false (configured)¦includeUTF8BOM:true
+preventFormulaInjection¦Prefix formula-shaped strings including leading whitespace/control and fullwidth markers. Real numeric negatives remain numeric.¦true¦preventFormulaInjection:true
+maxRows¦Maximum data rows, excludes header. Exceeding rejects unless truncate explicitly selected.¦1000000 (configured)¦maxRows:500
+maxColumns¦Maximum visible/exported columns; no silently clipped columns by default.¦1000 (configured)¦maxColumns:20
+maxCellLength¦Bound UTF-16 cell length including safety prefix; no splitting surrogate pair.¦32767 (configured)¦maxCellLength:100
+limitMode¦reject by default or explicit truncate with report and status on save.¦reject¦limitMode:'truncate'
+`;
+for(const scope of ['GridCsvConfig','GridCsvOptions','CsvFormatOptions'])add(scope,csvFields);
+for(const scope of ['GridCsvConfig','GridCsvOptions'])add(scope,`
+allPages¦False current page/window; true local full or opt-in verified bounded remote full.¦false¦allPages:true
+fileName¦Validated basename, .csv added if absent.¦Export.csv (configured)¦fileName:'orders.csv'
+remoteAllLimit¦Required explicit opt-in 1–10000 for full remote record-paged verified read. Larger total rejects before network; no virtual/logical all.¦undefined¦remoteAllLimit:500
+`);
+add('CsvFormatOptions',`sanitizeFormulas¦Legacy data-cell-only alias for protection; headers stay safe.¦true¦sanitizeFormulas:true`);
+add('GridCsvExportEvent',`limits¦Readonly pre-event native export limit counts (for deliberately truncated rows/columns/cells); callback-modified CSV may differ.¦¦console.log(event.limits)`);
+add('CsvLimitReport',`
+totalRows¦Original available records before export limits.
+totalColumns¦Original visible/exported field count before limits.
+exportedRows¦Actual rows encoded.
+exportedColumns¦Actual columns encoded.
+omittedRows¦Rows deliberately clipped by limitMode truncate.
+omittedColumns¦Columns deliberately clipped by limitMode truncate.
+truncatedCells¦Header and data cells deliberately shortened, including safety prefix length.
+`);
+add('CsvResult',`csv¦Quoted and escaped CSV string.
+limits¦Pre-customization immutable limit report.`);
+add('CsvColumn',`field¦Native safe record path.
+title¦Header title; fallback field.
+hidden¦Excluded when true.`);
+add('Functions',`toCsvWithReport¦Pure reusable CSV encoder with exact native report. No DOM, downloads or external request.¦¦const {csv,limits}=toCsvWithReport(rows,['id','name'],{maxRows:100,limitMode:'truncate'});`);
