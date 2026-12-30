@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.139",
+  "version": "0.3.0-alpha.140",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -2107,12 +2107,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/at",
       "component": "datasource",
       "status": "partial",
-      "native": "at(index)",
-      "why": "Local source, remote page đã tải, hoặc verified bounded server-selected complete collection.",
+      "native": "at(index[, {model:true}])",
+      "why": "O(1) warm canonical index from local, verified loaded remote page, or complete bounded collection. Optional stable native RecordHandle, absent/ambiguous model undefined; detached default remains, not Kendo mutable ObservableObject.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "at(11) resolves ID12 from verified complete source while view has three rows.",
-      "limits": "Remote paged index is only loaded page; not observable model."
+      "evidence": "tests/datasource-lookup.test.mjs :: real HTTP bounded collection and remote batch draft/receipt, offline scope remain authoritative",
+      "assertion": "at(54,{model:true}) returns ID55 from verified complete collection of 60; same native handle after page/filter/sort/group without extra HTTP. Model draft changes and cancellation are scoped to a verified remote page; offline lookup unavailable.",
+      "limits": "Default detached, optional native RecordHandle; index is record index in canonical loaded source, not group slot or absolute remote DB index; no Kendo mutable model."
     },
     {
       "name": "cancelChanges",
@@ -2168,12 +2168,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/get",
       "component": "datasource",
       "status": "partial",
-      "native": "get(id)",
-      "why": "Local source hoặc remote page đã tải, không fetch toàn DB. Explicit record(id) handle supports validated get/set, batch state and source subscriptions; get(id) remains detached.",
+      "native": "get(id[, {model:true}])",
+      "why": "Typed unique ID in local or verified loaded remote page/complete bounded collection; one index scan per actual collection, O(1) warm; no implicit fetch. Explicit stable source-owned native handle, default detached, not Kendo mutable Model.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "get(12) resolves amount12 before paging, but server-paged source get(12) returns undefined.",
-      "limits": "Typed stable ID local or verified loaded source; no implicit server lookup."
+      "evidence": "tests/datasource-lookup.test.mjs :: real HTTP verified server page scope retires handles even with no subscriber, independent reads and stale results never rebind",
+      "assertion": "Typed ID55 absent on loaded page, independent read does not rebind; old UID/handle/snapshot retire through two completed pages without subscriber; same-page verified reload stable; aborted/error results fail closed; 50 repeated lookups send no HTTP.",
+      "limits": "Optional native RecordHandle; legacy default detached, not Kendo Model; no fetch-all or off-page lookup."
     },
     {
       "name": "getByUid",
@@ -2221,9 +2221,9 @@
       "native": "indexOf(record | handle | id)",
       "why": "Native local or verified loaded remote index by typed ID, own record snapshot or live handle; no-ID own at()/data() snapshot identity; foreign/retired/missing returns -1, duplicate throws.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/datasource.test.mjs :: native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
-      "assertion": "Typed numeric/string records from at/data and live handle return canonical index; foreign snapshot/handle, altered ID and retired handle return -1; no-ID at/data record uses own reference identity and replacement invalidates.",
-      "limits": "Only verified loaded remote page or complete bounded collection, no proprietary ObservableObject; arbitrary no-ID detached clones not located."
+      "evidence": "tests/datasource-lookup.test.mjs :: 100k independent typed identity and index oracle: one collection scan, O(1) warm lookup, no stale alias",
+      "assertion": "Independent 100k typed-ID map and 10k random get/indexOf/at triples: one cold scan, 30000 warm ID probes; stable after sort/filter/page/update; deleted/recreated, rejected replacement, cancel-all and explicit replace snapshots/handles cannot alias restored rows.",
+      "limits": "Verified loaded remote page/bounded complete collection or local canonical source; no arbitrary Kendo ObservableObject; no-ID own snapshots by reference."
     },
     {
       "name": "insert",

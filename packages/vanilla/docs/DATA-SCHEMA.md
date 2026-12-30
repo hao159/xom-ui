@@ -44,3 +44,5 @@ if(ds.snapshot.settled) console.log(ds.data(),ds.total());
 - Kiểm thử 5 suites: typed local, validation all-or-nothing; GET/POST loopback 100.000, body lỗi/tổng sai/trùng ID/abort; remote atomic lost receipt; Chromium desktop/mobile demo. Backend thật, server auth, Firefox/WebKit và thiết bị thật chưa xác minh.
 
 Đối chiếu migration: schema/transport đã tiệm cận cấu hình Kendo nhưng còn partial ở ma trận tổng vì chưa Observable Model, full CRUD transport, offline autosync, logical grouped schema và toàn bộ nested options.
+
+- Alpha.140: [tra cứu ID/index và native RecordHandle](DATA-LOOKUP.md), detached/same-scope lifecycle and O(1) warm lookup.

@@ -321,7 +321,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.139'){
+export function nativeCatalog(files,version='0.3.0-alpha.140'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -644,9 +644,9 @@ specs.find(c=>c.id==='grid').summary='Grid native: server/grouped virtual, multi
 add('DataSourceOptions',`batch¦Giữ baseline cục bộ để lưu/hủy toàn lô thay đổi; không bật với read provider remote.¦false¦batch:true`);
 add('DataSource',`
 batchEnabled¦True khi bật local batch.¦false¦console.log(ds.batchEnabled);
-at¦Bản sao row theo index local source hoặc page remote đã tải.¦¦console.log(ds.at(0));
-get¦Bản sao record theo stable ID. Remote chỉ page đã xác minh, không tự fetch. ID trùng bị từ chối.¦¦console.log(ds.get(1));
-indexOf¦Canonical source index for record/handle/typed ID, verified loaded remote page or complete bounded collection only. Own no-ID at/data snapshot indexes by reference. -1 if absent/foreign/retired.¦¦console.log(ds.indexOf(ds.at(0)));
+at¦Canonical zero-based record index in local source, verified remote loaded page or bounded complete collection; detached by default, explicit model:true returns the same live native RecordHandle for a unique issued ID; absent/ambiguous model undefined.¦¦const row=ds.at(0,{model:true}); console.log(row?.toJSON());¦No network lookup, group slots are not record indices.
+get¦Typed unique stable ID in the canonical loaded source, O(1) warm index. Detached by default; explicit model:true returns the same source-owned native RecordHandle.¦¦const row=ds.get(1,{model:true}); console.log(row?.toJSON());¦Number 1 differs from string 1. Duplicate ID throws. No server lookup; not Kendo mutable Model.
+indexOf¦O(1) warm canonical source index by typed unique ID, matching owned snapshot, or live source-owned handle. Own no-ID at/data snapshot by reference. -1 if absent/foreign/retired.¦¦console.log(ds.indexOf(ds.at(0)));¦Duplicate identity throws; verified loaded remote page or complete bounded collection only.
 view¦Bản sao page rows hoặc group tree khi dữ liệu settled.¦¦console.log(ds.view());
 total¦Tổng records đã xác minh; throw nếu read chưa settled.¦¦console.log(ds.total());
 totalPages¦Số trang theo tổng settled và pageSize.¦¦console.log(ds.totalPages());
@@ -1735,7 +1735,9 @@ getLastMutationReceipt¦Last verified final receipt, cloned; uncertainty leaves 
 add('RecordSchema',`createDraft¦Validate and default non-ID fields; omit generated top-level identity (validated at receipt).¦¦const draft=schema.createDraft({name:'Order'});`);
 
 // Alpha.61 explicit native record handle.
-specs.find(c=>c.id==='datasource').types.push('RecordHandle','RecordHandleState','DataRecordRef');
+specs.find(c=>c.id==='datasource').types.push('RecordHandle','RecordHandleState','DataRecordRef','DataRecordLookupOptions');
+typeDesc.DataRecordLookupOptions='Explicit opt-in to native stable RecordHandle lookup. Default get(id) / at(index) remain detached.';
+add('DataRecordLookupOptions',`model¦Literal true; selects the source-owned stable handle for a unique typed live identity. No mutable Kendo Model or network lookup.¦¦model:true`);
 add('DataSource',`record¦Create a native handle for a unique typed ID in the verified source. UID retires on replacement, removal or leaving the verified remote page; get(id) remains detached.¦¦const row=ds.record(1);if(row) console.log(row.toJSON());`);
 typeDesc.DataRecordRef='Native typed RowId, plain record with configured ID, or a live source-owned RecordHandle. No proprietary observable model.';
 add('RecordHandle',`snapshot¦Detached state of a record with available/dirty/new/touched fields; no remote fetch.

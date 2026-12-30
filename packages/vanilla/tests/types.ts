@@ -700,3 +700,19 @@ createMultiSelect('#multi',{suffixOptions:sharedAction});
 const invalidAdornment:InputAdornment={icon:{name:'gear',variant:'wire'}};
 // @ts-expect-error native factory cannot return arbitrary object
 const invalidFactory:InputAdornment={render:()=>({html:'<b>'})};
+
+// Alpha.140: explicit stable native model overload, detached default and strict ID.
+import type {DataRecordLookupOptions, RecordHandle} from '../dist/index.js';
+const lookupOptions:DataRecordLookupOptions={model:true};
+const detachedOrder:Order|undefined=source.get(1);
+const detachedAt:Order|undefined=source.at(0);
+const stableModel:RecordHandle<Order>|undefined=source.get(1,lookupOptions);
+const stableAt:RecordHandle<Order>|undefined=source.at(0,{model:true});
+if(stableModel){source.indexOf(stableModel);source.remove(stableModel);stableModel.patch({amount:30});}
+void [detachedOrder,detachedAt,stableAt];
+// @ts-expect-error explicit literal true only
+source.get(1,{model:false});
+// @ts-expect-error invalid identity
+source.get({});
+// @ts-expect-error default get is a record, not the native model
+const wrongModel:RecordHandle<Order>|undefined=source.get(1);

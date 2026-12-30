@@ -69,8 +69,11 @@ export interface RecordHandle<T extends object>{
 }
 /** Native reference inputs accept a typed ID, a plain record, or a live source-owned record handle. */
 export type DataRecordRef<T extends object>=RowId|T|RecordHandle<T>;
+/** Explicit typed native model lookup; the legacy default remains a detached snapshot. */
+export interface DataRecordLookupOptions {model:true}
+type LookupEntry<T extends object>={row:T;index:number;stamp:number};
 const recordHandleOwners=new WeakMap<object,{owner:object;id:RowId;uid:string}>();
-const indexSnapshots=new WeakMap<object,{owner:object;record:object;id:RowId|undefined}>();
+const indexSnapshots=new WeakMap<object,{owner:object;record:object;id:RowId|undefined;stamp:number|undefined}>();
 const forbidden=new Set(['__proto__','constructor','prototype']);
 const clone=<V>(x:V):V=>structuredClone(x);
 /** Reads own properties only; no expressions or prototype traversal. */
@@ -601,7 +604,8 @@ export class DataSource<T extends object>{
  private groupTree:GroupResult<T>[]=[];private groupExpansion=new Map<string,LocalGroupPath<T>[]>();private readonly groupedPageRead?:GroupedRead<T>;private readonly groupedPageVerifier?:GroupedPageVerifier<T>;private pendingGroupExpansion?:Map<string,LocalGroupPath<T>[]>;private pendingGroupRestore=false;
  private automaticTask?:Promise<DataSnapshot<T>>;
  private sortTarget?:T[];private sortProjection?:SortProjection<T>;private sortWriting=false;private pendingSortWriteback=false;readonly serverOperations:Readonly<DataSourceServerOperations>;readonly clientReadLimit?:number;private completeRows?:T[];private completeRevision?:string;private completeWireKey?:string;private completeAggregates?:AggregateValues;private completeGroups?:GroupResult<T>[];
- private uidRecords?:Map<RowId,T>;private uidRows?:readonly T[];private uidById=new Map<RowId,string>();private idByUid=new Map<string,RowId>();private uidPrefix?:string;private uidSequence=0;
+ private lookupEntries?:Map<RowId,LookupEntry<T>>;private lookupRows?:readonly T[];private lookupDuplicates=new Set<RowId>();private lookupNoId=new WeakMap<object,number>();private lookupSequence=0;
+ private uidById=new Map<RowId,string>();private idByUid=new Map<string,RowId>();private recordHandles=new Map<string,RecordHandle<T>>();private uidPrefix?:string;private uidSequence=0;
  private transportMutators:Partial<Record<TransportMutationKind,(request:TransportMutationRequest<T>)=>PreparedMutation<T>>>={};
  private mutationState:TransportMutationState={phase:'idle'};private mutationAttempt?:PreparedMutation<T>;private mutationTask?:Promise<DataSnapshot<T>>;private mutationController?:AbortController;
  readonly transportMutationEnabled:boolean;readonly generatedIdentityCreate:boolean;private lastMutationReceipt?:VerifiedMutationReceipt;
@@ -619,8 +623,8 @@ export class DataSource<T extends object>{
  private check(){if(this.disposed)throw new Error('DataSource has been disposed')}
  private listenerFailure(error:unknown){try{this.listenerError?.(error instanceof Error?error:new Error(String(error)))}catch{}}
  private fire<K extends keyof DataSourceEventMap<T>>(kind:K,event:DataSourceEventMap<T>[K]){let veto=false;for(const fn of [...this.eventListeners.get(kind)??[]]){try{if(kind==='push'){const {sender:_,...payload}=event as DataSourcePushEvent<T>;if(fn.call(this,{...clone(payload),sender:this})===false)veto=true}else{const copy=kind==='requestStart'?{...(event as DataSourceRequestStart<T>),query:clone((event as DataSourceRequestStart<T>).query)}:clone(event);if(fn(copy)===false)veto=true}}catch(error){this.listenerFailure(error)}}return !veto}
- private emit(action:DataSourceChangeAction='stage'){this.pushController?.wake();if(!this.listeners.size&&!this.eventListeners.get('change')?.size)return;this.queuedChanges.push({action,snapshot:this.snapshot});if(this.emitting)return;this.emitting=true;try{while(this.queuedChanges.length&&!this.disposed){const event=this.queuedChanges.shift()!;for(const fn of [...this.listeners]){if(this.disposed)break;try{fn(clone(event.snapshot))}catch(error){this.listenerFailure(error)}}if(!this.disposed)this.fire('change',event)}}finally{this.emitting=false;if(this.disposed)this.queuedChanges=[]}}
- private set(next:Partial<DataSnapshot<T>>,action:DataSourceChangeAction='read'){this.state={...this.state,...next,query:clone(this.q)};if(this.uidRecords){if(!this.remote||this.state.settled)this.refreshUidIndex();else if(this.state.error||!this.state.loading)this.clearUidIndex()}this.emit(action)}
+ private emit(action:DataSourceChangeAction='stage'){this.reconcileLookup();this.pushController?.wake();if(!this.listeners.size&&!this.eventListeners.get('change')?.size)return;this.queuedChanges.push({action,snapshot:this.snapshot});if(this.emitting)return;this.emitting=true;try{while(this.queuedChanges.length&&!this.disposed){const event=this.queuedChanges.shift()!;for(const fn of [...this.listeners]){if(this.disposed)break;try{fn(clone(event.snapshot))}catch(error){this.listenerFailure(error)}}if(!this.disposed)this.fire('change',event)}}finally{this.emitting=false;if(this.disposed)this.queuedChanges=[]}}
+ private set(next:Partial<DataSnapshot<T>>,action:DataSourceChangeAction='read'){this.state={...this.state,...next,query:clone(this.q)};this.emit(action)}
  private startRequest(kind:DataSourceRequestKind,q:Query<T>,signal:AbortSignal){const token:RequestToken<T>={requestId:++this.eventSequence,kind,query:clone(q),signal,ended:false,abort:()=>this.endRequest(token,kind==='sync'&&token.sent?'uncertain':'aborted',kind==='sync'&&token.sent?new Error('Commit outcome not confirmed'):undefined)};this.activeRequests.set(token.requestId,token);signal.addEventListener('abort',token.abort,{once:true});let canceled=false;const ok=this.fire('requestStart',{requestId:token.requestId,kind,query:clone(q),preventDefault:()=>{canceled=true}});if(signal.aborted)this.endRequest(token,'aborted');else if(canceled||!ok)this.endRequest(token,'canceled');return token}
  private endRequest(token:RequestToken<T>,outcome:DataSourceRequestOutcome,error?:Error){if(token.ended)return;token.ended=true;token.outcome=outcome;token.signal.removeEventListener('abort',token.abort);this.activeRequests.delete(token.requestId);this.fire('requestEnd',{requestId:token.requestId,kind:token.kind,query:clone(token.query),outcome,error});if(error&&['error','uncertain','conflict','rejected'].includes(outcome))this.fire('error',{requestId:token.requestId,kind:token.kind,error})}
  /** A durable journal is separate from the disposable cached page. */
@@ -868,7 +872,7 @@ export class DataSource<T extends object>{
  if(complete){this.completeRows=undefined;this.completeRevision=undefined;this.completeWireKey=undefined;this.completeAggregates=undefined;this.completeGroups=undefined;this.groupTree=[];}
  this.set(complete?{data:[],total:0,groups:undefined,groupPage:undefined,recordTotal:undefined,aggregates:undefined,revision:undefined,loading:true,settled:false,error:null}:{loading:true,settled:false,error:null},'loading');try{
  let loaded:ReadResult<T>|undefined,response:ReadResult<T>&Pick<DataSnapshot<T>,'groupPage'|'recordTotal'>;
- if(complete){loaded=await this.readComplete(wire,ctl.signal);if(id!==this.revision||ctl.signal.aborted||this.disposed){this.endRequest(token,'aborted');return this.snapshot}response=this.completeResult(loaded.data,q,loaded.revision,loaded.aggregates,loaded.groups,restoredComplete);if(id===this.revision&&!ctl.signal.aborted&&!this.disposed&&q.offset>0&&q.offset>=response.total){this.q.offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;response=this.completeResult(loaded.data,this.q,loaded.revision,loaded.aggregates,loaded.groups)}}else response=await this.readWindowQuery(q,ctl.signal);if((this.remoteBatchEnabled||this.transportMutationEnabled||action==='push')&&id===this.revision&&!this.disposed&&!ctl.signal.aborted&&q.offset>0&&q.offset>=response.total){const offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;this.q.offset=offset;response=await this.readWindowQuery({...q,offset},ctl.signal)}if(id===this.revision&&!this.disposed&&!ctl.signal.aborted){if(loaded){this.completeRows=loaded.data;this.completeRevision=loaded.revision;this.completeWireKey=wireKey;this.completeAggregates=loaded.aggregates;this.completeGroups=loaded.groups}this.state={...this.state,data:response.data,total:response.total,aggregates:response.aggregates,groups:response.groups,groupPage:response.groupPage,recordTotal:response.recordTotal,revision:response.revision,loading:false,settled:true,error:null,query:clone(this.q)};if(this.offlineStorageEnabled){this.cacheVerifiedPage(this.q,response);if(id===this.revision&&!this.disposed)this.state={...this.state,offline:false,cachedAt:undefined,offlineStorageError:this.offlineIssue}}this.endRequest(token,'success');if(id===this.revision&&!this.disposed){this.emit(action);if(id===this.revision&&!this.disposed)this.notifyGroupExpansionCommitted(onGroupExpansionCommitted)}}else this.endRequest(token,'aborted')}catch(e){if(id===this.revision&&!ctl.signal.aborted&&!this.disposed){const error=e instanceof Error?e:new Error(String(e));this.groupTree=[];this.state={...this.state,data:[],total:0,aggregates:undefined,groups:undefined,groupPage:undefined,recordTotal:undefined,revision:undefined,loading:false,settled:false,error,query:clone(this.q)};this.endRequest(token,'error',error);if(id===this.revision&&!this.disposed)this.emit('error')}else this.endRequest(token,'aborted')}return this.snapshot}
+ if(complete){loaded=await this.readComplete(wire,ctl.signal);if(id!==this.revision||ctl.signal.aborted||this.disposed){this.endRequest(token,'aborted');return this.snapshot}response=this.completeResult(loaded.data,q,loaded.revision,loaded.aggregates,loaded.groups,restoredComplete);if(id===this.revision&&!ctl.signal.aborted&&!this.disposed&&q.offset>0&&q.offset>=response.total){this.q.offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;response=this.completeResult(loaded.data,this.q,loaded.revision,loaded.aggregates,loaded.groups)}}else response=await this.readWindowQuery(q,ctl.signal);if((this.remoteBatchEnabled||this.transportMutationEnabled||action==='push')&&id===this.revision&&!this.disposed&&!ctl.signal.aborted&&q.offset>0&&q.offset>=response.total){const offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;this.q.offset=offset;response=await this.readWindowQuery({...q,offset},ctl.signal)}if(id===this.revision&&!this.disposed&&!ctl.signal.aborted){if(loaded){this.completeRows=loaded.data;this.completeRevision=loaded.revision;this.completeWireKey=wireKey;this.completeAggregates=loaded.aggregates;this.completeGroups=loaded.groups}this.state={...this.state,data:response.data,total:response.total,aggregates:response.aggregates,groups:response.groups,groupPage:response.groupPage,recordTotal:response.recordTotal,revision:response.revision,loading:false,settled:true,error:null,query:clone(this.q)};this.reconcileLookup();if(this.offlineStorageEnabled){this.cacheVerifiedPage(this.q,response);if(id===this.revision&&!this.disposed)this.state={...this.state,offline:false,cachedAt:undefined,offlineStorageError:this.offlineIssue}}this.endRequest(token,'success');if(id===this.revision&&!this.disposed){this.emit(action);if(id===this.revision&&!this.disposed)this.notifyGroupExpansionCommitted(onGroupExpansionCommitted)}}else this.endRequest(token,'aborted')}catch(e){if(id===this.revision&&!ctl.signal.aborted&&!this.disposed){const error=e instanceof Error?e:new Error(String(e));this.groupTree=[];this.state={...this.state,data:[],total:0,aggregates:undefined,groups:undefined,groupPage:undefined,recordTotal:undefined,revision:undefined,loading:false,settled:false,error,query:clone(this.q)};this.reconcileLookup();this.endRequest(token,'error',error);if(id===this.revision&&!this.disposed)this.emit('error')}else this.endRequest(token,'aborted')}return this.snapshot}
  private async executeGroupedPage(q:Query<T>,id:number,ctl:AbortController,action:DataSourceChangeAction,onGroupExpansionCommitted?:()=>void,run?:QueryRun<T>):Promise<DataSnapshot<T>>{
   const verifier=this.groupedPageVerifier!,token=this.startRequest('read',q,ctl.signal),current=()=>id===this.revision&&!this.disposed&&!ctl.signal.aborted;if(run)run.token=token;
   if(token.ended||!current()){if(!token.ended)this.endRequest(token,'aborted');if(id===this.revision&&!this.disposed){this.pendingGroupExpansion=undefined;this.pendingGroupRestore=false;if(!this.state.settled||JSON.stringify(this.state.query)!==JSON.stringify(q))this.set({data:[],total:0,aggregates:undefined,groups:undefined,groupPage:undefined,recordTotal:undefined,revision:undefined,loading:false,settled:false,error:null},action)}return this.snapshot}
@@ -890,9 +894,9 @@ export class DataSource<T extends object>{
    const expandedKeys=new Set(req.expandedGroups.map(groupPathKey));
    for(const e of result.rows){if(e.kind==='record'){data.push(e.data);entries.push(e)}else if(e.kind==='group')entries.push({...e,kind:'group',expanded:expandedKeys.has(groupPathKey(e.path))})}
    this.groupExpansion=expansion;this.pendingGroupExpansion=undefined;
-   this.state={...this.state,data,total:result.total,recordTotal:result.recordTotal,groupPage:entries,groups:undefined,aggregates:result.aggregates,revision:result.revision,loading:false,settled:true,error:null,query:clone(this.q)};
+   this.state={...this.state,data,total:result.total,recordTotal:result.recordTotal,groupPage:entries,groups:undefined,aggregates:result.aggregates,revision:result.revision,loading:false,settled:true,error:null,query:clone(this.q)};this.reconcileLookup();
    this.endRequest(token,'success');if(current()){this.emit(action);if(current())this.notifyGroupExpansionCommitted(onGroupExpansionCommitted)}
-  }catch(e){if(current()){const error=e instanceof Error?e:new Error(String(e));this.pendingGroupExpansion=undefined;this.state={...this.state,data:[],total:0,groups:undefined,groupPage:undefined,recordTotal:undefined,aggregates:undefined,revision:undefined,loading:false,settled:false,error,query:clone(this.q)};this.endRequest(token,'error',error);if(current())this.emit('error')}else this.endRequest(token,'aborted')}
+  }catch(e){if(current()){const error=e instanceof Error?e:new Error(String(e));this.pendingGroupExpansion=undefined;this.state={...this.state,data:[],total:0,groups:undefined,groupPage:undefined,recordTotal:undefined,aggregates:undefined,revision:undefined,loading:false,settled:false,error,query:clone(this.q)};this.reconcileLookup();this.endRequest(token,'error',error);if(current())this.emit('error')}else this.endRequest(token,'aborted')}
   return this.snapshot
  }
  async readWindow(offset:number,take:number,signal:AbortSignal=new AbortController().signal):Promise<ReadResult<T>>{return this.readQuery({...this.query,offset:int(offset,0,Number.MAX_SAFE_INTEGER),take:int(take,1,10000)},signal)}
@@ -952,25 +956,52 @@ export class DataSource<T extends object>{
  data(rows?:readonly T[]){this.check();if(arguments.length)return this.replace(rows!);if(this.remote&&!this.state.settled)throw Error('Data page not settled');return (this.remote?(this.completeRows??this.state.data):this.source).map(row=>this.indexSnapshot(row))}
  async fetch(callback?:(snapshot:DataSnapshot<T>)=>void):Promise<DataSnapshot<T>>{this.check();const result=this.state.settled?this.snapshot:await (this.pendingRead?.revision===this.revision?this.pendingRead.promise:this.read());if(result.settled&&!this.disposed)callback?.(clone(result));return result}
 
- /** Local: entire source index. Remote: index within the currently verified page. */
- at(index:number):T|undefined{this.check();if(!Number.isSafeInteger(index)||index<0)return undefined;const row=(this.remote?(this.state.settled?(this.completeRows??this.state.data):[]):this.source)[index];return row===undefined?undefined:this.indexSnapshot(row)}
- private indexSnapshot(row:T):T{const copy=clone(row);indexSnapshots.set(copy,{owner:this.recordRefOwner,record:row,id:this.id(row)});return copy}
+ /** Local/bounded complete: source index; remote server page: loaded record index.
+  * The explicit model form returns a source-owned handle for a unique stable ID. */
+ at(index:number):T|undefined;
+ at(index:number,options:DataRecordLookupOptions):RecordHandle<T>|undefined;
+ at(index:number,options?:DataRecordLookupOptions):T|RecordHandle<T>|undefined{
+  this.check();const model=this.useModelLookup(options);
+  if(!Number.isSafeInteger(index)||index<0)return undefined;
+  const row=this.currentLookupRows()?.[index];if(row===undefined)return undefined;
+  const id=this.id(row);return model?id===undefined?undefined:this.record(id):this.indexSnapshot(row)
+ }
+ private useModelLookup(options:DataRecordLookupOptions|undefined){
+  if(options===undefined)return false;
+  if(!options||typeof options!=='object'||Array.isArray(options)||![Object.prototype,null].includes(Object.getPrototypeOf(options))||Reflect.ownKeys(options).length!==1)throw TypeError('Invalid record lookup options');
+  const d=Object.getOwnPropertyDescriptor(options,'model');if(!d||!('value'in d)||d.value!==true)throw TypeError('Record lookup requires model:true');return true
+ }
+ private currentLookupRows():readonly T[]|undefined{return this.remote?(this.state.settled?(this.completeRows??this.state.data):undefined):this.source}
+ private lookupEntry(id:RowId,strict=false):LookupEntry<T>|undefined{
+  if(!this.currentLookupRows()||typeof id!=='string'&&!(typeof id==='number'&&Number.isFinite(id)))return undefined;
+  this.refreshLookupIndex();if(strict&&this.lookupDuplicates.has(id))throw Error('Duplicate row identity');return this.lookupEntries!.get(id)
+ }
+ private indexSnapshot(row:T):T{
+  const id=this.id(row),stamp=id===undefined?undefined:this.lookupEntry(id)?.stamp,copy=clone(row);
+  indexSnapshots.set(copy,{owner:this.recordRefOwner,record:row,id,stamp});return copy
+ }
  /** Opaque runtime identity associated with a unique typed record ID. */
  uidFor(id:RowId):string|undefined{
-  this.check();if(this.remote&&!this.state.settled)return undefined;this.refreshUidIndex();if(!this.uidRecords!.has(id))return undefined;
+  this.check();if(!this.lookupEntry(id))return undefined;
   let uid=this.uidById.get(id);if(uid===undefined){if(!this.uidPrefix){const bytes=new Uint8Array(16);globalThis.crypto.getRandomValues(bytes);this.uidPrefix='xv-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}uid=this.uidPrefix+'-'+(++this.uidSequence).toString(36);this.uidById.set(id,uid);this.idByUid.set(uid,id)}return uid
+ }
+ private lookupUidRow(uid:string):T|undefined{
+  if(!this.idByUid.has(uid)||!this.currentLookupRows())return undefined;
+  this.refreshLookupIndex();const id=this.idByUid.get(uid);return id===undefined?undefined:this.lookupEntries!.get(id)?.row
  }
  /** Detached record for an issued UID; verified source page or currently rendered remote virtual row, never a server request. */
  getByUid(uid:string):T|undefined{
-  this.check();if(typeof uid!=='string')return undefined;if(this.remote&&uid.startsWith('xvv-'))return lookupVirtualRecordUid<T>(this,uid);if(this.remote&&!this.state.settled||!this.idByUid.has(uid))return undefined;this.refreshUidIndex();const id=this.idByUid.get(uid);if(id===undefined)return undefined;const row=this.uidRecords!.get(id);return row===undefined?undefined:this.indexSnapshot(row)
+  this.check();if(typeof uid!=='string')return undefined;if(this.remote&&uid.startsWith('xvv-'))return lookupVirtualRecordUid<T>(this,uid);
+  const row=this.lookupUidRow(uid);return row===undefined?undefined:this.indexSnapshot(row)
  }
  /** Explicit native record handle; existing detached getters are unchanged.
   * The issued UID prevents a stale handle from targeting a replacement row.
   */
  record(id:RowId):RecordHandle<T>|undefined{
   this.check();const uid=this.uidFor(id);if(uid===undefined)return undefined;
+  const existing=this.recordHandles.get(uid);if(existing)return existing;
   const state=():RecordHandleState<T>=>{
-   const base=this.getByUid(uid),draft=base&&this.remote?this.remoteDrafts.get(id):undefined;
+   const base=this.disposed?undefined:this.lookupUidRow(uid),draft=base&&this.remote?this.remoteDrafts.get(id):undefined;
    const row=base?(draft?draft.row:base):null;
    const ops=base?this.batchLog.filter(op=>this.operationId(op)===id):[];
    const touched=new Set<string>();
@@ -986,28 +1017,54 @@ export class DataSource<T extends object>{
    patch,cancel:()=>{current();return this.cancelChanges(id)},
    subscribe:listener=>{if(typeof listener!=='function')throw Error('Invalid record listener');this.check();const off=this.on('change',event=>listener(state(),event.action));try{listener(state(),'initial')}catch(e){this.listenerFailure(e)}return off}
   };
-  recordHandleOwners.set(handle,{owner:this.recordRefOwner,id,uid});return Object.freeze(handle)
+  recordHandleOwners.set(handle,{owner:this.recordRefOwner,id,uid});const frozen=Object.freeze(handle);this.recordHandles.set(uid,frozen);return frozen
  }
- private retireUid(id:RowId){const uid=this.uidById.get(id);if(uid!==undefined)this.idByUid.delete(uid);this.uidById.delete(id)}
- private clearUidIndex(){this.uidRecords=undefined;this.uidRows=undefined;this.uidById.clear();this.idByUid.clear()}
- private refreshUidIndex(){
-  if(this.remote&&!this.state.settled)return;const rows=this.remote?(this.completeRows??this.state.data):this.source;if(this.uidRecords&&this.uidRows===rows)return;
-  const records=new Map<RowId,T>(),duplicates=new Set<RowId>();for(const row of rows){const id=this.id(row);if(id===undefined)continue;if(records.has(id))duplicates.add(id);else records.set(id,row)}
-  for(const id of duplicates)records.delete(id);for(const id of this.uidById.keys())if(!records.has(id))this.retireUid(id);
-  this.uidRecords=records;this.uidRows=rows
+ private retireUid(id:RowId){
+  const uid=this.uidById.get(id);if(uid!==undefined){this.idByUid.delete(uid);this.recordHandles.delete(uid)}
+  this.uidById.delete(id);this.lookupEntries?.delete(id)
  }
- get(id:RowId):T|undefined{this.check();const rows=this.remote?(this.state.settled?(this.completeRows??this.state.data):[]):this.source;const matches=rows.filter(r=>this.id(r)===id);if(matches.length>1)throw Error('Duplicate row identity');return matches.length?this.indexSnapshot(matches[0]):undefined}
+ private clearUidIndex(){this.lookupEntries=undefined;this.lookupRows=undefined;this.lookupDuplicates.clear();this.lookupNoId=new WeakMap();this.uidById.clear();this.idByUid.clear();this.recordHandles.clear()}
+ /** Index only currently authorized/verified loaded rows. Rebuild once per
+  * array identity; unchanged client filter/sort/page and staged remote view
+  * do not rescan a stable collection. Retire at every committed scope boundary
+  * even if nothing calls a getter on intermediate pages. */
+ private reconcileLookup(){
+  if(!this.lookupEntries)return;
+  if(this.currentLookupRows())this.refreshLookupIndex();
+  else if(this.state.error||!this.state.loading)this.clearUidIndex()
+ }
+ private refreshLookupIndex(){
+  const rows=this.currentLookupRows();if(!rows||this.lookupEntries&&this.lookupRows===rows)return;
+  const previous=this.lookupEntries,entries=new Map<RowId,LookupEntry<T>>(),duplicates=new Set<RowId>(),noId=new WeakMap<object,number>();
+  for(let index=0;index<rows.length;index++){
+   const row=rows[index],id=this.id(row);
+   if(id===undefined){if(!noId.has(row))noId.set(row,index);continue}
+   if(entries.has(id)||duplicates.has(id)){duplicates.add(id);entries.delete(id);continue}
+   entries.set(id,{row,index,stamp:previous?.get(id)?.stamp??++this.lookupSequence})
+  }
+  for(const id of this.uidById.keys())if(!entries.has(id))this.retireUid(id);
+  this.lookupRows=rows;this.lookupEntries=entries;this.lookupDuplicates=duplicates;this.lookupNoId=noId
+ }
+ get(id:RowId):T|undefined;
+ get(id:RowId,options:DataRecordLookupOptions):RecordHandle<T>|undefined;
+ get(id:RowId,options?:DataRecordLookupOptions):T|RecordHandle<T>|undefined{
+  this.check();const model=this.useModelLookup(options),entry=this.lookupEntry(id,true);
+  return entry?model?this.record(id):this.indexSnapshot(entry.row):undefined
+ }
  private referenceId(ref:DataRecordRef<T>):RowId|undefined{
   if(typeof ref==='string'||typeof ref==='number'&&Number.isFinite(ref))return ref;
   if(!recordObject(ref))return undefined;
-  const handle=recordHandleOwners.get(ref);if(handle)return handle.owner===this.recordRefOwner&&this.getByUid(handle.uid)!==undefined?handle.id:undefined;
-  const snapshot=indexSnapshots.get(ref),id=this.id(ref as T);if(snapshot&&(snapshot.owner!==this.recordRefOwner||snapshot.id!==id))return undefined;
+  const handle=recordHandleOwners.get(ref);if(handle)return handle.owner===this.recordRefOwner&&this.lookupUidRow(handle.uid)!==undefined?handle.id:undefined;
+  const snapshot=indexSnapshots.get(ref),id=this.id(ref as T);if(snapshot){
+   if(snapshot.owner!==this.recordRefOwner||snapshot.id!==id)return undefined;
+   if(id!==undefined){const entry=this.lookupEntry(id);if(snapshot.stamp===undefined){return this.currentLookupRows()&&this.lookupDuplicates.has(id)?id:undefined}if(entry?.stamp!==snapshot.stamp)return undefined}
+  }
   return id;
  }
  indexOf(ref:DataRecordRef<T>):number{
-  this.check();const rows=this.remote?(this.state.settled?(this.completeRows??this.state.data):[]):this.source;
-  const id=this.referenceId(ref);if(id===undefined){const snapshot=typeof ref==='object'&&ref!==null?indexSnapshots.get(ref):undefined;return snapshot?.owner===this.recordRefOwner&&snapshot.id===undefined&&this.id(ref as T)===undefined?rows.indexOf(snapshot.record as T):-1}
-  const positions=rows.flatMap((r,i)=>this.id(r)===id?[i]:[]);if(positions.length>1)throw Error('Duplicate row identity');return positions[0]??-1;
+  this.check();if(!this.currentLookupRows())return -1;
+  const id=this.referenceId(ref);if(id===undefined){const snapshot=typeof ref==='object'&&ref!==null?indexSnapshots.get(ref):undefined;if(snapshot?.owner!==this.recordRefOwner||snapshot.id!==undefined||this.id(ref as T)!==undefined)return -1;this.refreshLookupIndex();return this.lookupNoId.get(snapshot.record)??-1}
+  return this.lookupEntry(id,true)?.index??-1
  }
  private mutationRefId(ref:DataRecordRef<T>):RowId{this.check();const id=this.referenceId(ref);if(id===undefined)throw Error('Invalid or unavailable record reference');return id}
  view():T[]|GroupResult<T>[]{this.check();if(!this.state.settled)throw Error('Data page not settled');return this.state.groups?clone([...this.state.groups]):this.state.data.map(row=>this.indexSnapshot(row))}
@@ -1236,7 +1293,13 @@ export class DataSource<T extends object>{
      if(this.syncing||this.batchState.phase==='uncertain')throw Error('Cannot discard an unconfirmed transaction; retry first');
      if(this.journal)this.persistJournal(undefined);this.clearRemoteBatch();this.emit('cancel');return this.performRead('cancel');
    }
-   if(this.batchBaseline)this.source=this.batchBaseline;this.batchBaseline=undefined;this.batchLog=[];return this.performRead('cancel');
+   if(this.batchBaseline){
+     // A rolled-back creation cannot become a handle for the restored baseline row,
+     // even if a delete followed by create reused the same typed identity.
+     for(const op of this.batchLog)if(op.kind==='create'){const key=this.id(op.row);if(key!==undefined)this.retireUid(key)}
+     this.source=this.batchBaseline;
+   }
+   this.batchBaseline=undefined;this.batchLog=[];return this.performRead('cancel');
  }
  private cancelRecordChanges(id:RowId):Promise<DataSnapshot<T>>{
    if(!(typeof id==='string'||typeof id==='number'&&Number.isFinite(id)))throw Error('Invalid row identity');

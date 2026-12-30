@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.139
+# Xóm UI Vanilla · API 0.3.0-alpha.140
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -347,6 +347,10 @@ See [Row templates](GRID-ROW-TEMPLATES.md): `rowTemplate`, `altRowTemplate`, `pi
 - Alpha.57: `DataTransport.parameterMap(data, operation)` is a shared mapper with per-operation override; `HttpReadOptions.url` and `HttpMutationOptions.url` accept a synchronous typed factory. Mutation target and payload are prepared once and frozen for retry. See [HTTP-CRUD.md](HTTP-CRUD.md).
 
 - Alpha.58: `transport.create.serverGeneratedId:true`, `DataSource.generatedIdentityCreate`, `getLastMutationReceipt()` and `RecordSchema.createDraft()`. ID is assigned by server, validated against schema/loaded identities, and a verified receipt remains final even if the page refresh fails. [HTTP CRUD guide](HTTP-CRUD.md).
+
+### Native typed lookup (Alpha.140)
+
+`get(id, {model:true})` và `at(index, {model:true})` trả cùng native RecordHandle cho ID duy nhất trong nguồn đã xác minh; mặc định không thay đổi. Tra cứu warm O(1) theo ID/index và không gọi HTTP. [Guide](DATA-LOOKUP.md).
 
 ### Native record handle (Alpha.61)
 

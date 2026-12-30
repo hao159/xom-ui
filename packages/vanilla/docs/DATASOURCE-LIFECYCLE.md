@@ -40,3 +40,5 @@ Demo `npm run demo` → `/demo/datasource.html` local/HTTP fixture 100k, request
 ## App-owned realtime invalidation
 
 [Data push](DATA-PUSH.md) documents the opt-in subscription, detached status, coalesced verified read and cleanup; no implicit retry or mutation.
+
+- Alpha.140: [tra cứu ID/index và native RecordHandle](DATA-LOOKUP.md), detached/same-scope lifecycle and O(1) warm lookup.

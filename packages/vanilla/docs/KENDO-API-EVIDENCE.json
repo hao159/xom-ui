@@ -745,24 +745,24 @@
     },
     "datasource.methods.at": {
       "status": "partial",
-      "file": "tests/server-operations.test.mjs",
-      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "at(11) resolves ID12 from verified complete source while view has three rows.",
-      "limits": "Remote paged index is only loaded page; not observable model."
+      "file": "tests/datasource-lookup.test.mjs",
+      "test": "real HTTP bounded collection and remote batch draft/receipt, offline scope remain authoritative",
+      "assertion": "at(54,{model:true}) returns ID55 from verified complete collection of 60; same native handle after page/filter/sort/group without extra HTTP. Model draft changes and cancellation are scoped to a verified remote page; offline lookup unavailable.",
+      "limits": "Default detached, optional native RecordHandle; index is record index in canonical loaded source, not group slot or absolute remote DB index; no Kendo mutable model."
     },
     "datasource.methods.get": {
       "status": "partial",
-      "file": "tests/server-operations.test.mjs",
-      "test": "Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "get(12) resolves amount12 before paging, but server-paged source get(12) returns undefined.",
-      "limits": "Typed stable ID local or verified loaded source; no implicit server lookup."
+      "file": "tests/datasource-lookup.test.mjs",
+      "test": "real HTTP verified server page scope retires handles even with no subscriber, independent reads and stale results never rebind",
+      "assertion": "Typed ID55 absent on loaded page, independent read does not rebind; old UID/handle/snapshot retire through two completed pages without subscriber; same-page verified reload stable; aborted/error results fail closed; 50 repeated lookups send no HTTP.",
+      "limits": "Optional native RecordHandle; legacy default detached, not Kendo Model; no fetch-all or off-page lookup."
     },
     "datasource.methods.indexOf": {
       "status": "native",
-      "file": "tests/datasource.test.mjs",
-      "test": "native record references index and remove, UID stale/foreign guards, local push atomicity and no-ID index",
-      "assertion": "Typed numeric/string records from at/data and live handle return canonical index; foreign snapshot/handle, altered ID and retired handle return -1; no-ID at/data record uses own reference identity and replacement invalidates.",
-      "limits": "Only verified loaded remote page or complete bounded collection, no proprietary ObservableObject; arbitrary no-ID detached clones not located."
+      "file": "tests/datasource-lookup.test.mjs",
+      "test": "100k independent typed identity and index oracle: one collection scan, O(1) warm lookup, no stale alias",
+      "assertion": "Independent 100k typed-ID map and 10k random get/indexOf/at triples: one cold scan, 30000 warm ID probes; stable after sort/filter/page/update; deleted/recreated, rejected replacement, cancel-all and explicit replace snapshots/handles cannot alias restored rows.",
+      "limits": "Verified loaded remote page/bounded complete collection or local canonical source; no arbitrary Kendo ObservableObject; no-ID own snapshots by reference."
     },
     "datasource.methods.data": {
       "status": "partial",

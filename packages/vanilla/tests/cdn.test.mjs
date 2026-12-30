@@ -46,7 +46,8 @@ test('CDN assets: exact bytes, independent classic and ESM on another origin, SR
       createNumericTextBox('#num',{value:150000,culture:'vi-VN'});
       const d=createDropDownList('#dropdown',{items:options});
       createMultiSelect('#multi',{items:options});createComboBox('#combo',{items:options});createAutoComplete('#auto',{items:options});
-      window.check={g,d,X};document.body.dataset.ready='yes';`;
+      const lookup=new X.DataSource({data:[{id:1,name:'Số'},{id:'1',name:'Chữ'}]});
+      window.check={g,d,X,lookup};document.body.dataset.ready='yes';`;
     const markup='<main id="app">'+['orders','date','datetime','num','dropdown','multi','combo','auto'].map(id=>'<div id="'+id+'"></div>').join('')+'</main>';
     consumer=await listen((req,res)=>{
       res.setHeader('Content-Type','text/html; charset=utf-8');
@@ -68,6 +69,7 @@ test('CDN assets: exact bytes, independent classic and ESM on another origin, SR
       assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.xv-grid')).getPropertyValue('--xv-accent').trim().length>0),true);
       await page.locator('#dropdown button').first().tap();await page.getByRole('option',{name:'Hoàn tất'}).tap();
       assert.equal(await page.evaluate(()=>check.d.value()),'b');
+      assert.deepEqual(await page.evaluate(()=>{const ds=check.lookup,h=ds.get(1,{model:true}),t=ds.get('1',{model:true});return [h===ds.at(0,{model:true}),h!==t,ds.indexOf(t),ds.get(1).name,t.get('name')]}),[true,true,1,'Số','Chữ']);
       assert.deepEqual(errors,[]);
       const cdnRequests=network.filter(u=>u.startsWith(url)).map(u=>basename(u)).sort();
       assert.deepEqual(cdnRequests,[manifest.assets.styles.file,manifest.assets[mode==='classic'?'core':'module'].file].sort());

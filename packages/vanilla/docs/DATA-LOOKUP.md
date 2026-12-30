@@ -1,0 +1,55 @@
+# DataSource — Tra cứu bản ghi và model native (Alpha.140)
+
+Tra cứu theo ID hoặc vị trí trên **nguồn đã xác minh**, không phát sinh request. Numeric ID `1` và string ID `"1"` khác nhau; không dùng index trong DOM làm ID.
+
+```ts
+import { createDataSource, type DataRecordLookupOptions } from '@hao159/xom-ui-vanilla';
+
+const ds = createDataSource({
+  data: [{id:1, name:'An', amount:12}, {id:'1', name:'Bình', amount:25}],
+  batch:true,
+});
+await ds.read();
+const snapshot = ds.get(1); // detached copy; mutation does not write to source
+const options: DataRecordLookupOptions = {model:true};
+const row = ds.get(1, options);
+if (row) {
+  console.log(ds.at(0, options) === row); // true
+  console.log(ds.indexOf(row)); // 0
+  await row.set('amount', 13);
+  console.log(row.get('amount'), row.dirty); // 13, true
+  await row.cancel(); // batch enabled, no submitted transaction
+}
+```
+
+## API và phạm vi
+
+| Phương thức | Kết quả |
+| --- | --- |
+| `get(id)` | Snapshot detached của ID duy nhất, hoặc undefined; ID trùng throw. |
+| `at(index)` | Snapshot detached của vị trí nguyên zero-based, hoặc undefined. |
+| `get(id,{model:true})` / `at(index,{model:true})` | Stable, frozen native `RecordHandle<T>` đồng nhất với `record(id)`. Chỉ ID duy nhất đã được xác minh. `at` trả undefined khi ID thiếu hoặc mơ hồ. |
+| `indexOf(recordOrId)` | Index xác định theo typed ID, snapshot do nguồn cấp hoặc handle còn hiệu lực. -1 khi không tìm thấy/khác nguồn/đã hết hạn. ID trùng throw. |
+| `uidFor(id)` / `getByUid(uid)` | UID opaque do native cấp, detached lookup; không UID cho ID mơ hồ, thiếu hoặc đã hết hạn. |
+
+Only the explicit literal `{model:true}` is accepted for model lookup. Unknown option keys, accessors and invalid option values are rejected rather than coerced. Invalid runtime ID (undefined, nonfinite number, unexpected type) returns undefined; invalid index returns undefined. No arbitrary mutable JavaScript Model properties or implicit server lookup.
+
+- Local: canonical source order (including explicit in-place sort), not a filtered/paged Grid row index.
+- Remote serverPaging: only the currently verified loaded page. An independent `readQuery` or `readWindow` does not change this lookup scope. Group leaves are records; group headers/footers do not consume record indices.
+- Remote client operations with explicitly bounded complete collection: canonical verified collection, including records outside the current display page. Reuse of the same verified collection keeps the model and index; never fetch every page just to service a lookup.
+- Remote loading/error/offline: no unverified lookup. Explicit stale offline view is separate (`offlineView()`). Remote draft changes through `RecordHandle` do not fabricate committed rows, counts or aggregates; a staged deletion may leave a committed snapshot but its model is unavailable until canceled.
+- A live handle supports existing `get` / `set` / `patch` / `subscribe` / `cancel` and validated mutation/receipt contracts; lookup itself never writes. Optimistic mutation does not change identity. An explicit current ID (or plain caller record with that ID) is a new lookup, not a historical owned snapshot.
+
+## Identity lifecycle and performance
+
+The first lookup after a source collection is created indexes its typed IDs, canonical positions, ambiguity and issued provenance. Warm get/indexOf/at are O(1) in row count; returning a detached record still costs the size of that record. An actual collection change rebuilds the O(n) index; no extra work per repeated getter or local filter/page projection. Index and issued active handles are bounded by the loaded collection; discarded identities are retired.
+
+Delete/recreate, local rollback of a replacement, explicit rebind and committed page change cannot re-authorize an older handle or tagged detached snapshot even if the same typed ID appears again. Committed server page transitions reconcile identity even if no subscriber or getter runs between pages. Same-page reload of a still-present unique ID preserves the handle; pending remote reads are unavailable, not a moment of authorization. Stale/unverified responses never publish. On dispose all previously issued handles are unavailable.
+
+Measured in the isolated Node/Chromium test, 100,000 mixed typed IDs. Independent oracle: one cold build (100,001 ID probes), then 10,000 random get/indexOf/at triples (30,000 probes); Node warm ~151 ms. Chromium same size first lookup ~45 ms, 1,000 warm triples ~6.5 ms and 3,000 probes. Wall times depend on device; tests assert exact returned values and probe/identity bounds, not speed thresholds. Also tested actual loopback HTTP paging/grouping and batch receipt plus Chrome desktop and touch mobile: native Grid selection, typed numeric controls, edit/cancel and page transitions.
+
+Run `npm run test:datasource-lookup` after `npm run build`. Demo: `npm run demo` and `/demo/datasource-lookup.html`. GitHub Pages uses a labeled static fixture, no live backend.
+
+## Migration limits
+
+Compare official Telerik references: [get](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/get), [at](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/at), [indexOf](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/indexof), [data](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/data). Xóm UI preserves existing detached defaults and adds explicit native model lookup, so get/at remain **partial**, not claiming proprietary Kendo ObservableObject/Model or MVVM compatibility. See [lifecycle](DATASOURCE-LIFECYCLE.md), [schema](DATA-SCHEMA.md), [server operations](SERVER-OPERATIONS.md), and [offline](OFFLINE.md).
