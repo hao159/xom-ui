@@ -574,3 +574,15 @@ createGrid<Order>('#shared-grid',{dataSource:source,columns:['id',{field:'status
 const wrongChoiceMessage:import('../dist/index.js').ChoiceMessages={singleTag:1};void wrongChoiceMessage;
 // @ts-expect-error unknown localization key
 const unknownChoiceMessage:import('../dist/index.js').ChoiceMessages={ arbitrary:'no' };void unknownChoiceMessage;
+
+import type {ChoiceRefreshMode,ChoiceRefreshOptions} from '../dist/index.js';
+const choiceRefreshMode:ChoiceRefreshMode='repaint',choiceRefreshOptions:ChoiceRefreshOptions={read:false};
+const repaintDrop=createDropDownList('#rp',{items:[],refreshMode:choiceRefreshMode});
+const repaintMulti=createMultiSelect('#rm',{items:[],refreshMode:choiceRefreshMode});
+const repaintAuto=createAutoComplete('#ra',{items:[],refreshMode:choiceRefreshMode});
+const repaintCombo=createComboBox('#rc',{items:[],refreshMode:choiceRefreshMode});
+for(const widget of [repaintDrop,repaintMulti,repaintAuto,repaintCombo]){widget.repaint();void widget.refresh(choiceRefreshOptions);void widget.refresh({read:true})}
+// @ts-expect-error Only explicit boolean read option
+void repaintDrop.refresh({read:'false'});
+// @ts-expect-error Invalid interoperable mode
+createComboBox('#bad',{items:[],refreshMode:'auto'});

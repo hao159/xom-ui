@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.128",
+  "version": "0.3.0-alpha.129",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 429,
-    "partial": 165,
+    "native": 433,
+    "partial": 161,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 263,
-    "componentSuiteOnly": 331
+    "namedTest": 267,
+    "componentSuiteOnly": 327
   },
   "rows": [
     {
@@ -4274,11 +4274,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/refresh",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "refresh()",
-      "why": "Reload current accepted term/page then resolve missing selected labels.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "refresh({read:false}) / refreshMode: repaint / repaint()",
+      "why": "Explicit native re-render of current verified items without fetching or rebinding, preserving search, selection, page/cache and virtual window. Set refreshMode: repaint for Kendo-style refresh(); legacy default reload retained.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-refresh.test.mjs :: four official choice refresh methods repaint native options and templates without rebinding or losing drafts",
+      "assertion": "Actual native option nodes and item/group/footer templates are rebuilt in all four widgets; stale node invalid, typed value, filter/suggestion caret, active-descendant, focus, scroll and event counts unchanged. Additional browser cases verify real 100k page/range with no added HTTP/resolve, pending/error/gated and mobile, explicit legacy reload.",
+      "limits": "Explicit refresh({read:false}) or refreshMode:'repaint'; default Xóm UI refresh remains reload. Loaded/verified items only, virtual viewport bounded. No drop-in jQuery contract."
     },
     {
       "name": "search",
@@ -5151,11 +5153,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/refresh",
       "component": "multiselect",
-      "status": "partial",
-      "native": "refresh()",
-      "why": "Reload current accepted term/page then resolve missing selected labels.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "refresh({read:false}) / refreshMode: repaint / repaint()",
+      "why": "Explicit native re-render of current verified items without fetching or rebinding, preserving search, selection, page/cache and virtual window. Set refreshMode: repaint for Kendo-style refresh(); legacy default reload retained.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-refresh.test.mjs :: four official choice refresh methods repaint native options and templates without rebinding or losing drafts",
+      "assertion": "Actual native option nodes and item/group/footer templates are rebuilt in all four widgets; stale node invalid, typed value, filter/suggestion caret, active-descendant, focus, scroll and event counts unchanged. Additional browser cases verify real 100k page/range with no added HTTP/resolve, pending/error/gated and mobile, explicit legacy reload.",
+      "limits": "Explicit refresh({read:false}) or refreshMode:'repaint'; default Xóm UI refresh remains reload. Loaded/verified items only, virtual viewport bounded. No drop-in jQuery contract."
     },
     {
       "name": "search",
@@ -5881,11 +5885,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/refresh",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "refresh()",
-      "why": "Reload current accepted term/page then resolve missing selected labels.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "refresh({read:false}) / refreshMode: repaint / repaint()",
+      "why": "Explicit native re-render of current verified items without fetching or rebinding, preserving search, selection, page/cache and virtual window. Set refreshMode: repaint for Kendo-style refresh(); legacy default reload retained.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-refresh.test.mjs :: four official choice refresh methods repaint native options and templates without rebinding or losing drafts",
+      "assertion": "Actual native option nodes and item/group/footer templates are rebuilt in all four widgets; stale node invalid, typed value, filter/suggestion caret, active-descendant, focus, scroll and event counts unchanged. Additional browser cases verify real 100k page/range with no added HTTP/resolve, pending/error/gated and mobile, explicit legacy reload.",
+      "limits": "Explicit refresh({read:false}) or refreshMode:'repaint'; default Xóm UI refresh remains reload. Loaded/verified items only, virtual viewport bounded. No drop-in jQuery contract."
     },
     {
       "name": "search",
@@ -6733,11 +6739,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/refresh",
       "component": "combobox",
-      "status": "partial",
-      "native": "refresh()",
-      "why": "Reload current accepted term/page then resolve missing selected labels.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "refresh({read:false}) / refreshMode: repaint / repaint()",
+      "why": "Explicit native re-render of current verified items without fetching or rebinding, preserving search, selection, page/cache and virtual window. Set refreshMode: repaint for Kendo-style refresh(); legacy default reload retained.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-refresh.test.mjs :: four official choice refresh methods repaint native options and templates without rebinding or losing drafts",
+      "assertion": "Actual native option nodes and item/group/footer templates are rebuilt in all four widgets; stale node invalid, typed value, filter/suggestion caret, active-descendant, focus, scroll and event counts unchanged. Additional browser cases verify real 100k page/range with no added HTTP/resolve, pending/error/gated and mobile, explicit legacy reload.",
+      "limits": "Explicit refresh({read:false}) or refreshMode:'repaint'; default Xóm UI refresh remains reload. Loaded/verified items only, virtual viewport bounded. No drop-in jQuery contract."
     },
     {
       "name": "search",

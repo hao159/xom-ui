@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.128'){
+export function nativeCatalog(files,version='0.3.0-alpha.129'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1064,7 +1064,7 @@ add('ChoiceWidget',`getPageState¦Verified page metadata, requires paged source.
 goToPage¦Go to one-based page when popup open and settled.¦¦await widget.goToPage(2);
 resolveSelection¦Resolve missing selected IDs in one bounded batch, without value changes.¦¦await widget.resolveSelection();
 setDataSource¦Atomically replace native choices/records/read/paged and cancel stale requests.¦¦widget.setDataSource({dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'});
-refresh¦Reload current term/page, then resolve missing IDs.¦¦await widget.refresh();`);
+refresh¦Repaint loaded choice projection with read:false or refreshMode:'repaint', no new read or dataBound. The default legacy call reloads current term/page and resolves missing IDs.¦reload¦await widget.refresh({read:false});`);
 add('Functions',`mapChoices¦Map records via own-property paths to typed choices, optional disabled and group fields.¦¦const choices=mapChoices([{id:1,title:'An',region:'Nam'}],'title','id',undefined,'region');
 validateChoicePage¦Validate exact page length and typed unique choices; return clones.¦¦const page=validateChoicePage({items:[],total:0},{term:'',offset:0,take:20,filter:'contains',ignoreCase:true});`);
 
@@ -2014,3 +2014,10 @@ singleTag¦MultiSelect single tag count suffix, preserving real selected count; 
 open¦Native legacy open-button label; MultiSelect downArrow takes precedence.¦Mở danh sách¦open:'Mở mục'
 remove¦Native legacy chip removal prefix; MultiSelect deleteTag takes precedence.¦Bỏ¦remove:'Gỡ'
 `);
+
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceRefreshMode','ChoiceRefreshOptions');
+typeDesc.ChoiceRefreshMode='Shared choice refresh default mode: reload (legacy) or repaint (Kendo-style no-read refresh).';
+typeDesc.ChoiceRefreshOptions='Choice refresh invocation override; read:false re-renders loaded projection without server requests or binding changes.';
+for(const scope of ['DropDownListOptions','MultiSelectOptions','AutoCompleteOptions','ComboBoxOptions'])add(scope,`refreshMode¦Shared instance refresh mode. repaint makes a no-arg refresh() only repaint verified loaded items. reload retains native default.¦reload¦refreshMode:'repaint'`);
+add('ChoiceRefreshOptions',`read¦Explicitly true to reload or false to repaint; omitted uses instance refreshMode. No source/selection mutation when false.¦instance mode¦{read:false}`);
+add('ChoiceWidget',`repaint¦Synchronously refresh currently loaded options, their templates and footer without any data read. Preserves current term/caret, typed value, focus, page, verified virtual window, pending requests and event counts. Header factory stays mounted.¦¦widget.repaint();`);

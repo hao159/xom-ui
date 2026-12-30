@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.128 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.129 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.128.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.129.tgz
 ```
 
 ```ts
@@ -170,3 +170,5 @@ Grid date/datetime columns can configure independent `dateEditor` / `dateFilter`
 DropDownList `filterPlacement:'popup'` keeps the selected label while typing in a separate adaptive search input; see [API](docs/API.md#dropdownlist-with-separate-popup-filtering-alpha124).
 
 NumericTextBox `options` exposes an effective detached native snapshot; `setOptions` safely changes numeric precision, culture, bounds and edit factor without changing committed money. [API](docs/API.md#numerictextbox-live-numeric-options-alpha125).
+
+- [Choice refresh](docs/CHOICE-REFRESH.md) — vẽ lại popup đã tải không request mạng, hoặc đọc lại có chủ đích; tương thích chế độ reload cũ.

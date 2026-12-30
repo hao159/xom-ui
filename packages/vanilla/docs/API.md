@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.128
+# Xóm UI Vanilla · API 0.3.0-alpha.129
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1323,3 +1323,7 @@ Menu sort/filter độc lập, nhóm/sort checkbox, cờ từng cột, nhãn lit
 ### Bộ ngôn ngữ lựa chọn dùng chung (alpha.128)
 
 `ChoiceMessages` cung cấp đầy đủ các khóa messages công khai của bốn choice widget, có preset `GridOptions.choiceMessages` và override `GridColumn.choiceMessages`. Xem [hướng dẫn và giới hạn](CHOICE-MESSAGES.md).
+
+### Vẽ lại popup lựa chọn
+
+Cả bốn choice widget hỗ trợ `refresh({read:false})` / `repaint()` để cập nhật mẫu từ dữ liệu đã tải, không gọi HTTP hay reset term/trang/scroll. Chọn `refreshMode:'repaint'` để `refresh()` có hành vi Kendo. Mặc định cũ vẫn reload. [Hướng dẫn](CHOICE-REFRESH.md).

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.128
+# Feature matrix — 0.3.0-alpha.129
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -291,3 +291,5 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 - Alpha.127: [typed toolbar composition](GRID-TOOLBAR.md), lệnh native thực, custom action abort/dedupe và bảo toàn luồng batch. Chưa toàn bộ ToolBar.items, overflow và template.
 
 - Alpha.128: [shared ChoiceMessages](CHOICE-MESSAGES.md), toàn bộ khóa messages được liệt kê cho DropDownList, ComboBox, AutoComplete, MultiSelect cùng preset/override Grid, native no-data/clear/filter/tag/bulk labels; các hành vi selectAll/culture/template vẫn đánh giá riêng.
+
+- **Choice refresh:** `refreshMode:'repaint'`, `refresh({read:false})`, `repaint()` trên DropDownList, MultiSelect, AutoComplete, ComboBox. Vẽ lại option/group/footer từ projection đã tải, không bind/read/resolve; giữ state, viewport và legacy reload.
