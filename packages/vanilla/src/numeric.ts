@@ -1,8 +1,9 @@
+import {validateInputAppearance,applyInputAppearance,type InputFieldOptions,type ValidatedValueWidget,type WidgetValueChangeEvent} from './input-contract.js';
 import {button,el,resolveHost,uid,type Host} from './dom.js';
 /** Original native affix; text is escaped, a supplied Node is cloned. */
 export interface NumericAdornment {text?:string;template?:string|Node|(()=>string|Node);separator?:boolean}
 export type NumericFormat = 'n'|'f'|'c'|'p'|`n${number}`|`f${number}`|`c${number}`|`p${number}`;
-export interface NumericChangeEvent {
+export interface NumericChangeEvent extends WidgetValueChangeEvent<NumericTextBox,number|null,'input'|'spin-button'|'spin-keyboard'|'programmatic'> {
  readonly sender:NumericTextBox;
  readonly previous:number|null;
  readonly value:number|null;
@@ -10,13 +11,11 @@ export interface NumericChangeEvent {
 }
 export interface NumericSpinEvent {previous:number|null;value:number;direction:1|-1;source:'button'|'keyboard'}
 /** A finite numeric value; null represents an intentionally empty field. */
-export interface NumericTextBoxOptions {
+export interface NumericTextBoxOptions extends InputFieldOptions {
  value?:number|null; min?:number; max?:number; step?:number; decimals?:number;
- culture?:string; useGrouping?:boolean; placeholder?:string; label?:string;
- disabled?:boolean; readonly?:boolean; allowEmpty?:boolean; spinner?:boolean;spinners?:boolean;
+ culture?:string; useGrouping?:boolean;
+ allowEmpty?:boolean; spinner?:boolean;spinners?:boolean;
  format?:NumericFormat;currency?:string;/** Positive finite decimal edit scale; raw and scaled values must be safely representable. */factor?:number;round?:boolean;restrictDecimals?:boolean;autoAdjust?:boolean;
- inputMode?:'none'|'text'|'decimal'|'numeric'|'tel'|'search'|'email'|'url';
- size?:'small'|'medium'|'large';rounded?:'none'|'small'|'medium'|'large'|'full';fillMode?:'solid'|'outline'|'flat';
  upArrowText?:string;downArrowText?:string;selectOnFocus?:boolean;prefixOptions?:NumericAdornment;suffixOptions?:NumericAdornment;
  onChange?:(this:NumericTextBox,value:number|null,event:NumericChangeEvent)=>void;onSpin?:(event:NumericSpinEvent)=>void;onKeyDown?:(event:KeyboardEvent)=>boolean|void;
 }
@@ -64,7 +63,7 @@ function parseLocalized(text:string,culture='vi-VN'):{value:number;fractionDigit
  return Number.isFinite(result)&&Math.abs(result)<=Number.MAX_SAFE_INTEGER&&expand(raw)===expand(String(result))?{value:result,fractionDigits:segments[1]?.length??0}:null;
 }
 export function parseNumber(text:string,culture='vi-VN'):number|null{return parseLocalized(text,culture)?.value??null}
-export class NumericTextBox {
+export class NumericTextBox implements ValidatedValueWidget<number|null> {
  readonly element:HTMLElement;readonly input:HTMLInputElement;
  private opts:NumericTextBoxOptions;private formatter:Intl.NumberFormat;
  private decimalGlyph='.';private digitGlyphs:string[]=[];private positiveAffix:{prefix:string;suffix:string};private negativeAffix:{prefix:string;suffix:string};private current:number|null=null;private status:HTMLSpanElement;private buttons:HTMLButtonElement[]=[];
@@ -76,7 +75,7 @@ export class NumericTextBox {
   if(units(this.stepValue,this.precision,this.opts.round!==false)===0n)throw new RangeError('Step smaller than precision');
   for(const v of [options.spinner,options.spinners,options.round,options.restrictDecimals,options.autoAdjust,options.selectOnFocus])if(v!==undefined&&typeof v!=='boolean')throw TypeError('Invalid numeric option');
   if(options.spinners!==undefined&&options.spinner!==undefined&&options.spinners!==options.spinner)throw Error('Conflicting spinner options');
-  if(options.inputMode&&!['none','text','decimal','numeric','tel','search','email','url'].includes(options.inputMode)||options.size&&!['small','medium','large'].includes(options.size)||options.rounded&&!['none','small','medium','large','full'].includes(options.rounded)||options.fillMode&&!['solid','outline','flat'].includes(options.fillMode))throw RangeError('Invalid numeric appearance');
+  validateInputAppearance(options,'numeric');
   const culture=options.culture??'vi-VN',format=options.format===undefined?null:/^([nfcp])(0|[1-9][0-9]?)?$/.exec(options.format);if(options.format!==undefined&&!format)throw RangeError('Invalid numeric format');
   const digits=format?.[2]===undefined?this.precision:Number(format[2]);if(digits>12)throw RangeError('Invalid format precision');
   const nf:Intl.NumberFormatOptions={useGrouping:options.useGrouping??format?.[1]!=='f',maximumFractionDigits:digits};if(format){nf.minimumFractionDigits=digits;if(format[1]==='c'){if(!options.currency||! /^[A-Z]{3}$/.test(options.currency))throw RangeError('Currency code required');nf.style='currency';nf.currency=options.currency}else if(format[1]==='p'){nf.style='percent'}}
@@ -88,8 +87,8 @@ export class NumericTextBox {
   const affix=(value:number)=>{const parts=digitFormatter.formatToParts(value),index=parts.findIndex(part=>part.type==='integer');return {prefix:parts.slice(0,index).map(part=>part.value).join(''),suffix:parts.slice(index+1).map(part=>part.value).join('')}};
   this.positiveAffix=affix(1);this.negativeAffix=affix(-1);
   this.formatter=new Intl.NumberFormat(culture,nf);
-  const root=resolveHost(host);this.element=el('div','xv-widget xv-numeric');const control=el('div','xv-control');if(options.size)this.element.dataset.xvSize=options.size;if(options.rounded)this.element.dataset.xvRounded=options.rounded;if(options.fillMode)this.element.dataset.xvFill=options.fillMode;
-  this.input=el('input','xv-input');this.input.type='text';this.input.inputMode=options.inputMode??(this.editPrecision===0?'numeric':'decimal');this.input.autocomplete='off';this.input.required=options.allowEmpty===false;this.input.setAttribute('role','spinbutton');this.input.setAttribute('aria-label',options.label??'Số');this.reflectBounds();this.input.placeholder=options.placeholder??'';
+  const root=resolveHost(host);this.element=el('div','xv-widget xv-numeric');const control=el('div','xv-control');
+  this.input=el('input','xv-input');this.input.type='text';applyInputAppearance(this.element,this.input,options,this.editPrecision===0?'numeric':'decimal');this.input.autocomplete='off';this.input.required=options.allowEmpty===false;this.input.setAttribute('role','spinbutton');this.input.setAttribute('aria-label',options.label??'Số');this.reflectBounds();this.input.placeholder=options.placeholder??'';
   if(this.opts.prefixOptions)control.append(adornment(this.opts.prefixOptions,'prefix'));control.append(this.input);if(this.opts.suffixOptions)control.append(adornment(this.opts.suffixOptions,'suffix'));
   if((options.spinners??options.spinner)!==false){const group=el('div','xv-number-stepper');const up=button('+',()=>this.adjust(1,'button'),'xv-btn');up.setAttribute('aria-label',options.upArrowText??'Tăng giá trị');const down=button('−',()=>this.adjust(-1,'button'),'xv-btn');down.setAttribute('aria-label',options.downArrowText??'Giảm giá trị');this.buttons=[up,down];for(const b of this.buttons)b.addEventListener('pointerdown',e=>e.preventDefault(),{signal:this.events.signal});group.append(up,down);control.append(group)}
   this.status=el('span','xv-validation');this.status.id=uid('xv-numeric-error');this.status.hidden=true;this.status.setAttribute('role','status');this.input.setAttribute('aria-describedby',this.status.id);this.element.append(control,this.status);

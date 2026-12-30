@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.120
+# Xóm UI Vanilla · API 0.3.0-alpha.121
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1182,3 +1182,39 @@ grid.unstickColumn(2);
 Opt-in `sticky`, `stickable` or canonical callbacks enable the distinct native model. `stickable:true` permits programmatic and menu change; initially sticky without stickable stays configured. `stickColumn(fieldOrIndex)` and `unstickColumn(fieldOrIndex)` accept canonical leaf index or field, never move the column. Non-opt-in grids preserve previous legacy edge-pin methods including side. User-only `columnStick` and `columnUnstick` are post events with actual sender/this, detached column, sticky/previousSticky and source menu. Legacy post callback remains, no canonical event during programmatic operation, restore or responsive suspension. `lockable` concerns the separate locked region, not stickability. No queries or writes, including remote virtual scrolling.
 
 Native support uses flat column headers, excludes row/detail templates and stacked layout, suspends first grouped sticky column, does not implement column virtualization or proprietary nested header/menu behavior. Actual desktop and touch emulation measured; no physical device or cross-engine claim.
+
+## Shared native input contracts (alpha.121)
+
+[Demo native](../demo/shared-input.html) (serving via npm run demo; static preview also includes this page).
+
+One typed appearance preset can be reused across inputs and Grid built-in value editors / filter value controls, without coupling DatePicker to a choice widget or overriding record/validation semantics.
+
+```ts
+import {createDatePicker,createDropDownList,createNumericTextBox,createGrid,
+        type InputAppearanceOptions,type WidgetLifecycle,type ValueWidget} from '@hao159/xom-ui-vanilla';
+const appearance: InputAppearanceOptions = {size:'large',rounded:'medium',fillMode:'outline'};
+const date = createDatePicker('#date',{...appearance,value:new Date(2026,0,1)});
+const amount = createNumericTextBox('#amount',{...appearance,decimals:2});
+const status = createDropDownList('#status',{...appearance,items:[{value:1,label:'Active'}]});
+const controls: WidgetLifecycle[] = [date,amount,status];
+controls.forEach(control => control.enable(false));
+controls.forEach(control => control.enable(true));
+const numberField: ValueWidget<number|null> = amount;
+numberField.setValue(12.5); // silent, use setValue(value,true) to emit
+const grid = createGrid('#grid',{
+ dataSource: orders,
+ inputAppearance: appearance,
+ columns:[
+   {field:'created',type:'date'},
+   {field:'amount',type:'number',numericEditor:{decimals:2,inputMode:'decimal'}},
+   {field:'status',items:[{value:1,label:'Active'}],inputAppearance:{rounded:'full'}}
+ ],
+ filterMode:'both',editable:{mode:'popup'}
+});
+```
+
+- `InputAppearanceOptions`: `size`, `rounded`, `fillMode`, `inputMode`. Same runtime validation and DOM token application across DatePicker/DateTimePicker, NumericTextBox, DropDownList/MultiSelect/AutoComplete/ComboBox. Keep normal responsive constraints (e.g. non-searching choice forces `inputMode:none`; mobile choice sizing).
+- `InputFieldOptions` adds `label`, `placeholder`, `disabled`, `readonly`. Native input component types extend this contract without inheriting incompatible configuration or event callback signatures. `WidgetLifecycle` and `ValueWidget<V>` are structural, not a new universal class. Only date and numeric widgets implement `ValidatedValueWidget<V>`. `WidgetValueChangeEvent` describes typed actual sender/previous/value/source; each component keeps its own committed semantics.
+- Grid `inputAppearance` merges grid default then per-column `inputAppearance`, then explicit `numericEditor.inputMode`. Applies to built-in value fields in filter row/menu and popup/inline/incell editors (including plain input fallback), not toolbar, pager, operator selector or distinct checkbox list. The Grid retains its own labels, source, typed values, required checks and filter/CRUD policy. Unknown keys, accessors or invalid tokens in appearance presets are rejected before binding. Input changes are detached snapshots; mutating caller objects or `getColumns()` results cannot alter existing controls. No appearance state is serialized with Grid data/layout.
+- Share an externally owned `DataSource` intentionally when several controls consume the same records. Local choices subscribe to committed full local rows; remote choices capture a verified bound query scope and use bounded independent `readQuery` for their own filters/pages. Their term, pagination and cancellation do not mutate Grid descriptors/snapshot or other widgets. Destroy consumers independently; app owns external source disposal. Do not put dataSource into a common appearance preset.
+- Future Scheduler/TreeView/ListView/Chart should compose only appropriate shared interfaces and DataSource/Theme/Popup services, not inherit form-only or Grid-specific options. This is an extensibility foundation, not a claim those components or all Kendo API options are implemented.

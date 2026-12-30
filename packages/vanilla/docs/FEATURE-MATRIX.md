@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.120
+# Feature matrix — 0.3.0-alpha.121
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -274,3 +274,6 @@ Alpha.118: DateTimePicker interval native classic minute step and modern indepen
 Alpha.119: Grid canonical user-origin columnLock/Unlock events with actual leading frozen geometry, sender/this/detached metadata, lockable UI policy, responsive requested vs effective and layout persistence. Field/index direct APIs preserve legacy callbacks and canonical silence. No extra remote reads in ordinary/far virtual. Two event rows native; sticky methods/events remain partial, not equivalent proprietary model.
 
 Alpha.120: independent actual two-edge sticky columns retain original order, reverse release, native stickable field/index methods and user post events, fixed lock precedence, responsive suspension and persisted requested state. Legacy pin compatibility, actual desktop/touch and bounded far remote virtual. Nested headers/row/detail/stacked and column virtualization remain explicitly unsupported; no proprietary table copy.
+
+### Shared input architecture
+Alpha.121 reuses typed appearance/field/lifecycle/value-event contracts across native inputs and Grid-owned filter/editor controls; see **Shared native input contracts** in API.md. External shared DataSource choice queries remain independent and caller-owned. No new Kendo compatibility rows promoted for this native architecture work.

@@ -491,3 +491,20 @@ frozenGrid.lockColumn(1);frozenGrid.unlockColumn('name');
 import type {GridColumnStickyEvent} from '../dist/index.js';
 const stickyGrid=createGrid<Order>('#sticky',{dataSource:source,columns:[{field:'id',locked:true},{field:'name',sticky:true,stickable:true}],columnStick(e:GridColumnStickyEvent<Order>){this.getStickyColumns();e.sender.getStickyColumns();e.column.field;},columnUnstick(e){e.previousSticky;}});
 stickyGrid.stickColumn(1);stickyGrid.unstickColumn('name');
+
+// Shared form contract is structural, not a fake universal widget class.
+import type {InputAppearanceOptions,InputFieldOptions,WidgetLifecycle,ValueWidget,ValidatedValueWidget,WidgetValueChangeEvent} from '../dist/index.js';
+const sharedAppearance: InputAppearanceOptions={size:'large',rounded:'medium',fillMode:'outline',inputMode:'text'};
+const sharedOptions: InputFieldOptions={...sharedAppearance,readonly:false,disabled:false,label:'Field'};
+const dateShared:ValidatedValueWidget<Date|null>=createDatePicker('#date',sharedOptions);
+const numericShared:ValidatedValueWidget<number|null>=createNumericTextBox('#numeric',sharedOptions);
+const multiShared:ValueWidget<import('../dist/index.js').ChoiceValue[]>=createMultiSelect('#multi',{...sharedOptions,items:[{value:1,label:'One'}]});
+const lifecycle:WidgetLifecycle[]=[dateShared,numericShared,multiShared];lifecycle.forEach(w=>w.enable(false));
+numericShared.setValue(12.5,true);dateShared.setValue(new Date());multiShared.setValue([1]);
+// @ts-expect-error shared numeric value remains strictly numeric
+numericShared.setValue(new Date());
+// @ts-expect-error shared appearance must not inject a value or data source into Grid
+const badAppearance:InputAppearanceOptions={value:1};
+const sharedGridOpts:GridOptions<Order>={dataSource:source,inputAppearance:sharedAppearance,columns:[{field:'name',inputAppearance:{rounded:'full'}},{field:'amount',type:'number',numericEditor:{inputMode:'decimal'}}]};
+const genericChange=(event:WidgetValueChangeEvent<ValidatedValueWidget<number|null>,number|null,'input'>)=>event.sender.value();
+void [badAppearance,sharedGridOpts,genericChange];

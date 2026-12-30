@@ -72,7 +72,7 @@ await cp(join(root,'docs','assets'),join(out,'docs','assets'),{recursive:true});
 await writeFile(join(out,'.nojekyll'),'');await writeFile(join(out,'index.html'),home);
 const docFiles=await readdir(join(root,'docs'));
 const docSet=new Set([...docFiles.filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)),...Object.keys(nativeBuild?.docs||{})]);
-function links(fragment){
+function links(fragment,isNative=false){
  // GitHub README images use repository-relative paths; the Pages guide is under docs/.
  return fragment.replace(/src="docs\/assets\//g,'src="assets/').replace(/src="site\/logo\.svg"/g,'src="../logo.svg"').replace(/href="([^"]*)"/g,(m,h)=>{
   if(/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(h))return m;
@@ -83,6 +83,7 @@ function links(fragment){
     if(nativeBuild){const nativeSlug=Object.keys(nativeBuild.docs).find(slug=>basename(nativeBuild.docs[slug].input,'.md')===file);if(nativeSlug)file=nativeSlug;}
     if(docSet.has(file)||file==='getting-started')return `href="${file}.html${suffix}"`;
   }
+  if(isNative&&/^\/?(?:\.\.\/)?(?:demo|dist)\//.test(path)){const local=path.replace(/^(?:\.\.\/|\/)/,'');return 'href="../native-preview/'+local.replace(/^demo\//,'')+suffix+'"';}
   if(/^\/?(?:\.\.\/)?(?:demo|dist)\//.test(path))return `href="../${path.replace(/^(?:\.\.\/|\/)/,'')}${suffix}"`;
   if(['NOTICE','LICENSE','../NOTICE','../LICENSE'].includes(path))return `href="../dist/${basename(path)}${suffix}"`;
   return m;
@@ -93,7 +94,7 @@ for(const file of [...docSet,'getting-started']){
  const sourcePath=nativeBuild?.docs[file]?.source||input;
  const {stdout}=await exec('pandoc',['--from=gfm','--to=html5',input],{cwd:root,maxBuffer:5*1024*1024});
  const title=groups.flatMap(x=>x[1]).find(x=>x[0]===file)?.[1]||file;
- const html=`${head('../',title,'docs')}<main class="docs-layout">${nav(file)}<article class="docs-body"><a class="source-link" href="${repo}/blob/main/${sourcePath}">Xem markdown trên GitHub</a><span class="crumb">Docs / ${esc(title)}</span>${links(stdout)}</article></main>${footer('../')}<script src="../site.js"></script></body></html>`;
+ const html=`${head('../',title,'docs')}<main class="docs-layout">${nav(file)}<article class="docs-body"><a class="source-link" href="${repo}/blob/main/${sourcePath}">Xem markdown trên GitHub</a><span class="crumb">Docs / ${esc(title)}</span>${links(stdout,!!nativeBuild?.docs[file])}</article></main>${footer('../')}<script src="../site.js"></script></body></html>`;
  await writeFile(join(out,'docs',file+'.html'),html);
 }
 for(const file of docFiles.filter(f=>f.endsWith('.txt')))await cp(join(root,'docs',file),join(out,'docs',file));

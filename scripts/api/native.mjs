@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.120'){
+export function nativeCatalog(files,version='0.3.0-alpha.121'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -327,7 +327,9 @@ export function nativeCatalog(files,version='0.3.0-alpha.120'){
    if(m.name.startsWith('private'))return;
    const url=`native-alpha/${c.id}/${category}/${key}.html`;
    if(seen.has(url)){const prev=seen.get(url);if(!prev.signature.includes(m.signature))prev.signature+='\n'+m.signature;return}
-   const info=meta.get(source+'.'+m.name)||{},fallback=typeDesc[source];
+   const common=source==='InputAppearanceOptions'||source==='InputFieldOptions';
+   const contextual=common?c.option.filter(x=>x!==source&&x!=='InputAppearanceOptions'&&x!=='InputFieldOptions').map(x=>meta.get(x+'.'+m.name)).find(Boolean):undefined;
+   const info=contextual||meta.get(source+'.'+m.name)||{},fallback=typeDesc[source];
    let example=info.example;
    if(category==='options'||category==='configuration'&&!resultScopes.has(source)){
     example=optionEx(c,source,example,m.name);
@@ -1845,3 +1847,39 @@ preventDefault¦Veto opening before visibility or user-driven read.`);
 // Alpha.109 canonical event; legacy callback stays backward compatible.
 add('DropDownListOptions',`change¦Committed Kendo-style change including actual dependent parent-commit reset; sender and previous/value/source; own programmatic setters silent.¦¦change:e=>console.log(e.sender,e.value,e.source)`);
 add('ComboBoxOptions',`change¦Committed user input/selection and dependent parent-commit reset. Native text plus selected typed dataValue/previousDataValue.¦¦change:e=>console.log(e.value,e.dataValue,e.source)`);
+
+// Shared options are structural inheritance, so keep historical per-component
+// routes and descriptions while documenting the reusable contracts as types.
+for(const c of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox','numerictextbox'].includes(c.id))){
+ c.option.push('InputFieldOptions','InputAppearanceOptions');
+ c.types.push('InputAppearanceOptions','InputFieldOptions','InputSize','InputRounded','InputFillMode','InputMode','WidgetLifecycle','ValueWidget','WidgetValueChangeEvent');
+ if(['datepicker','datetimepicker','numerictextbox'].includes(c.id))c.types.push('ValidatedValueWidget')
+}
+specs.find(c=>c.id==='grid').types.push('InputAppearanceOptions','InputSize','InputRounded','InputFillMode','InputMode');
+Object.assign(typeDesc,{
+ InputAppearanceOptions:'Reusable native input appearance preset; spread unchanged into Date/DateTime/Numeric/choices or Grid inputAppearance. No source, value, callback or validation policy.',
+ InputFieldOptions:'Shared field metadata and interaction flags, extends appearance. Component-specific value, formatting and validation remain independent.',
+ InputSize:'Shared native input size vocabulary. Actual mobile minimums and Grid density remain contextual.',
+ InputRounded:'Shared border-radius vocabulary, theme default when omitted.',
+ InputFillMode:'Shared solid/outline/flat appearance; focus indication remains visible.',
+ InputMode:'Native keyboard hint. Noneditable choice filter none forces none; numeric/date default depends on format.',
+ WidgetLifecycle:'Structural lifecycle for native inputs: element, focus, enable, readonly, destroy. Destroying a widget does not dispose an external DataSource.',
+ ValueWidget:'Typed committed value getter and silent-by-default setter, plus widget lifecycle.',
+ ValidatedValueWidget:'Date/DateTime/Numeric extend ValueWidget with actual current draft validity; choices are not falsely represented as validated numeric/date fields.',
+ WidgetValueChangeEvent:'Common typed committed event shape with actual sender, detached previous/value and source discriminant; no promise all component event sources are identical.'
+});
+for(const t of ['WidgetLifecycle','ValueWidget','ValidatedValueWidget','WidgetValueChangeEvent'])resultScopes.add(t);
+add('InputAppearanceOptions',`
+size¦Reusable native small/medium/large input geometry. Contextual mobile minimums still apply.¦Theme default¦size:'large'
+rounded¦Reusable rounded none/small/medium/large/full.¦Theme default¦rounded:'medium'
+fillMode¦Native solid/outline/flat field styling.¦solid¦fillMode:'outline'
+inputMode¦Native inputmode keyboard hint; special readonly/nonfiltering constraints remain.¦Component default¦inputMode:'text'
+`);
+add('InputFieldOptions',`
+label¦Accessible field label.¦Component default¦label:'Khách hàng'
+placeholder¦Literal text hint; does not change committed value.¦Component default¦placeholder:'Nhập giá trị'
+disabled¦Initial disabled interaction; enable() controls subsequently.¦false¦disabled:true
+readonly¦Prevent user changes, retain programmatic API.¦false¦readonly:true
+`);
+add('GridOptions',`inputAppearance¦Shared native value editor and filter appearance preset only. Column override wins; numericEditor.inputMode remains explicit; Grid controls values, labels, validation, data source and filter operators.¦Theme/default¦inputAppearance:{size:'medium',rounded:'large',fillMode:'outline'}`);
+add('GridColumn',`inputAppearance¦Override individual shared appearance keys for this field's native filter and editor. No raw callback/source/validation injection. Snapshot detached from caller and getColumns.¦Grid inputAppearance¦inputAppearance:{rounded:'full',inputMode:'numeric'}`);
