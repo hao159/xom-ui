@@ -77,6 +77,7 @@ jobs:
       - run: npm run test:date-precision
       - run: npm run test:grid-date-input
       - run: npm run test:numeric-options
+      - run: npm run test:numeric-live-options
       - run: npm run test:numeric-factor
       - run: npm run test:value-change
       - run: npm run test:popup-options

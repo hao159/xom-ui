@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.124",
+  "version": "0.3.0-alpha.125",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -104,6 +104,7 @@
     "test:popup-portal": "node --test --test-concurrency=1 tests/popup-portal.test.mjs",
     "test:popup-options": "node --test --test-concurrency=1 tests/popup-options.test.mjs",
     "test:value-change": "node --test --test-concurrency=1 tests/value-change.test.mjs",
+    "test:numeric-live-options": "node --test --test-concurrency=1 tests/numeric-live-options.test.mjs",
     "test:numeric-options": "node --test --test-concurrency=1 tests/numeric-options.test.mjs",
     "test:numeric-factor": "node --test --test-concurrency=1 tests/numeric-factor.test.mjs",
     "test:date-options": "node --test --test-concurrency=1 tests/date-options.test.mjs",

@@ -538,3 +538,11 @@ const popupSearchWidget=import('../dist/index.js').then(x=>x.createDropDownList(
 popupSearchWidget.then(w=>{const field:HTMLInputElement|undefined=w.filterInput;void field;w.destroy()});
 // @ts-expect-error independent placement only applies to DropDownList
 const invalidPopupChoice:import('../dist/index.js').ComboBoxOptions={filterPlacement:'popup'};void invalidPopupChoice;
+
+const numericLivePatch:import('../dist/index.js').NumericOptionsPatch={min:null,max:500,decimals:3,factor:2.5,step:0.005,culture:'en-US',format:'c2',currency:'USD',size:'large',readonly:null};
+const numericLiveShape=(w:import('../dist/index.js').NumericTextBox)=>{w.setOptions(numericLivePatch);const current:number|null|undefined=w.options.value;void current;
+// @ts-expect-error options must not inject new raw values, use setValue
+w.setOptions({value:5});
+// @ts-expect-error detached getter is read-only in TypeScript
+w.options.value=5;
+};void numericLiveShape;

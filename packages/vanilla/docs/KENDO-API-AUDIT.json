@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.124",
+  "version": "0.3.0-alpha.125",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 424,
-    "partial": 170,
+    "native": 425,
+    "partial": 169,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 256,
-    "componentSuiteOnly": 338
+    "namedTest": 257,
+    "componentSuiteOnly": 337
   },
   "rows": [
     {
@@ -6913,11 +6913,13 @@
       "kind": "fields",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/fields/options",
       "component": "numerictextbox",
-      "status": "partial",
-      "native": "getOptions()",
-      "why": "Copied configuration including cloned affixes; not mutable private object.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "options / getOptions()",
+      "why": "Actual native options field returns effective detached active configuration, raw current value, defaults, bounds, precision/factor/culture and state with cloned affixes. Safe atomic live numeric+shared setOptions; no mutable private object or arbitrary constructor replacement.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/numeric-live-options.test.mjs :: NumericTextBox effective options and atomic live number configuration preserve exact value, same input and draft on desktop/touch",
+      "assertion": "Actual Chromium desktop/touch options field reflects current raw value/defaults, live culture/format/factor/precision/step/bounds and disabled/readonly, cloned affix mutation isolation. 25 full-state invalid patches reject atomically with zero getter calls; dirty, no-op, field-only, IME and clean focus/caret. Exact raw money, percent 3 division, negative/boundary scaling, restrict/round/autoAdjust and real spinner; same DOM and no synthetic change. Four malformed constructor formatter scalars rejected before DOM binding with zero coercion. Effective default inputMode updates from decimal to numeric with exact live precision.",
+      "limits": "Native detached read-only field, no mutable internal options; setOptions explicit numeric/shared subset, not arbitrary constructor replacement or proprietary custom format syntax."
     },
     {
       "name": "autoAdjust",

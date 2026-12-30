@@ -1792,6 +1792,13 @@
       "test": "DropDownList dedicated popup filter keeps committed typed value separate on desktop and touch, with title, keyboard, veto and live fields",
       "assertion": "Actual Chromium desktop/touch independent filter input distinct from read-only committed display, title/name on actual input; inline compatibility same real input, filter none undefined. Adaptive native dialog retains same search DOM, keyboard selection exact typed ID; veto/focus/cancel, live field patch and destroyed guard. Real HTTP bounded page/range IME/stale proof in companion test.",
       "limits": "Native HTMLInputElement, not jQuery; filter config/default and other proprietary nested options remain partial."
+    },
+    "numerictextbox.fields.options": {
+      "status": "native",
+      "file": "tests/numeric-live-options.test.mjs",
+      "test": "NumericTextBox effective options and atomic live number configuration preserve exact value, same input and draft on desktop/touch",
+      "assertion": "Actual Chromium desktop/touch options field reflects current raw value/defaults, live culture/format/factor/precision/step/bounds and disabled/readonly, cloned affix mutation isolation. 25 full-state invalid patches reject atomically with zero getter calls; dirty, no-op, field-only, IME and clean focus/caret. Exact raw money, percent 3 division, negative/boundary scaling, restrict/round/autoAdjust and real spinner; same DOM and no synthetic change. Four malformed constructor formatter scalars rejected before DOM binding with zero coercion. Effective default inputMode updates from decimal to numeric with exact live precision.",
+      "limits": "Native detached read-only field, no mutable internal options; setOptions explicit numeric/shared subset, not arbitrary constructor replacement or proprietary custom format syntax."
     }
   }
 }

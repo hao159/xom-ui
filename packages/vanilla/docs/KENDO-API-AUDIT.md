@@ -1,10 +1,10 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.124)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.125)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
 Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính đã có đường kiểm thử trong component, **Một phần** = cần adapter hoặc giới hạn, **Chưa** = chưa xác nhận, **Không áp dụng** = internals jQuery/khác kiến trúc. Không tính tỉ lệ "full parity" từ số API cấp đầu.
 
-**Bằng chứng cấp API:** 256 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 338 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
+**Bằng chứng cấp API:** 257 mục có test được chỉ rõ theo tên và assertion đã đối chiếu; 337 mục mới có bằng chứng ở cấp component, chưa kiểm chứng độc lập từng mục. Gate kiểm tra file/test tồn tại và được CI chạy, không chứng minh tự động nội dung assertion. Baseline cố định Alpha.26, mọi tăng hạng sau đó cần evidence riêng.
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
@@ -16,8 +16,8 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | multiselect | 52 | 18 | 0 | 4 | 74 |
 | autocomplete | 42 | 16 | 0 | 3 | 61 |
 | combobox | 49 | 23 | 0 | 3 | 75 |
-| numerictextbox | 31 | 4 | 0 | 0 | 35 |
-| **Tổng** | 424 | 170 | 0 | 22 | 616 |
+| numerictextbox | 32 | 3 | 0 | 0 | 35 |
+| **Tổng** | 425 | 169 | 0 | 22 | 616 |
 
 ## grid
 
@@ -662,7 +662,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Nhóm API | API Kendo | Trạng thái | Xóm UI / giới hạn | Bằng chứng |
 |---|---|---|---|---|
-| fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/fields/options) | Một phần / chuyển đổi | getOptions() · Copied configuration including cloned affixes; not mutable private object. | Chỉ suite component, chưa có assertion riêng |
+| fields | [options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/fields/options) | Có (native) | options / getOptions() · Actual native options field returns effective detached active configuration, raw current value, defaults, bounds, precision/factor/culture and state with cloned affixes. Safe atomic live numeric+shared setOptions; no mutable private object or arbitrary constructor replacement. | tests/numeric-live-options.test.mjs :: NumericTextBox effective options and atomic live number configuration preserve exact value, same input and draft on desktop/touch · Actual Chromium desktop/touch options field reflects current raw value/defaults, live culture/format/factor/precision/step/bounds and disabled/readonly, cloned affix mutation isolation. 25 full-state invalid patches reject atomically with zero getter calls; dirty, no-op, field-only, IME and clean focus/caret. Exact raw money, percent 3 division, negative/boundary scaling, restrict/round/autoAdjust and real spinner; same DOM and no synthetic change. Four malformed constructor formatter scalars rejected before DOM binding with zero coercion. Effective default inputMode updates from decimal to numeric with exact live precision. · Native detached read-only field, no mutable internal options; setOptions explicit numeric/shared subset, not arbitrary constructor replacement or proprietary custom format syntax. |
 | configuration | [autoAdjust](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/autoadjust) | Có (native) | autoAdjust · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [culture](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/culture) | Có (native) | culture · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |
 | configuration | [decimals](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/configuration/decimals) | Có (native) | decimals · Đã có hành vi native; không cam kết kiểu tham số jQuery. | Chỉ suite component, chưa có assertion riêng |

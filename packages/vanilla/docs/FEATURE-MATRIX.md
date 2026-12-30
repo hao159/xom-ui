@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.124
+# Feature matrix — 0.3.0-alpha.125
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -283,3 +283,5 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 - Grid date/time fields: independent validated dateEditor/dateFilter presets across popup/inline/incell and row/menu; strict typed Date/no-op preservation and bounded HTTP checks. Arbitrary Kendo nested editor/template options remain partial.
 
 - DropDownList: opt-in separate popup/adaptive search input, real HTML filterInput and filterTitle, typed committed display independent of local/HTTP filtering. Inline compatibility preserved; broad filter configuration remains partial.
+
+- NumericTextBox: effective options field and validated atomic live numeric settings, exact current raw value/step, no dirty draft or IME reinterpretation, shared field patch and native DOM preserved; only supported native formats and explicit runtime subset.

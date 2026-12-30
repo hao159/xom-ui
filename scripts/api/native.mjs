@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.124'){
+export function nativeCatalog(files,version='0.3.0-alpha.125'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1908,3 +1908,10 @@ specs.find(c=>c.id==='dropdownlist').types.push('ChoiceFilterPlacement');
 typeDesc.ChoiceFilterPlacement="Default inline compatibility search or opt-in separate popup/adaptive input for filterable DropDownList only.";
 add('DropDownListOptions',`filterPlacement¦Independent actual popup/adaptive filter input, while the display and typed selected value stay committed. Filter must be enabled.¦inline¦filterPlacement:'popup',filterTitle:'Tìm sản phẩm',filter:'contains',adaptiveMode:'auto'`);
 add('ChoiceWidget',`filterInput¦Actual native HTMLInputElement where a DropDownList user searches, inline or independent popup/adaptive. undefined for unfiltered, other widgets or destroyed instance. Not a jQuery object.¦¦console.log(widget.filterInput)`);
+
+specs.find(c=>c.id==='numerictextbox').types.push('NumericOptionsPatch');
+typeDesc.NumericOptionsPatch='Atomic live subset of native numeric and shared field configuration. Omitted/undefined unchanged, null resets defaults; unknown value/callback/template injection rejected.';
+add('NumericTextBox',`
+options¦Effective detached active configuration, current raw value, actual bounds/precision/factor/state and cloned affixes; requested initial getOptions snapshot remains separate. Read-only property, do not mutate live internals.¦¦console.log(widget.options)
+setOptions¦Validated atomic native numeric+shared field patch. Current raw value/changed step must remain exactly representable, dirty or IME numeric change rejects; same input and spinner, no change/spin callback. Not arbitrary constructor replacement.¦¦widget.setOptions({culture:'en-US',format:'c2',currency:'USD',decimals:3,step:0.005,factor:2.5})
+`);

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.124
+# Xóm UI Vanilla · API 0.3.0-alpha.125
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1286,3 +1286,28 @@ console.log(picker.value()); // still the committed typed ID until selection
 Actual local and bounded remote page/range paths retain minLength, debounce, filtering veto, typed identity, stale/abort and current accepted revision. IME suspends prior pending query/selection until composition completes, and redundant final input does not double-query. Closing clears the separate draft, cancels pending reads, and restores the committed display. Disabled/readonly/cascade/source lifecycle stays under the owning widget. Programmatic search uses the actual filter and is immediate, not a value commit. No fetch-all, arbitrary HTML, jQuery or proprietary runtime.
 
 This closes the documented purpose of Kendo [filterTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filtertitle) and [filterInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/filterinput) in native DOM terms. Default filter/placement behavior and arbitrary proprietary nested options intentionally differ: explicit filter none or popup placement when migrating as needed. The broader filter configuration remains partial.
+
+
+### NumericTextBox live numeric options (alpha.125)
+
+```ts
+const amount = createNumericTextBox('#amount',{
+ value:1234.56, min:0, max:2000, decimals:2, step:.01,
+ culture:'vi-VN', format:'n2'
+});
+amount.setOptions({culture:'en-US',format:'c2',currency:'USD',
+ decimals:3,step:.005,factor:2.5,label:'Unit price',size:'large'});
+console.log(amount.options.value);    // 1234.56, raw value unchanged
+console.log(amount.options.factor);   // 2.5, edit scale only
+// For example: focused 3086.4, blurred $1,234.56.
+amount.setOptions({min:null,max:null,currency:null,format:null,factor:null});
+// setValue is the deliberate silent-by-default raw value setter; not part of setOptions.
+```
+
+[Interactive demo: switch numeric configuration](../demo/numeric-options.html).
+
+- `options` is an effective detached object: current committed raw value, min/max, step, precision, factor, supported format/culture and grouping, rounding/decimal/autoAdjust settings, current disabled/readonly flags and native defaults, plus cloned adornment configuration. Locale formatting uses Intl locale resolution; the configuration holds the requested culture (default vi-VN). The public field is a native read-only property; modifying a returned snapshot or its cloned DOM cannot mutate the widget. Callback references are retained, never invoked by reading. Existing `getOptions()` remains the detached requested configuration snapshot; in particular its original value option is not a current-value getter. Use `value()` or `options.value` for current committed raw value.
+- `NumericOptionsPatch` supports min, max, step, decimals, factor, format, culture, useGrouping, currency, round, restrictDecimals, autoAdjust and the existing shared InputFieldPatch appearance/interaction properties. Omission or undefined leaves an option unchanged; null resets to its component default (min/max cleared). Changing culture, format or scale affects presentation and subsequent editing, never recalculates the committed raw number. For all exact formats see previous NumericTextBox sections; arbitrary Kendo format patterns remain unsupported.
+- The whole patch is validated before modifying existing state or DOM. Unknown properties, accessors, invalid range/format/locale/step and mixed invalid field settings reject. Declared scalar formatter options are validated without coercing objects at construction as well. Current value must remain exactly representable at the new decimal precision, inside the new bounds and exactly safely scalable using the same BigInt rational pipeline as the constructor; changing step/precision/round must not silently quantize the step. Old legacy method/constructor semantics are unchanged. A display format may round visually (e.g. c2 displays 1234.575 as $1,234.58) without changing the raw value.
+- A genuine numeric settings change during a dirty draft or IME is rejected, not reinterpreted/committed with another culture or scale. Finish the existing edit or explicitly restore with setValue first. No-op numeric changes and shared field-only patches preserve the draft and caret. Accepted changes keep the same input/spinner, focus, and relative selection when reformatted; requested disabled/readonly behavior still applies. No configuration event masquerades as a user value change or spin. Subsequent actual input/spin uses the new options (including explicit rounding and autoAdjust behavior).
+- This closes the documented read purpose of Kendo [NumericTextBox options](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/numerictextbox/fields/options) in a native safe snapshot. The new setOptions is a bounded native runtime subset, not arbitrary replacement of constructor config: `value`, spinner/affix templates, callbacks and providers are not accepted. Full proprietary custom formats/affix options remain partial. No changes to Grid's raw typed money, data source or server mutation/storage behavior.
