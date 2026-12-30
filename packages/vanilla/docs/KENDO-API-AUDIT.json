@@ -1,15 +1,15 @@
 {
-  "version": "0.3.0-alpha.123",
+  "version": "0.3.0-alpha.124",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 422,
-    "partial": 171,
+    "native": 424,
+    "partial": 170,
     "gap": 0,
-    "not-applicable": 23
+    "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 255,
+    "namedTest": 256,
     "componentSuiteOnly": 338
   },
   "rows": [
@@ -3643,11 +3643,13 @@
       "kind": "fields",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/filterinput",
       "component": "dropdownlist",
-      "status": "not-applicable",
-      "native": "",
-      "why": "DOM native, không expose jQuery internals.",
-      "evidenceLevel": "none",
-      "evidence": ""
+      "status": "native",
+      "native": "filterInput",
+      "why": "Actual native HTMLInputElement for enabled filtering, independent popup/adaptive or compatibility inline. Undefined when filtering disabled; not a jQuery wrapper.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-popup-filter.test.mjs :: DropDownList dedicated popup filter keeps committed typed value separate on desktop and touch, with title, keyboard, veto and live fields",
+      "assertion": "Actual Chromium desktop/touch independent filter input distinct from read-only committed display, title/name on actual input; inline compatibility same real input, filter none undefined. Adaptive native dialog retains same search DOM, keyboard selection exact typed ID; veto/focus/cancel, live field patch and destroyed guard. Real HTTP bounded page/range IME/stale proof in companion test.",
+      "limits": "Native HTMLInputElement, not jQuery; filter config/default and other proprietary nested options remain partial."
     },
     {
       "name": "options",
@@ -3871,7 +3873,7 @@
       "component": "dropdownlist",
       "status": "partial",
       "native": "filter + ignoreCase",
-      "why": "Explicit contains/startswith/endswith/eq and none; native select-only or unfiltered text entry, blank bounded remote query, loaded prefix navigation; native contains default preserved, no unloaded remote typeahead.",
+      "why": "Explicit contains/startswith/endswith/eq and none; native select-only or unfiltered text entry, blank bounded remote query, loaded prefix navigation; native contains default preserved, no unloaded remote typeahead. DropDownList opt-in independent popup/adaptive filter retains committed selection.",
       "evidenceLevel": "named-test",
       "evidence": "tests/choice-search.test.mjs :: Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
       "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
@@ -3882,13 +3884,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filtertitle",
       "component": "dropdownlist",
-      "status": "partial",
+      "status": "native",
       "native": "filterTitle",
-      "why": "Title and accessible fallback label on actual searchable input, not distinct filterInput.",
+      "why": "Actual literal title and accessible search label with filtering enabled, dedicated popup/adaptive search or original inline filter.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
-      "assertion": "Actual search input title is Tìm món ăn.",
-      "limits": "Native input, not separate Kendo filterInput."
+      "evidence": "tests/choice-popup-filter.test.mjs :: DropDownList dedicated popup filter keeps committed typed value separate on desktop and touch, with title, keyboard, veto and live fields",
+      "assertion": "Actual Chromium desktop/touch independent filter input distinct from read-only committed display, title/name on actual input; inline compatibility same real input, filter none undefined. Adaptive native dialog retains same search DOM, keyboard selection exact typed ID; veto/focus/cancel, live field patch and destroyed guard. Real HTTP bounded page/range IME/stale proof in companion test.",
+      "limits": "Native HTMLInputElement, not jQuery; filter config/default and other proprietary nested options remain partial."
     },
     {
       "name": "fixedGroupTemplate",
@@ -6291,7 +6293,7 @@
       "component": "combobox",
       "status": "partial",
       "native": "filter + ignoreCase",
-      "why": "Explicit contains/startswith/endswith/eq and none; native select-only or unfiltered text entry, blank bounded remote query, loaded prefix navigation; native contains default preserved, no unloaded remote typeahead.",
+      "why": "Explicit contains/startswith/endswith/eq and none; native select-only or unfiltered text entry, blank bounded remote query, loaded prefix navigation; native contains default preserved, no unloaded remote typeahead. DropDownList opt-in independent popup/adaptive filter retains committed selection.",
       "evidenceLevel": "named-test",
       "evidence": "tests/choice-search.test.mjs :: Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
       "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",

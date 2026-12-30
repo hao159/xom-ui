@@ -66,14 +66,14 @@ export function validatePopupOptions(opts:PopupWidgetOptions & {autoWidth?:boole
 /** Default overlays keep their existing placement. Opt-in point positioning fits within the viewport. */
 export type PopupCloseReason='api'|'selection'|'keyboard'|'toggle'|'outside'|'backdrop'|'dismiss-button';
 export class Popup{
- node:HTMLDivElement;private ctl?:AbortController;private onDismiss?:()=>void;private beforeDismiss?:(reason:PopupCloseReason)=>boolean;private decidingClose=false;private config?:PopupOptions;private animation?:false|PopupAnimation;private autoWidth=false;private motion?:Animation;private closing=false;private adaptiveMode:AdaptiveMode;private adaptiveContentOnly=false;private adaptiveTitle?:string;private adaptiveSubtitle?:string;private adaptive?:{dialog:HTMLDialogElement;placeholder:HTMLElement;control:HTMLElement;children:Element[];role:string|null;previousFocus:HTMLElement|null};relocating=false;private disposed=false;private suppressedKeydowns=new WeakSet<KeyboardEvent>();private portalHome:HTMLElement;private portalTarget?:HTMLElement;private portalDialog?:Element|null;private portalObserver?:MutationObserver;private portalRaf?:number;private portalStyle=new Map<string,{value:string;priority:string}>();
+ node:HTMLDivElement;private ctl?:AbortController;private onDismiss?:(reason:PopupCloseReason,focusWasInside:boolean)=>void;private beforeDismiss?:(reason:PopupCloseReason)=>boolean;private decidingClose=false;private config?:PopupOptions;private animation?:false|PopupAnimation;private autoWidth=false;private motion?:Animation;private closing=false;private adaptiveMode:AdaptiveMode;private adaptiveContentOnly=false;private adaptiveTitle?:string;private adaptiveSubtitle?:string;private adaptive?:{dialog:HTMLDialogElement;placeholder:HTMLElement;control:HTMLElement;children:Element[];role:string|null;previousFocus:HTMLElement|null};relocating=false;private disposed=false;private suppressedKeydowns=new WeakSet<KeyboardEvent>();private portalHome:HTMLElement;private portalTarget?:HTMLElement;private portalDialog?:Element|null;private portalObserver?:MutationObserver;private portalRaf?:number;private portalStyle=new Map<string,{value:string;priority:string}>();
  /** The owning widget has handled this keystroke. */
  suppressKeydown(event:KeyboardEvent){this.suppressedKeydowns.add(event)}
  get isAdaptive(){return !!this.adaptive}
  /** Keep the actual relocated control and title synchronized without closing or recreating Popup. */
  refreshFieldPresentation(host:HTMLElement){
   const state=this.adaptive;
-  if(state&&!this.adaptiveContentOnly){
+  if(state&&(!this.adaptiveContentOnly||this.node.dataset.xvChoicePopupFilter==='true')){
    for(const key of ['xvSize','xvRounded','xvFill'] as const){if(host.dataset[key]===undefined)delete state.dialog.dataset[key];else state.dialog.dataset[key]=host.dataset[key]}
    const title=state.dialog.querySelector<HTMLElement>('.xv-adaptive-title');if(title)title.textContent=this.adaptiveTitle??this.anchor.getAttribute('aria-label')??'Chọn giá trị';
    if(this.anchor instanceof HTMLInputElement)state.placeholder.textContent=this.anchor.value||this.anchor.placeholder;
@@ -130,7 +130,7 @@ export class Popup{
  }
  get open(){return !this.node.hidden&&!this.closing}
  private animate(which:'open'|'close'){const cfg=this.animation&&this.animation[which];if(!cfg||matchMedia('(prefers-reduced-motion: reduce)').matches||!this.node.animate)return;const duration=cfg.duration??120;if(!duration)return;return this.node.animate(which==='open'?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration,easing:'ease-out'})}
- show(onDismiss?:()=>void,beforeDismiss?:(reason:PopupCloseReason)=>boolean){
+ show(onDismiss?:(reason:PopupCloseReason,focusWasInside:boolean)=>void,beforeDismiss?:(reason:PopupCloseReason)=>boolean){
   if(this.disposed)return;this.onDismiss=onDismiss;this.beforeDismiss=beforeDismiss;if(this.open){this.position();return}
   this.motion?.cancel();this.closing=false;this.restorePortal();this.node.inert=false;this.node.hidden=false;
   if(this.shouldAdapt()){try{this.enterAdaptive()}catch(error){this.node.hidden=true;throw error}}else this.enterPortal();
@@ -173,9 +173,9 @@ export class Popup{
   }
   this.node.style.top=`${(top-(frame?.top??0))/sy}px`;this.node.style.left=`${(left-(frame?.left??0))/sx}px`
  }
- hide(immediate=false,reason:PopupCloseReason='api'){if(!immediate&&this.open&&this.beforeDismiss){if(this.decidingClose)return;this.decidingClose=true;try{if(!this.beforeDismiss(reason))return}finally{this.decidingClose=false}}if(!this.open){if(immediate&&this.closing){this.motion?.cancel();this.closing=false;this.node.hidden=true;this.restorePortal()}return}const focusPortal=!!this.portalTarget&&reason!=='outside'&&this.node.contains(document.activeElement);this.ctl?.abort();this.ctl=undefined;this.motion?.cancel();this.node.inert=true;this.closing=true;
-  if(this.adaptive){this.node.hidden=true;this.leaveAdaptive(!this.disposed);this.closing=false;this.onDismiss?.();return}
-  const motion=immediate?undefined:this.animate('close');this.motion=motion;if(motion){motion.finished.then(()=>{if(this.motion===motion&&this.closing){this.node.hidden=true;this.closing=false;this.restorePortal()}},()=>{})}else{this.node.hidden=true;this.closing=false;this.restorePortal()}if(focusPortal&&!this.disposed&&this.anchor.isConnected&&!(this.anchor instanceof HTMLInputElement&&this.anchor.disabled))this.anchor.focus({preventScroll:true});this.onDismiss?.()
+ hide(immediate=false,reason:PopupCloseReason='api'){if(!immediate&&this.open&&this.beforeDismiss){if(this.decidingClose)return;this.decidingClose=true;try{if(!this.beforeDismiss(reason))return}finally{this.decidingClose=false}}if(!this.open){if(immediate&&this.closing){this.motion?.cancel();this.closing=false;this.node.hidden=true;this.restorePortal()}return}const focusWasInside=this.node.contains(document.activeElement),focusPortal=!!this.portalTarget&&reason!=='outside'&&focusWasInside;this.ctl?.abort();this.ctl=undefined;this.motion?.cancel();this.node.inert=true;this.closing=true;
+  if(this.adaptive){this.node.hidden=true;this.leaveAdaptive(!this.disposed);this.closing=false;this.onDismiss?.(reason,focusWasInside);return}
+  const motion=immediate?undefined:this.animate('close');this.motion=motion;if(motion){motion.finished.then(()=>{if(this.motion===motion&&this.closing){this.node.hidden=true;this.closing=false;this.restorePortal()}},()=>{})}else{this.node.hidden=true;this.closing=false;this.restorePortal()}if(focusPortal&&!this.disposed&&this.anchor.isConnected&&!(this.anchor instanceof HTMLInputElement&&this.anchor.disabled))this.anchor.focus({preventScroll:true});this.onDismiss?.(reason,focusWasInside)
  }
  destroy(){this.disposed=true;this.hide(true);this.motion?.cancel();this.node.remove()}
 }

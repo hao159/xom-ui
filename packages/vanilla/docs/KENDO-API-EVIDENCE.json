@@ -177,11 +177,11 @@
       "limits": "Decorative text/icon/cloned Node subset, no arbitrary nested interactive Kendo template."
     },
     "dropdownlist.configuration.filterTitle": {
-      "status": "partial",
-      "file": "tests/choice-search.test.mjs",
-      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
-      "assertion": "Actual search input title is Tìm món ăn.",
-      "limits": "Native input, not separate Kendo filterInput."
+      "status": "native",
+      "file": "tests/choice-popup-filter.test.mjs",
+      "test": "DropDownList dedicated popup filter keeps committed typed value separate on desktop and touch, with title, keyboard, veto and live fields",
+      "assertion": "Actual Chromium desktop/touch independent filter input distinct from read-only committed display, title/name on actual input; inline compatibility same real input, filter none undefined. Adaptive native dialog retains same search DOM, keyboard selection exact typed ID; veto/focus/cancel, live field patch and destroyed guard. Real HTTP bounded page/range IME/stale proof in companion test.",
+      "limits": "Native HTMLInputElement, not jQuery; filter config/default and other proprietary nested options remain partial."
     },
     "dropdownlist.configuration.enforceMinLength": {
       "status": "native",
@@ -1785,6 +1785,13 @@
       "test": "Live shared field patch preserves exact widget, draft and value, adaptive title and atomic validation on desktop and touch",
       "assertion": "Real same adaptive dialog and input after valid appearance/label patch; exact current civil date or datetime retained, invalid mixed patches leave all fields unchanged, forced readonly closes and no committed change.",
       "limits": "Only shared field patch, not all Date options or Kendo initial-value reset/recreation semantics."
+    },
+    "dropdownlist.fields.filterInput": {
+      "status": "native",
+      "file": "tests/choice-popup-filter.test.mjs",
+      "test": "DropDownList dedicated popup filter keeps committed typed value separate on desktop and touch, with title, keyboard, veto and live fields",
+      "assertion": "Actual Chromium desktop/touch independent filter input distinct from read-only committed display, title/name on actual input; inline compatibility same real input, filter none undefined. Adaptive native dialog retains same search DOM, keyboard selection exact typed ID; veto/focus/cancel, live field patch and destroyed guard. Real HTTP bounded page/range IME/stale proof in companion test.",
+      "limits": "Native HTMLInputElement, not jQuery; filter config/default and other proprietary nested options remain partial."
     }
   }
 }

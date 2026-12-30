@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.123
+# Feature matrix — 0.3.0-alpha.124
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -281,3 +281,5 @@ Alpha.121 reuses typed appearance/field/lifecycle/value-event contracts across n
 Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfiguration across Date/DateTime/Numeric and all four choices, including actual adaptive popup title/style, requested flags and detached snapshots; appearance-only changes preserve active input/draft. Date `setOptions` alias stays partial because broader Kendo dynamic option/reset/recreation semantics differ.
 
 - Grid date/time fields: independent validated dateEditor/dateFilter presets across popup/inline/incell and row/menu; strict typed Date/no-op preservation and bounded HTTP checks. Arbitrary Kendo nested editor/template options remain partial.
+
+- DropDownList: opt-in separate popup/adaptive search input, real HTML filterInput and filterTitle, typed committed display independent of local/HTTP filtering. Inline compatibility preserved; broad filter configuration remains partial.

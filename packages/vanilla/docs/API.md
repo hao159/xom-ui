@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.123
+# Xóm UI Vanilla · API 0.3.0-alpha.124
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1265,3 +1265,24 @@ createGrid('#orders',{
 - All supplied options are detached before binding: own data properties, finite Dates, bounded dense arrays, strict cadence/format/bounds validation via native controls. Accessors and invalid inputs rejected before UI binding; snapshots returned by getColumns() may be edited without affecting Grid. Presets are construction options, not serialized layout state.
 - Actual typed Date values are preserved exactly on an unchanged editor/filter, including hidden seconds/milliseconds and a preexisting date-only civil day's time. A changed DatePicker produces the selected civil day, DateTimePicker produces its committed instant. An existing editor value that is not a valid compatible Date (e.g. a wrong source type or outside the configured editor range) is visibly read-only and blocks saving that edit rather than silently replacing it with null or clamping it; cancel preserves the source. An incompatible prior filter is marked and retained until the user explicitly chooses a new valid filter or clears it. Public setColumnFilter() synchronizes the opted-in date filter row; a vetoed row selection restores its previous committed input. Once shown, a date validation message in a configured Grid field retains its occupied height when corrected, preventing a blur commit from moving the next control out from under the user's click. No source parsing inference: use a DataSource typed schema/explicit transport adaptation when the backend supplies strings. Local and remote filter conditions submit typed Date values, JSON transports serialize their exact ISO timestamps. Invalid values do not submit a filter query.
 - Compatibility boundary: inspired by Kendo Grid [columns editor configuration](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns) and [filterable.ui / cell](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns/filterable). This native declarative subset is not arbitrary framework-specific editor/template callbacks and does not implement every nested Kendo Grid option. Audit rows remain partial.
+
+
+### DropDownList with separate popup filtering (alpha.124)
+
+```ts
+const picker = createDropDownList('#product',{
+ dataSource: products, dataTextField:'name', dataValueField:'id',
+ value: 2, label:'Sản phẩm',
+ filter:'contains', filterPlacement:'popup',
+ filterTitle:'Tìm sản phẩm', debounceMs:250, adaptiveMode:'auto'
+});
+console.log(picker.filterInput); // native HTMLInputElement, not jQuery
+await picker.search('trà');
+console.log(picker.value()); // still the committed typed ID until selection
+```
+
+[Demo: independent dropdown search](../demo/choice-search.html). `filterPlacement:'popup'` is opt-in; the default inline search preserves existing native consumers. Only filterable DropDownList supports the popup placement; invalid placement or filter:'none' combination rejects before DOM binding. The primary display is a read-only selector with no soft keyboard; one actual search input in the popup or native mobile adaptive dialog accepts text. The committed display and typed value remain unchanged even if the result no longer contains that item. Click/tap, Enter, Space and arrow navigation operate on real loaded options; Escape discards search without committing, normal close veto remains available, outside click does not steal focus. The popup filter's actual title and accessible name use filterTitle when supplied, otherwise a localized search label. `filterInput` returns the actual HTMLInputElement with filtering enabled (inline input in compatibility mode, separate DOM input in popup mode); undefined for unfiltered/other controls or destroyed instance. `setFieldOptions` applies appearance and requested inputMode to the independent filter, while display remains read-only with inputMode:none. The same native search element survives appearance changes.
+
+Actual local and bounded remote page/range paths retain minLength, debounce, filtering veto, typed identity, stale/abort and current accepted revision. IME suspends prior pending query/selection until composition completes, and redundant final input does not double-query. Closing clears the separate draft, cancels pending reads, and restores the committed display. Disabled/readonly/cascade/source lifecycle stays under the owning widget. Programmatic search uses the actual filter and is immediate, not a value commit. No fetch-all, arbitrary HTML, jQuery or proprietary runtime.
+
+This closes the documented purpose of Kendo [filterTitle](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filtertitle) and [filterInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/filterinput) in native DOM terms. Default filter/placement behavior and arbitrary proprietary nested options intentionally differ: explicit filter none or popup placement when migrating as needed. The broader filter configuration remains partial.

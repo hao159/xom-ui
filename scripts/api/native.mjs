@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.123'){
+export function nativeCatalog(files,version='0.3.0-alpha.124'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1388,7 +1388,7 @@ adaptiveSubtitle¦Plain text subtitle and accessible description.¦¦adaptiveSub
 // Alpha.24 verified choice search behavior.
 add('ChoiceOptions',`
 enforceMinLength¦Explicit false allows empty term despite minLength; short nonempty terms are blocked; omitted preserves strict behavior.¦strict¦enforceMinLength:false
-filterTitle¦Title and fallback accessible label on the real input.¦¦filterTitle:'Tìm sản phẩm'
+filterTitle¦Actual title and accessible search label with filtering enabled; independent popup input in filterPlacement popup, original inline input otherwise.¦¦filterTitle:'Tìm sản phẩm'
 highlightFirst¦First enabled loaded row receives keyboard highlight without selection.¦false¦highlightFirst:true
 suggest¦Text choice only, visual prefix completion and selected suffix; actual committed value remains unchanged until confirmation.¦false¦suggest:true
 onKeyDown¦Native key callback before widget logic; return false or preventDefault. Skips IME.¦¦onKeyDown:e=>{if(e.key==='ArrowDown')return false}
@@ -1903,3 +1903,8 @@ add('GridColumn',`
 dateEditor¦Native date/datetime configuration in all Grid edit modes. Retains exact original Date on unchanged edits; incompatible original value blocks save. Explicit inputMode wins over shared appearance.¦undefined¦dateEditor:{format:'yyyy-MM-dd',dateInput:true,autoAdjust:false}
 dateFilter¦Independent native date/datetime configuration in row and menu/two-condition filters. Valid committed typed Date values, no invalid HTTP query; previous incompatible filter remains until replaced or cleared.¦undefined¦dateFilter:{format:'yyyy-MM-dd',timeFormat:'HH:mm:ss'}
 `);
+
+specs.find(c=>c.id==='dropdownlist').types.push('ChoiceFilterPlacement');
+typeDesc.ChoiceFilterPlacement="Default inline compatibility search or opt-in separate popup/adaptive input for filterable DropDownList only.";
+add('DropDownListOptions',`filterPlacement¦Independent actual popup/adaptive filter input, while the display and typed selected value stay committed. Filter must be enabled.¦inline¦filterPlacement:'popup',filterTitle:'Tìm sản phẩm',filter:'contains',adaptiveMode:'auto'`);
+add('ChoiceWidget',`filterInput¦Actual native HTMLInputElement where a DropDownList user searches, inline or independent popup/adaptive. undefined for unfiltered, other widgets or destroyed instance. Not a jQuery object.¦¦console.log(widget.filterInput)`);

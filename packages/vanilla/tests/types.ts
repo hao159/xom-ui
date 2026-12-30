@@ -531,3 +531,10 @@ const dateFieldColumn: import('../dist/index.js').GridColumn<{stamp:Date}>={fiel
 const badDatePreset: import('../dist/index.js').GridDateInputOptions={onChange:()=>{}};void badDatePreset;
 // @ts-expect-error arbitrary string is not a native date format
 const badDateFormat: import('../dist/index.js').GridDateInputOptions={format:'M/d/yy'};void badDateFormat;
+
+const nativePopupSearch: import('../dist/index.js').DropDownListOptions={filter:'contains',filterPlacement:'popup',filterTitle:'Tìm sản phẩm',adaptiveMode:'auto'};
+const nativeFilterPlacement:import('../dist/index.js').ChoiceFilterPlacement='popup';void nativeFilterPlacement;
+const popupSearchWidget=import('../dist/index.js').then(x=>x.createDropDownList(document.createElement('div'),nativePopupSearch));
+popupSearchWidget.then(w=>{const field:HTMLInputElement|undefined=w.filterInput;void field;w.destroy()});
+// @ts-expect-error independent placement only applies to DropDownList
+const invalidPopupChoice:import('../dist/index.js').ComboBoxOptions={filterPlacement:'popup'};void invalidPopupChoice;

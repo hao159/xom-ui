@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.123 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.124 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.123.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.124.tgz
 ```
 
 ```ts
@@ -166,3 +166,5 @@ Reuse one `InputAppearanceOptions` object across DatePicker, DateTimePicker, Num
 Live field options: use `setFieldOptions({size:'small',readonly:true})` on a mounted native widget and `null` to reset a shared field to its default. This does not recreate the control or reset its value. See [live field options](docs/API.md#live-field-options-alpha122).
 
 Grid date/datetime columns can configure independent `dateEditor` / `dateFilter` native options for exact typed editing and row/menu filtering; see [API: Grid date/time input presets](docs/API.md#grid-datetime-input-presets-alpha123).
+
+DropDownList `filterPlacement:'popup'` keeps the selected label while typing in a separate adaptive search input; see [API](docs/API.md#dropdownlist-with-separate-popup-filtering-alpha124).

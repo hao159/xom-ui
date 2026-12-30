@@ -83,6 +83,7 @@ jobs:
       - run: npm run test:popup-portal
       - run: npm run test:adaptive
       - run: npm run test:choice-search
+      - run: npm run test:choice-popup-filter
       - run: npm run test:choice-databound
       - run: npm run test:schema-inplace
       - run: npm run test:grid-persistent-pins

@@ -404,3 +404,11 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
    control the user is currently clicking. Unconfigured fields unchanged. */
 .xv-date[data-xv-retain-date-validation=true]>.xv-validation:not([hidden]){display:block}
 .xv-date[data-xv-retain-date-validation=true]>.xv-validation[data-xv-retained-date-error=true][hidden]{display:block!important;visibility:hidden}
+
+/* Optional independent DropDownList filter: search stays in the popup/actual
+   adaptive sheet, while the committed field remains a compact selector. */
+.xv-choice-popup-search{padding:6px;border-bottom:1px solid var(--xv-border);box-sizing:border-box;min-width:0}
+.xv-choice-popup-search>.xv-input{width:100%;min-width:0;box-sizing:border-box}
+.xv-choice-popup-search>.xv-input:focus-visible{border-color:var(--xv-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--xv-accent),transparent 84%)}
+.xv-choice[data-xv-filter-placement=popup]>.xv-control>.xv-input{cursor:pointer}
+@media(max-width:768px){.xv-adaptive .xv-choice-popup-search>.xv-input{font-size:16px;min-height:44px}}
