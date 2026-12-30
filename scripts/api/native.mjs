@@ -318,7 +318,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.133'){
+export function nativeCatalog(files,version='0.3.0-alpha.134'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1287,13 +1287,14 @@ renderedRows¦Rendered record row count, not total.
 empty¦Verified total equals zero.`);
 
 // Alpha.20 strict date options.
-for(const c of specs.filter(v=>v.id==='datepicker'||v.id==='datetimepicker'))c.types.push('DateTimeFormat','CalendarView','CalendarCell','CalendarWeek','DateMessages','CalendarTemplates');
+for(const c of specs.filter(v=>v.id==='datepicker'||v.id==='datetimepicker'))c.types.push('DateTimeFormat','CalendarView','CalendarCell','CalendarWeek','DateMessages','DateInputMessages','CalendarTemplates');
 Object.assign(typeDesc,{
  DateTimeFormat:'HH:mm, HH:mm:ss, hh:mm tt, hh:mm:ss tt, h:mm tt, h:mm:ss tt. AM/PM ASCII; giờ địa phương; giữ epoch-ms khi không đổi giá trị hiển thị.',
  CalendarView:'month (ngày), year (tháng), decade (năm), century (thập kỷ).',
  CalendarCell:'Typed day context, cloned date, selected/disabled/special and inMonth.',
  CalendarWeek:'ISO week number and start of displayed row.',
- DateMessages:'Custom calendar labels; not Kendo localization keys.',
+ DateMessages:'Literal native calendar, error, time and week-column accessibility labels, plus detached dateInput segment messages. Weekday format token is not yet supported.',
+ DateInputMessages:'Display-only empty segment labels; numeric mask, strict Date parser and committed value unchanged. Weekday key reserved for formats with an editable weekday part.',
  CalendarTemplates:'Calendar callbacks return plain text or cloned DOM Node.'
 });
 add('DateOptions',`
@@ -1302,7 +1303,7 @@ inputMode¦Native inputmode attribute.¦text¦inputMode:'numeric'
 size¦Small, medium or large.¦theme default¦size:'large'
 rounded¦none, small, medium, large, full.¦theme default¦rounded:'full'
 fillMode¦solid, outline, flat.¦solid¦fillMode:'outline'
-messages¦Localized labels for calendar, week, navigation, error and time controls.¦Vietnamese¦messages:{today:'Today',calendar:'Calendar'}
+messages¦Native calendar/time/error labels plus localized empty dateInput segments and accessible weekColumnHeader. Numeric parsing unchanged.¦Vietnamese, legacy numeric mask¦messages:{dateInput:{day:'Ngày',month:'Tháng',year:'Năm'},weekColumnHeader:'Số tuần'}
 weekNumber¦Display ISO week column; week calculated from Monday within each displayed row.¦false¦weekNumber:true
 dates¦Special day markers, independent of enabled state.¦[]¦dates:[new Date(2028,1,29)]
 month¦Templates content, empty, weekNumber return text or cloned Node.¦default native appearance¦month:{content:c=>String(c.value)}
@@ -1897,9 +1898,22 @@ setFieldOptions¦Atomic validated live shared field patch. Existing widget/input
 `);
 add('DatePicker',`setOptions¦Native alias for supported shared field-only live patch. Retains current value/draft; no arbitrary calendar/range/format change or initial-value reset; still partial versus Kendo setOptions.¦¦widget.setOptions({label:'Ngày giao',size:'large'})`);
 
-specs.find(c=>c.id==='grid').types.push('GridDateInputOptions');
+specs.find(c=>c.id==='grid').types.push('GridDateInputOptions','DateMessages','DateInputMessages');
 typeDesc.GridDateInputOptions='Safe detached plain-data subset of native DatePicker/DateTimePicker options for date/datetime Grid fields. Independent editor/filter presets; time-specific options rejected on date-only columns. No callback/value/source injection.';
+add('GridOptions',`dateMessages¦Shared detached native DateMessages preset for all built-in date/datetime filter and editor controls. Column and purpose-specific messages override individual keys.¦undefined¦dateMessages:{dateInput:{day:'Ngày',month:'Tháng',year:'Năm'}}`);
+add('GridDateInputOptions',`messages¦Purpose-specific calendar and segment labels override column and Grid messages, merging nested dateInput keys.¦Grid and column messages¦messages:{dateInput:{day:'Ngày lọc'}}`);
+add('DateMessages',`dateInput¦Literal localized placeholders of the native mask's empty segments; custom width independent of canonical numeric positions. Requires dateInput:true to display.¦legacy underscores¦dateInput:{day:'Ngày',month:'Tháng',year:'Năm'}
+weekColumnHeader¦Full accessible description and tooltip for the visible week-number column, without widening the header. Requires weekNumber:true.¦visible week label¦weekColumnHeader:'Số tuần ISO trong năm'`);
+add('DateInputMessages',`day¦Placeholder for the empty day segment.¦__¦day:'Ngày'
+month¦Placeholder for the empty month segment.¦__¦month:'Tháng'
+year¦Placeholder for the empty year segment.¦____¦year:'Năm'
+hour¦Placeholder for the empty 12/24-hour segment.¦__¦hour:'Giờ'
+minute¦Placeholder for the empty minute segment.¦__¦minute:'Phút'
+second¦Placeholder for the empty second segment if seconds format enabled.¦__¦second:'Giây'
+dayperiod¦Placeholder for the empty AM/PM segment; actual committed AM/PM remains ASCII.¦__¦dayperiod:'Buổi'
+weekday¦Reserved label for editable weekday formats; numeric native formats have no such segment. No effect currently.¦undefined¦weekday:'Thứ'`);
 add('GridColumn',`
+dateMessages¦Override individual Grid DateMessages keys and merge nested dateInput labels for this leaf's built-in date/datetime controls, unless a purpose-specific override wins.¦Grid dateMessages¦dateMessages:{dateInput:{month:'Tháng cột'}}
 dateEditor¦Native date/datetime configuration in all Grid edit modes. Retains exact original Date on unchanged edits; incompatible original value blocks save. Explicit inputMode wins over shared appearance.¦undefined¦dateEditor:{format:'yyyy-MM-dd',dateInput:true,autoAdjust:false}
 dateFilter¦Independent native date/datetime configuration in row and menu/two-condition filters. Valid committed typed Date values, no invalid HTTP query; previous incompatible filter remains until replaced or cleared.¦undefined¦dateFilter:{format:'yyyy-MM-dd',timeFormat:'HH:mm:ss'}
 `);

@@ -625,3 +625,11 @@ void invalidGroupSort;void invalidGroupAggregate;
 // @ts-expect-error sticky flags must be boolean
 const invalidStickyGroup:GridGroupableOptions={stickyHeaders:'yes'};
 void invalidStickyGroup;
+
+import type {DateMessages,DateInputMessages} from '../dist/index.js';
+const nativeDateText:DateInputMessages={day:'Ngày',dayperiod:'Buổi',hour:'Giờ',minute:'Phút',month:'Tháng',second:'Giây',weekday:'Thứ',year:'Năm'};
+const sharedDateText:DateMessages={dateInput:nativeDateText,weekColumnHeader:'Số tuần',week:'Tuần'};
+const dateTextColumn:import('../dist/index.js').GridColumn<{date:Date}>={field:'date',type:'date',dateMessages:sharedDateText,dateEditor:{dateInput:true,messages:{dateInput:{day:'Ngày sửa'}}},dateFilter:{dateInput:true,messages:{weekColumnHeader:'Tuần lọc'}}};
+const dateTextGrid:import('../dist/index.js').GridOptions<{date:Date}>={dataSource:[],columns:[dateTextColumn],dateMessages:sharedDateText};void dateTextGrid;
+// @ts-expect-error nested messages are literal text, not callback template
+const invalidDateMessage:DateMessages={dateInput:{day:()=> 'Ngày'}};void invalidDateMessage;

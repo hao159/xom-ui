@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.133
+# Feature matrix — 0.3.0-alpha.134
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -306,3 +306,7 @@ Alpha.122 adds atomic field-only `setFieldOptions/getFieldOptions` live reconfig
 - Independent sticky group headers and verified footers within actual grouped record-page segments, with nested bounds, viewport budget, no new HTTP reads, mouse/touch/keyboard, and horizontal scroll. Conventional local/HTTP only; logical/virtual/stacked remain outside scope.
 - Balanced grouping control spacing and 32px desktop/44px mobile square icon targets; compact row toggle; existing virtual fixed heights unchanged.
 - Real Chromium geometry, boundary, read counts, touch, keyboard and snapshot verification: `npm run test:grid-sticky-groups`. Groupable umbrella remains partial.
+
+### Alpha.134
+- Native DatePicker/DateTimePicker shared `DateMessages.dateInput`: localized, variable-length display-only segments while preserving strict numeric mask/value and actual keyboard/clipboard/touch caret behavior; accessible `weekColumnHeader`. Nested detached Grid per-column/editor/filter overlays and no raw markup. Weekday token not supported; top-level messages still partial.
+- Grid popup save now validates current native widget drafts before stale browser custom validity can block submission. Required/type/range/widget/custom validation all gate actual writes; corrected first click and keyboard path tested against loopback HTTP.

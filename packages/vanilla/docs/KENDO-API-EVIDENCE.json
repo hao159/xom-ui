@@ -1876,6 +1876,20 @@
       "test": "real bounded full remote grouped CSV reads exactly once without changing Grid query, fails on count/revision/IDs and unsafe size",
       "assertion": "Actual downloaded CSV bytes for exactly 30 filtered/grouped remote records match independent server projection; one offset 0/take 30 HTTP read, query/data page unchanged. Oversized 100k source and explicit rejecting limits cause no read. Count/revision/duplicate ID mismatch reject; opted-in truncation reports omitted rows. Companion cases verify configured toolbar/context/download/selection bytes, BOM, formula escape, stale query/column/source and mobile/cache.",
       "limits": "Explicit remoteAllLimit 1–10000; nonvirtual record-paged verified data only. Reject default or opt-in truncate report; 32 MiB output safety; no proxy/forceProxy or group/footer export. Config present default differs from legacy absent. No unbounded Kendo parity."
+    },
+    "datepicker.configuration.messages": {
+      "status": "partial",
+      "file": "tests/date-messages.test.mjs",
+      "test": "localized variable-length date segments edit real selection, preserve strict committed values, accessible week header and paste",
+      "assertion": "Chromium actual variable-length segment text, selection/keyboard, native clipboard paste, accessible week description and unchanged typed commits; nested purpose-specific Grid overrides and strict invalid/draft recovery in companion cases.",
+      "limits": "Supported numeric formats only. Weekday key reserved with no editable weekday token; DateInput standalone/formats remain partial. No physical screen-reader verification."
+    },
+    "datetimepicker.configuration.messages": {
+      "status": "partial",
+      "file": "tests/date-messages.test.mjs",
+      "test": "mobile adaptive 12h date/time messages show actual segment placeholders and retain typed dates",
+      "assertion": "Actual mobile adaptive sheet: localized year/month/day/hour/minute/second/dayperiod labels and selection, 12h AM/PM typed commit, invalid incomplete draft does not change Date.",
+      "limits": "Current numeric formats only; weekday token not supported. No physical-device or screen-reader audit."
     }
   }
 }

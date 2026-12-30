@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.133
+# Xóm UI Vanilla · API 0.3.0-alpha.134
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1344,3 +1344,8 @@ Xem [Grid CSV](GRID-CSV.md) cho `csv` nested options, `saveAsCSV`, raw `exportCs
 ### Sticky group headers and footers (Alpha.133)
 
 `GridGroupableOptions.stickyHeaders` and `stickyFooters` independently opt into the actual owned conventional grouped table rows following vertical scroll. Default false. Footers require configured verified group footers. Nested groups are bounded to four pinned levels, 4,096 page groups and available viewport height; natural rows remain available. No clones, provider reads, new logical slots or page-only totals. Supports pointer/touch/keyboard collapse and horizontal pan. Nonvirtual column layout only; not logical groupPaging or stacked. [API details and local/HTTP demo](GRID-GROUP-TOTALS.md#ghim-nhóm-khi-cuộn-alpha133).
+
+
+### Shared localized date messages (Alpha.134)
+
+`DateMessages.dateInput` and `weekColumnHeader` localize native mask placeholders and provide an accessible week-column description; no change to typed Date parsing or runtime format. `GridOptions.dateMessages`, `GridColumn.dateMessages`, `GridDateInputOptions.messages` compose exact per-key overrides; purpose config wins. Native popup Save commits current widget drafts then validates form/widget/application constraints before any mutation. [Details/demo](DATE-SEGMENTS.md#nhãn-phần-nhập-và-số-tuần-alpha134). Weekday token and complete Kendo format/DateInput remain partial.

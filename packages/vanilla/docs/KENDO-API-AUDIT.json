@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.133",
+  "version": "0.3.0-alpha.134",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 268,
-    "componentSuiteOnly": 326
+    "namedTest": 270,
+    "componentSuiteOnly": 324
   },
   "rows": [
     {
@@ -2787,9 +2787,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "messages",
-      "why": "Localized native labels; not all Telerik message keys.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native calendar/time/error labels and detached dateInput day/month/year/hour/minute/second/dayperiod text in actual variable-length empty segments, accessible weekColumnHeader; Grid deep overrides, strict typed mask preserved. Weekday reserved until supported by native formats; umbrella remains partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-messages.test.mjs :: localized variable-length date segments edit real selection, preserve strict committed values, accessible week header and paste",
+      "assertion": "Chromium actual variable-length segment text, selection/keyboard, native clipboard paste, accessible week description and unchanged typed commits; nested purpose-specific Grid overrides and strict invalid/draft recovery in companion cases.",
+      "limits": "Supported numeric formats only. Weekday key reserved with no editable weekday token; DateInput standalone/formats remain partial. No physical screen-reader verification."
     },
     {
       "name": "min",
@@ -3319,9 +3321,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "messages",
-      "why": "Localized native labels; not all Telerik message keys.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native calendar/time/error labels and detached dateInput day/month/year/hour/minute/second/dayperiod text in actual variable-length empty segments, accessible weekColumnHeader; Grid deep overrides, strict typed mask preserved. Weekday reserved until supported by native formats; umbrella remains partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-messages.test.mjs :: mobile adaptive 12h date/time messages show actual segment placeholders and retain typed dates",
+      "assertion": "Actual mobile adaptive sheet: localized year/month/day/hour/minute/second/dayperiod labels and selection, 12h AM/PM typed commit, invalid incomplete draft does not change Date.",
+      "limits": "Current numeric formats only; weekday token not supported. No physical-device or screen-reader audit."
     },
     {
       "name": "min",
