@@ -9,20 +9,36 @@ const wait=(p,fields)=>p.waitForFunction(fields=>groupTotals.ds.snapshot.settled
 const descriptors=[{field:'id',aggregate:'count'},{field:'amount',aggregate:'sum'},{field:'amount',aggregate:'average'}];
 const fixture=orders(60);
 const checkTotals=async (p,expected=fixture)=>{
- // DataSource settlement precedes requestAnimationFrame DOM binding. Wait
- // for the visible first group of this exact page and compare its independently
- // verified metadata, not an arbitrary delay or a stale previous mount.
- await p.waitForFunction(expected=>{
-   const snap=groupTotals.ds.snapshot;if(!snap.settled||snap.total!==expected.length||!snap.data.length)return false;
-   const firstField=snap.query.group[0]?.field;if(!firstField)return false;
-   const firstVal=snap.data[0][firstField];
-   const matching=expected.filter(r=>r[firstField]===firstVal),sum=matching.reduce((n,r)=>n+r.amount,0);
-   return [...document.querySelectorAll('#grid tbody tr[data-xv-group-footer="verified"]')].some(row=>{
-     const path=JSON.parse(row.dataset.groupPath),amount=row.querySelector('.sum-block');
-     return path.length===1&&path[0][0]===firstField&&path[0][2]===firstVal&&Number(amount?.dataset.sum)===sum&&Number(row.dataset.xvGroupCount)===matching.length;
-   });
- },expected.map(({id,city,status,amount})=>({id,city,status,amount})));
- const result=await p.evaluate(()=>{const snapshot=groupTotals.ds.snapshot;return {rows:[...document.querySelectorAll('#grid tbody tr[data-xv-group-footer="verified"]')].map(tr=>({path:JSON.parse(tr.dataset.groupPath),count:+tr.dataset.xvGroupCount,amount:+tr.querySelector('.sum-block').dataset.sum,collapsed:tr.querySelector('.sum-block').dataset.collapsed==='true',countText:tr.querySelector('td[data-field=id]').textContent,visible:tr.querySelector('td[data-field=amount]').textContent,fieldCount:tr.cells.length})),total:snapshot.total,records:snapshot.data.length,items:groupTotals.grid.items().length,global:snapshot.aggregates.amount.sum}});
+ // A settled DataSource may still be painting the *previous* group shape.
+ // A top-level footer with the same key/total can survive this brief interval
+ // even after adding a second group. Derive the complete expected rendered
+ // topology from the committed record page, query and public collapse state.
+ // Wait only for exact topology, then assert the independent fixture totals.
+ const handle=await p.waitForFunction(total=>{
+   const snap=groupTotals.ds.snapshot;if(!snap.settled||snap.total!==total||!snap.data.length||!snap.query.group.length)return false;
+   const key=path=>JSON.stringify(path);
+   const groupKey=path=>key(path.map(({field,value})=>[field,typeof value,value]));
+   const collapsed=new Set((groupTotals.grid.getState().collapsedGroups??[]).map(groupKey));
+   const expectedPaths=new Set(),expectedRecordIds=[];
+   for(const record of snap.data){
+     const path=[];let hidden=false;
+     for(const {field} of snap.query.group){
+       path.push({field,value:record[field]});const k=groupKey(path);
+       expectedPaths.add(k);
+       if(collapsed.has(k)){hidden=true;break}
+     }
+     if(!hidden)expectedRecordIds.push(String(record.id));
+   }
+   // All checkTotals calls after collapse use showFooter:true; showFooter:false
+   // is separately asserted after the actual collapse in the second test.
+   const footers=[...document.querySelectorAll('#grid tbody tr[data-xv-group-footer="verified"]')],actualPaths=footers.map(row=>row.dataset.groupPath);
+   const items=groupTotals.grid.items(),actualRecordIds=items.map(row=>row.dataset.rowId);
+   if(actualPaths.length!==expectedPaths.size||new Set(actualPaths).size!==expectedPaths.size||!actualPaths.every(k=>expectedPaths.has(k))||key(actualRecordIds)!==key(expectedRecordIds))return false;
+   if(footers.some(row=>!row.querySelector('.sum-block')))return false;
+   return {rows:footers.map(tr=>({path:JSON.parse(tr.dataset.groupPath),count:+tr.dataset.xvGroupCount,amount:+tr.querySelector('.sum-block').dataset.sum,collapsed:tr.querySelector('.sum-block').dataset.collapsed==='true',countText:tr.querySelector('td[data-field=id]').textContent,visible:tr.querySelector('td[data-field=amount]').textContent,fieldCount:tr.cells.length})),expectedPaths:[...expectedPaths],total:snap.total,records:snap.data.length,items:items.length,global:snap.aggregates.amount.sum}
+ },expected.length);
+ const result=await handle.jsonValue();await handle.dispose();
+ assert.deepEqual(result.rows.map(row=>JSON.stringify(row.path)).sort(),result.expectedPaths.sort());
  assert(result.rows.length>0);
  for(const row of result.rows){const matching=expected.filter(r=>row.path.every(([field,type,value])=>r[field]===value));assert.equal(row.count,matching.length);assert.equal(row.amount,matching.reduce((n,r)=>n+r.amount,0));assert.match(row.countText,/Cộng nhóm/);assert.equal(row.fieldCount,4);assert.match(row.visible,/Tổng tiền/)}
  assert.equal(result.total,expected.length);assert.equal(result.global,expected.reduce((n,r)=>n+r.amount,0));assert(result.items<=result.records);
