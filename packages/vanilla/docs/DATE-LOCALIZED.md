@@ -25,15 +25,16 @@ const label = formatDate(fr!,'dddd, d MMMM yyyy',false,'HH:mm','fr-FR');
 | `M`, `MM` | Tháng 1–2 chữ số / đúng 2 chữ số | 2 / 02 |
 | `MMM`, `MMMM` | Tên tháng rút gọn / đầy đủ theo ngữ cảnh ngày | Feb / February; févr. / février |
 | `yyyy` | Đúng bốn chữ số, năm 0001–9999 | 2028 |
+| `yy` | Đúng hai chữ số; cửa sổ 100 năm cấu hình | 28 |
 | `ddd`, `dddd` | Thứ ngắn/dài, tùy chọn và phải khớp ngày thật | Tue / Tuesday; Thứ 3 / Thứ Ba |
 
 - Đúng một ngày, tháng, năm, tối đa một thứ. Token cần literal phân cách (không chỉ là số, không nối liền). Separator space, /, -, ., dấu phẩy, :. Literal khác cần nháy đơn/kép hoặc escape backslash. Lặp dấu nháy trong quote là literal thật: `d 'l''an' M yyyy`. Ví dụ `d/M/yyyy`, `yyyy-M-d`, `dd.MM.yyyy`, `d MMMM yyyy`, `ddd, MMM d, yyyy`, `d 'de' MMMM 'de' yyyy`, `yyyy'年' M'月' d'日'`.
-- Giữ nguyên sáu mẫu số và mặc định `dd/MM/yyyy`. `format` là phần ngày; DateTime thêm `timeFormat` cũ (24h hoặc 12h AM/PM ASCII, phút/giây). Không chấp nhận ISO timezone/offset, DST gap, ngày tràn tháng, sai thứ, thiếu literal, tên tháng sai locale hoặc năm hai chữ số.
+- Giữ nguyên sáu mẫu số và mặc định `dd/MM/yyyy`. `format` là phần ngày; DateTime thêm `timeFormat` cũ (24h hoặc 12h AM/PM ASCII, phút/giây). Không chấp nhận ISO timezone/offset, DST gap, ngày tràn tháng, sai thứ, thiếu literal, tên tháng sai locale.
 - Tên tháng/thứ lấy từ Intl.DateTimeFormat, calendar Gregorian, numberingSystem latn, tháng có ngữ cảnh ngày (ví dụ genitive tiếng Nga). So khớp NFC, không phân biệt case theo locale, không bỏ dấu/punctuation. Locale không được browser hỗ trợ hoặc tên tháng trùng/mơ hồ bị từ chối khi dùng mẫu chữ. Chữ số Latin; nhãn có thể khác ICU/Kendo. Locale không đổi múi giờ hoặc lịch.
-- Mẫu tối đa 80 UTF-16 code units, input parse tối đa 256, không control char, cache 64 pattern. `parseFormats` tối đa 32 standalone / 6 Grid. Format chính ưu tiên, fallback ra hai ngày khác nhau thì từ chối. `DateFormat` TypeScript nhận chuỗi literal có yyyy; kiểm tra grammar đầy đủ runtime. `parseDate` trả null khi sai; `formatDate` mẫu mới sai ném RangeError. Constructor kiểm tra trước DOM.
-- `dateInput:true` vẫn chỉ sáu mẫu số. Có thể dùng mẫu chữ trong `parseFormats` để dán cả ngày rồi hiển thị dạng số. AutoCorrectParts/autoAdjust/autoFill của mask cũ không đổi. Mặc định `dateInput:false` để nhập mẫu chữ strict.
+- Mẫu tối đa 80 UTF-16 code units, input parse tối đa 256, không control char, cache 64 pattern. `parseFormats` tối đa 32 standalone / 6 Grid. Format chính ưu tiên, fallback ra hai ngày khác nhau thì từ chối. `DateFormat` TypeScript nhận chuỗi literal có yyyy hoặc yy; kiểm tra grammar đầy đủ runtime. `parseDate` trả null khi sai; `formatDate` mẫu mới sai ném RangeError. Constructor kiểm tra trước DOM.
+- `dateInput:true` hỗ trợ sáu mẫu số cũ và sáu biến thể yy tương ứng. Có thể dùng mẫu chữ trong `parseFormats` để dán cả ngày rồi hiển thị dạng số. AutoCorrectParts/autoAdjust/autoFill của mask cũ không đổi. Mặc định `dateInput:false` để nhập mẫu chữ strict.
 - `value()` trả Date clone. Setter `value(string)` im lặng, lỗi không ghi đè giá trị trước. Khi người dùng commit bản nhập tay mà nghĩa giống ngày giờ hiển thị, giữ chính xác epoch-ms (kể cả DST fold), không phát change. Setter chuỗi programmatic đặt thời điểm parse theo độ chính xác của chuỗi; dùng setter Date nếu muốn bảo toàn ms tùy ý. Nhập ngày/giờ khác tạo Date tương ứng.
-- Chưa hỗ trợ năm hai chữ số, mẫu thiếu năm/tháng/ngày, mask chữ, timezone/era/non-Gregorian, mọi custom token hoặc standard format Kendo. Ma trận format/parseFormats/culture vẫn partial.
+- Chưa hỗ trợ mẫu thiếu năm/tháng/ngày, mask chữ, timezone/era/non-Gregorian, mọi custom token hoặc standard format Kendo. Ma trận format/parseFormats/culture vẫn partial.
 
 ## Grid — editor và filter dùng chung grammar
 
@@ -53,3 +54,26 @@ Grid giữ Date, callback format chỉ hiển thị. Filter sai không gửi req
 `npm run test:date-localized`: 1.080 mẫu oracle civil/Intl, 8 locale vi-VN/en-US/fr-FR/de-DE/ru-RU/ja-JP/ar-EG/tr-TR, năm 1/99/9999, leap, literal và accent. Chromium desktop/touch 390×844, adaptive sheet thật, tên ARIA, sai thứ/locale, fallback mơ hồ, exact epoch-ms, paste desktop native / mobile ClipboardEvent giả lập. DST gap/fold ở America/New_York. Grid row/menu filter và popup editor thật trên hai kích thước; HTTP fixture độc lập không dùng cùng parser, invalid không gửi request/write, valid ISO đúng và previous .789ms giữ nguyên, mỗi sửa hợp lệ một write. Không kết nối backend thật; thiết bị thật, Safari và screen reader chưa kiểm thử đầy đủ.
 
 Tham khảo ngữ nghĩa công khai, không sao chép code: [Date formatting](https://www.telerik.com/kendo-jquery-ui/documentation/globalization/intl/dateformatting), [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/parseformats), [culture](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/culture).
+
+## Năm hai chữ số, cửa sổ thế kỷ (Alpha.151)
+
+Demo: `demo/date-localized.html?short=1`. `yy` hiển thị hai chữ số đúng; khi chưa có giá trị lịch sử, cách parse dùng cửa sổ 100 năm kết thúc tại `twoDigitYearMax` (mặc định 2029, tương ứng 1930–2029). Chỉ nhận số nguyên 100–9999, không điều chỉnh ngày sai như 29/02/1930. Mỗi widget/preset Grid có mốc riêng, không cần sửa global culture.
+
+```ts
+const short = createDatePicker('#date', {
+  format:'dd/MM/yy', twoDigitYearMax:2099,
+  dateInput:true, autoCorrectParts:false, autoAdjust:false,
+  parseFormats:['dd/MM/yyyy']
+});
+short.value('01/01/30'); // 2030
+parseDate('01/01/30','dd/MM/yy'); // 1930, default 2029
+parseDate('01/01/30','dd/MM/yy',false,'HH:mm','vi-VN',2099); // 2030
+```
+
+- Định dạng ngày ngắn hỗ trợ cả tên tháng/thứ mặc định và đủ 12 mẫu số cho mask yyyy/yy. Năm chỉ hai chữ số không suy đoán từ ngày/tháng sai. `parseFormats` vẫn ưu tiên format chính và từ chối fallback mơ hồ; `yyyy` tường minh cho phép đổi thế kỷ.
+- Chỉnh sửa tương tác giữ năm đầy đủ của Date đã lưu nếu phần yy vẫn giữ nguyên, kể cả ngày lịch sử ngoài cửa sổ. Ví dụ đang có 29/02/2000 với mốc 1999: nhập lại y nguyên hoặc sửa thành 28/02/00 vẫn là năm 2000; nhập 28/02/1900 theo fallback tường minh mới đổi thành 1900. Muốn đặt một thế kỷ khác dùng năm bốn chữ số, chọn lịch hoặc `value(Date)`. Setter chuỗi programmatic và helper `parseDate` luôn dùng mốc đã chọn khi chỉ có yy. Giá trị no-op giữ epoch-ms và DST fold; nhập mới bị rà soát ngày Gregorian/DST.
+- Mask yy cần đủ hai chữ số trước commit strict. Mũi tên lên/xuống theo năm thực trong cửa sổ, chặn tại đầu/cuối, không nhảy ngược một thế kỷ; với năm đang lưu ngoài cửa sổ, không dùng spin để đổi thế kỷ, hãy chọn lịch/nhập năm đầy đủ.
+- Grid dateEditor/dateFilter độc lập nhận `twoDigitYearMax`, serialize Date ISO chính xác; nhập sai không gửi query/mutation. Không tự biến ngày into UTC, không thay đổi format/bounds cũ.
+- Chưa đầy đủ mọi chuẩn format Kendo (timezone, era/calendar khác, mẫu thiếu ngày/tháng, named segmented mask), nên trạng thái ma trận vẫn partial.
+
+Tham khảo hành vi công khai: [yy date formatting](https://www.telerik.com/kendo-jquery-ui/documentation/globalization/intl/dateformatting), [twoDigitYearMax culture behavior](https://www.telerik.com/kendo-jquery-ui/documentation/knowledge-base/datepicker-parse-dates-greater-than-2029), [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/parseformats).

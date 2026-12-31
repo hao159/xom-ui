@@ -1,7 +1,7 @@
 /** Original bounded Gregorian date-format grammar. No generated/evaluated code or
  * Date.parse(). Numeric fields use Latin digits; month/weekday names come only
  * from the explicitly requested browser Intl locale. */
-type DateToken='yyyy'|'M'|'MM'|'MMM'|'MMMM'|'d'|'dd'|'ddd'|'dddd';
+type DateToken='yyyy'|'yy'|'M'|'MM'|'MMM'|'MMMM'|'d'|'dd'|'ddd'|'dddd';
 type Field='year'|'month'|'day'|'weekday';
 type Part={token:DateToken}|{literal:string};
 type Names=readonly string[];
@@ -9,7 +9,7 @@ type Pattern={parts:readonly Part[];labels:Partial<Record<DateToken,Names>>;loca
 export interface CivilDateParts{year:number;month:number;day:number}
 const cache=new Map<string,Pattern>();
 const MAX_PATTERNS=64;
-const tokenField:Record<DateToken,Field>={yyyy:'year',M:'month',MM:'month',MMM:'month',MMMM:'month',d:'day',dd:'day',ddd:'weekday',dddd:'weekday'};
+const tokenField:Record<DateToken,Field>={yyyy:'year',yy:'year',M:'month',MM:'month',MMM:'month',MMMM:'month',d:'day',dd:'day',ddd:'weekday',dddd:'weekday'};
 function invalid():never{throw new RangeError('Invalid date format')}
 function literalSafe(value:string){return !/[\u0000-\u001f\u007f-\u009f]/.test(value)}
 function utcDate(y:number,m:number,d:number){const result=new Date(0);result.setUTCFullYear(y,m-1,d);return result}
@@ -35,7 +35,7 @@ function compile(format:string,culture:string):Pattern{
  while(i<format.length){
   const c=format[i];if(c==='"'||c==="'"){let value='',closed=false;i++;while(i<format.length){const ch=format[i++];if(ch===c){if(format[i]===c){value+=c;i++;continue}closed=true;break}if(ch==='\\'){if(i>=format.length)return invalid();value+=format[i++]}else value+=ch}if(!closed||!value)return invalid();literal(value);continue}
   if(c==='\\'){if(++i>=format.length)return invalid();literal(format[i++]);continue}
-  const match=/^(yyyy|MMMM|MMM|MM|M|dddd|ddd|dd|d)/.exec(format.slice(i));
+  const match=/^(yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d)/.exec(format.slice(i));
   if(match){const token=match[0] as DateToken,field=tokenField[token],last=parts[parts.length-1];if(fields.has(field)||last&&'token'in last||fields.size>0&&last&&'literal'in last&&/^[0-9]+$/.test(last.literal))return invalid();fields.add(field);parts.push({token});i+=token.length;continue}
   if(!' /-.,:'.includes(c))return invalid();literal(c);i++
  }
@@ -47,6 +47,20 @@ function compile(format:string,culture:string):Pattern{
  const result={parts,labels,locale};cache.set(key,result);if(cache.size>MAX_PATTERNS)cache.delete(cache.keys().next().value!);return result
 }
 export function validateDatePattern(format:string,culture:string):void{compile(format,culture)}
+export const DEFAULT_TWO_DIGIT_YEAR_MAX=2029;
+/** Inclusive upper bound of a complete 100-year Gregorian window. */
+export function validateTwoDigitYearMax(value:unknown):number{
+ if(typeof value!=='number'||!Number.isSafeInteger(value)||value<100||value>9999)throw RangeError('Invalid twoDigitYearMax (100–9999)');
+ return value
+}
+/** A widget may retain an existing full year while its visible yy stays equal.
+ * The public parser does not supply a hint: every new yy uses the configured pivot. */
+export function expandTwoDigitYear(value:number,max:number,yearHint?:number):number{
+ if(!Number.isInteger(value)||value<0||value>99)throw RangeError('Invalid two-digit year');
+ if(yearHint!==undefined&&Number.isInteger(yearHint)&&yearHint>=1&&yearHint<=9999&&yearHint%100===value)return yearHint;
+ const pivot=validateTwoDigitYearMax(max),year=Math.floor(pivot/100)*100+value;
+ return year>pivot?year-100:year
+}
 export function formatCivilDate(value:Date,format:string,culture:string):string{
  const p=compile(format,culture),year=value.getFullYear(),month=value.getMonth(),day=value.getDate(),weekday=value.getDay();
  if(!Number.isInteger(year)||year<1||year>9999)return invalid();
@@ -54,6 +68,7 @@ export function formatCivilDate(value:Date,format:string,culture:string):string{
  return p.parts.map(part=>{
   if('literal'in part)return part.literal;const token=part.token;
   if(token==='yyyy')return n(year,4);
+  if(token==='yy')return n(year%100,2);
   if(token==='M'||token==='MM')return n(month+1,token.length);
   if(token==='d'||token==='dd')return n(day,token.length);
   return p.labels[token]![tokenField[token]==='month'?month:weekday]
@@ -61,9 +76,9 @@ export function formatCivilDate(value:Date,format:string,culture:string):string{
 }
 /** Explore only exact small token alternatives; reject multiple different dates
  * even where locale abbreviations or variable-width digits are ambiguous. */
-export function parseCivilDate(raw:string,format:string,culture:string):CivilDateParts|null{
+export function parseCivilDate(raw:string,format:string,culture:string,twoDigitYearMax=DEFAULT_TWO_DIGIT_YEAR_MAX,yearHint?:number):CivilDateParts|null{
  if(typeof raw!=='string'||!raw||raw.length>256||!literalSafe(raw))return null;
- let p:Pattern;try{p=compile(format,culture)}catch{return null}
+ let p:Pattern;try{p=compile(format,culture);validateTwoDigitYearMax(twoDigitYearMax)}catch{return null}
  const text=raw.normalize('NFC'),matches=new Map<string,CivilDateParts>();
  type Values=Partial<Record<Field,number>>;
  const visit=(index:number,pos:number,fields:Values)=>{
@@ -78,7 +93,7 @@ export function parseCivilDate(raw:string,format:string,culture:string):CivilDat
   const {token}=part,field=tokenField[token],names=p.labels[token];
   if(names){for(let n=0;n<names.length;n++){const name=names[n],candidate=text.slice(pos,pos+name.length);if(folded(candidate,p.locale)===folded(name,p.locale))visit(index+1,pos+name.length,{...fields,[field]:field==='month'?n+1:n})}return}
   const widths=token==='yyyy'?[4]:token==='d'||token==='M'?[1,2]:[2];
-  for(const width of widths){const digits=text.slice(pos,pos+width);if(digits.length===width&&/^[0-9]+$/.test(digits))visit(index+1,pos+width,{...fields,[field]:Number(digits)})}
+  for(const width of widths){const digits=text.slice(pos,pos+width);if(digits.length===width&&/^[0-9]+$/.test(digits))visit(index+1,pos+width,{...fields,[field]:token==='yy'?expandTwoDigitYear(Number(digits),twoDigitYearMax,yearHint):Number(digits)})}
  };
  visit(0,0,{});return matches.size===1?matches.values().next().value!:null
 }

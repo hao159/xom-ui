@@ -181,7 +181,7 @@ add('DateOptions',`
 value¦Initial Date/null, detached. DatePicker local civil date; DateTimePicker preserves exact epoch millisecond including hidden precision and DST fold through no-op input.¦null¦value:new Date(2028,1,15,10,30,45,789)
 min¦Giới hạn ngày/thời điểm dưới.¦Không ràng buộc dưới nếu không đặt¦min:new Date(2026,0,1)
 max¦Giới hạn ngày/thời điểm trên.¦Không ràng buộc trên nếu không đặt¦max:new Date(2026,11,31)
-format¦Mẫu ngày Gregorian strict, bắt buộc d/M/yyyy; tên MMM/MMMM và thứ ddd/dddd theo culture, literal giới hạn. DateTime nối timeFormat. Segment mask chỉ sáu mẫu số.¦dd/MM/yyyy¦format:'dddd, d MMMM yyyy'
+format¦Mẫu ngày Gregorian strict, bắt buộc d/M và đúng một yyyy hoặc yy; tên MMM/MMMM và thứ ddd/dddd theo culture, literal giới hạn. DateTime nối timeFormat. Segment mask 12 mẫu số (yyyy/yy).¦dd/MM/yyyy¦format:'dddd, d MMMM yyyy'
 placeholder¦Gợi ý nhập khi trống.¦Theo control¦placeholder:'dd/MM/yyyy'
 label¦Nhãn accessible cho input.¦¦label:'Ngày đặt'
 disabled¦Vô hiệu hóa control.¦false¦disabled:true
@@ -264,7 +264,7 @@ validateIndependentQuery¦Validate bounded safe independent descriptors before p
 queryLocal¦Thực thi đầy đủ query local; aggregates/group trên tập đã lọc, data được phân trang.¦¦console.log(queryLocal(orders,{offset:0,take:20,sort:[],filter:null,group:[],aggregate:[]}));
 toCsv¦Helper đồng bộ CSV không cần DOM; chỉ cột hiển thị, encode/escape và sanitize formula mặc định.¦delimiter:',', sanitizeFormulas:true¦const csv=toCsv(orders,['id','name','amount'],{delimiter:';'});
 formatDate¦Format Date theo 6 pattern hỗ trợ. withTime=true thêm giờ/phút local.¦withTime=false¦console.log(formatDate(new Date(2026,11,27),'dd/MM/yyyy'));
-parseDate¦Parse strict ngày local, null với ngày rollover/giờ sai hoặc không tồn tại.¦withTime=false¦console.log(parseDate('27/12/2026','dd/MM/yyyy'));
+parseDate¦Parse strict ngày local, optional sixth twoDigitYearMax (default 2029); null with invalid date/clock/DST gap. No current-year hint for public helper.¦withTime=false¦console.log(parseDate('27/12/2026','dd/MM/yyyy'));
 setTheme¦Áp preset/mode/density/CSS tokens theo DOM host, không đổi toàn document nếu host giới hạn.¦¦setTheme('#app',{preset:'shadcn',mode:'dark',density:'compact',tokens:{'--xv-radius':'10px'}});
 `);
 const names=['DataSource','Grid','DatePicker','DateTimePicker','DropDownList','MultiSelect','AutoComplete','ComboBox','Theme'];
@@ -288,7 +288,7 @@ const typeDesc={
  GridColumn:'Cấu hình một cột Grid native, không phải GridColumn của legacy.',
  GridEditOptions:'Popup CRUD callbacks; backend remote mutation chưa kiểm thử.',
  ColumnType:'Kiểu editor/filter cột.',
- DateFormat:'Sáu mẫu số cũ và grammar Gregorian d/dd, M/MM/MMM/MMMM, yyyy, tùy chọn ddd/dddd và literal. Validate runtime, mask chỉ sáu mẫu.',
+ DateFormat:'Sáu mẫu số cũ và grammar Gregorian d/dd, M/MM/MMM/MMMM, yyyy hoặc yy, tùy chọn ddd/dddd và literal. Strict runtime; mask 12 numeric variants.',
  DateTimeOptions:'Alias DateOptions. Với DateTimePicker, format kèm giờ/phút.',
  Choice:'Mục list dùng label text và value ID.',
  ChoiceValue:'ID string hoặc number.',
@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.149'){
+export function nativeCatalog(files,version='0.3.0-alpha.151'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -2276,3 +2276,7 @@ dataValue¦Exact verified selected ID, including empty string or numeric zero. M
 pendingValue¦Requested but not yet verified startup ID. Never a submitted value.¦¦state.pendingValue`);
 add('ChoiceWidget',`getFieldValueState¦For ComboBox valueMode:'field' only; returns detached typed identity/text state.¦¦console.log(widget.getFieldValueState());
 setFieldValue¦For mapped ComboBox only; silent exact known ID or one bounded explicit resolver call with typed ID, scope/abort fences. False if missing, malformed, cancelled or stale.¦¦await widget.setFieldValue(98765);`);
+
+// Alpha.151 per-instance two-digit Gregorian year window.
+add('DateOptions',`twoDigitYearMax¦Inclusive end of a 100-year Gregorian input window, integer 100–9999. Visible yy retains actual full existing year on user date edits; explicit yyyy/canonical Date changes century.¦2029¦twoDigitYearMax:2099`);
+add('GridDateInputOptions',`twoDigitYearMax¦Independent dateEditor/dateFilter year window; valid typed Date only, no silent century conversion for unchanged input.¦2029¦twoDigitYearMax:2099`);

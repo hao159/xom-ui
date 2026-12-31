@@ -536,7 +536,7 @@ const dateFieldColumn: import('../dist/index.js').GridColumn<{stamp:Date}>={fiel
 // @ts-expect-error callback injection belongs to the owning Grid, not the preset
 const badDatePreset: import('../dist/index.js').GridDateInputOptions={onChange:()=>{}};void badDatePreset;
 // @ts-expect-error arbitrary string is not a native date format
-const badDateFormat: import('../dist/index.js').GridDateInputOptions={format:'M/d/yy'};void badDateFormat;
+const badDateFormat: import('../dist/index.js').GridDateInputOptions={format:'M/d/y'};void badDateFormat;
 
 const nativePopupSearch: import('../dist/index.js').DropDownListOptions={filter:'contains',filterPlacement:'popup',filterTitle:'Tìm sản phẩm',adaptiveMode:'auto'};
 const nativeFilterPlacement:import('../dist/index.js').ChoiceFilterPlacement='popup';void nativeFilterPlacement;
@@ -745,8 +745,14 @@ declare const formatLocalizedHelper:typeof import('../dist/index.js').formatDate
 declare const parseLocalizedHelper:typeof import('../dist/index.js').parseDate;
 const formattedLocal:string=formatLocalizedHelper(new Date(),localizedFormat,false,'HH:mm','vi-VN');
 const parsedLocal:Date|null=parseLocalizedHelper(formattedLocal,localizedFormat,false,'HH:mm','vi-VN');void parsedLocal;
-// @ts-expect-error DateFormat requires a four-digit year token.
-const unsupportedTwoDigitPattern:import('../dist/index.js').DateFormat='d MMM yy';void unsupportedTwoDigitPattern;
+// @ts-expect-error DateFormat requires yyyy or yy, not an incomplete y token.
+const unsupportedYearPattern:import('../dist/index.js').DateFormat='d MMM y';void unsupportedYearPattern;
+const shortYearPattern:import('../dist/index.js').DateFormat='d MMM yy';
+const shortYearPreset:import('../dist/index.js').GridDateInputOptions={format:'dd/MM/yy',twoDigitYearMax:2099,dateInput:true};
+const shortYearParsed:Date|null=parseLocalizedHelper('31/12/99','dd/MM/yy',false,'HH:mm','vi-VN',2099);
+void shortYearPattern;void shortYearPreset;void shortYearParsed;
+// @ts-expect-error year pivot must be a number
+const badYearPivot:import('../dist/index.js').DateOptions={twoDigitYearMax:'2099'};void badYearPivot;
 
 // Alpha.144 native context menu branches compose typed commands without executable HTML.
 import type {GridContextMenuOptions,GridContextSubmenu,GridContextTarget,GridContextCustomItem} from '../dist/index.js';

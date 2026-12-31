@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.149
+# Feature matrix — 0.3.0-alpha.151
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -347,3 +347,5 @@ Alpha.147 — DropDownList mapped optionLabel data, detached raw-model context i
 Alpha.148 — native groupHeaderTemplate / groupHeaderColumnTemplate with whole verified path/count/aggregates, grouping field wins first visible column, actual aligned nonvirtual cells, hide/pin/order, logical/virtual single-label mode and sticky conventional. Matrix 439 native / 155 partial / 22 N/A (columns remains partial: no raw HTML/records or aligned virtual/stacked/stickyHeaders). [Guide](GRID-GROUP-TOTALS.md).
 
 Alpha.149 — opt-in ComboBox typed ID and independent text, strict 0/'0'/''/null, native form and shared DataSource/cascade, bounded explicit one-ID resolver with pending state; existing text default preserved. Matrix 439 native / 155 partial / 22 N/A (Kendo default/implicit prefetch and raw MVVM still partial). [Guide](CHOICE-BINDING.md#combobox-id-thật-alpha149).
+
+Alpha.151 — strict yy two-digit year, independent 100-year pivot (default 2029), scalar/dateInput numeric and localized date grammars, same displayed historical identity and actual DateTime/DST, Grid editor/filter. Matrix 439 native / 155 partial / 22 N/A, no expanded arbitrary Kendo pattern claim. [Guide](DATE-LOCALIZED.md).

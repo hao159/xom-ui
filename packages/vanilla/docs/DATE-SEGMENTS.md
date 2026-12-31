@@ -10,7 +10,7 @@ const date = createDatePicker('#date',{
 });
 ```
 
-- Mặc định `dateInput:false`: giữ nguyên nhập tay strict và sáu mẫu số cũ, thêm [grammar ngày theo ngôn ngữ](DATE-LOCALIZED.md). `dateInput:true` vẫn dùng sáu mẫu số; parseFormats có thể nhận mẫu chữ để dán cả ngày. Không đổi hành vi dự án hiện có.
+- Mặc định `dateInput:false`: giữ nguyên nhập tay strict và sáu mẫu số cũ, thêm [grammar ngày theo ngôn ngữ](DATE-LOCALIZED.md). `dateInput:true` dùng sáu mẫu số cũ và sáu biến thể yy từ Alpha.151; mốc năm twoDigitYearMax xem DATE-LOCALIZED.md. parseFormats có thể nhận mẫu chữ để dán cả ngày. Không đổi hành vi dự án hiện có.
 - Khi bật `dateInput:true`, một input thật: các phần ngày/tháng/năm, giờ/phút/AM-PM; dấu gạch dưới chỉ là phần chưa nhập. Nhập số, mũi tên trái/phải, Home/End chuyển phần; lên/xuống thay đổi số; Delete/Backspace xóa một phần, chọn toàn bộ rồi Delete xóa tất cả. Dấu phân cách chuyển phần. Paste ngày đầy đủ thay cả chuỗi, cho phép parseFormats đã hỗ trợ. Enter xác nhận; blur kiểm tra. 12h `h:mm tt` hiển thị giờ 2 chữ số khi chỉnh, 1 chữ số khi đã xác nhận. Không dùng placeholder giả làm giá trị.
 - `autoCorrectParts` mặc định true khi bật dateInput: ví dụ 31/01/2028 đổi tháng sang 02 thì ngày 29; giới hạn từng phần giờ/phút. False giữ phần nhập sai và báo lỗi khi commit. Không tự suy ra năm chưa đủ chữ số; không tạo thời gian địa phương không tồn tại vì DST.
 - `autoAdjust` mặc định true khi bật dateInput: một ngày hợp lệ vượt min/max sẽ về cận gần tương ứng (đến phút hợp lệ đối với DateTime). Cận bị khóa hoặc ngoài daily time range vẫn bị từ chối. False báo lỗi. `setValue` luôn strict, không tự điều chỉnh.
