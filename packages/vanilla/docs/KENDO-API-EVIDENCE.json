@@ -2016,6 +2016,20 @@
       "test": "actual desktop and mobile Grid alias filter/edit, exact loopback query/group/aggregate and verified typed mutation receipt",
       "assertion": "Actual desktop and mobile touch Grid filters map canonical customer to profile.name and groups/aggregates to explicit wire fields; independent server oracle checks exact narrow patch, numeric0 vs string0 identity, untouched siblings, incorrect typed receipt uncertain, exact idempotency retry once, alias-conflict load rejected/recovered. Companion pure tests cover typed fields, safe own paths, disjoint aliases, no getter/cycle/prototype evaluation and detached DTO/query. Prior schema tests retained.",
       "limits": "Top-level canonical fields with bounded wire own paths; explicit caller-owned helpers, no implicit transport/receipt serialization or Kendo ObservableModel, arbitrary expressions, logical grouped schema mapping or proprietary nested options. No physical device verification."
+    },
+    "datepicker.configuration.footer": {
+      "status": "partial",
+      "file": "tests/date-options.test.mjs",
+      "test": "Calendar footer shortcuts preserve date constraints, time precision and stale-node safety",
+      "assertion": "Actual desktop/touch native date shortcuts show literal label, disable excluded/out-of-range and required clear, preserve DateTime milliseconds, closing veto rerenders, stale node cannot emit; Grid dateEditor/dateFilter supplementary real integration.",
+      "limits": "Days (local today ±3660), exact date day or clear; 1–8 detached actions. Existing day-only footer, no raw HTML templates or arbitrary action callbacks."
+    },
+    "datetimepicker.configuration.footer": {
+      "status": "partial",
+      "file": "tests/date-options.test.mjs",
+      "test": "Calendar footer shortcuts preserve date constraints, time precision and stale-node safety",
+      "assertion": "Actual desktop/touch native date shortcuts show literal label, disable excluded/out-of-range and required clear, preserve DateTime milliseconds, closing veto rerenders, stale node cannot emit; Grid dateEditor/dateFilter supplementary real integration.",
+      "limits": "Days (local today ±3660), exact date day or clear; 1–8 detached actions. Existing day-only footer, no raw HTML templates or arbitrary action callbacks."
     }
   }
 }

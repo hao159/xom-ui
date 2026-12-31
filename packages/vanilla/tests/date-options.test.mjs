@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';import sp from '@sparticuz/chromium';
+import {mkdir} from 'node:fs/promises';
 import {startServer} from '../demo/server.mjs';
 test('strict calendar formats, special dates, safe templates, week numbers and calendar navigation', {timeout:120000},async()=>{
  const {server,url}=await startServer();let browser;
@@ -66,4 +67,32 @@ test('native value getter/setter strict strings and typed values across date, nu
  await p.locator('#auto81 input').fill('Mộ');await p.waitForFunction(()=>v81.auto.items().some(n=>v81.auto.dataItem(n)?.value===1));await p.locator('#auto81').getByRole('option',{name:'Một',exact:true})[mobile?'tap':'click']();assert.equal(await p.evaluate(()=>v81.auto.value()),'Một');assert.equal(await p.evaluate(()=>v81.events.filter(e=>e[0]==='auto').length),1);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.deepEqual(errors,[]);await p.close();
  }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
+
+test('Calendar footer shortcuts preserve date constraints, time precision and stale-node safety', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let browser;
+ try{
+  browser=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true});
+  for(const mobile of [false,true]){
+   const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:860},isMobile:mobile,hasTouch:mobile,timezoneId:'Asia/Ho_Chi_Minh'}),errors=[];
+   p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+   await p.evaluate(async()=>{
+    const x=await import('/dist/index.js');document.body.replaceChildren();const state={events:[],veto:false};
+    const add=id=>{const e=document.createElement('div');e.id=id;e.style.cssText='width:min(330px,100%);margin:8px';document.body.append(e);return e};
+    const fixed=new Date(2028,1,29);
+    const options={value:new Date(2028,1,27),min:new Date(2028,1,1),max:new Date(2028,2,15),disableDates:[new Date(2028,1,28)],adaptiveMode:'auto',footer:{actions:[{label:'<strong>Cuối tháng</strong>',date:fixed},{label:'Ngày nghỉ',date:new Date(2028,1,28)},{label:'Ngoài phạm vi',date:new Date(2029,1,1)},{label:'Xóa ngày',clear:true}]},onClosing:e=>{if(state.veto)e.preventDefault()},onChange:(value,e)=>state.events.push([value?.toISOString()??null,e.source])};
+    state.date=x.createDatePicker(add('footerDate'),options);fixed.setFullYear(2030);options.footer.actions[0].label='changed';
+    state.dt=x.createDateTimePicker(add('footerTime'),{...options,componentType:'modern',value:new Date(2028,1,27,16,35,26,123),allowEmpty:false,footer:{actions:[{label:'Cuối tháng',date:new Date(2028,1,29)},{label:'Xóa giờ',clear:true}]}});
+    const bad=add('badFooter');for(const footer of [{actions:[]},{actions:[{label:'bad',days:1,date:new Date()}]},{actions:[{label:'bad',days:3661}]},{actions:[{label:'bad',clear:false}]},{get actions(){throw Error('getter ran')}}]){let failed=false;try{x.createDatePicker(bad,{footer})}catch(e){if(e.message==='getter ran')throw e;failed=true}if(!failed||bad.children.length)throw Error('invalid footer mounted')}
+    window.testFooters=state;
+   });
+   const press=l=>mobile?l.tap():l.click();const open=async(id)=>{await press(p.locator('#'+id+' button').first());await p.locator('.xv-date-footer-actions:visible').waitFor();return p.locator('.xv-date-footer-actions:visible')};
+   let footer=await open('footerDate');assert.equal(await footer.locator('strong').count(),0);assert.equal(await footer.getByRole('button',{name:'Ngày nghỉ'}).isDisabled(),true);assert.equal(await footer.getByRole('button',{name:'Ngoài phạm vi'}).isDisabled(),true);
+   if(mobile)assert(await footer.getByRole('button').evaluateAll(ns=>ns.every(n=>n.getBoundingClientRect().height>=44)));await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/date-footer-'+(mobile?'mobile':'desktop')+'.png'});
+   await p.evaluate(()=>{testFooters.veto=true;window.staleDateFooter=document.querySelector('.xv-date-footer-actions button')});await press(footer.getByRole('button',{name:'<strong>Cuối tháng</strong>'}));assert.equal(await p.evaluate(()=>testFooters.date.value().getDate()),29);assert.equal(await p.evaluate(()=>testFooters.events.length),1);assert(await footer.isVisible());await p.evaluate(()=>staleDateFooter.click());assert.equal(await p.evaluate(()=>testFooters.events.length),1);
+   await p.evaluate(()=>testFooters.veto=false);await press(footer.getByRole('button',{name:'Xóa ngày'}));await footer.waitFor({state:'hidden'});assert.equal(await p.evaluate(()=>testFooters.date.value()),null);
+   footer=await open('footerTime');assert.equal(await footer.getByRole('button',{name:'Xóa giờ'}).isDisabled(),true);await press(footer.getByRole('button',{name:'Cuối tháng'}));await footer.waitFor({state:'hidden'});assert.deepEqual(await p.evaluate(()=>{const d=testFooters.dt.value();return [d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds(),d.getMilliseconds()]}),[29,16,35,26,123]);assert.equal(await p.evaluate(()=>testFooters.events.length),3);
+   await open('footerTime');await p.evaluate(()=>{window.staleTimeFooter=document.querySelector('.xv-date-footer-actions button:not([disabled])');testFooters.dt.enable(false);staleTimeFooter.click()});assert.equal(await p.evaluate(()=>testFooters.events.length),3);assert.deepEqual(errors,[]);await p.close();
+  }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });

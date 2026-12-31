@@ -72,3 +72,14 @@ test('actual shared demo preset switch and local incompatible typed Date filter 
  assert.equal(await p.evaluate(()=>dateTest.ds.query.filter.filters[0].value.toISOString()),'2028-02-14T12:00:00.000Z');await tap(p.locator('.xv-filter-row').getByRole('button',{name:'Xóa lọc',exact:true}));await p.waitForFunction(()=>dateTest.ds.snapshot.settled&&dateTest.ds.total()===2);assert.deepEqual(await p.evaluate(()=>dateTest.ds.data().map(r=>r.date.toISOString())),source);assert.deepEqual(errors,[]);await p.close()
  }}finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('Grid dateEditor and dateFilter reuse native detached footer shortcuts', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;
+ try{b=await launch();for(const mobile of [false,true]){
+  const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:850},isMobile:mobile,hasTouch:mobile,timezoneId:'UTC'}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+  await p.evaluate(async()=>{const x=await import('/dist/index.js'),host=document.createElement('main');document.body.replaceChildren(host);const stamp=new Date(2028,1,29),footer={actions:[{label:'Cuối tháng',date:stamp},{label:'Xóa ngày',clear:true}]};const ds=new x.DataSource({data:[{id:1,date:new Date(2028,1,27)},{id:2,date:new Date(2028,1,29)}]});const grid=new x.Grid(host,{dataSource:ds,adaptiveMode:'auto',height:380,filterable:{mode:'row'},editable:{mode:'popup'},columns:[{field:'id',width:55,editable:false},{field:'date',title:'Ngày',type:'date',width:170,dateEditor:{footer},dateFilter:{footer}}]});stamp.setFullYear(2031);footer.actions[0].label='changed';const copy=grid.getColumns()[1].dateEditor.footer;copy.actions[0].date.setFullYear(2030);window.gridFooters={grid,ds}});
+  const tap=l=>mobile?l.tap():l.click(),row=p.getByRole('textbox',{name:'Lọc Ngày',exact:true}),active=p.locator('.xv-date-footer-actions:visible');
+  await tap(row.locator('..').getByRole('button',{name:'Chọn ngày',exact:true}));await active.waitFor();await tap(active.getByRole('button',{name:'Cuối tháng',exact:true}));await p.waitForFunction(()=>gridFooters.ds.snapshot.settled&&gridFooters.ds.total()===1);assert.equal(await p.evaluate(()=>gridFooters.ds.snapshot.data[0].id),2);
+  assert(await p.evaluate(()=>gridFooters.grid.editRow(2)));const editor=p.locator('dialog[open]').first();await editor.waitFor();await tap(editor.getByRole('button',{name:'Chọn ngày',exact:true}));await active.waitFor();await tap(active.getByRole('button',{name:'Xóa ngày',exact:true}));await active.waitFor({state:'hidden'});await tap(editor.getByRole('button',{name:'Lưu',exact:true}));await p.waitForFunction(()=>!gridFooters.grid.getEditingState().active);assert.equal(await p.evaluate(()=>gridFooters.ds.get(2).date),null);assert.deepEqual(errors,[]);await p.close()
+ }}finally{await b?.close();await new Promise(r=>server.close(r))}
+});

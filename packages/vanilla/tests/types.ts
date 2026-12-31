@@ -863,3 +863,11 @@ const tabbedOptions:import('../dist/index.js').GridColumnMenuOptions={componentT
 createGrid<Order>('#tabbed-columns',{dataSource:source,columns:['id','name'],toolbar:['columns','refresh'],columnMenu:tabbedOptions});
 // @ts-expect-error unsupported arbitrary menu presentation
 const invalidMenu:import('../dist/index.js').GridColumnMenuOptions={componentType:'compact'};void invalidMenu;
+
+import type {DateFooterActions} from "../dist/index.js";
+const shortcutFooter:DateFooterActions={actions:[{label:"Tomorrow",days:1},{label:"Fixed",date:new Date(2028,1,29)},{label:"Clear",clear:true}]};
+createDatePicker("#shortcut",{footer:shortcutFooter});
+createDateTimePicker("#shortcut-time",{footer:shortcutFooter});
+// @ts-expect-error choose exactly one action
+const badShortcut:DateFooterActions={actions:[{label:"Both",days:1,clear:true}]};
+void badShortcut;

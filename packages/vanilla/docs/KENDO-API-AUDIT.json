@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.154",
+  "version": "0.3.0-alpha.155",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 288,
-    "componentSuiteOnly": 306
+    "namedTest": 290,
+    "componentSuiteOnly": 304
   },
   "rows": [
     {
@@ -2729,9 +2729,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "footer",
-      "why": "Hide or customize Today button in day view; no arbitrary calendar footer action.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Hide/customize Today or 1–8 native detached absolute/relative date and clear shortcuts. Actual calendar/time, bounds, allowEmpty, closing veto and lifecycle shared with Grid. Arbitrary proprietary HTML templates remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: Calendar footer shortcuts preserve date constraints, time precision and stale-node safety",
+      "assertion": "Actual desktop/touch native date shortcuts show literal label, disable excluded/out-of-range and required clear, preserve DateTime milliseconds, closing veto rerenders, stale node cannot emit; Grid dateEditor/dateFilter supplementary real integration.",
+      "limits": "Days (local today ±3660), exact date day or clear; 1–8 detached actions. Existing day-only footer, no raw HTML templates or arbitrary action callbacks."
     },
     {
       "name": "fillMode",
@@ -3267,9 +3269,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "footer",
-      "why": "Hide or customize Today button in day view; no arbitrary calendar footer action.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Hide/customize Today or 1–8 native detached absolute/relative date and clear shortcuts. Actual calendar/time, bounds, allowEmpty, closing veto and lifecycle shared with Grid. Arbitrary proprietary HTML templates remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: Calendar footer shortcuts preserve date constraints, time precision and stale-node safety",
+      "assertion": "Actual desktop/touch native date shortcuts show literal label, disable excluded/out-of-range and required clear, preserve DateTime milliseconds, closing veto rerenders, stale node cannot emit; Grid dateEditor/dateFilter supplementary real integration.",
+      "limits": "Days (local today ±3660), exact date day or clear; 1–8 detached actions. Existing day-only footer, no raw HTML templates or arbitrary action callbacks."
     },
     {
       "name": "format",

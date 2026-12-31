@@ -540,3 +540,5 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 @media(max-width:768px){.xv-adaptive-content-only .xv-global-column-menu,.xv-adaptive-content-only .xv-column-menu[data-xv-column-menu-type=tabbed]{width:100%;min-width:0!important}}
 
 @media(pointer:coarse){.xv-pager .xv-page-button,.xv-pager .xv-page-more{min-width:44px;min-height:44px;padding:6px 12px}}
+
+.xv-date-footer-actions{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 4px;border-top:1px solid var(--xv-border)}.xv-date-footer-actions .xv-btn{flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:5px 10px}@media(pointer:coarse){.xv-date-footer-actions .xv-btn{min-height:44px;padding:6px 12px}}

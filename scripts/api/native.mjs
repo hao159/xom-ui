@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.154'){
+export function nativeCatalog(files,version='0.3.0-alpha.155'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -1325,7 +1325,7 @@ messages¦Native calendar/time/error labels plus localized empty dateInput segme
 weekNumber¦Display ISO week column; week calculated from Monday within each displayed row.¦false¦weekNumber:true
 dates¦Special day markers, independent of enabled state.¦[]¦dates:[new Date(2028,1,29)]
 month¦Templates content, empty, weekNumber return text or cloned Node.¦default native appearance¦month:{content:c=>String(c.value)}
-footer¦Show/hide Today in day view; text or callback returns safe text/Node.¦true¦footer:false
+footer¦Show/hide Today, literal text/cloned Node callback or 1–8 native plain-data date shortcut buttons; bounds and lifecycle preserved.¦true¦footer:{actions:[{label:'Tomorrow',days:1},{label:'Clear',clear:true}]}
 start¦Initial calendar view, no selection event.¦month¦start:'decade'
 depth¦Level at which click selects first allowed date in period. Must be <= start.¦month¦depth:'year'
 ARIATemplate¦Return accessible label for day cells.¦formatted date¦ARIATemplate:d=>'Ngày '+formatDate(d)
@@ -2297,3 +2297,8 @@ clearAllFilters¦Opt-in global toolbar clear of this Grid's owned column filters
 add('GridColumnMenuMessages',`autoSizeAllColumns¦Literal label for bulk loaded column fit.¦Tự vừa tất cả cột¦autoSizeAllColumns:'Vừa tất cả'
 clearAllFilters¦Literal global owned filter clear label; app base filter retained.¦Xóa bộ lọc bảng¦clearAllFilters:'Xóa lọc'
 actions¦Tab label for column actions.¦Thao tác¦actions:'Tùy chọn'`);
+
+for(const c of specs.filter(c=>["datepicker","datetimepicker","grid"].includes(c.id)))c.types.push("DateFooterActions","DateFooterAction");
+typeDesc.DateFooterAction="Exactly one of days (relative to local today, ±3660), date (calendar day), clear:true, plus plain text label.";
+add("DateFooterActions",`actions¦1–8 detached native calendar shortcut action records.¦¦actions:[{label:"Tomorrow",days:1}]`);
+add("GridDateInputOptions",`footer¦Shared plain-data native calendar shortcuts or legacy boolean/text; no callback in Grid config.¦true¦footer:{actions:[{label:"Today",days:0}]}`);
