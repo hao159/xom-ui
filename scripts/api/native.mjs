@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.143'){
+export function nativeCatalog(files,version='0.3.0-alpha.144'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1536,21 +1536,23 @@ complete¦False if selection includes unloaded IDs or unverified page.¦¦
 unloadedRows¦Number of selected IDs not present in verified current page.¦¦`);
 
 // Alpha.36 native context menu.
-specs.find(c=>c.id==='grid').types.push('GridContextCommand','GridContextTarget','GridContextCustomItem','GridContextMenuItem','GridContextMenuEvent','GridContextMenuSelectEvent','GridContextMenuOptions');
-typeDesc.GridContextMenuOptions='Native head/body context actions and lifecycle; configurable built-ins and custom commands.';
-typeDesc.GridContextTarget='Detached row and typed ID/field, with current owned DOM target.';
+specs.find(c=>c.id==='grid').types.push('GridContextCommand','GridContextTarget','GridContextCustomItem','GridContextSubmenu','GridContextMenuItem','GridContextMenuEvent','GridContextMenuSelectEvent','GridContextMenuOptions');
+typeDesc.GridContextMenuOptions='Native head/body and opt-in group chip context actions, recursive submenus and cancellable per-panel lifecycle.';
+typeDesc.GridContextSubmenu='Bounded named literal-text submenu branch with items and optional disabled policy; mutually exclusive with action. Unique command names, max depth four and 100 items per area.';
+typeDesc.GridContextTarget='Detached row and typed ID/field or group index/descriptor, owned DOM target and optional detached parent menuPath.';
 typeDesc.GridContextCommand='Supported native built-in action identifiers.';
 typeDesc.GridContextCustomItem='Literal text, callback and optional disabled predicate.';
-add('Grid',`openContextMenu¦Open configured native context menu on owned header/row/cell, optional viewport point.¦¦grid.openContextMenu(grid.items()[0]);
+add('Grid',`openContextMenu¦Open configured native context menu on owned header/row/cell or opt-in group chip, optional viewport point.¦¦grid.openContextMenu(grid.items()[0]);
 closeContextMenu¦Request dismissal, return false on close veto.¦¦grid.closeContextMenu();`);
-add('GridOptions',`contextMenu¦Opt-in native head/body menu; true defaults, object custom commands and lifecycle.¦false¦contextMenu:{head:['sortAsc','sortDesc'],body:['highlight','clearHighlight']}`);
+add('GridOptions',`contextMenu¦Opt-in native head/body and group-chip menus; true defaults; object group menu explicit, nested items and lifecycle.¦false¦contextMenu:{head:[{name:'sorting',text:'Sort',items:['sortAsc','sortDesc']}],groups:true}`);
 add('GridContextMenuOptions',`head¦Column header commands, false disables area.¦Default header actions¦head:['sortAsc','sortDesc']
 body¦Record row/cell actions, false disables area.¦Default body actions¦body:['select','highlight']
-open¦Synchronous prior-open veto.¦¦open:e=>{if(e.id===0)e.preventDefault()}
-close¦Synchronous user-close veto, forced stale cleanup cannot veto.¦¦close:e=>true
+groups¦Opt-in group-chip actions; true defaults previous/next, false disables, arrays allow recursive submenus. Requires group panel.¦false in object form¦groups:[{name:'order',text:'Đổi vị trí',items:['moveGroupPrevious','moveGroupNext']}]
+open¦Synchronous prior-open veto for root and each submenu; menuPath identifies parent branch path.¦¦open:e=>{if(e.id===0)e.preventDefault()}
+close¦Synchronous user-close veto for each panel; closing all preflights deepest first. Forced stale cleanup cannot veto.¦¦close:e=>true
 select¦Synchronous command veto before close and action.¦¦select:e=>{if(e.name==='destroy')e.preventDefault()}
-activate¦Notification after native menu is mounted and positioned.
-deactivate¦Notification after menu is removed.`);
+activate¦Notification after each native menu panel is mounted and positioned.
+deactivate¦Notification after each panel is removed, deepest first.`);
 
 // Alpha.37 locale-aware local filtering.
 add('DataSourceOptions',`accentFoldingFiltering¦Locale for local string comparison using Intl search collation; remote provider must implement its own policy.¦undefined¦accentFoldingFiltering:'vi-VN'`);

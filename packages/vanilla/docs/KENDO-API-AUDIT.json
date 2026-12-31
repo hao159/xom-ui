@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.143",
+  "version": "0.3.0-alpha.144",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -279,11 +279,11 @@
       "component": "grid",
       "status": "partial",
       "native": "contextMenu / openContextMenu / closeContextMenu",
-      "why": "Actual head/body pointer/keyboard/explicit mobile, configurable commands and lifecycle veto, safe custom text; no group chip/submenus or all predefined commands.",
+      "why": "Actual head/body and opt-in group chip context menu, bounded recursive items, group previous/next via real query, per-panel lifecycle veto and native detached context, desktop flyout/RTL and mobile drill-in. Full proprietary command framework and all predefined tools are not supported.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-context.test.mjs :: native context menu real right click and keyboard, actual sort edit remove highlight and custom action",
-      "assertion": "Real right-button and Shift+F10, keyboard navigation, actual descending sort, edit/remove dialogs, highlight, custom context ID/text and lifecycle, Escape focus restoration and native browser menu outside.",
-      "limits": "Native head/body arrays and custom commands, lifecycle; group chips, nested menu, some predefined tools and long press not implemented. Additional mobile/veto/remote/stale tests."
+      "evidence": "tests/grid-context-submenu.test.mjs :: nested group context desktop pointer and keyboard, exact remote grouping and veto, stale node never executes",
+      "assertion": "Desktop actual right-click group chip and header Shift+F10, side flyout and edge flip, recursive commands, lifecycle ordering and open/select/close/group veto, exact 100k HTTP group descriptor move one request with authoritative counts/sums independent oracle, stale node and forged DOM reject. Separate native touch drill-in/back, RTL translated/scaled landscape, actual row actions and literal text; bounded validation and old flat context regressions retained.",
+      "limits": "Native head/body and opt-in group panel chips, literal text named items and callback actions, up to four submenu depths and 100 entries/area. Partial proprietary registry/all built-in commands, no arbitrary HTML/long press, no physical device/cross-browser claim."
     },
     {
       "name": "dataSource",

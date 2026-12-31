@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.143
+# Feature matrix — 0.3.0-alpha.144
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -335,3 +335,5 @@ Alpha.141: 438 native / 156 partial / 22 N/A. Promote only explicit `multiselect
 Alpha.142: 438 native / 156 partial / 22 N/A giữ nguyên. DatePicker/DateTimePicker format, parseFormats, culture thêm tên tháng/thứ Gregorian Intl, token d/M, literal giới hạn và validation chống mơ hồ; Grid dateEditor/dateFilter và helper dùng chung. Giữ sáu mask số, DateTime epoch-ms, DST; không hỗ trợ mask chữ, năm hai chữ số, timezone token/standard format hay toàn bộ culture Kendo. [Guide](DATE-LOCALIZED.md).
 
 Alpha.143 — ordinary deferred Grid state restoration before the initial read: `autoBind:false` with saved-only read, strict verified `setQuery`, no default fallback, explicit retry, shared source opt-in/supersession. Real Chromium desktop/touch and independent 100k HTTP oracle. `getOptions/setOptions` retain partial status (safe version-1 view state, no arbitrary executable/runtime configuration; initial virtual/logical group paging excluded). Matrix 438 native / 156 partial / 22 N/A.
+
+Alpha.144 — Grid group-chip context menu and bounded recursive `items` submenu tree across header/body/groups; native move-group commands reuse cancellable descriptor query; actual compact group chips, true desktop side flip/RTL and touch drill-in/back, verified 100k server groups plus typed ownership and per-panel lifecycle. `contextMenu` remains partial (native action callbacks, not all Kendo predefined tools or command registry). Matrix 438 native / 156 partial / 22 N/A.

@@ -747,3 +747,13 @@ const formattedLocal:string=formatLocalizedHelper(new Date(),localizedFormat,fal
 const parsedLocal:Date|null=parseLocalizedHelper(formattedLocal,localizedFormat,false,'HH:mm','vi-VN');void parsedLocal;
 // @ts-expect-error DateFormat requires a four-digit year token.
 const unsupportedTwoDigitPattern:import('../dist/index.js').DateFormat='d MMM yy';void unsupportedTwoDigitPattern;
+
+// Alpha.144 native context menu branches compose typed commands without executable HTML.
+import type {GridContextMenuOptions,GridContextSubmenu,GridContextTarget,GridContextCustomItem} from '../dist/index.js';
+const detailsContext:GridContextCustomItem<Order>={name:'details',text:'Details',action(c){c.row?.name; c.id; c.menuPath?.map(String);}};
+const groupBranch:GridContextSubmenu<Order>={name:'order',text:'Order groups',items:['moveGroupPrevious','moveGroupNext',{name:'groupInfo',text:'Info',action(c){const field:import('../dist/index.js').Path<Order>|undefined=c.group?.descriptor.field;c.group?.index;void field;}}]};
+const contextOptions:GridContextMenuOptions<Order>={groups:[groupBranch],head:[{name:'sort',text:'Sort',items:['sortAsc','sortDesc']}],body:[{name:'row',text:'Row',items:[detailsContext]}],open(e){if(e.area==='groups'&&e.group?.index===0&&e.menuPath?.length) e.preventDefault();},select(e){const context:GridContextTarget<Order>=e;void context;}};
+createGrid<Order>('#nested-context',{dataSource:source,columns:['id','name'],groupable:true,groupPanel:true,contextMenu:contextOptions});
+// @ts-expect-error a branch cannot also execute a leaf action
+const mixedContext:GridContextSubmenu<Order>={name:'mixed',text:'Mixed',items:['select'],action:()=>{}};
+void mixedContext;

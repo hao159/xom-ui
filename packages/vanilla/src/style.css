@@ -497,3 +497,12 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
 .xv-selection-range{font-variant-numeric:tabular-nums;font-size:.86em;color:var(--xv-muted)}
 .xv-selection-resolve{white-space:normal;text-align:center}
 @media(max-width:600px){.xv-selection-nav .xv-icon-btn,.xv-chips[data-xv-large=true] .xv-choice-summary{min-height:44px}.xv-selection-nav .xv-icon-btn{min-width:44px}.xv-chips[data-xv-large=true][data-xv-expanded=true]{max-height:224px}.xv-chips[data-xv-large=true][data-xv-expanded=true] span.xv-chip .xv-btn{min-width:44px;min-height:44px}}
+
+/* Native context submenus stay within the visual viewport, with a single
+   drill-in panel on compact/touch layouts and visible return controls. */
+.xv-context-submenu{position:fixed;width:max-content;min-width:178px;padding:5px;box-sizing:border-box;overscroll-behavior:contain;z-index:5101}
+.xv-context-menu[hidden],.xv-context-submenu[hidden]{display:none!important}
+.xv-context-action>.xv-context-arrow{margin-inline-start:auto;flex:none;width:16px;height:16px}
+.xv-context-action[aria-expanded=true]{background:var(--xv-alt)}
+.xv-context-back{border-bottom:1px solid var(--xv-border);font-weight:650;margin-block-end:3px}
+@media(max-width:600px),(pointer:coarse){.xv-context-action{min-height:44px;padding:6px 12px}}

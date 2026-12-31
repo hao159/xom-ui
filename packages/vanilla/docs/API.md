@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.143
+# Xóm UI Vanilla · API 0.3.0-alpha.144
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -280,7 +280,7 @@ Grid `saveAsCSV(options?)`, `onCsvExport`, `onExcelExport`, `onPdfExport`: synch
 
 Grid `highlight(elements?)`, `clearHighlight()`, `cellAggregates`, `statusBarTemplate`, `getSelectionAggregates()`: [Highlight and selection metrics](GRID-HIGHLIGHTS.md).
 
-Grid `contextMenu`, `openContextMenu(target,point?)`, `closeContextMenu()`: [Native context menu](GRID-CONTEXT.md).
+Grid `contextMenu`, `openContextMenu(target,point?)`, `closeContextMenu()`: [Native context menu](GRID-CONTEXT.md). Alpha.144 adds opt-in group-chip actions and bounded recursive `items` submenus with detached typed context, cancellable per-panel lifecycle, desktop side-fit/RTL and compact mobile drill-in.
 
 DataSource `accentFoldingFiltering`, `matchText`, optional locale argument to `matches` / `queryLocal`: [Locale search](ACCENT-FILTER.md).
 
