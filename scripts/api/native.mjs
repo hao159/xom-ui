@@ -386,7 +386,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.162'){
 // Phase 2 draft metadata: assembled from current declarations/source, to be
 // revalidated against final integrated build, docs, and browser evidence.
 specs.find(x=>x.id==='grid').summary='Grid DOM TypeScript độc lập: filter row/menu, server paging, flat/grouped virtual, popup CRUD async, CSV, custom toolbar. Reports XLSX/PDF là module riêng.';
-specs.find(x=>x.id==='grid').types.push('GridVirtualOptions','MutationContext','GroupedReadRequest','GroupedReadResult','GroupedEntry','GroupedRead','GroupPath','GroupScalar','GroupedWindowOptions','GroupedWindowStore');
+specs.find(x=>x.id==='grid').types.push('GridScrollableOptions','GridVirtualOptions','MutationContext','GroupedReadRequest','GroupedReadResult','GroupedEntry','GroupedRead','GroupPath','GroupScalar','GroupedWindowOptions','GroupedWindowStore');
 specs.find(x=>x.id==='grid').funcs.push('groupScalar','groupPathKey');
 resultScopes.add('MutationContext');resultScopes.add('GroupedReadRequest');resultScopes.add('GroupedReadResult');resultScopes.add('GroupedEntry');resultScopes.add('GroupedWindowStore');
 Object.assign(typeDesc,{

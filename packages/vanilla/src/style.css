@@ -555,3 +555,7 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
  dialog.xv-adaptive[data-xv-adaptive-mode=auto]:not(.xv-adaptive-content-only)>.xv-popup{flex:1 1 auto;min-height:0;overflow:auto}
  dialog.xv-adaptive[data-xv-adaptive-mode=auto]:not(.xv-adaptive-content-only)>.xv-popup .xv-options:not(.xv-choice-range):not(.xv-choice-virtual):not([data-xv-choice-height=true]){max-height:none}
 }
+
+/* Flow mode expands to current page, keeping only safe horizontal overflow. */
+.xv-grid[data-xv-scroll-flow=true]>.xv-grid-scroll{overscroll-behavior-y:auto;height:auto;max-height:none}
+.xv-grid[data-xv-scroll-flow=true]>.xv-grid-scroll>.xv-table>:is(thead,tfoot){position:relative;top:auto;bottom:auto}

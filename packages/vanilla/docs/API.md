@@ -1439,3 +1439,5 @@ With selectable: 'multiple' and resizable: { rows: true, columns: true }, drag a
 Grid legacy mobile accepts false, true or 'phone'. true enables viewport-based adaptive rendering, phone forces native bottom sheets regardless of viewport; explicit adaptiveMode overrides this migration shorthand. Shared widgets, pager and column menu also support adaptiveMode: 'always'.
 
 Shared Popup animation: independently specify open/close false or duration plus composable fadeIn/fadeOut, zoom:in/zoom:out, and slideIn/slideOut directions. Only supported phase-appropriate distinct effects accepted. Reduced motion disables animation and adaptive sheet dismissal is immediate.
+
+Grid scrolling: `scrollable:false` expands the current page into normal document flow, retaining horizontal overflow containment for narrow layouts. `scrollable:true` retains the fixed height viewport. `scrollable:{virtual:true}` and `scrollable:{virtual:"rows"}` use the existing bounded row virtualization; conflicting settings, column virtualization and endless mode reject explicitly. Sticky group layout requires a fixed viewport.

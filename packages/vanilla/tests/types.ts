@@ -894,3 +894,7 @@ const forcedMobileOptions:import('../dist/index.js').GridOptions<Order>={dataSou
 // @ts-expect-error phase-specific effects
 const invalidMotion:import('../dist/index.js').PopupAnimation={open:{effects:'zoom:out'}};
 void [composedMotion,forcedMobileOptions,invalidMotion];
+
+const nativeScrolling: import('../dist/index.js').GridScrollableOptions={virtual:'rows'};void nativeScrolling;
+// @ts-expect-error column virtualization is not supported
+const invalidScroll: import('../dist/index.js').GridScrollableOptions={virtual:'columns'};void invalidScroll;

@@ -150,8 +150,8 @@ test('Native cancellable closing: calendar and choice lifecycle, selection commi
  const {server,url}=await startServer();let b;
  try{
  b=await launch();
- for(const mobile of [false,true]){
-  const p=await b.newPage(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{viewport:{width:1280,height:900}});
+ for(const mobileWidth of [0,390,700]){
+  const mobile=mobileWidth>0;const p=await b.newPage(mobile?{viewport:{width:mobileWidth,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{viewport:{width:1280,height:900}});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(url+'/demo/popup-options.html');
   await p.evaluate(async()=>{
@@ -196,7 +196,7 @@ test('Native cancellable closing: calendar and choice lifecycle, selection commi
    await input.evaluate(e=>e.focus({preventScroll:true}));assert(await input.evaluate(e=>e===document.activeElement));
    await p.keyboard.press('Escape');
    if(!(await pop.isVisible()))assert.fail(JSON.stringify({name,mobile,afterEscape:await state()}));assert.deepEqual((await state()).events.map(e=>e.reason),['api','keyboard']);assert(await input.evaluate(e=>e===document.activeElement));
-   if(mobile){await p.touchscreen.tap(10,10);assert(await pop.isVisible());assert.equal((await state()).events.at(-1).reason,'backdrop');await act(h.getByRole('button',{name:'Đóng',exact:true}));assert.equal((await state()).events.at(-1).reason,'dismiss-button')}
+   if(mobile){if(mobileWidth===700){await p.touchscreen.tap(10,10);assert(await pop.isVisible());assert.equal((await state()).events.at(-1).reason,'backdrop')}else{const bounds=await h.locator('dialog[open]').boundingBox();assert(bounds&&Math.abs(bounds.height-844)<3);const count=(await state()).events.length;await p.touchscreen.tap(10,10);assert(await pop.isVisible());assert.equal((await state()).events.length,count)}await act(h.getByRole('button',{name:'Đóng',exact:true}));assert.equal((await state()).events.at(-1).reason,'dismiss-button')}
    else {await p.mouse.click(10,10);assert(await pop.isVisible());assert.equal((await state()).events.at(-1).reason,'outside');assert(await input.evaluate(e=>e===document.activeElement))}
    await p.evaluate(()=>closing.mode='false');
    if(name==='date'){await act(pop.locator('[data-date="2028-02-28"]'));assert.equal(await input.inputValue(),'28/02/2028');assert.equal(await pop.locator('[data-date="2028-02-28"]').getAttribute('aria-pressed'),'true')}

@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.164",
+  "version": "0.3.0-alpha.165",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -559,11 +559,11 @@
       "component": "grid",
       "status": "partial",
       "native": "virtual",
-      "why": "Local/remote flat and grouped window scrolling; bounded verified keyboard jumps through logical headers, records and remote subtotal footers, with cancellation. Full Kendo nested scrollable remains partial.",
+      "why": "Native scrollable false expands current page into document flow, true retains bounded viewport, object virtual true/rows configures existing local/remote flat and grouped window scrolling; bounded verified keyboard jumps through logical headers, records and remote subtotal footers, with cancellation. Column virtualization and endless mode unsupported; horizontal overflow contained in flow mode.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-grouped-keyboard.test.mjs :: Grouped virtual keyboard follows verified logical headers records and footers without selecting synthetic rows",
-      "assertion": "Actual Chromium desktop and mobile viewport keyboard: nested 100k HTTP group headers, records and subtotal footer boundary, exact first/last header/footer path, native Enter/Space expansion and collapse focus, typed record identity, no synthetic navigation or selection, bounded 40-entry windows/cache <=3, veto no request, focus departure and ignored-abort filter cancellation, local grouped rows no network. Flat prior actual cross-window regression runs in same suite.",
-      "limits": "Native logical grouped traversal and flat prior keyboard, no grouped subtotal in local flattening, cross-window range selection, standalone Kendo navigatable/scrollable full options, or physical phone keyboard."
+      "evidence": "tests/phase3.browser.mjs :: native Grid scrolling options support document flow and bounded row virtualization",
+      "assertion": "Actual desktop/touch verifies current-page natural height, document scroll with no nested vertical scroll, fixed viewport, real 100k HTTP far row and bounded DOM/reads, unsupported and conflicting configs rejected before mount.",
+      "limits": "Column virtualization and endless unsupported, flow mode retains horizontal overflow and fixed viewport required for sticky groups."
     },
     {
       "name": "search",
