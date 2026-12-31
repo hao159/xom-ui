@@ -29,7 +29,7 @@ subscribe¦Đăng ký listener trạng thái, gọi ngay và sau thay đổi. Tr
 read¦Tính lại local hoặc gọi remote provider; hủy request cũ, bỏ stale response. Lỗi provider đi vào snapshot.error.¦¦const state=await ds.read(); if(state.error) console.error(state.error);
 readQuery¦Independent full descriptors, bounded, validates own-property paths and leaves committed snapshot unchanged.¦¦await ds.readQuery({...ds.query,offset:0,take:20});
 readWindow¦Đọc offset/take độc lập, không ghi snapshot. 0-based offset, take 1–10000; hỗ trợ AbortSignal.¦¦const result=await ds.readWindow(100,25,new AbortController().signal);
-setQuery¦Gộp descriptors; filter/sort/group/take đổi tự reset offset 0 trừ khi chỉ định offset.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦read:false đổi descriptor không tải, dành cho window consumer.
+setQuery¦Gộp descriptors; filter/sort/group/take đổi tự reset offset 0 trừ khi chỉ định offset.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦read:false đổi descriptor không tải, dành cho window consumer. requireVerified:true rejects canceled, stale, failed or unverified online reads; no second read or rollback of source query descriptors.
 filter¦Đổi filter và reset page; Promise trả snapshot.¦¦await ds.filter({field:'name',operator:'contains',value:'An'});
 sort¦Đổi mảng sort và reset page.¦¦await ds.sort([{field:'amount',dir:'desc'}]);
 group¦Đổi group descriptors.¦¦await ds.group([{field:'city',dir:'asc'}]);
@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.142'){
+export function nativeCatalog(files,version='0.3.0-alpha.143'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -600,7 +600,7 @@ getEditingState¦Trả active/mode/pending/fields của editor hiện tại.¦¦
 `);
 // Verified correctness changes requested during integrated final audit.
 add('DataSource',`
-setQuery¦Gộp descriptor; filter/sort/group/take đổi reset offset 0 trừ khi truyền offset. read:false hủy đọc cũ, xóa data/total/groups/aggregates cũ thay vì trình bày dữ liệu stale.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦Với read:false snapshot trống chưa xác minh zero-results; consumer tiếp theo cần read hoặc readWindow theo descriptor mới.
+setQuery¦Gộp descriptor; filter/sort/group/take đổi reset offset 0 trừ khi truyền offset. read:false hủy đọc cũ, xóa data/total/groups/aggregates cũ thay vì trình bày dữ liệu stale.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦Với read:false snapshot trống chưa xác minh zero-results; consumer tiếp theo cần read hoặc readWindow theo descriptor mới. requireVerified:true rejects canceled, stale, failed or unverified online reads; no second read or rollback of source query descriptors.
 update¦Sửa record local theo stable ID; không cho đổi ID hoặc sửa tùy tiện khi ID trùng.¦¦await ds.update(1,{amount:300});
 remove¦Native record, stable ID or live source handle. Local/batch, or configured verified remote mutation. Reject foreign/retired handles, altered snapshot ID, duplicate identity.¦¦await ds.remove(ds.at(0));
 read¦Tính lại local hoặc đọc provider; hủy request cũ, bỏ stale response, từ chối malformed/duplicate remote rows. Lỗi provider vào snapshot.error.¦¦const state=await ds.read(); if(state.error)console.error(state.error);
@@ -632,7 +632,7 @@ settled¦true sau page read/tính toán thành công đã xác minh; false khi r
 `);
 add('DataSource',`
 snapshot¦Bản sao data/total/groups/aggregates/query/loading/error/settled. data là page hiện tại; settled xác nhận lần đọc thành công.¦¦const state=ds.snapshot; if(state.settled)console.log(state.total);
-setQuery¦Gộp descriptor; filter/sort/group/take đổi reset offset 0 trừ offset rõ. read:false hủy read cũ, xóa dữ liệu và metadata cũ, settled:false.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦Với read:false snapshot chưa xác minh zero-results; consumer cần read/readWindow theo descriptor mới.
+setQuery¦Gộp descriptor; filter/sort/group/take đổi reset offset 0 trừ offset rõ. read:false hủy read cũ, xóa dữ liệu và metadata cũ, settled:false.¦read=true¦await ds.setQuery({sort:[{field:'amount',dir:'desc'}],offset:0,take:50});¦Với read:false snapshot chưa xác minh zero-results; consumer cần read/readWindow theo descriptor mới. requireVerified:true rejects canceled, stale, failed or unverified online reads; no second read or rollback of source query descriptors.
 read¦Tính lại local hoặc đọc provider; hủy request cũ, bỏ stale, từ chối malformed/duplicate remote rows. Lỗi provider vào snapshot.error và settled:false.¦¦const state=await ds.read(); if(state.settled && !state.error) console.log(state.total);
 `);
 add('Grid',`
@@ -1194,7 +1194,7 @@ onPage¦Before user pager index/size change, prev/next and preventDefault.¦¦on
 add('Grid',`getState¦Versioned safe JSON view: query/filter/search, column layout, row heights/pins, selected IDs/cells, conventional collapsed group paths, page detail IDs and scroll.¦¦const view=grid.getState();
 restoreState¦Validate all settings first; apply single query; explicit allowSharedQuery for external DataSource.¦¦await grid.restoreState(grid.getState(),{allowSharedQuery:true});
 getOptions¦Safe view-state migration alias, not executable full config.¦¦const state=grid.getOptions();
-setOptions¦Restore state alias, not arbitrary runtime option mutation.¦¦await grid.setOptions(grid.getOptions(),{allowSharedQuery:true});
+setOptions¦Validated safe view restore alias, including initial autoBind:false ordinary nonvirtual state before first read; no default-query fallback. Not arbitrary runtime option mutation.¦¦await grid.setOptions(savedState,{allowSharedQuery:true});¦Deferred virtual/logical group paging remain unsupported; failed initial remote read leaves deferred view and explicit retry.
 saveState¦Explicit opt-in Storage. Contains filters and selected IDs, no source data/credentials.¦¦grid.saveState('orders-view');
 loadState¦Restore from storage; null if missing, result reports query failure and skipped IDs.¦¦await grid.loadState('orders-view',localStorage,{allowSharedQuery:true});`);
 add('GridState',`version¦Schema version 1.

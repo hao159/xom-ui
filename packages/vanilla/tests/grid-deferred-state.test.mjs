@@ -1,0 +1,82 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';import {chromium} from 'playwright-core';import sp from '@sparticuz/chromium';
+import {startServer} from '../demo/server.mjs';import {orders} from '../demo/fixture.mjs';import {DataSource} from '../dist/index.js';
+const launch=async()=>chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+const ready=p=>p.waitForFunction(()=>window.stateDemo?.ds.snapshot.settled&&!stateDemo.grid.isBindingDeferred()&&stateDemo.grid.items().length>0);
+const capture=p=>p.evaluate(()=>({state:stateDemo.grid.getState(),query:JSON.parse(JSON.stringify(stateDemo.ds.query)),ids:stateDemo.ds.snapshot.data.map(r=>r.id),total:stateDemo.ds.total(),sum:stateDemo.ds.snapshot.aggregates.amount?.sum}));
+const routeRead='**/api/orders';
+function gate(){let release;const promise=new Promise(r=>release=r);return {promise,release}}
+test('verified setQuery keeps exact descriptors and rejects failed/vetoed/superseded queries without a second read',async()=>{
+ const calls=[];let held,fail=false,veto=false,hold=false;
+ const ds=new DataSource({pageSize:2,read:async(q)=>{calls.push(structuredClone(q));if(fail){fail=false;throw Error('fixture unavailable')}if(hold){hold=false;held=gate();await held.promise}return {data:[{id:q.offset+1}],total:q.offset+1}},events:{requestStart:e=>{if(veto)e.preventDefault()}}});
+ const q={offset:4,take:2,filter:{field:'id',operator:'gte',value:1},sort:[],group:[],aggregate:[]};
+ let result=await ds.setQuery(q,{requireVerified:true});assert.deepEqual(result.query,q);assert.deepEqual(calls,[q]);
+ fail=true;await assert.rejects(ds.setQuery({...q,offset:2},{requireVerified:true}),/fixture unavailable/);assert.equal(calls.length,2);veto=true;await assert.rejects(ds.setQuery(q,{requireVerified:true}),e=>e.name==='AbortError');assert.equal(calls.length,2);veto=false;await assert.rejects(ds.setQuery(q,{requireVerified:true,read:false}),/online read/);assert.equal(calls.length,2);
+ hold=true;const first=ds.setQuery(q,{requireVerified:true});const rejection=assert.rejects(first,e=>e.name==='AbortError');assert(held);const other={...q,offset:8};result=await ds.setQuery(other,{requireVerified:true});await rejection;assert.deepEqual(result.query,other);held.release();await new Promise(r=>setTimeout(r,5));assert.deepEqual(ds.query,other);assert.deepEqual(ds.snapshot.data,[{id:9}]);assert.equal(calls.length,4);ds.dispose()
+});
+test('actual reload restores saved remote grouped layout and typed Date query in one first HTTP read on desktop/touch, with explicit retry and zero default fetch', {timeout:120000},async()=>{
+ const{server,url}=await startServer();let b;try{b=await launch();await mkdir('artifacts',{recursive:true});
+ for(const mobile of [false,true]){
+  const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile,timezoneId:'UTC'}),fatal=[],requests=[];p.on('pageerror',e=>fatal.push(e.message));p.on('request',r=>{if(r.url().endsWith('/api/orders'))requests.push(r.postDataJSON())});const tap=l=>mobile?l.tap():l.click();await p.goto(url+'/demo/grid-state.html');await ready(p);await tap(p.locator('#remote'));await ready(p);
+  await p.evaluate(async()=>{const {grid:g,ds}=stateDemo;g.resizeColumn('customer',310);g.reorderColumn('city',1);g.hideColumn('status');g.setColumnFilter('date',{field:'date',operator:'gte',value:new Date('2026-12-03T00:00:00Z')});await g.search('Nguyễn');await ds.sort([{field:'amount',dir:'desc'},{field:'id',dir:'asc'}]);await ds.group([{field:'city',dir:'asc',aggregates:[{field:'amount',aggregate:'sum'}]}]);await ds.aggregate([{field:'amount',aggregate:'sum'}]);await ds.pageSize(5);await ds.page(3);g.setSelection([ds.snapshot.data[0].id,'1']);});
+  await ready(p);const before=await capture(p);
+  // Independent fixture-only oracle for exact filtered totals and amount aggregate.
+  const expected=orders(100000).filter(r=>r.customer.includes('Nguyễn')&&r.date>=new Date('2026-12-03T00:00:00Z'));assert.equal(before.total,expected.length);assert.equal(before.sum,expected.reduce((a,r)=>a+r.amount,0));assert.equal(before.query.offset,10);assert.equal(before.query.take,5);assert.equal(before.query.group[0].field,'city');assert.deepEqual(before.query.sort.map(x=>x.field),['amount','id']);
+  await tap(p.locator('#save'));assert.equal(await p.locator('#status').innerText(),'Đã lưu trạng thái');
+  const first=gate(),arrived=gate();let held=false;await p.route(routeRead,async route=>{if(!held){held=true;arrived.release();await first.promise}await route.continue()});requests.length=0;
+  const navigation=tap(p.locator('#restart'));await p.waitForURL('**/grid-state.html?restore=remote',{waitUntil:'commit'});await arrived.promise;await p.waitForFunction(()=>window.stateDemo?.grid.isBindingDeferred()&&document.querySelector('#grid .xv-empty')?.textContent.includes('Đang khôi phục'));
+  assert.deepEqual(requests,[before.query]);const loading=await p.evaluate(async()=>{const g=stateDemo.grid,state=JSON.parse(localStorage.getItem('xom-state-remote'));await g.refresh();let pending=false,source=false;try{await g.restoreState(state,{allowSharedQuery:true})}catch{pending=true}try{await g.setDataSource([{id:1}])}catch{source=true}return {pending,source,selection:g.getSelection(),layout:g.getLayout().columns.find(c=>c.field==='customer').width,rows:g.items().length,reads:stateDemo.reads}});
+  assert.deepEqual(loading,{pending:true,source:true,selection:[],layout:240,rows:0,reads:1});assert.equal(requests.length,1);await p.screenshot({path:'artifacts/a143-pending-'+(mobile?'touch':'desktop')+'.png'});first.release();await navigation;await ready(p);await p.locator('#status').getByText('Đã khôi phục',{exact:true}).waitFor();assert.deepEqual(await capture(p),before);assert.deepEqual(requests,[before.query]);assert.equal(await p.locator('#read-count').innerText(),'1');assert.deepEqual(await p.evaluate(()=>stateDemo.events),[]);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await p.screenshot({path:'artifacts/a143-restored-'+(mobile?'touch':'desktop')+'.png',fullPage:true});await p.unroute(routeRead);
+  // Another genuine navigation with a failed saved query. No staged layout or
+  // selection appears, no automatic default/retry request. Physical retry once.
+  let fault=true;await p.route(routeRead,async route=>{if(fault){fault=false;await route.fulfill({status:503,body:'Fixture offline'});return}await route.continue()});requests.length=0;await p.reload();await p.getByRole('button',{name:'Thử lại trạng thái',exact:true}).waitFor();assert.deepEqual(requests,[before.query]);assert.equal(await p.evaluate(()=>stateDemo.grid.isBindingDeferred()),true);assert.deepEqual(await p.evaluate(()=>[stateDemo.grid.items().length,stateDemo.grid.getSelection(),stateDemo.grid.getLayout().columns.find(c=>c.field==='customer').width,stateDemo.reads]),[0,[],240,1]);await p.screenshot({path:'artifacts/a143-failed-'+(mobile?'touch':'desktop')+'.png'});await tap(p.getByRole('button',{name:'Thử lại trạng thái',exact:true}));await ready(p);assert.deepEqual(await capture(p),before);assert.deepEqual(requests,[before.query,before.query]);assert.equal(await p.locator('#read-count').innerText(),'2');await p.unroute(routeRead);
+  // Missing and corrupted persisted state must not trigger a default read.
+  await p.evaluate(()=>localStorage.removeItem('xom-state-remote'));requests.length=0;await p.reload();await p.locator('#status').getByText('Chưa có trạng thái đã lưu',{exact:true}).waitFor();assert.equal(requests.length,0);assert(await p.evaluate(()=>stateDemo.grid.isBindingDeferred()));
+  await p.evaluate(()=>localStorage.setItem('xom-state-remote','{bad json'));await p.reload();await p.waitForFunction(()=>window.stateDemo&&stateDemo.grid.isBindingDeferred()&&document.querySelector('#status').textContent!=='Grid mới · HTTP');assert.equal(requests.length,0);
+  // Bad inputs and callback-bearing objects must fail closed, without even
+  // invoking accessors or toJSON, changing layout or requesting data.
+  const invalid=await p.evaluate(async state=>{const g=stateDemo.grid,layout=g.getLayout();let sideEffects=0;const invalids=[{...state,query:{...state.query,offset:-1}},{...state,layout:{...state.layout,columns:state.layout.columns.map(c=>({...c,hidden:true}))}},{...state,selection:[1,1]},{...state,get query(){sideEffects++;return state.query}},{...state,toJSON(){sideEffects++;return state}},{...state,unknown:()=>sideEffects++},{...state,columnFilters:[,]},{...state,layout:Object.assign(Object.create({bad:true}),state.layout)}];const cycle={...state};cycle.query=cycle;invalids.push(cycle);let rejected=0;for(const item of invalids)try{await g.restoreState(item,{allowSharedQuery:true})}catch{rejected++}try{await g.restoreState(state,{get allowSharedQuery(){sideEffects++;return true}})}catch{rejected++}try{await g.restoreState(state)}catch{rejected++}return {sideEffects,rejected,layoutUnchanged:JSON.stringify(layout)===JSON.stringify(g.getLayout()),reads:stateDemo.reads,deferred:g.isBindingDeferred()}},before.state);
+  assert.deepEqual(invalid,{sideEffects:0,rejected:11,layoutUnchanged:true,reads:0,deferred:true});assert.equal(requests.length,0);assert.deepEqual(fatal,[]);await p.close()
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
+
+test('deferred state never publishes stale saved view on shared supersession or Grid disposal; veto and local binding respect ownership', {timeout:120000},async()=>{
+ const{server,url}=await startServer();let b;try{b=await launch();const p=await b.newPage({viewport:{width:1280,height:850},timezoneId:'UTC'}),fatal=[],wire=[];p.on('pageerror',e=>fatal.push(e.message));p.on('request',r=>{if(r.url().endsWith('/api/orders'))wire.push(r.postDataJSON())});await p.goto(url+'/demo/grid-state.html');await ready(p);
+ await p.evaluate(async()=>{const x=await import('/dist/index.js'),columns=[{field:'id',width:92},{field:'customer',width:180},{field:'amount',type:'number',width:140}],host=()=>{const h=document.createElement('div');document.body.append(h);return h};
+  stateDemo.grid.destroy();stateDemo.ds.dispose();const seed=x.createGrid(host(),{dataSource:[{id:100,customer:'Mẫu',amount:1}],columns,selectable:'multiple'}),saved=seed.getState();seed.destroy();
+  saved.layout.columns[1].width=330;saved.query={offset:0,take:2,sort:[{field:'id',dir:'asc'}],group:[],aggregate:[{field:'amount',aggregate:'sum'}]};saved.baseFilter={field:'id',operator:'gte',value:100};saved.selection=[100];
+  const completions=[],make=(owned=false,veto=false)=>{let blocked=veto;const options={pageSize:2,events:{requestStart:e=>{if(blocked)e.preventDefault()}},read:async(q)=>{const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)});if(!r.ok)throw Error('HTTP '+r.status);const result=await r.json();completions.push(JSON.stringify(q.filter));return result}};const source=owned?options:new x.DataSource(options),h=host(),events=[];const grid=x.createGrid(h,{autoBind:false,dataSource:source,columns,selectable:'multiple',onDataBound:()=>events.push('bound'),onSelectionChange:ids=>events.push(ids)});return {grid,source:grid.dataSource,host:h,events,unblock:()=>{blocked=false}}};
+  window.initialFence={x,columns,host,saved,completions,make,case:make(),pending:null};
+ });
+ // Shared source opt-in and local deferred flow use same saved state but no remote request.
+ const local=await p.evaluate(async()=>{const f=initialFence;let denied=false;try{await f.case.grid.restoreState(f.saved)}catch{denied=true}
+  const g=f.x.createGrid(f.host(),{autoBind:false,dataSource:[{id:100,customer:'Mẫu',amount:1},{id:101,customer:'Mẫu 2',amount:2}],columns:f.columns,selectable:'multiple'});const result=await g.restoreState(f.saved);const state=[result.queryApplied,g.getSelection(),g.getLayout().columns[1].width,g.dataSource.total(),g.isBindingDeferred()];g.destroy();return {denied,state,deferred:f.case.grid.isBindingDeferred()}
+ });assert.deepEqual(local,{denied:true,state:[true,[100],330,2,false],deferred:true});assert.equal(wire.length,0);
+ // RequestStart veto must not reveal saved view or silently run the default query.
+ await p.evaluate(async()=>{const f=initialFence;f.case.grid.destroy();f.case.source.dispose();f.case=f.make(true,true);f.vetoResult=await f.case.grid.restoreState(f.saved)});
+ assert.equal(wire.length,0);assert.deepEqual(await p.evaluate(()=>[initialFence.vetoResult.queryApplied,initialFence.case.grid.getLayout().columns[1].width,initialFence.case.grid.getSelection(),initialFence.case.grid.isBindingDeferred()]),[false,180,[],true]);
+ await p.evaluate(()=>initialFence.case.unblock());await p.getByRole('button',{name:'Thử lại trạng thái',exact:true}).click();await p.waitForFunction(()=>!initialFence.case.grid.isBindingDeferred()&&initialFence.case.source.snapshot.settled&&initialFence.case.grid.getSelection()[0]===100);assert.equal(wire.length,1);assert.deepEqual(wire[0].filter,{logic:'and',filters:[{field:'id',operator:'gte',value:100}]});
+ await p.evaluate(()=>{initialFence.case.grid.destroy();initialFence.case=initialFence.make()});
+ // Supersede with another consumer's query while the first provider ignores abort.
+ let arrived=gate(),held=gate(),hold=true;await p.route(routeRead,async route=>{if(hold){hold=false;arrived.release();await held.promise}await route.continue()});
+ await p.evaluate(()=>{const f=initialFence;f.pending=f.case.grid.restoreState(f.saved,{allowSharedQuery:true})});
+ await arrived.promise;assert.equal(wire.length,2);assert(await p.evaluate(()=>initialFence.case.grid.isBindingDeferred()));
+ await p.evaluate(()=>{const f=initialFence;f.newRead=f.case.source.setQuery({filter:{field:'id',operator:'gte',value:200},offset:0,take:2,sort:[{field:'id',dir:'asc'}],aggregate:[]})});
+ const early=await p.evaluate(async()=>Promise.race([initialFence.pending.then(r=>r.queryApplied),new Promise(r=>setTimeout(()=>r('timed out'),700))]));assert.equal(early,false);await p.waitForFunction(()=>initialFence.case.source.snapshot.settled&&initialFence.case.grid.items().length===2);
+ assert.deepEqual(await p.evaluate(()=>[initialFence.case.grid.getLayout().columns[1].width,initialFence.case.grid.getSelection(),initialFence.case.source.snapshot.data.map(r=>r.id)]),[180,[],[200,201]]);assert.deepEqual(await p.evaluate(()=>initialFence.case.grid.getState().baseFilter),{field:'id',operator:'gte',value:200});
+ held.release();await p.waitForFunction(()=>initialFence.completions.length===3);assert.deepEqual(await p.evaluate(()=>[initialFence.case.grid.getLayout().columns[1].width,initialFence.case.grid.getSelection(),initialFence.case.source.snapshot.data.map(r=>r.id)]),[180,[],[200,201]]);assert.deepEqual(await p.evaluate(()=>initialFence.case.grid.getState().baseFilter),{field:'id',operator:'gte',value:200});assert.equal(wire.length,3);await p.unroute(routeRead);
+ // Disposing Grid with shared source cancels only that Grid's wait, not
+ // authorized shared HTTP. A late source result cannot resurrect the DOM.
+ for(const owned of [false,true]){
+  await p.evaluate(owned=>{const f=initialFence;f.case.grid.destroy();f.case.source.dispose();f.case=f.make(owned)},owned);
+  arrived=gate();held=gate();hold=true;await p.route(routeRead,async route=>{if(hold){hold=false;arrived.release();await held.promise}await route.continue()});
+  await p.evaluate(owned=>{const f=initialFence;f.pending=f.case.grid.restoreState(f.saved,owned?{}:{allowSharedQuery:true})},owned);
+  await arrived.promise;await p.evaluate(()=>initialFence.case.grid.destroy());
+  const done=await p.evaluate(async()=>Promise.race([initialFence.pending.then(r=>[r.queryApplied,initialFence.case.host.querySelectorAll('.xv-grid').length,initialFence.case.events]),new Promise(r=>setTimeout(()=>r('timed out'),700))]));assert.deepEqual(done,[false,0,[]]);
+  held.release();if(!owned)await p.waitForFunction(()=>initialFence.case.source.snapshot.settled&&initialFence.case.source.snapshot.data[0].id===100);else await p.waitForFunction(()=>initialFence.completions.length===5);
+  assert.deepEqual(await p.evaluate(()=>[initialFence.case.host.querySelectorAll('.xv-grid').length,initialFence.case.events]),[0,[]]);await p.unroute(routeRead)
+ }
+ assert.equal(wire.length,5);assert.deepEqual(fatal,[]);await p.close()
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

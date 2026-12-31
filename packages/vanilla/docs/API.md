@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.142
+# Xóm UI Vanilla · API 0.3.0-alpha.143
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -34,7 +34,7 @@ unsub(); source.dispose();
 - `query`: bản sao descriptor hiện tại; `rows`: tất cả dữ liệu local, ném lỗi với remote; `remote`: boolean; `idField`: field nhận diện; `id(row)`: `string | number | undefined`.
 - `subscribe(fn)`: gọi ngay và sau trạng thái thay đổi; trả function unsubscribe. Không sửa snapshot để thay đổi dữ liệu thực.
 - `read()`: tính lại local hoặc tải server; hủy request đang chờ. Remote lỗi giữ snapshot trước và đặt `error`, không ném lỗi từ callback đọc; request stale bị bỏ.
-- `setQuery(patch, {read?: boolean})`: gộp query; `filter/sort/group/take` thay đổi tự reset offset 0 trừ khi truyền offset rõ; mặc định đọc; `read:false` đổi descriptor, xóa rows/total/groups/aggregates cũ và đặt settled=false; total=0 khi chưa settled không phải tổng dữ liệu xác minh. Dành cho consumer window.
+- `setQuery(patch, {read?: boolean, requireVerified?: boolean})`: gộp query; `filter/sort/group/take` thay đổi tự reset offset 0 trừ khi truyền offset rõ; mặc định đọc; `read:false` đổi descriptor, xóa rows/total/groups/aggregates cũ và đặt settled=false; total=0 khi chưa settled không phải tổng dữ liệu xác minh. Dành cho consumer window. Alpha.143: `requireVerified:true` chỉ chấp nhận nguồn online có read; Promise từ chối veto/cancel/stale/lỗi/chưa verified mà không đọc thêm; vẫn giữ cơ chế cập nhật descriptor của DataSource (không rollback). [DATA-QUERY.md](DATA-QUERY.md).
 - `filter(f)`, `sort(sortDescriptors)`, `group(descriptors)`, `aggregate(descriptors)`, `page(pageNumber)` bắt đầu 1, `pageSize(size)` trả Promise snapshot.
 - `readWindow(offset,take,signal?)`: lấy cửa sổ độc lập, không ghi snapshot; offset theo 0, take 1–10000; server callback phải hỗ trợ hủy và trả số hàng chính xác. Xem REMOTE.
 - `replace(rows)` chỉ local. `insert(row)`, `update(id, patch)`, `remove(record | handle | id)` dùng local hoặc hợp đồng remote mutation/batch đã cấu hình, trả Promise snapshot; ID mutation phải ổn định và duy nhất (trừ server-generated create đã cấu hình); update không đổi ID; remove từ chối reference sai/retired/foreign.
@@ -242,7 +242,7 @@ if (source.hasChanges()) await source.sync(); // local only
 
 ## Grid state and query events
 
-`getState/getOptions`, `restoreState/setOptions`, `saveState/loadState` lưu view an toàn (Alpha.67 gồm detail ID và nhóm thường thu gọn, báo mục thiếu; không fetch-all); `allowSharedQuery` cho shared native DataSource; `onSort/onGroup/onPage` cancellable trước thao tác Grid. Alpha.68 thêm `onBeforeGroupExpand/onBeforeGroupCollapse` với path typed, metadata group, veto trước cả UI và phương thức; callback post-state cũ giữ nguyên. Xem [GRID-STATE.md](GRID-STATE.md).
+`getState/getOptions`, `restoreState/setOptions`, `saveState/loadState` lưu view an toàn (Alpha.67 gồm detail ID và nhóm thường thu gọn, báo mục thiếu; không fetch-all); `allowSharedQuery` cho shared native DataSource; `onSort/onGroup/onPage` cancellable trước thao tác Grid. Alpha.68 thêm `onBeforeGroupExpand/onBeforeGroupCollapse` với path typed, metadata group, veto trước cả UI và phương thức; callback post-state cũ giữ nguyên. Alpha.143: Grid thường (local/remote nonvirtual, không logical group paging) `autoBind:false` có thể `loadState/setOptions` trước lần đọc đầu; xác thực toàn bộ view, chỉ đọc query đã lưu, lỗi giữ trạng thái chưa tải và cho thử lại. Xem [GRID-STATE.md](GRID-STATE.md).
 
 ## Grid editing lifecycle
 

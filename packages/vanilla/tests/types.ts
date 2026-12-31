@@ -87,6 +87,12 @@ const groupPaths:GridStateGroupPath<Order>[]=restored.skippedGroups;
 void detailIds;void groupPaths;
 const eventGrid=createGrid('#state',{dataSource:source,columns:['id','name'],onSort:(e:GridSortEvent<Order>)=>e.preventDefault(),onPage:(e:GridPageEvent)=>{if(e.page>2)return false}});
 void restored;eventGrid.getOptions();
+const initialStateGrid=createGrid('#initial-state',{dataSource:source,columns:['id','name'],autoBind:false});
+const initialRestored:GridStateResult<Order>=await initialStateGrid.setOptions(savedGridState,{allowSharedQuery:true});
+const verifiedStateQuery=await source.setQuery({offset:0,take:50},{requireVerified:true});
+void initialRestored; void verifiedStateQuery;
+// @ts-expect-error requireVerified is an explicit boolean option
+void source.setQuery({offset:0},{requireVerified:'yes'});
 
 import type {GridEditorIntent,GridCellCloseEvent,GridRemoveEvent,GridSaveChangesEvent} from '../dist/index.js';
 const eventsGrid=createGrid('#edit-events',{dataSource:source,columns:['id','name'],editable:{mode:'incell'},onBeforeEdit:(e:GridEditorIntent<Order>)=>{if(e.row.id===1)e.preventDefault()},onCellClose:(e:GridCellCloseEvent<Order>)=>{void e.phase},onRemove:(e:GridRemoveEvent<Order>)=>{void e.id},onSaveChanges:(e:GridSaveChangesEvent)=>{if(e.retry)return false}});

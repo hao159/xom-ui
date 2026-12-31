@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.142
+# Feature matrix — 0.3.0-alpha.143
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -333,3 +333,5 @@ Alpha.140: 437 native / 157 partial / 22 N/A giữ nguyên. `get(id,{model:true}
 Alpha.141: 438 native / 156 partial / 22 N/A. Promote only explicit `multiselect.configuration.maxSelectedItems`: null bỏ cap tổng, numeric >200 và zero đúng; legacy mặc định remote200 không đổi. Transport resolver ≤200 IDs/lô, tối đa 4 lô tự động, 1–20 explicit; chip review 40/page, typed IDs, atomic metadata and no fetch-all. [Guide](CHOICE-LIMIT.md).
 
 Alpha.142: 438 native / 156 partial / 22 N/A giữ nguyên. DatePicker/DateTimePicker format, parseFormats, culture thêm tên tháng/thứ Gregorian Intl, token d/M, literal giới hạn và validation chống mơ hồ; Grid dateEditor/dateFilter và helper dùng chung. Giữ sáu mask số, DateTime epoch-ms, DST; không hỗ trợ mask chữ, năm hai chữ số, timezone token/standard format hay toàn bộ culture Kendo. [Guide](DATE-LOCALIZED.md).
+
+Alpha.143 — ordinary deferred Grid state restoration before the initial read: `autoBind:false` with saved-only read, strict verified `setQuery`, no default fallback, explicit retry, shared source opt-in/supersession. Real Chromium desktop/touch and independent 100k HTTP oracle. `getOptions/setOptions` retain partial status (safe version-1 view state, no arbitrary executable/runtime configuration; initial virtual/logical group paging excluded). Matrix 438 native / 156 partial / 22 N/A.

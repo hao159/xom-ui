@@ -71,3 +71,30 @@ const grid = createGrid('#orders', {
 Veto giữ nguyên group expansion, logical total, focus, cache/revision/pending requests. Không mở parent nếu invalid, không phát callback cho path đã ở trạng thái đích. Phương thức `expandGroup/collapseGroup/setGroupExpanded` trả boolean: true khi chấp nhận đổi, false khi no-op/veto; remote accepted thay đổi intent trước khi tải, không khẳng định response đã xong. Callback không được reenter group transition, không dùng async Promise; nếu thay query/source đồng bộ trong callback thì intent trước đó bị hủy. Lỗi callback báo qua onError và hủy chuyển đổi.
 
 Kiểm thử thực tế Chromium: pointer/keyboard/programmatic, metadata typed ID/path, callback sửa clone không đổi dữ liệu, throw/reentry/query change, local logical pages, conventional HTTP và grouped virtual HTTP 100.000 bản ghi. Veto không thêm read, giữ revision/cache/logical total; mobile touch. Không claim tương thích event object Kendo/jQuery hoặc kiểm thử máy thật.
+
+## Alpha.143 — lần mở đầu khôi phục trước khi đọc
+
+Để không gửi truy vấn mặc định rồi mới truy vấn đã lưu, tạo Grid thường với `autoBind:false`, khai báo cột và nguồn như lúc lưu. Tham khảo [Kendo automatic persisted state](https://www.telerik.com/kendo-jquery-ui/documentation/knowledge-base/grid-automatically-persist-state); API native giữ schema an toàn của Xóm UI.
+
+```js
+const grid = createGrid('#orders', {
+  autoBind: false,
+  dataSource: {pageSize: 25, transport:{read:{url:'/orders/search',method:'POST'}}},
+  columns: ['id','customer','date'],
+  pageable:true, sortable:true, selectable:'multiple'
+});
+try {
+  const report = await grid.loadState('orders-view');
+  if (report === null) await grid.refresh(); // chỉ khi không có snapshot
+  else if (!report.queryApplied) console.warn('Chưa khôi phục; thử lại truy vấn đã lưu');
+} catch (error) {
+  console.error('Snapshot không hợp lệ', error);
+  // Tự quyết định bỏ snapshot hoặc sửa nó. Không đọc tự động.
+}
+```
+
+- Áp dụng local và remote **Grid thường, không virtual và không logical groupPaging**; grouping bản ghi thường vẫn được hỗ trợ. `getState/getOptions` vẫn yêu cầu đã bind. Restore deferred virtual/logical groupPaging bị từ chối; luồng restore sau bind trước đây giữ nguyên.
+- Kiểm tra schema đầy đủ, sao chép dữ liệu thuần trước khi đọc (không gọi getter/toJSON, không thực thi template hoặc function, loại cyclic/prototype/custom object/sparse arrays). Layout, thanh lọc và selected IDs chỉ hiện sau khi query được xác minh. Trạng thái pending không có nút tải query mặc định.
+- Nguồn shared chỉ đổi khi `allowSharedQuery:true`. Nếu source có truy vấn mới supersede, view cũ không được áp lại; destroy Grid hủy chờ của riêng Grid, không hủy nguồn do app sở hữu. Một query ordinary hợp lệ có đúng một lần đọc; cache đã xác minh/local có thể không gọi HTTP, correction của source theo hợp đồng phân trang độc lập.
+- Nếu requestStart veto/lỗi đọc/response không verified, Grid ban đầu vẫn deferred với layout cũ, giữ một bản sao đã kiểm tra trong memory và cho nút **Thử lại trạng thái**; `refresh()` thử lại cùng query, không tự fallback/đọc bù query mặc định. Đây không phải rollback descriptor hoặc dữ liệu của DataSource shared. Nếu snapshot sai/không có, không gửi read; ứng dụng quyết định bước sau.
+- Kiểm thử `npm run test:grid-deferred-state`: reload thật desktop và mobile touch 390px, HTTP 100.000 hàng có Date + grouped aggregate đối chiếu độc lập, kiểm tra đúng request đầu, 503 rồi retry, invalid/missing zero read, shared source supersession, veto và dispose với provider phớt lờ abort. Không có kiểm thử điện thoại vật lý/toàn bộ trình duyệt.
