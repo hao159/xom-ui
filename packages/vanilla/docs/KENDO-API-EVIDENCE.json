@@ -473,9 +473,9 @@
     "grid.configuration.editable": {
       "status": "partial",
       "file": "tests/edit-events.test.mjs",
-      "test": "native editable confirmation custom labels, detached row text, opt-out and HTTP delete scope on desktop and touch",
-      "assertion": "Actual desktop/touch custom literal confirmation and labels, detached row callback, cancel, opt-out with onRemove veto then one local delete, HTTP batch staged and committed exactly once. Prior date editor and all edit modes tested in existing suites.",
-      "limits": "Native dialog, safe text only, no proprietary Window or template config, other nested options partial."
+      "test": "native edit shorthand, initial readonly and operation guards cover user controls, APIs and HTTP writes",
+      "assertion": "Desktop/touch initial readonly disables Add and edits; enableEditing restores mode/UI, shorthand inline, update/destroy false hides actions and blocks direct, incell, paste/fill; create remains functional. Verified remote rejects four actions without dirty or writes; companion A157 custom confirmation and stale row checks; existing mode/date suites retained.",
+      "limits": "Native lock also guards Grid methods unlike Kendo UI-only readonly. Backend permission and DataSource API are app-owned; Window/template and other nested options partial."
     },
     "grid.methods.editCell": {
       "status": "native",

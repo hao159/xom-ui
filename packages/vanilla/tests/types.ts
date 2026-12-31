@@ -883,3 +883,8 @@ const legacyChoice158:import('../dist/index.js').Choice|undefined=choice80.dataI
 void [rawChoice158,rawChoices158,legacyChoice158];
 // @ts-expect-error raw read flag must be true
 choice80.dataItems({record:false});
+
+const policy159:import('../dist/index.js').GridOptions<Order>={dataSource:[] as Order[],columns:['id','name'],editable:{mode:'incell',readonly:true,update:false,destroy:false,confirmation:row=>'Xóa '+row.id}};
+policy159.editable='inline';
+// @ts-expect-error allowed modes are explicit
+policy159.editable='unknown';

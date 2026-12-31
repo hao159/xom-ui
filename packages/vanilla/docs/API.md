@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.158
+# Xóm UI Vanilla · API 0.3.0-alpha.159
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1427,3 +1427,8 @@ Mặc định vẫn yêu cầu xác nhận. Callback nhận bản sao tách bi�
 ### Đọc record gốc từ choice
 
 Với `retainRecords:true`, `dataItem(indexOrNode, {record:true})` đọc bản sao record gốc được giữ lại (truyền `undefined` để đọc item được chọn); `dataItems({record:true})` trả record đã xác minh của các mục đang chọn theo thứ tự ID được chọn. Mục chưa giải được bị bỏ qua, không gọi mạng; dùng `resolveSelection` / `getRecord` khi ứng dụng cần xác minh từng ID. Index và DOM node chỉ có ý nghĩa trong kết quả hiện hành, không đọc ngoài cửa sổ cache hay scope. Không có opt-in thì kết quả raw là undefined/[]; mặc định `dataItem()` và `dataItems()` vẫn là Choice. Không phải ObservableObject của Kendo.
+
+### Grid quyền thao tác chỉnh sửa native
+
+`editable: 'popup' | 'inline' | 'incell'` là shorthand cho mode. Boolean true vẫn giữ popup mặc định của Xóm UI. Object `editable: {mode:'incell', readonly:true, update:false, destroy:false}` khởi tạo khóa sửa; `enableEditing()` mở khóa nhưng không thay đổi update/destroy. `update:false` chặn sửa bản ghi, sửa ô, replace paste và fill; `destroy:false` chặn xóa. Tạo mới vẫn hoạt động nếu có quyền/capability tạo hiện hữu.
+Khác Kendo, native policy áp dụng cả API Grid như editRow/editCell/removeRow/pasteSelection/fillSelectionTo để tránh đường tắt vô tình. DataSource của app vẫn là API độc lập; chính sách này không thay thế phân quyền máy chủ. Retry/sync/cancel các thay đổi đã stage không bị xóa do thay đổi UI. Các cấu hình khác như Window/template chưa tương đương.

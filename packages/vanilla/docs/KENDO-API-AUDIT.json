@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.158",
+  "version": "0.3.0-alpha.159",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -316,11 +316,11 @@
       "component": "grid",
       "status": "partial",
       "native": "editable",
-      "why": "Popup/inline/incell, local và remote paged transaction; independent dateEditor preset with exact original Date/no silent incompatible-value rewrite; Native editable confirmation bool/text/detached row callback, confirm/cancel labels, direct delete retains veto and transactional HTTP; remote virtual batch và nested tùy chọn còn thiếu.",
+      "why": "Popup/inline/incell, local và remote paged transaction; independent dateEditor preset with exact original Date/no silent incompatible-value rewrite; Native editable confirmation bool/text/detached row callback, confirm/cancel labels, direct delete retains veto and transactional HTTP; shorthand mode, initial readonly, update/destroy guards cover Grid UI and direct edit/paste/fill with native stronger lock; remote virtual batch và nested tùy chọn còn thiếu.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/edit-events.test.mjs :: native editable confirmation custom labels, detached row text, opt-out and HTTP delete scope on desktop and touch",
-      "assertion": "Actual desktop/touch custom literal confirmation and labels, detached row callback, cancel, opt-out with onRemove veto then one local delete, HTTP batch staged and committed exactly once. Prior date editor and all edit modes tested in existing suites.",
-      "limits": "Native dialog, safe text only, no proprietary Window or template config, other nested options partial."
+      "evidence": "tests/edit-events.test.mjs :: native edit shorthand, initial readonly and operation guards cover user controls, APIs and HTTP writes",
+      "assertion": "Desktop/touch initial readonly disables Add and edits; enableEditing restores mode/UI, shorthand inline, update/destroy false hides actions and blocks direct, incell, paste/fill; create remains functional. Verified remote rejects four actions without dirty or writes; companion A157 custom confirmation and stale row checks; existing mode/date suites retained.",
+      "limits": "Native lock also guards Grid methods unlike Kendo UI-only readonly. Backend permission and DataSource API are app-owned; Window/template and other nested options partial."
     },
     {
       "name": "encodeTitles",

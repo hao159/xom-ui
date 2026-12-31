@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.158'){
+export function nativeCatalog(files,version='0.3.0-alpha.159'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -2303,7 +2303,7 @@ typeDesc.DateFooterAction="Exactly one of days (relative to local today, ±3660)
 add("DateFooterActions",`actions¦1–8 detached native calendar shortcut action records.¦¦actions:[{label:"Tomorrow",days:1}]`);
 add("GridDateInputOptions",`footer¦Shared plain-data native calendar shortcuts or legacy boolean/text; no callback in Grid config.¦true¦footer:{actions:[{label:"Today",days:0}]}`);
 
-for(const c of specs.filter(c=>["dropdownlist","multiselect","autocomplete","combobox"].includes(c.id)))c.types.push("ChoiceItemTemplateContext","ChoiceItemTemplate");
+for(const c of specs.filter(c=>["dropdownlist","multiselect","autocomplete","combobox"].includes(c.id)))c.types.push("ChoiceItemTemplateContext","ChoiceItemTemplate","ChoiceRecordReadOptions");
 typeDesc.ChoiceItemTemplate="Callback receives detached projected Choice plus explicit record/template context.";
 add("ChoiceItemTemplateContext",`sender¦Actual native widget.
 kind¦option or tag.
@@ -2319,3 +2319,9 @@ cancelDelete¦Nhãn nút giữ lại.¦Hủy¦cancelDelete:'Giữ lại'
 `);
 
 add('ChoiceRecordReadOptions',`record¦True để đọc record gốc đã xác minh; không fetch.¦true¦{record:true}`);
+
+add('GridEditOptions',`
+readonly¦Khóa sửa native ban đầu, mở bằng enableEditing; UI và API Grid đều bị chặn.¦false¦readonly:true
+update¦Cho phép sửa bản ghi/ô và replace paste/fill.¦true¦update:false
+destroy¦Cho phép xóa qua Grid.¦true¦destroy:false
+`);
