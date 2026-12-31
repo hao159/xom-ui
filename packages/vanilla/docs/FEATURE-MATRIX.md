@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.156
+# Feature matrix — 0.3.0-alpha.157
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -359,3 +359,5 @@ Alpha.151 — strict yy two-digit year, independent 100-year pivot (default 2029
 - Alpha.155: native calendar footer shortcut records with exact date, relative day and clear, shared by Grid date controls. Real Gregorian calendar/time, bounds, closing veto, lifecycle and touch; arbitrary footer templates remain partial.
 
 - Alpha.156: opt-in detached raw mapped records for native remote DataSource adapters and common choice item/tag template context; scoped actual HTTP, selected ID resolver and bounded virtual cache. Existing projected Choice contract unchanged; Kendo raw observable/template grammar remains partial.
+
+- Alpha.157: native editable confirmation bool, literal text, detached row callback, per-action labels, explicit direct delete retaining veto and transactional HTTP. Arbitrary editor templates and other nested options remain partial.

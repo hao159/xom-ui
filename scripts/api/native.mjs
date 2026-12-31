@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.156'){
+export function nativeCatalog(files,version='0.3.0-alpha.157'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -2311,3 +2311,9 @@ record¦Detached raw mapped record when explicitly retained and verified, otherw
 index¦Current result index (global remote offset) or selected tag order.
 selected¦Current selection state.
 disabled¦Current option availability including selection cap.`);
+
+add('GridEditOptions',`
+confirmation¦Xác nhận xóa: true mặc định, false bỏ xác nhận ban đầu, text hoặc callback row tách biệt.¦true¦confirmation:row=>'Xóa '+row.name+'?'¦Không render HTML; onRemove và mutation vẫn kiểm tra.
+confirmDelete¦Nhãn nút xác nhận xóa.¦Xóa¦confirmDelete:'Đồng ý xóa'
+cancelDelete¦Nhãn nút giữ lại.¦Hủy¦cancelDelete:'Giữ lại'
+`);

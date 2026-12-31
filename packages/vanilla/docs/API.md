@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.156
+# Xóm UI Vanilla · API 0.3.0-alpha.157
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1418,3 +1418,8 @@ Alpha.147: `ChoiceOptionLabelContext`, `ChoiceOptionLabelTemplateContext`, `Choi
 ### Alpha.156: native retained record choice templates
 
 `retainRecords:true` explicitly opts into detached original records from mapped local or native remote DataSource. Remote records are retained only for accepted bounded page/range results and verified selected labels; no extra query, no fetch-all, no public Choice mutation. `template(item,context)`, `itemTemplate(item,context)` and MultiSelect `tagTemplate(item,context)` now expose `context.record`, `sender`, `index`, `kind`, `selected`, `disabled`. First projected Choice unchanged. Existing `getRecord(id?)` and DropDownList valueTemplate model now work for verified remote selections too. Context.record is undefined for raw projected choices, opted-out, unresolved, gated, failed, stale or evicted nonselected records. Never pass raw record objects through the generic transport. No arbitrary HTML strings or Kendo observable models. See [Choice DataSource](CHOICE-DATASOURCE.md).
+
+### Grid editable confirmation
+
+`editable: { confirmation: true | false | string | ((row) => string), confirmDelete?: string, cancelDelete?: string }`.
+Mặc định vẫn yêu cầu xác nhận. Callback nhận bản sao tách biệt của dòng hiện tại và trả text, không HTML; nhãn có thể dịch riêng. `false` bỏ hộp xác nhận ban đầu, không bỏ veto `onRemove`, kiểm tra quyền/capability, mutation hoặc lỗi. Nếu callback xóa remote do app quản lý thất bại, hộp retry hiển thị lỗi và giữ mutation ID. Khi dòng thay đổi trong lúc xác nhận, chọn lại dòng. API `removeRow` và menu/command dùng cùng đường xóa. Không phải cấu hình Kendo Window/template hoặc xác thực quyền backend.

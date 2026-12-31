@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.156",
+  "version": "0.3.0-alpha.157",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -316,11 +316,11 @@
       "component": "grid",
       "status": "partial",
       "native": "editable",
-      "why": "Popup/inline/incell, local và remote paged transaction; independent dateEditor preset with exact original Date/no silent incompatible-value rewrite; remote virtual batch và nested tùy chọn còn thiếu.",
+      "why": "Popup/inline/incell, local và remote paged transaction; independent dateEditor preset with exact original Date/no silent incompatible-value rewrite; Native editable confirmation bool/text/detached row callback, confirm/cancel labels, direct delete retains veto and transactional HTTP; remote virtual batch và nested tùy chọn còn thiếu.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-date-input.test.mjs :: Grid dateEditor composes native date options in popup/inline/incell, preserves exact source dates and rejects invalid records/options",
-      "assertion": "Actual incell Enter, inline row save and popup form save use same exact numeric value/validation path; invalid remains open. A123 actual DateEditor per-column presets apply exact formats/appearance and strict bounds in all edit modes on desktop/touch; hidden epoch precision/civil raw value preserved on unrelated edit, invalid typed value blocks saving, zero nested getter reads and detached options.",
-      "limits": "Native editor subset; no arbitrary Kendo validator object. Date presets are native plain-data subsets, not arbitrary callbacks."
+      "evidence": "tests/edit-events.test.mjs :: native editable confirmation custom labels, detached row text, opt-out and HTTP delete scope on desktop and touch",
+      "assertion": "Actual desktop/touch custom literal confirmation and labels, detached row callback, cancel, opt-out with onRemove veto then one local delete, HTTP batch staged and committed exactly once. Prior date editor and all edit modes tested in existing suites.",
+      "limits": "Native dialog, safe text only, no proprietary Window or template config, other nested options partial."
     },
     {
       "name": "encodeTitles",
