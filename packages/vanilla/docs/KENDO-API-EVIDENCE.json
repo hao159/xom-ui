@@ -2121,6 +2121,48 @@
       "test": "native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
       "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
       "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
+    },
+    "datepicker.configuration.adaptiveMode": {
+      "status": "native",
+      "file": "tests/adaptive.test.mjs",
+      "test": "automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
+    },
+    "datetimepicker.configuration.adaptiveMode": {
+      "status": "native",
+      "file": "tests/adaptive.test.mjs",
+      "test": "automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
+    },
+    "dropdownlist.configuration.adaptiveMode": {
+      "status": "native",
+      "file": "tests/adaptive.test.mjs",
+      "test": "automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
+    },
+    "multiselect.configuration.adaptiveMode": {
+      "status": "native",
+      "file": "tests/adaptive.test.mjs",
+      "test": "automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
+    },
+    "autocomplete.configuration.adaptiveMode": {
+      "status": "native",
+      "file": "tests/adaptive.test.mjs",
+      "test": "automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
+    },
+    "combobox.configuration.adaptiveMode": {
+      "status": "native",
+      "file": "tests/adaptive.test.mjs",
+      "test": "automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
     }
   }
 }

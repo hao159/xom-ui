@@ -547,3 +547,11 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 @media(pointer:coarse){.xv-pager .xv-page-button,.xv-pager .xv-page-more{min-width:44px;min-height:44px;padding:6px 12px}}
 
 .xv-date-footer-actions{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 4px;border-top:1px solid var(--xv-border)}.xv-date-footer-actions .xv-btn{flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:5px 10px}@media(pointer:coarse){.xv-date-footer-actions .xv-btn{min-height:44px;padding:6px 12px}}
+
+/* Small automatic adaptive input popups use the full visible viewport;
+   forced sheets and Grid content-only menus retain their established layout. */
+@media(max-width:500px){
+ dialog.xv-adaptive[data-xv-adaptive-mode=auto]:not(.xv-adaptive-content-only){height:var(--xv-adaptive-height,100dvh);max-height:var(--xv-adaptive-height,100dvh);border-radius:0;margin:0;max-width:none;width:100%;border-inline:0}
+ dialog.xv-adaptive[data-xv-adaptive-mode=auto]:not(.xv-adaptive-content-only)>.xv-popup{flex:1 1 auto;min-height:0;overflow:auto}
+ dialog.xv-adaptive[data-xv-adaptive-mode=auto]:not(.xv-adaptive-content-only)>.xv-popup .xv-options:not(.xv-choice-range):not(.xv-choice-virtual):not([data-xv-choice-height=true]){max-height:none}
+}

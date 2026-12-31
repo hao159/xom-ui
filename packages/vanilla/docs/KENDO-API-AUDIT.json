@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.162",
+  "version": "0.3.0-alpha.163",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 447,
-    "partial": 147,
+    "native": 453,
+    "partial": 141,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 303,
-    "componentSuiteOnly": 291
+    "namedTest": 309,
+    "componentSuiteOnly": 285
   },
   "rows": [
     {
@@ -2552,11 +2552,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/adaptivemode",
       "component": "datepicker",
-      "status": "partial",
+      "status": "native",
       "native": "adaptiveMode",
-      "why": "Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Automatic native full-screen modal <=500px, docked sheet 501–768px, anchored popup above; same real input, focus, search, keyboard and resizing. Native dialog, not commercial ActionSheet.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/adaptive.test.mjs :: automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
     },
     {
       "name": "adaptiveTitle",
@@ -3085,11 +3087,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/adaptivemode",
       "component": "datetimepicker",
-      "status": "partial",
+      "status": "native",
       "native": "adaptiveMode",
-      "why": "Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Automatic native full-screen modal <=500px, docked sheet 501–768px, anchored popup above; same real input, focus, search, keyboard and resizing. Native dialog, not commercial ActionSheet.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/adaptive.test.mjs :: automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
     },
     {
       "name": "adaptiveTitle",
@@ -3727,11 +3731,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/adaptivemode",
       "component": "dropdownlist",
-      "status": "partial",
+      "status": "native",
       "native": "adaptiveMode",
-      "why": "Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Automatic native full-screen modal <=500px, docked sheet 501–768px, anchored popup above; same real input, focus, search, keyboard and resizing. Native dialog, not commercial ActionSheet.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/adaptive.test.mjs :: automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
     },
     {
       "name": "adaptiveTitle",
@@ -4561,11 +4567,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/adaptivemode",
       "component": "multiselect",
-      "status": "partial",
+      "status": "native",
       "native": "adaptiveMode",
-      "why": "Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Automatic native full-screen modal <=500px, docked sheet 501–768px, anchored popup above; same real input, focus, search, keyboard and resizing. Native dialog, not commercial ActionSheet.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/adaptive.test.mjs :: automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
     },
     {
       "name": "adaptiveTitle",
@@ -5419,11 +5427,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/adaptivemode",
       "component": "autocomplete",
-      "status": "partial",
+      "status": "native",
       "native": "adaptiveMode",
-      "why": "Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Automatic native full-screen modal <=500px, docked sheet 501–768px, anchored popup above; same real input, focus, search, keyboard and resizing. Native dialog, not commercial ActionSheet.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/adaptive.test.mjs :: automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
     },
     {
       "name": "adaptiveTitle",
@@ -6161,11 +6171,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/adaptivemode",
       "component": "combobox",
-      "status": "partial",
+      "status": "native",
       "native": "adaptiveMode",
-      "why": "Native auto bottom-sheet modal at <=768px (focus/click, real input, search, keyboard, backdrop, viewport resize); no full set of Kendo ActionSheet layouts and breakpoints.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Automatic native full-screen modal <=500px, docked sheet 501–768px, anchored popup above; same real input, focus, search, keyboard and resizing. Native dialog, not commercial ActionSheet.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/adaptive.test.mjs :: automatic adaptive input layout has three breakpoints and preserves native controls",
+      "assertion": "Actual Chromium touch resizes each six widgets from full viewport to docked sheet and ordinary anchored popup, preserving original native input and cleaning dialog/placeholder.",
+      "limits": "Native modal; emulated mobile only. Forced sheets and Grid menus use existing native layout."
     },
     {
       "name": "adaptiveTitle",
