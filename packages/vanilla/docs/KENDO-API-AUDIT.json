@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.160",
+  "version": "0.3.0-alpha.161",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 440,
-    "partial": 154,
+    "native": 441,
+    "partial": 153,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 296,
-    "componentSuiteOnly": 298
+    "namedTest": 297,
+    "componentSuiteOnly": 297
   },
   "rows": [
     {
@@ -416,11 +416,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/mobile",
       "component": "grid",
-      "status": "partial",
-      "native": "responsive CSS",
-      "why": "Viewport responsive, chưa chế độ mobile chuyên biệt.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/browser.test.mjs, tests/phase3.browser.mjs, tests/parity.test.mjs, tests/remote-batch.test.mjs, tests/cells.test.mjs, tests/fill.test.mjs, tests/detail.test.mjs, tests/layout.test.mjs, tests/distinct.test.mjs, tests/grid-state.test.mjs, tests/edit-events.test.mjs, tests/grid-events.test.mjs"
+      "status": "native",
+      "native": "mobile / adaptiveMode",
+      "why": "Legacy true enables viewport-adaptive native modal controls; phone forces them even at desktop width. false keeps ordinary rendering; explicit adaptiveMode wins. Native bottom sheet and nested controls, not legacy proprietary mobile skin.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/grid-adaptive.test.mjs :: Grid legacy mobile phone forces native adaptive menu, nested controls, pager and editor at desktop widths",
+      "assertion": "Real desktop/touch Grid phone mode opens actual bottom sheets for column filter, nested choice, page size and single-column popup editor; resize stays forced; true adapts at narrow viewport, explicit none wins. Shared six-widget force mode real control and focus cleanup in adaptive.test.mjs.",
+      "limits": "Native viewport breakpoint 768 CSS px; no proprietary mobile skin or physical device verification."
     },
     {
       "name": "navigatable",

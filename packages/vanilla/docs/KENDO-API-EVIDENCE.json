@@ -2072,6 +2072,13 @@
       "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
       "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
       "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
+    },
+    "grid.configuration.mobile": {
+      "status": "native",
+      "file": "tests/grid-adaptive.test.mjs",
+      "test": "Grid legacy mobile phone forces native adaptive menu, nested controls, pager and editor at desktop widths",
+      "assertion": "Real desktop/touch Grid phone mode opens actual bottom sheets for column filter, nested choice, page size and single-column popup editor; resize stays forced; true adapts at narrow viewport, explicit none wins. Shared six-widget force mode real control and focus cleanup in adaptive.test.mjs.",
+      "limits": "Native viewport breakpoint 768 CSS px; no proprietary mobile skin or physical device verification."
     }
   }
 }

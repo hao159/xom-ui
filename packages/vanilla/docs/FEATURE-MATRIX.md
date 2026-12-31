@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.160
+# Feature matrix — 0.3.0-alpha.161
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -367,3 +367,5 @@ Alpha.151 — strict yy two-digit year, independent 100-year pivot (default 2029
 - Alpha.159: Grid editable mode shorthand, initial readonly and explicit update/destroy policy across native user and imperative Grid operations, including paste/fill and actual zero HTTP writes. Native lock semantics stronger than Kendo UI-only readonly. Other editing configuration remains partial.
 
 Alpha.160 — selected rendered rows resize together via native pointer/touch/keyboard, per-row fit on double-click, typed identities, atomic row-size cap and remote page layout without HTTP. Grid resizable primary capabilities native; legacy defaults and virtual constraints remain explicit.
+
+Alpha.161 — legacy Grid mobile boolean/phone and shared forced adaptive bottom-sheet mode on desktop/mobile. Actual nested menu, filter, pager and editor, real six-widget controls, sibling focus cleanup. Mobile primary API native; modern adaptiveMode umbrella remains partial.

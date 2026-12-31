@@ -48,7 +48,7 @@ map('grid','configuration',{
  navigatable:P('keyboard navigation','Native row/cell keyboard, viewport PageUp/Down, Ctrl+Home/End and cross-window arrows for flat and grouped virtual; actual group toggles and remote subtotal footers, verified focus without selection change and stale guards. Off-window selection extension and full Kendo keyboard semantics remain partial.'),
  size:C('size','Small/medium/large per Grid, actual row/header/filter/toolbar/editor geometry, fixed virtual row height, explicit rowHeight override; theme colors retained and touch controls floor.'),
  width:C('width','Numeric pixel or CSS width string, responsive host cap and real inner horizontal scrolling; validates before mount.'),
- mobile:P('responsive CSS','Viewport responsive, chưa chế độ mobile chuyên biệt.')
+ mobile:C('mobile / adaptiveMode','Legacy true enables viewport-adaptive native modal controls; phone forces them even at desktop width. false keeps ordinary rendering; explicit adaptiveMode wins. Native bottom sheet and nested controls, not legacy proprietary mobile skin.')
 });
 put('grid','methods',C,'clearSelection destroy hideColumn lockColumn refresh resizeColumn showColumn unlockColumn');
 map('grid','methods',{

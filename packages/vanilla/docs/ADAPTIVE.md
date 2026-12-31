@@ -19,3 +19,6 @@ const city = createDropDownList('#city', {
 - Kích thước/neo popup desktop và autoWidth không chi phối sheet. Mở vẫn áp dụng fade đã cấu hình; đóng modal tức thời để giải phóng nền và focus. Breakpoint và layout là native của Xóm UI, không cam kết giống mọi ActionSheet hay các breakpoint của Kendo.
 
 API public tham khảo hành vi: [Adaptive mode](https://www.telerik.com/kendo-jquery-ui/documentation/controls/dropdownlist/adaptive-mode). Không dùng mã nguồn, asset hoặc ActionSheet thương mại.
+
+### Forced adaptive rendering
+Use adaptiveMode: 'always' to open native bottom sheets at any viewport size, including desktop, on all six calendar/choice widgets, Grid, nested column menus and pager. Legacy Grid mobile: true maps to 'auto', mobile: 'phone' maps to 'always', mobile: false maps to 'none'; explicit adaptiveMode wins. Native focus restoration suppresses reopening previously focused sibling widgets.

@@ -13,7 +13,7 @@ export function normalizeColumnMenu(input:boolean|GridColumnMenuOptions|undefine
  if(input!==undefined&&typeof input!=='boolean'&&(!plain(input)||Object.keys(input).some(k=>!['sortable','filterable','columns','adaptiveMode','messages','componentType','autoSize','clearAllFilters'].includes(k))))throw Error('Invalid Grid columnMenu options');
  const options=typeof input==='object'?input:{};
  for(const name of ['sortable','filterable','autoSize','clearAllFilters'] as const)if(options[name]!==undefined&&typeof options[name]!=='boolean')throw Error('Invalid Grid columnMenu '+name);
- if(options.adaptiveMode!==undefined&&options.adaptiveMode!=='auto'&&options.adaptiveMode!=='none')throw Error('Invalid Grid columnMenu adaptiveMode');
+ if(options.adaptiveMode!==undefined&&options.adaptiveMode!=='auto'&&options.adaptiveMode!=='none'&&options.adaptiveMode!=='always')throw Error('Invalid Grid columnMenu adaptiveMode');
  if(options.componentType!==undefined&&(typeof options.componentType!=='string'||!['classic','modern','tabbed'].includes(options.componentType)))throw Error('Invalid Grid columnMenu componentType');
  const componentType=(options.componentType as GridColumnMenuOptions['componentType'])??'classic';
  const messages:GridColumnMenuMessages={};

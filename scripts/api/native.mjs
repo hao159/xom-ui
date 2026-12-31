@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.160'){
+export function nativeCatalog(files,version='0.3.0-alpha.161'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -1397,9 +1397,9 @@ close¦false or fadeOut configuration, duration 0–1000ms.`);
 
 // Alpha.23 adaptive native dialogs.
 for(const c of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('AdaptiveMode');
-typeDesc.AdaptiveMode='none keeps anchored popup; auto uses native modal sheet below desktop breakpoint.';
+typeDesc.AdaptiveMode='none keeps anchored popup; auto uses native modal sheet below desktop breakpoint; always forces sheet at any width.';
 for(const name of ['DateOptions','ChoiceOptions'])add(name,`
-adaptiveMode¦Auto native bottom sheet on viewport <=768 CSS px; none keeps anchor.¦none¦adaptiveMode:'auto'¦Requires native dialog; no arbitrary ActionSheet breakpoint configuration.
+adaptiveMode¦Auto native bottom sheet on viewport <=768 CSS px; always forces sheet; none keeps anchor.¦none¦adaptiveMode:'auto'¦Requires native dialog; no arbitrary ActionSheet breakpoint configuration.
 adaptiveTitle¦Plain text title and accessible name in adaptive dialog.¦input accessible name¦adaptiveTitle:'Chọn giá trị'
 adaptiveSubtitle¦Plain text subtitle and accessible description.¦¦adaptiveSubtitle:'Chọn một mục'
 `);
@@ -1687,7 +1687,8 @@ className¦Up to eight custom class tokens; reserved xv- prefix rejected.¦undef
 dispose¦Optional synchronous cleanup called once when row render retires.¦undefined`);
 
 // Alpha.48 native adaptive Grid actions.
-add('GridOptions',`adaptiveMode¦Auto mobile bottom-sheet column menu, filters and modal editor plus owned picker controls; default none.¦none¦adaptiveMode:'auto'`);
+add('GridOptions',`adaptiveMode¦Auto mobile or always-forced native bottom-sheet column menu, filters, modal editor and owned picker controls; default none.¦none¦adaptiveMode:'auto'`);
+add('GridOptions',`mobile¦Legacy true enables auto viewport-adaptive rendering, phone forces native bottom sheets, false keeps ordinary controls. Explicit adaptiveMode wins.¦false¦mobile:'phone'`);
 
 // Alpha.49 managed stacked layout.
 specs.find(c=>c.id==='grid').types.push('GridDataLayoutMode','GridStackedColumnWidth','GridStackedLayoutSettings');

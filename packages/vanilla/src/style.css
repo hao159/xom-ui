@@ -273,6 +273,11 @@ dialog.xv-adaptive-content-only>.xv-column-menu .xv-input{font-size:16px;min-hei
  dialog.xv-grid-editor-adaptive .xv-dialog-actions .xv-btn,dialog.xv-grid-editor-adaptive .xv-dialog-header .xv-icon-btn{min-height:44px}
  dialog.xv-grid-editor-adaptive .xv-dialog-header{position:sticky;top:-14px;background:var(--xv-surface);z-index:3}
 }
+ dialog.xv-grid-editor-adaptive.xv-grid-editor-forced{position:fixed;inset:auto 0 var(--xv-adaptive-bottom,0px);margin:0 auto;width:min(100%,640px);max-width:100%;max-height:calc(var(--xv-adaptive-height,100dvh) - 8px);padding:14px 16px max(16px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0}
+ dialog.xv-grid-editor-adaptive.xv-grid-editor-forced .xv-edit-fields{grid-template-columns:minmax(0,1fr);max-height:max(56px,min(58dvh,calc(var(--xv-adaptive-height,100dvh) - 170px)));overflow:auto}
+ dialog.xv-grid-editor-adaptive.xv-grid-editor-forced .xv-input{font-size:16px}
+ dialog.xv-grid-editor-adaptive.xv-grid-editor-forced .xv-dialog-actions .xv-btn,dialog.xv-grid-editor-adaptive.xv-grid-editor-forced .xv-dialog-header .xv-icon-btn{min-height:44px}
+ dialog.xv-grid-editor-adaptive.xv-grid-editor-forced .xv-dialog-header{position:sticky;top:-14px;background:var(--xv-surface);z-index:3}
 
 /* Stacked uses the SAME native records, cells, header actions and editor; no parallel table. */
 .xv-grid[data-xv-layout="stacked"]>.xv-grid-scroll>.xv-table{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:var(--xv-alt)}
