@@ -248,3 +248,109 @@ export class InputAdornmentPair{
  setState(state:InputAdornmentState){try{this.prefix?.setState(state);this.suffix?.setState(state)}catch(error){this.destroy();throw error}}
  destroy(){this.prefix?.destroy();this.suffix?.destroy();this.prefix=undefined;this.suffix=undefined}
 }
+
+/** Detached empty-choice model and safe decorative presentation snapshots.
+ * No accessor evaluation, arbitrary prototypes, model identity or executable
+ * HTML is admitted. The empty option itself always remains null. */
+import type {ChoiceOptionLabel,ChoiceOptionLabelContext,ChoicePresentationOptions,ChoiceOptionLabelTemplate,ChoiceValueTemplate} from './widgets.js';
+const choiceModelReserved=new Set(['__proto__','prototype','constructor']);
+function labelModelSnapshot(raw:object):Record<string,unknown>{
+ let nodes=0,units=0;const stack=new Set<object>();
+ function copy(value:unknown,depth:number):unknown{
+  if(++nodes>512||depth>8)throw RangeError('Choice option label model exceeds bounds');
+  if(value===null||value===undefined||typeof value==='boolean')return value;
+  if(typeof value==='string'){units+=value.length;if(value.length>4096||units>32768)throw RangeError('Choice option label text exceeds bounds');return value}
+  if(typeof value==='number'){if(!Number.isFinite(value))throw TypeError('Invalid choice option label number');return value}
+  if(!value||typeof value!=='object'||stack.has(value))throw TypeError('Invalid choice option label value');
+  if(Object.getPrototypeOf(value)===Date.prototype){const time=Date.prototype.getTime.call(value);if(!Number.isFinite(time)||Reflect.ownKeys(value).length)throw TypeError('Invalid choice option label date');return new Date(time)}
+  stack.add(value);try{
+   if(Array.isArray(value)){
+    if(Object.getPrototypeOf(value)!==Array.prototype)throw TypeError('Invalid choice label array prototype');
+    if(value.length>128)throw RangeError('Choice option label array exceeds bounds');
+    const out:unknown[]=[];
+    for(const key of Reflect.ownKeys(value))if(key!=='length'&&(typeof key!=='string'||!/^\d+$/.test(key)||Number(key)>=value.length||String(Number(key))!==key))throw TypeError('Invalid choice label array key');
+    for(let i=0;i<value.length;i++){const item=Object.getOwnPropertyDescriptor(value,String(i));if(!item||!('value'in item))throw TypeError('Invalid choice label array item');out.push(copy(item.value,depth+1))}return out
+   }
+   if(![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw TypeError('Choice option label requires plain records');
+   const out:Record<string,unknown>={};
+   for(const key of Reflect.ownKeys(value)){const item=Object.getOwnPropertyDescriptor(value,key);if(typeof key!=='string'||!key||key.length>128||choiceModelReserved.has(key)||!item||!('value'in item)||!item.enumerable)throw TypeError('Invalid choice option label field');units+=key.length;if(units>32768)throw RangeError('Choice option label model exceeds bounds');Object.defineProperty(out,key,{value:copy(item.value,depth+1),enumerable:true,writable:true,configurable:true})}return out
+  }finally{stack.delete(value)}
+ }
+ if(Array.isArray(raw)||![Object.prototype,null].includes(Object.getPrototypeOf(raw)))throw TypeError('Choice option label requires a plain record');
+ return copy(raw,0) as Record<string,unknown>
+}
+function choiceModelPath(value:unknown,path:string):unknown{
+ if(typeof path!=='string'||!path||path.length>256||path.split('.').some(k=>!k||choiceModelReserved.has(k)))throw TypeError('Invalid choice label field path');
+ let current=value;
+ for(const key of path.split('.')){if(!current||typeof current!=='object')return undefined;const d=Object.getOwnPropertyDescriptor(current,key);if(!d||!('value'in d))return undefined;current=d.value}
+ return current
+}
+/** String / legacy {label}, or explicit mapped record. modelValue is display
+ * metadata only and is never converted into a business choice. */
+export function snapshotChoiceOptionLabel(raw:ChoiceOptionLabel|undefined,textField?:string,valueField?:string):ChoiceOptionLabelContext|undefined{
+ if(raw===undefined)return undefined;
+ let label:unknown,model:Record<string,unknown>|null=null,modelValue:unknown=null;
+ if(typeof raw==='string')label=raw;
+ else if(raw&&typeof raw==='object'){
+  model=labelModelSnapshot(raw);
+  if(Object.keys(model).length===1&&Object.hasOwn(model,'label'))label=model.label;
+  else{
+   if((textField===undefined)!==(valueField===undefined))throw TypeError('Mapped option label requires both dataTextField and dataValueField');
+   label=choiceModelPath(model,textField??'label');modelValue=choiceModelPath(model,valueField??'value');
+   if(typeof modelValue!=='string'&&!(typeof modelValue==='number'&&Number.isFinite(modelValue)))throw TypeError('Mapped option label requires a string or finite numeric model value')
+  }
+ }else throw TypeError('Invalid optionLabel');
+ if(typeof label!=='string'||!label.length||label.length>4096)throw TypeError('Invalid optionLabel text');
+ return {label,value:null,modelValue:modelValue as string|number|null,model}
+}
+const choicePresentationTags=new Set(['span','div','p','strong','b','em','i','small','sub','sup','abbr','mark','code','kbd','s','u','br']);
+const choicePresentationStyles=['color','background-color','font-weight','font-style','font-size','font-family','text-decoration','text-decoration-color','letter-spacing','line-height','border-radius'] as const;
+/** Rebuild only inert text/formatting nodes (and existing validated SVG icons).
+ * Strings are never HTML; Node cannot smuggle controls, custom element
+ * constructors, resource URLs, IDs or event listeners into a Grid form. */
+export function cloneChoicePresentation(value:Node):Node{
+ let nodes=0,units=0;
+ const visit=(node:Node,depth:number):Node=>{
+  if(node.ownerDocument!==document||++nodes>512||depth>12)throw TypeError('Invalid or oversized choice presentation');
+  if(node.nodeType===Node.TEXT_NODE){const text=node.textContent??'';units+=text.length;if(units>32768)throw RangeError('Choice presentation exceeds bounds');return document.createTextNode(text)}
+  if(node instanceof DocumentFragment){const out=document.createDocumentFragment();for(const child of node.childNodes)out.append(visit(child,depth+1));return out}
+  if(node instanceof SVGSVGElement){
+   const svg=iconSnapshot(node) as SVGSVGElement,svgNodes=[svg,...svg.querySelectorAll('*')];nodes+=svgNodes.length-1;
+   for(const el of svgNodes){for(const attr of el.attributes)units+=attr.value.length;units+=el.localName.length}
+   if(nodes>512||units>32768||svg.textContent!.length>4096)throw RangeError('Choice SVG presentation exceeds bounds');
+   svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');return svg
+  }
+  if(!(node instanceof HTMLElement)||node.namespaceURI!=='http://www.w3.org/1999/xhtml'||!choicePresentationTags.has(node.localName)||node.getAttributeNames().some(k=>!['class','title','lang','dir','style','aria-hidden'].includes(k)))throw TypeError('Choice presentation must be inert formatting (no executable or resource markup)');
+  const out=document.createElement(node.localName);
+  for(const key of ['class','title','lang','dir','aria-hidden']){const v=node.getAttribute(key);if(v!==null){if(v.length>1024)throw RangeError('Choice presentation attribute exceeds bounds');units+=v.length;out.setAttribute(key,v)}}
+  for(const prop of choicePresentationStyles){const v=node.style.getPropertyValue(prop);if(v){if(v.length>256||/url\s*\(|expression\s*\(|[\u0000-\u001f]/i.test(v))throw TypeError('Unsafe choice presentation style');out.style.setProperty(prop,v)}}
+  if(units>32768)throw RangeError('Choice presentation exceeds bounds');
+  for(const child of node.childNodes)out.append(visit(child,depth+1));return out
+ };
+ return visit(value,0)
+}
+export function snapshotChoicePresentationTemplate<T extends ChoiceOptionLabelTemplate|ChoiceValueTemplate>(value:T|undefined):T|undefined{
+ if(value===undefined)return undefined;
+ if(typeof value==='function')return value;
+ if(typeof value==='string'){if(value.length>32768)throw RangeError('Choice presentation text exceeds bounds');return value}
+ if(value instanceof Node)return cloneChoicePresentation(value) as T;
+ throw TypeError('Invalid choice presentation template')
+}
+/** Grid and standalone use the same projection and detached template contract. */
+export function snapshotChoicePresentationOptions(raw:unknown,defaultLabel?:string):ChoicePresentationOptions{
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||![Object.prototype,null].includes(Object.getPrototypeOf(raw)))throw TypeError('Invalid choice presentation options');
+ const config:ChoicePresentationOptions={};
+ for(const key of Reflect.ownKeys(raw)){
+  const d=Object.getOwnPropertyDescriptor(raw,key);
+  if(typeof key!=='string'||!['optionLabel','optionLabelTemplate','valueTemplate','dataTextField','dataValueField'].includes(key)||!d||!('value'in d))throw TypeError('Invalid choice presentation option');
+  Object.defineProperty(config,key,{value:d.value,enumerable:true,writable:true,configurable:true})
+ }
+ for(const path of [config.dataTextField,config.dataValueField])if(path!==undefined)choiceModelPath({},path);
+ if(config.optionLabel===undefined&&defaultLabel!==undefined)config.optionLabel=defaultLabel;
+ const label=snapshotChoiceOptionLabel(config.optionLabel,config.dataTextField,config.dataValueField);
+ if(label)config.optionLabel=label.model??label.label;
+ if(config.optionLabelTemplate!==undefined&&!label)throw TypeError('Option label template requires optionLabel');
+ config.optionLabelTemplate=snapshotChoicePresentationTemplate(config.optionLabelTemplate);
+ config.valueTemplate=snapshotChoicePresentationTemplate(config.valueTemplate);
+ return config
+}

@@ -29,9 +29,52 @@ const city = createDropDownList('#city', {
 
 ## DropDownList
 
-- `optionLabel` nhận string không rỗng hoặc `{label:string}`. Mục rỗng luôn có giá trị native null, không tạo ID giả hoặc thay đổi số dòng đã tải. Nó nằm cố định đầu popup, không chiếm index, không ảnh hưởng total/posinset của remote range. Cả khi không có kết quả, lựa chọn rỗng vẫn dùng được.
+- `optionLabel` nhận string không rỗng, `{label:string}` hoặc mapped model (xem bên dưới). Mục rỗng luôn có giá trị native null, không tạo ID giả hoặc thay đổi số dòng đã tải. Nó nằm cố định đầu popup, không chiếm index, không ảnh hưởng total/posinset của remote range. Cả khi không có kết quả, lựa chọn rỗng vẫn dùng được.
 - Nhấn mục rỗng hoặc dùng Alt+ArrowUp rồi Enter để bỏ chọn. ArrowDown từ control chưa mở có thể tới mục rỗng rồi tới dòng đầu; ArrowUp từ dòng đầu quay lại mục rỗng. onChange chỉ khi giá trị thay đổi. Đây là hành vi clear, không gửi onSelect một dataItem giả.
-- `optionLabelTemplate` text/Node/callback hiển thị trong popup và khi chưa chọn. `valueTemplate(item)` hiển thị giá trị đã chọn lúc control không focus. Khi tương tác quay lại ô nhập thật và tìm kiếm bình thường. Trình bày không thay đổi ID/value; template clone là trang trí, không có tương tác riêng.
-- API native không nhận arbitrary Kendo model cho optionLabel. Index, binding raw record và toàn bộ template syntax Kendo là phạm vi khác. Nếu app tự đặt name cho input, FormData đọc text của input; lấy ID qua value() để gửi dữ liệu nghiệp vụ.
+- `optionLabelTemplate` nhận text, Node trang trí hoặc callback `(context)`; popup và closed label dùng cùng model tách riêng, callback cũ không tham số vẫn hợp lệ. `valueTemplate` nhận text/Node/callback `(item, context)` khi unfocused; với mapped label, nếu khai báo cả hai thì `valueTemplate` dùng cho closed value, `optionLabelTemplate` dùng popup. Legacy string/`{label}` giữ closed placeholder cũ. Khi tương tác quay lại ô nhập thật. Trình bày không thay đổi ID/value.
+- Model ánh xạ phải là plain bounded data (không getters, functions, prototype đặc biệt hoặc cycle). Không hỗ trợ arbitrary Kendo HTML/template language hay thay đổi null convention. Nếu app tự đặt name cho input, FormData đọc text của input; lấy ID qua `value()` để gửi dữ liệu nghiệp vụ.
 
 Tham khảo hành vi public: [summarizeAfter](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/summarizeafter), [tagMode](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/tagmode), [templates](https://www.telerik.com/kendo-jquery-ui/documentation/controls/dropdownlist/templates). Không dùng triển khai hoặc asset thương mại.
+
+
+## Alpha.147 · Model nhãn riêng, cùng bộ template cho Grid
+
+```ts
+const payment = createDropDownList('#payment', {
+  dataTextField: 'info.title', dataValueField: 'code', retainRecords: true,
+  dataSource: [
+    {code: 0, info: {title: 'Tiền mặt', badge: 'Mã số'}},
+    {code: '0', info: {title: 'Chuyển khoản', badge: 'Mã chuỗi'}},
+    {code: '', info: {title: 'Mã rỗng thật', badge: 'Bản ghi thật'}}
+  ],
+  optionLabel: {code: '', info: {title: 'Mọi phương thức', badge: 'Không giới hạn'}},
+  optionLabelTemplate: context => context.label,
+  valueTemplate: (item, context) => {
+    const label = document.createElement('strong');
+    label.textContent = item.label;
+    if (context.kind === 'optionLabel') label.className = 'muted';
+    return label;
+  }
+});
+payment.getOptionLabel(); // { label, value: null, modelValue: '', model }
+payment.value();          // null, never the optionLabel model's code
+payment.dataItem();       // undefined; synthetic label is not a record
+```
+
+- `ChoiceOptionLabelContext` contains `label`, canonical `value:null`, `modelValue` and detached `model` (null for string). Mapped model uses the configured text/value own-property paths, or canonical `label/value` if no fields supplied. The model value can be numeric 0 or empty string; it is **only presentation metadata**, not selection identity. Real typed 0, string "0", empty string and null are distinct. The model is a bounded data snapshot (depth 8, 512 nodes, array max128, individual text max4096 and total 32768 UTF-16 units); safe nested plain values and finite Date supported. No property accessor execution or prototype keys.
+- `optionLabelTemplate(context)` includes `view:'option'|'value'`. `valueTemplate(item,context)` keeps the first projected Choice argument; second context has `kind:'item'|'optionLabel'|'unresolved'`, actual `value` and `model`. For mapped empty label, first item's value is the configured **model metadata**, second context and committed widget value remain null. For actual selected item the model is the opted-in retained local record (or null without one). No implicit remote raw model lookup; unresolved IDs are explicitly marked. Mutation of input object or template context never mutates the widget.
+- String output is literal even if it looks like HTML. Native Node output is copied as bounded inert text/formatting (span, strong, div, small, etc.) or validated native SVG; supported text/color styles and classes, no scripts, resource URLs, custom elements, IDs, form fields or inline event handlers. Static invalid nodes fail before mount; callback failures show label fallback, call onError when provided; stale/reentrant result cannot repaint a newer value. For interactive input extensions use owned adornment factories, not presentation templates.
+- `getOptionLabel()` returns a fresh detached snapshot, never appears in `dataItem()`, real count/items, remote ARIA positions, business identity, binding or getRecord. It remains selectable when the real list has no rows, preserving the prior Xóm UI null convention.
+
+Shared Grid options are restricted presentation presets. A native items/boolean editor may use `choiceEditor`; a native boolean condition uses `choiceFilter` for both inline and menu. Other filters stay on their existing widgets. No value, source, event overrides or executable config accepted; authored template callbacks are explicit and the Grid retains its field value/validation. Optional editor can save null; required rejects null, but a real empty-string business ID is valid. Boolean filter header and single menu condition treat null as clear, `false` as a real boolean filter, including remote requests; veto restores the old UI value. Two-condition menus still require both values.
+
+```ts
+columns: [
+  {field:'payment',items:[{value:0,label:'Tiền mặt'},{value:'',label:'Mã rỗng thật'}],
+   choiceEditor:{optionLabel:{label:'Chưa chọn',value:'',badge:'Không có giá trị'}}},
+  {field:'paid',type:'boolean',
+   choiceFilter:{optionLabel:{label:'Tất cả',value:'false',badge:'Xóa điều kiện'}}}
+]
+```
+
+Demo: `demo/choice-adornments.html?mapped=1`. Public behavior reference: [optionLabel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/optionlabel), [optionLabelTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/optionlabeltemplate), [valueTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/valuetemplate). Mapped record and template contexts are implemented independently; those Kendo umbrella members remain partial because Kendo's string/HTML template syntax, raw model and empty/index conventions are not interchangeable with the native safety contract.

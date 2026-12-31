@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.146 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.147 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.146.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.147.tgz
 ```
 
 ```ts
@@ -207,3 +207,5 @@ NumericTextBox `options` exposes an effective detached native snapshot; `setOpti
 - [Grid context tools (Alpha.145)](docs/GRID-CONTEXT.md#alpha145--bộ-công-cụ-và-lệnh-đặt-tên) — clipboard kèm/không tiêu đề, đổi vị trí hàng theo hai bước, optional Excel/PDF, lệnh đặt tên theo Grid và SVG native.
 
 Alpha.146: ComboBox explicit initial index supports local, callback, ordinary paging and verified logical ranges; eager startup shares the initial read, preserves typed ID, and fails safely on stale/invalid results. [Binding / initial index](docs/CHOICE-BINDING.md).
+
+Alpha.147: mapped DropDownList option-label model, detached contextual value/label templates, and shared Grid item editor / boolean filter presets without confusing null and real typed IDs. [Choice adornments and mapped label](docs/CHOICE-ADORNMENTS.md).

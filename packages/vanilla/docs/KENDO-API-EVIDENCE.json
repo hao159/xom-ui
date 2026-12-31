@@ -129,24 +129,24 @@
     },
     "dropdownlist.configuration.optionLabel": {
       "status": "partial",
-      "file": "tests/choice-adornments.test.mjs",
-      "test": "optionLabel null is distinct from typed zero IDs, safe value templates, keyboard and 100k range",
-      "assertion": "Keyboard enters fixed null option; distinct typed numeric 0 and string 0, six data items and far virtual index 99999 still select actual ID; mobile null selection.",
-      "limits": "Safe native text/Node; no Kendo template language or arbitrary model."
+      "file": "tests/choice-label-model.test.mjs",
+      "test": "mapped empty label and value template receive detached models; null, numeric zero, string zero and empty business ID stay distinct on desktop and touch",
+      "assertion": "Actual desktop/touch: configured model code empty or zero stays presentation metadata while selected numeric 0, string 0, empty string and null are distinct. Veto, 100k remote record selection and no implicit record or extra ID.",
+      "limits": "Native callback text/validated inert DOM, detached bounded plain model, fixed null sentinel outside record indices; no arbitrary HTML/eval, Kendo raw model, remote raw model or default empty/index parity."
     },
     "dropdownlist.configuration.optionLabelTemplate": {
       "status": "partial",
-      "file": "tests/choice-adornments.test.mjs",
-      "test": "optionLabel null is distinct from typed zero IDs, safe value templates, keyboard and 100k range",
-      "assertion": "Closed empty presentation is — Chọn hoặc bỏ chọn —, input has empty value and listbox ARIA.",
-      "limits": "Safe native text/Node; no Kendo template language or arbitrary model."
+      "file": "tests/choice-label-model.test.mjs",
+      "test": "mapped empty label and value template receive detached models; null, numeric zero, string zero and empty business ID stay distinct on desktop and touch",
+      "assertion": "Actual popup and closed mapped label show detached context; static markup string remains literal, label snapshot mutation has no effect, real null selection veto/clear. Companion preflight/active markup tests.",
+      "limits": "Native callback text/validated inert DOM, detached bounded plain model, fixed null sentinel outside record indices; no arbitrary HTML/eval, Kendo raw model, remote raw model or default empty/index parity."
     },
     "dropdownlist.configuration.valueTemplate": {
       "status": "partial",
-      "file": "tests/choice-adornments.test.mjs",
-      "test": "optionLabel null is distinct from typed zero IDs, safe value templates, keyboard and 100k range",
-      "assertion": "Closed displayed label Hà Nội (0), hides while interacting, updates to string 0 label Đà Nẵng.",
-      "limits": "Safe native text/Node; no Kendo template language or arbitrary model."
+      "file": "tests/choice-label-model.test.mjs",
+      "test": "mapped empty label and value template receive detached models; null, numeric zero, string zero and empty business ID stay distinct on desktop and touch",
+      "assertion": "Actual selected item displays detached retained local record, mapped null label uses same model metadata with context.value null, remote projected row has no raw model. Companion reentrant renderer/source change avoids stale output and Grid optional/required/boolean conditions.",
+      "limits": "Native callback text/validated inert DOM, detached bounded plain model, fixed null sentinel outside record indices; no arbitrary HTML/eval, Kendo raw model, remote raw model or default empty/index parity."
     },
     "multiselect.configuration.summarizeAfter": {
       "status": "native",

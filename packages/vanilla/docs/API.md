@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.146
+# Xóm UI Vanilla · API 0.3.0-alpha.147
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1382,3 +1382,6 @@ DatePicker/DateTimePicker format, parseFormats và culture dùng chung grammar G
 
 
 Alpha.146: `ComboBoxOptions.index` / `whenInitialSelection()` support explicit bounded callback reads, verified page/range and local binding, reuse the first eager response, and preserve typed selection and lifecycle cancellation. [Initial index contract and demo](CHOICE-BINDING.md).
+
+
+Alpha.147: `ChoiceOptionLabelContext`, `ChoiceOptionLabelTemplateContext`, `ChoiceValueTemplateContext`, `ChoicePresentationOptions`, `getOptionLabel()`, `GridColumn.choiceEditor` and boolean `choiceFilter`. [Mapped labels and safe templates](CHOICE-ADORNMENTS.md).

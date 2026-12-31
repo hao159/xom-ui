@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.146'){
+export function nativeCatalog(files,version='0.3.0-alpha.147'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1410,8 +1410,9 @@ add('ChoiceMessages',`minLength¦Message when the search term is below configure
 
 // Alpha.25 choice adornments, summary and null/selected templates.
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceAdornment','ChoiceAdornmentIcon');
-specs.find(c=>c.id==='dropdownlist').types.push('ChoiceOptionLabel');
-Object.assign(typeDesc,{ChoiceAdornment:'Shared InputAdornment for Choice fields; decorative by default, explicit interactive DOM factory.',ChoiceAdornmentIcon:'Native SVG icon names.',ChoiceOptionLabel:'Nonempty label string or {label:string}; value always null.'});
+specs.find(c=>c.id==='dropdownlist').types.push('ChoiceOptionLabel','ChoiceOptionLabelContext','ChoiceOptionLabelTemplateContext','ChoiceOptionLabelTemplate','ChoiceValueTemplateContext','ChoiceValueTemplate','ChoicePresentationOptions');
+specs.find(c=>c.id==='grid').types.push('GridChoiceInputOptions','ChoicePresentationOptions');
+Object.assign(typeDesc,{ChoiceAdornment:'Shared InputAdornment for Choice fields; decorative by default, explicit interactive DOM factory.',ChoiceAdornmentIcon:'Native SVG icon names.',ChoiceOptionLabel:'String, legacy {label}, or bounded mapped plain record. The actual empty selection remains null.',ChoiceOptionLabelContext:'Detached configured label, canonical null value, metadata modelValue and model.',ChoiceOptionLabelTemplateContext:'Detached label context and option/value view.',ChoiceOptionLabelTemplate:'Literal text, validated inert Node or typed label context callback.',ChoiceValueTemplateContext:'Actual committed value and kind; retained local model, mapped label model or null.',ChoiceValueTemplate:'Literal text, validated inert Node or callback of projected Choice with contextual model.',ChoicePresentationOptions:'Shared native safe option label and display templates, no source or value injection.',GridChoiceInputOptions:'Shared ChoicePresentationOptions for item/boolean editors and native boolean filters.'});
 add('ChoiceOptions',`
 prefixOptions¦Shared native InputAdornment before input; text/icon, legacy decorative clone or explicit interactive DOM factory.¦¦prefixOptions:{icon:'search'}
 suffixOptions¦Shared native InputAdornment after input; optional owned child and lifecycle.¦¦suffixOptions:{text:'món',separator:false}
@@ -1425,10 +1426,32 @@ summarizeAfter¦0–10000 or null; first N chips plus overflow count, expandable
 tagMode¦Single count or multiple individual tags.¦multiple¦tagMode:'single'
 `);
 add('DropDownListOptions',`
-optionLabel¦Fixed null selection; no fake typed ID or remote index.¦¦optionLabel:'Chưa chọn'
-optionLabelTemplate¦Safe text/Node or callback for null row and unfocused empty presentation.¦¦optionLabelTemplate:'— Chọn —'
-valueTemplate¦Selected Choice text/Node callback, displayed when unfocused.¦¦valueTemplate:item=>item.label
+optionLabel¦String, legacy label, or bounded mapped model; fixed actual null independent of modelValue and data indices.¦¦optionLabel:{label:'Chưa chọn',value:0}
+optionLabelTemplate¦Literal text, validated inert Node or typed label context callback with view and detached model.¦¦optionLabelTemplate:c=>c.label
+valueTemplate¦Literal text/validated inert Node or projected Choice plus kind/value/model callback; mapped empty label uses model metadata but actual value null.¦¦valueTemplate:(item,c)=>c.kind==='optionLabel'?item.label:item.label
 `);
+
+add('ChoiceWidget',`getOptionLabel¦Detached configured option-label context; undefined without it; never a dataItem or business ID.¦¦widget.getOptionLabel();`);
+add('ChoiceOptionLabelContext',`label¦Display label.
+value¦Actual null empty selection.
+modelValue¦Mapped label's model value as display metadata only.
+model¦Detached bounded model or null.`);
+add('ChoiceOptionLabelTemplateContext',`view¦Option row or closed value; model and null selection from ChoiceOptionLabelContext.`);
+add('ChoiceValueTemplateContext',`kind¦item, optionLabel or unresolved.
+value¦Actual committed typed ID or null.
+model¦Detached retained local model, configured label model or null.`);
+add('ChoicePresentationOptions',`optionLabel¦Bounded label or mapped model.
+optionLabelTemplate¦Literal text/validated inert DOM or typed label callback.
+valueTemplate¦Literal text/validated inert DOM or projected Choice and context callback.
+dataTextField¦Mapped model text own-property path.
+dataValueField¦Mapped model metadata value own-property path.`);
+add('GridColumn',`choiceEditor¦Detached native label/value presentation preset for items or boolean editor; Grid owns field value and validation.¦undefined¦choiceEditor:{optionLabel:{label:'Chưa chọn',value:''}}
+choiceFilter¦Native boolean row/menu only; mapped null label clears a single condition, false stays boolean false.¦undefined¦choiceFilter:{optionLabel:{label:'Tất cả',value:'false'}}`);
+add('GridChoiceInputOptions',`optionLabel¦Bounded label or mapped model.
+optionLabelTemplate¦Safe native label context.
+valueTemplate¦Safe native value context.
+dataTextField¦Mapped label model text field.
+dataValueField¦Mapped label model metadata field.`);
 
 // Alpha.26 typed choice grouping, without inserting virtual rows.
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceGroupValue','ChoiceGroupTemplate');

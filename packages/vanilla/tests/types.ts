@@ -786,3 +786,23 @@ void initialized;void chosenTypedId;
 // @ts-expect-error index is numeric, not a textual lookup
 const invalidInitial:import('../dist/index.js').ComboBoxOptions={index:'1',items:[]};
 void invalidInitial;
+
+
+// Alpha.147 shared bounded label presentation context for standalone and Grid.
+import type {ChoiceOptionLabelContext,ChoiceOptionLabelTemplateContext,ChoiceValueTemplateContext,ChoicePresentationOptions,GridChoiceInputOptions} from '../dist/index.js';
+interface PaymentOptionLabel {code:string;details:{text:string;badge:string}}
+const emptyModel:PaymentOptionLabel={code:'',details:{text:'Tất cả',badge:'Không giới hạn'}};
+const sharedPresentation:ChoicePresentationOptions={
+ dataTextField:'details.text',dataValueField:'code',optionLabel:emptyModel,
+ optionLabelTemplate:(context:ChoiceOptionLabelTemplateContext)=>{const empty:null=context.value;void empty;return context.label},
+ valueTemplate:(item,context:ChoiceValueTemplateContext)=>{const actual:string|number|null=context.value;void actual;const n=document.createElement('strong');n.textContent=item.label;return n}
+};
+const typedLabelDrop=createDropDownList('#mapped-label',{...sharedPresentation,dataSource:[{code:0,details:{text:'Tiền mặt',badge:'Số'}}],retainRecords:true});
+const emptyContext:ChoiceOptionLabelContext|undefined=typedLabelDrop.getOptionLabel();void emptyContext;
+const columnPresentation:GridChoiceInputOptions=sharedPresentation;
+const typedPresentationColumn:import('../dist/index.js').GridColumn<Order>={field:'status',items:[{value:'Mới',label:'Mới'}],choiceEditor:columnPresentation};void typedPresentationColumn;
+const boolPresentationColumn:import('../dist/index.js').GridColumn<{paid:boolean}>={field:'paid',type:'boolean',choiceFilter:{optionLabel:{label:'Tất cả',value:'false'},valueTemplate:'Tất cả'}};void boolPresentationColumn;
+// @ts-expect-error Grid presentation cannot inject value or override the editor binding.
+const noValueOverride:GridChoiceInputOptions={optionLabel:'Chọn',value:0};void noValueOverride;
+// @ts-expect-error template context does not permit numeric raw template.
+const badValueTemplate:ChoicePresentationOptions={valueTemplate:42};void badValueTemplate;
