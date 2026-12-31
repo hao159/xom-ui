@@ -241,3 +241,8 @@ test('Explicit unfiltered choices and native filtering operators over bounded lo
  }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('active separator token suggestions retain subsequent tokens and restore exact caret on stale input',async()=>{
+ const{server,url}=await startServer();let b;try{b=await launch();for(const mobile of [false,true]){const p=await b.newPage({viewport:{width:mobile?390:1280,height:844},isMobile:mobile,hasTouch:mobile});await p.goto(url+'/demo/choice-search.html');await p.evaluate(async()=>{const{createAutoComplete}=await import('/dist/index.js');const h=document.createElement('div');h.id='middle';document.querySelector('main').append(h);window.middle=createAutoComplete(h,{separator:';',suggest:true,adaptiveMode:'auto',filter:'startswith',debounceMs:0,items:[{value:1,label:'Trà sen'},{value:2,label:'Trà gừng'}]});middle.setValue('Cà;T;Bún')});const i=inp(p,'middle');if(mobile)await i.tap();else await i.focus();await i.evaluate(e=>e.setSelectionRange(4,4));await p.keyboard.insertText('r');await p.waitForFunction(()=>middle.input.value==='Cà;Trà sen;Bún');assert.deepEqual(await selected(p,'middle'),{value:'Cà;Trà sen;Bún',start:5,end:10});assert.equal(await p.evaluate(()=>middle.value()),'Cà;T;Bún');await p.evaluate(()=>middle.setItems([{value:2,label:'Trà gừng'}]));assert.deepEqual(await selected(p,'middle'),{value:'Cà;Tr;Bún',start:5,end:5});await p.evaluate(()=>middle.suggest('Trà gừng'));assert.deepEqual(await selected(p,'middle'),{value:'Cà;Trà gừng;Bún',start:5,end:11});await i.press('Enter');assert.equal(await p.evaluate(()=>middle.value()),'Cà;Trà gừng;Bún');await p.close()}}
+ finally{await b?.close();await new Promise(r=>server.close(r))}
+});

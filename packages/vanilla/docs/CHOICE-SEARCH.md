@@ -21,3 +21,5 @@ const city = createComboBox('#city', {
 - `onKeyDown(event)` chạy trước handler của widget (bỏ qua IME). Trả false hoặc gọi preventDefault để hủy hành vi mặc định. Đây là API native thay cho event riêng Kendo; không truyền sender/jQuery object. Không tự giả lập các phím DOM.
 
 Tài liệu đối chiếu hành vi: [enforceMinLength](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/enforceminlength), [suggest](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/suggest), [custom keys](https://www.telerik.com/kendo-jquery-ui/documentation/accessibility/custom-keyboard-navigation). Không sao chép implementation.
+
+Native AutoComplete suggestion works on an active separator token, preserving every subsequent token. Rebinding restores the exact typed draft and caret; confirmation commits as before. This remains preview-first, not an immediate committed Kendo value.

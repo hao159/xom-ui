@@ -215,14 +215,14 @@
       "status": "partial",
       "file": "tests/choice-search.test.mjs",
       "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
-      "assertion": "Actual typing Tr presents Trà sen selected suffix 2–7, committed value unchanged until Enter; Escape restores, Tab accepts, Backspace removes suffix.",
+      "assertion": "Actual typing Tr presents Trà sen selected suffix 2–7, committed value unchanged until Enter; Escape restores, Tab accepts, Backspace removes suffix. Separate current active-token test verifies later tokens and exact caret survive suggestion/rebind.",
       "limits": "Native selected suffix preview; no automatic committed value."
     },
     "autocomplete.methods.suggest": {
       "status": "partial",
       "file": "tests/choice-search.test.mjs",
       "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
-      "assertion": "Programmatic suggest Trà gừng selects full text, does not commit until Enter.",
+      "assertion": "Programmatic suggest Trà gừng selects full text, does not commit until Enter. Separate current active-token test verifies later tokens and exact caret survive suggestion/rebind.",
       "limits": "Native method text preview, no Kendo overloaded signatures."
     },
     "autocomplete.configuration.highlightFirst": {

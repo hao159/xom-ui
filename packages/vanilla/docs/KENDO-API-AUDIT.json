@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.163",
+  "version": "0.3.0-alpha.164",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -5800,10 +5800,10 @@
       "component": "autocomplete",
       "status": "partial",
       "native": "suggest",
-      "why": "Prefix completion as selected suffix, actual input, confirmed value only; not automatic committed value.",
+      "why": "Prefix completion as selected suffix, actual input; active separator token keeps subsequent tokens and restores exact caret after source change. Confirmed value only, not immediate committed Kendo value.",
       "evidenceLevel": "named-test",
       "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
-      "assertion": "Actual typing Tr presents Trà sen selected suffix 2–7, committed value unchanged until Enter; Escape restores, Tab accepts, Backspace removes suffix.",
+      "assertion": "Actual typing Tr presents Trà sen selected suffix 2–7, committed value unchanged until Enter; Escape restores, Tab accepts, Backspace removes suffix. Separate current active-token test verifies later tokens and exact caret survive suggestion/rebind.",
       "limits": "Native selected suffix preview; no automatic committed value."
     },
     {
@@ -6006,7 +6006,7 @@
       "why": "Preview visible text/selection without commit; use setValue for silent committed value.",
       "evidenceLevel": "named-test",
       "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
-      "assertion": "Programmatic suggest Trà gừng selects full text, does not commit until Enter.",
+      "assertion": "Programmatic suggest Trà gừng selects full text, does not commit until Enter. Separate current active-token test verifies later tokens and exact caret survive suggestion/rebind.",
       "limits": "Native method text preview, no Kendo overloaded signatures."
     },
     {
@@ -6623,7 +6623,7 @@
       "component": "combobox",
       "status": "partial",
       "native": "suggest",
-      "why": "Prefix completion as selected suffix, actual input, confirmed value only; not automatic committed value.",
+      "why": "Prefix completion as selected suffix, actual input; active separator token keeps subsequent tokens and restores exact caret after source change. Confirmed value only, not immediate committed Kendo value.",
       "evidenceLevel": "named-test",
       "evidence": "tests/choice-search.test.mjs :: remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
       "assertion": "Delayed older Mặ does not overwrite completed Mặt hàng 099990, Enter commits only current result.",
