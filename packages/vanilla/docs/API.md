@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.153
+# Xóm UI Vanilla · API 0.3.0-alpha.154
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1406,3 +1406,7 @@ Alpha.147: `ChoiceOptionLabelContext`, `ChoiceOptionLabelTemplateContext`, `Choi
 ### Grid global column menu and tabs (Alpha.153)
 
 `GridColumnMenuOptions.componentType` supports classic, modern and tabbed native layouts; `autoSize` and `clearAllFilters` give opt-in bulk fit and Grid-owned filter/search clear. `toolbar:['columns']` opens grouped global visibility. Only verified rendered widths are fitted; hidden/fixed columns excluded; external DataSource base remains exact during global clear; veto and stale source protected. [Guide](GRID-COLUMN-MENU.md#alpha153--menu-theo-tab-và-công-cụ-toàn-bảng).
+
+### Alpha.154: nested pager initialization and distant pages
+
+`pageable:{pageSize:20, adaptiveMode:"auto", buttonCount:5, messages:{morePages:"Thêm trang"}}` initializes an owned array/config source without an extra read, while an explicit DataSource pageSize or supplied instance retains ownership. More-page buttons navigate to the nearest unseen numeric page; the existing onPage veto and authoritative bounded query apply. On touch the numeric and more-page targets are at least 44×44. The page-size popup can opt into its own adaptive sheet. No unbounded All, no full standalone Pager or arbitrary template parity. [Public migration reference](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pageable).

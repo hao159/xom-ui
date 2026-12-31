@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.153'){
+export function nativeCatalog(files,version='0.3.0-alpha.154'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -691,16 +691,18 @@ search¦Áp search term ngay; UI search dùng debounce.¦¦await grid.search('An
 getSearch¦Term global search hiện tại.¦¦console.log(grid.getSearch());
 `);
 add('GridPageOptions',`
+pageSize¦Initial owned source page size 1–10000 (logical grouped source max 1000); explicit source size and shared instance win.¦25¦pageSize:20
+adaptiveMode¦Independent page-size widget auto mobile sheet or none; omitted inherits Grid.¦inherit¦adaptiveMode:'auto'
 pageSizes¦true dùng mặc định 5,10,20,50,100; false ẩn; mảng số nguyên 1–10000, không trùng hoặc 'all' (opt-in, ≤500 bản ghi flat đã xác minh local/complete remote, không fetch-all).¦false¦pageSizes:[10,20,'all']
 numeric¦Ẩn các nút trang số khi false.¦true¦numeric:false
 previousNext¦Ẩn đầu/trước/sau/cuối khi false.¦true¦previousNext:false
 alwaysVisible¦false ẩn pager khi tổng đã xác minh nhỏ hơn pageSize, hiện lại khi đủ hoặc đang tải.¦true¦alwaysVisible:false
-buttonCount¦Số nút trang số, 0–15.¦5
+buttonCount¦Số nút trang số 0–15; more-page buttons move to nearest unseen page.¦5
 input¦Bật nhập số trang và nút Đến.
 info¦Bật vùng range/total.¦true
 refresh¦Bật nút tải lại.
 responsive¦Compact theo chiều rộng pager ≤360px khi previousNext bật; giữ nút trước/sau.¦false¦responsive:true
-messages¦Nhãn text first/previous/next/last/refresh/itemsPerPage/page/of/display/empty/all; display {0},{1},{2}.¦¦messages:{display:'{0}–{1} / {2}'}
+messages¦Nhãn text first/previous/next/last/refresh/itemsPerPage/page/of/display/empty/all/morePages; display {0},{1},{2}.¦¦messages:{display:'{0}–{1} / {2}'}
 `);
 add('GridFilterOptions',`mode¦none,row,menu,both; cùng filterMode.¦menu
 extra¦Hiện Thêm điều kiện và kết hợp Và/Hoặc trong menu.¦false¦extra:true

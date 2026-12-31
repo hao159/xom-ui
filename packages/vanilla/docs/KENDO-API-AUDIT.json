@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.153",
+  "version": "0.3.0-alpha.154",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -455,10 +455,10 @@
       "component": "grid",
       "status": "partial",
       "native": "pageable",
-      "why": "Native numeric/previousNext/alwaysVisible, explicit capped All (500 verified flat local/complete remote), numeric sizes, jump/info/refresh, text-only messages and opt-in responsive width compact layout. Partial nested messages/templates and proprietary Pager behavior; no unbounded remote All.",
+      "why": "Native numeric/previousNext/alwaysVisible, explicit capped All (500 verified flat local/complete remote), numeric sizes, jump/info/refresh, text-only messages and opt-in responsive width compact layout. Owned initial pageSize, per-pager adaptive mode and accessible nearest unseen page buttons with morePages label. Partial nested messages/templates and proprietary Pager behavior; no unbounded remote All.",
       "evidenceLevel": "named-test",
       "evidence": "tests/bounded-pager.test.mjs :: Actual bounded All page size, safe remote guards, explicit responsive pager and text-only messages in Chromium",
-      "assertion": "Actual Chromium desktop/touch local and HTTP: veto restores previous selection, verified 25/60 records use All without network reread, widen to 520 clears label and caps 500; server-paged disable/reject sends no request, numeric page works, source swap clears All marker, responsive Prev/Next retains navigation, custom display uses literal text.",
+      "assertion": "Actual Chromium desktop/touch local and HTTP: veto restores previous selection, verified 25/60 records use All without network reread, widen to 520 clears label and caps 500; server-paged disable/reject sends no request, numeric page works, source swap clears All marker, responsive Prev/Next retains navigation, custom display uses literal text. A154 supplementary Pager nested initial page size respects ownership and bounded HTTP ellipsis jumps: actual owned array/options versus shared source, exact initial take, veto zero reads, nearest unseen page requests, adaptive popup and touch target sizes.",
       "limits": "All cap 500 for verified flat local or bounded complete remote only, no true server-paged or grouped/virtual All; supported message subset, no arbitrary templates or standalone Pager; simulated mobile."
     },
     {

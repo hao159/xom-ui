@@ -45,3 +45,32 @@ test('Actual bounded All page size, safe remote guards, explicit responsive page
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+test('Pager nested initial page size respects ownership and bounded HTTP ellipsis jumps',async()=>{
+ const {server,url}=await startServer();let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.XOM_TEST_CHROMIUM||await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+  for(const mobile of [false,true]){
+   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:860},isMobile:mobile,hasTouch:mobile}),calls=[],errors=[];
+   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/server-operations'))calls.push(r.postDataJSON())});
+   await page.goto(url+'/demo/server-operations.html');await page.waitForFunction(()=>window.serverOpsDemo?.ds.snapshot.settled);
+   await page.evaluate(async()=>{
+    const {Grid,DataSource}=await import('/dist/index.js');document.body.replaceChildren();
+    const host=document.createElement('div');document.body.append(host);
+    const rows=Array.from({length:40},(_,i)=>({id:i+1})),base={columns:['id'],height:220};
+    const verify=(dataSource,pageSize,want)=>{const grid=new Grid(host,{...base,dataSource,pageable:{pageSize}});if(grid.dataSource.pageSize()!==want)throw Error('page size precedence');grid.destroy()};
+    verify(rows,7,7);verify({data:rows,pageSize:8},7,8);const external=new DataSource({data:rows,pageSize:9});verify(external,7,9);external.dispose();
+    for(const pageable of [{pageSize:0},{pageSize:1.5},{pageSize:10001},{adaptiveMode:'wide'}]){let failed=false;try{new Grid(host,{...base,dataSource:rows,pageable})}catch{failed=true}if(!failed||host.children.length)throw Error('invalid pager mounted')}
+    const config={read:async(q,signal)=>{const r=await fetch('/api/server-operations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}};
+    const state={veto:false,events:[]};state.grid=new Grid(host,{...base,dataSource:config,pageable:{pageSize:5,buttonCount:3,previousNext:false,pageSizes:[5,10],adaptiveMode:'auto',messages:{morePages:'Jump pages'}},onPage:e=>{state.events.push(e.page);if(state.veto)e.preventDefault()}});window.pagerNested=state;
+   });
+   const grid=page.locator('.xv-grid'),pager=grid.locator('.xv-pager'),press=l=>mobile?l.tap():l.click(),wait=()=>page.waitForFunction(()=>pagerNested.grid.dataSource.snapshot.settled&&!pagerNested.grid.dataSource.snapshot.loading);
+   await wait();assert.equal(calls.at(-1).take,5);assert.equal(calls.at(-1).offset,0);assert.equal(await pager.locator('.xv-page-button').count(),3);
+   const next=pager.getByRole('button',{name:'Jump pages · Trang 4'});await page.evaluate(()=>pagerNested.veto=true);const before=calls.length;await press(next);await wait();assert.equal(calls.length,before);
+   await page.evaluate(()=>pagerNested.veto=false);await press(next);await page.waitForFunction(()=>pagerNested.grid.dataSource.page()===4&&pagerNested.grid.dataSource.snapshot.settled&&!pagerNested.grid.dataSource.snapshot.loading);assert.equal(calls.length,before+1);assert.equal(calls.at(-1).offset,15);
+   await press(pager.getByRole('button',{name:'Jump pages · Trang 2'}));await page.waitForFunction(()=>pagerNested.grid.dataSource.page()===2&&pagerNested.grid.dataSource.snapshot.settled&&!pagerNested.grid.dataSource.snapshot.loading);assert.equal(calls.at(-1).offset,5);
+   await press(pager.getByRole('button',{name:'Mở danh sách',exact:true}));await page.getByRole('option',{name:'10 / trang',exact:true}).waitFor();assert.equal(await page.locator('dialog.xv-adaptive[open]').count(),mobile?1:0);await press(page.getByRole('option',{name:'10 / trang',exact:true}));await page.waitForFunction(()=>pagerNested.grid.dataSource.pageSize()===10&&pagerNested.grid.dataSource.snapshot.settled&&!pagerNested.grid.dataSource.snapshot.loading);assert.equal(calls.at(-1).take,10);
+   if(mobile)assert(await pager.locator('.xv-page-button,.xv-page-more').evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().width>=44&&n.getBoundingClientRect().height>=44)));assert(await pager.evaluate(e=>e.scrollWidth<=e.clientWidth+1));await mkdir('artifacts',{recursive:true});await page.screenshot({path:'artifacts/pager-nested-'+(mobile?'mobile':'desktop')+'.png'});assert.deepEqual(errors,[]);await page.close();
+  }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});

@@ -337,7 +337,7 @@ createDropDownList('#choice85',{onOpening:e=>{e.sender.items();const view:'date'
 createDatePicker('#date87',{onClosing:e=>{e.sender.value();if(e.reason==='keyboard')e.preventDefault()}});
 createDropDownList('#choice87',{onClosing:e=>{e.sender.items();return e.reason!=='api'}});
 
-const boundedPager:GridPageOptions={pageSizes:[10,20,'all'],responsive:true,messages:{display:'{0}–{1} / {2}',all:'Tất cả'}};
+const boundedPager:GridPageOptions={pageSize:10,adaptiveMode:'auto',pageSizes:[10,20,'all'],responsive:true,messages:{display:'{0}–{1} / {2}',all:'Tất cả',morePages:'Thêm trang'}};
 await pg?.pageSize('all');
 void boundedPager;
 
