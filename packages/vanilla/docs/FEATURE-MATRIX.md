@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.141
+# Feature matrix — 0.3.0-alpha.142
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -43,7 +43,7 @@ Mốc đối chiếu là declaration/API công khai `src/index.d.ts`, `src/theme
 | Excel-like row/column resize & autosize, `rowResize`, restore row heights | Column resize kéo/keyboard, autoFit sampled visible cells và menu reorder; row sizing stable ID, drag/keyboard/autoFit nonvirtual; pins left/right, responsive suspension. Chưa serialize/restore layout theo storage/teardown; virtual chiều cao cố định. |
 | Grid commands/search toolbar, locks, detail row, rowClass, `getOptions/setOptions`, events binding; inline/incell/popup editing | Toolbar Add/CSV/refresh, popup/inline/incell ordinary; column menu + pinned left/right. Chưa có master/detail, drag-reorder (hỗ trợ menu trái/phải), inline/incell virtual, binding/options restore, multi sort UI, cell-range selection, global search control, event compatibility. |
 | Navigation/focus/selection | Keyboard row ↑/↓ và Enter/Space, column/row resize arrows, incell F2/Enter/Esc and focus restore, choice listbox Arrow/Enter/Esc, date calendar tab/Enter và Alt+Down; không có full spreadsheet range navigation, tab order/focus advanced hoặc audit screen reader. |
-| Widget Core date formats/cultures/localization, detailed options; item templates/list virtualization | Strict six date formats + minute/seconds entry, exact DateTime timestamp, local calendar; choice text/local+remote search, chips. Bổ sung culture cho tên tháng/thứ, ngày không cho phép, chọn tháng/năm, bước thời gian; choice virtual DOM cho danh sách đã nạp. Chưa có format tùy ý, toàn bộ bản dịch UI, server-paged choice window, nhóm/template option hay full Kendo mapping. |
+| Widget Core date formats/cultures/localization, detailed options; item templates/list virtualization | Strict six numeric masks and bounded localized Gregorian year/month/day/weekday grammar + minute/seconds entry, exact DateTime timestamp, local calendar; choice text/local+remote search, chips. Bổ sung culture cho tên tháng/thứ, ngày không cho phép, chọn tháng/năm, bước thời gian; choice virtual DOM cho danh sách đã nạp. Không hỗ trợ mọi format tùy ý, timezone/year-two-digit/named masks, toàn bộ bản dịch UI hay full Kendo mapping. |
 | Theme 0.5.0 tám preset Xóm, Shadcn, HeroUI, Material, Ant, Fluent, Bootstrap, daisyUI; mode/system, theme tokens, contrast, get/resetTheme | Tám palette độc lập tương ứng có mode light/dark, compact/normal và CSS custom tokens; Có system auto mode, getTheme/resetTheme; chưa có custom contrast validation và đầy đủ fidelity của bản cũ. Aliases không tính thành thêm theme riêng. |
 
 - CDN alpha.2: build standalone IIFE/ESM từ cùng core; manifest SHA-384, Pages demo và kiểm thử hai origin cùng nguồn file. Reports tùy chọn tải riêng.
@@ -331,3 +331,5 @@ Alpha.139: 437 native / 157 partial / 22 N/A giữ nguyên; 8 mục prefix/suffi
 Alpha.140: 437 native / 157 partial / 22 N/A giữ nguyên. `get(id,{model:true})` / `at(index,{model:true})` tái sử dụng native model theo typed ID trong phạm vi đã xác minh; mặc định detached nên hai mục vẫn partial. Index warm O(1), handle/snapshot retired khi đổi page/xóa/tạo lại/cancel/rebind; HTTP và browser với oracle 100.000 record thực tế. [Guide](DATA-LOOKUP.md).
 
 Alpha.141: 438 native / 156 partial / 22 N/A. Promote only explicit `multiselect.configuration.maxSelectedItems`: null bỏ cap tổng, numeric >200 và zero đúng; legacy mặc định remote200 không đổi. Transport resolver ≤200 IDs/lô, tối đa 4 lô tự động, 1–20 explicit; chip review 40/page, typed IDs, atomic metadata and no fetch-all. [Guide](CHOICE-LIMIT.md).
+
+Alpha.142: 438 native / 156 partial / 22 N/A giữ nguyên. DatePicker/DateTimePicker format, parseFormats, culture thêm tên tháng/thứ Gregorian Intl, token d/M, literal giới hạn và validation chống mơ hồ; Grid dateEditor/dateFilter và helper dùng chung. Giữ sáu mask số, DateTime epoch-ms, DST; không hỗ trợ mask chữ, năm hai chữ số, timezone token/standard format hay toàn bộ culture Kendo. [Guide](DATE-LOCALIZED.md).

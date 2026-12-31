@@ -87,6 +87,7 @@ jobs:
       - run: npm run test:edit-events
       - run: npm run test:grid-events
       - run: npm run test:date-options
+      - run: npm run test:date-localized
       - run: npm run test:date-precision
       - run: npm run test:grid-date-input
       - run: npm run test:numeric-options

@@ -1953,6 +1953,48 @@
       "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
       "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
       "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+    },
+    "datepicker.configuration.format": {
+      "status": "partial",
+      "file": "tests/date-localized.test.mjs",
+      "test": "bounded localized Gregorian patterns, literal grammar, independent civil oracle and strict ambiguity rejection",
+      "assertion": "1080 independent civil/Intl date checks across 8 locales, leap, invalid weekday, strict literals and DateTime 12h seconds; invalid grammar/date rejected.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
+    },
+    "datepicker.configuration.parseFormats": {
+      "status": "partial",
+      "file": "tests/date-localized.test.mjs",
+      "test": "desktop and touch date widgets use named calendars, strict typed input, alternate formats, exact timestamps and numeric mask",
+      "assertion": "DatePicker ambiguous numeric fallbacks rejected and named alternate pasted into numeric mask; DateTime alternate yyyy-MM-dd canonicalized without altering exact epoch-ms or emitting change.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
+    },
+    "datepicker.configuration.culture": {
+      "status": "partial",
+      "file": "tests/date-localized.test.mjs",
+      "test": "desktop and touch date widgets use named calendars, strict typed input, alternate formats, exact timestamps and numeric mask",
+      "assertion": "Actual Vietnamese, English and French in desktop/touch UI; locale month/weekday calendar/input names, accents and weekday validation.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
+    },
+    "datetimepicker.configuration.format": {
+      "status": "partial",
+      "file": "tests/date-localized.test.mjs",
+      "test": "bounded localized Gregorian patterns, literal grammar, independent civil oracle and strict ambiguity rejection",
+      "assertion": "1080 independent civil/Intl date checks across 8 locales, leap, invalid weekday, strict literals and DateTime 12h seconds; invalid grammar/date rejected.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
+    },
+    "datetimepicker.configuration.parseFormats": {
+      "status": "partial",
+      "file": "tests/date-localized.test.mjs",
+      "test": "desktop and touch date widgets use named calendars, strict typed input, alternate formats, exact timestamps and numeric mask",
+      "assertion": "DatePicker ambiguous numeric fallbacks rejected and named alternate pasted into numeric mask; DateTime alternate yyyy-MM-dd canonicalized without altering exact epoch-ms or emitting change.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
+    },
+    "datetimepicker.configuration.culture": {
+      "status": "partial",
+      "file": "tests/date-localized.test.mjs",
+      "test": "actual Grid row/menu dateFilter and popup dateEditor transmit one exact authorized Date, invalid zero reads or writes",
+      "assertion": "Actual French DateTime filter and English DateTime popup editor independently configured in Grid, desktop/touch. Wrong weekday no request, valid Date wire exact ISO and previous .789 ms preserved.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
     }
   }
 }

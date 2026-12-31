@@ -42,12 +42,12 @@ test('CDN assets: exact bytes, independent classic and ESM on another origin, SR
       setTheme('#app',{preset:'shadcn',mode:'dark',density:'compact'});
       const options=[{value:'a',label:'Mới'},{value:'b',label:'Hoàn tất'}];
       const g=createGrid('#orders',{dataSource:[{id:1,name:'Sông Mây'},{id:2,name:'Bến Chuông'}],columns:['id','name'],filterMode:'menu'});
-      createDatePicker('#date',{format:'dd/MM/yyyy'});createDateTimePicker('#datetime');
+      const date=createDatePicker('#date',{culture:'fr-FR',format:'d MMMM yyyy',value:new Date(2028,1,29)});createDateTimePicker('#datetime');
       createNumericTextBox('#num',{value:150000,culture:'vi-VN'});
       const d=createDropDownList('#dropdown',{items:options});
       createMultiSelect('#multi',{items:options});createComboBox('#combo',{items:options});createAutoComplete('#auto',{items:options});
       const lookup=new X.DataSource({data:[{id:1,name:'Số'},{id:'1',name:'Chữ'}]});
-      const largeHost=document.createElement('div');document.body.append(largeHost);const large=createMultiSelect(largeHost,{maxSelectedItems:null,tagMode:'single',paged:{read:async()=>{throw Error('Unexpected CDN choice read')}}});large.setValue(Array.from({length:205},(_,i)=>i%2?String(i>>1):i>>1));window.check={g,d,X,lookup,large};document.body.dataset.ready='yes';`;
+      const largeHost=document.createElement('div');document.body.append(largeHost);const large=createMultiSelect(largeHost,{maxSelectedItems:null,tagMode:'single',paged:{read:async()=>{throw Error('Unexpected CDN choice read')}}});large.setValue(Array.from({length:205},(_,i)=>i%2?String(i>>1):i>>1));window.check={g,d,X,lookup,large,date};document.body.dataset.ready='yes';`;
     const markup='<main id="app">'+['orders','date','datetime','num','dropdown','multi','combo','auto'].map(id=>'<div id="'+id+'"></div>').join('')+'</main>';
     consumer=await listen((req,res)=>{
       res.setHeader('Content-Type','text/html; charset=utf-8');
@@ -69,6 +69,8 @@ test('CDN assets: exact bytes, independent classic and ESM on another origin, SR
       assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.xv-grid')).getPropertyValue('--xv-accent').trim().length>0),true);
       await page.locator('#dropdown button').first().tap();await page.getByRole('option',{name:'Hoàn tất'}).tap();
       assert.equal(await page.evaluate(()=>check.d.value()),'b');
+      assert.equal(await page.locator('#date input').inputValue(),'29 février 2028');
+      await page.locator('#date input').fill('1 mars 2028');await page.locator('#date input').press('Enter');assert.deepEqual(await page.evaluate(()=>[check.date.value().getFullYear(),check.date.value().getMonth(),check.date.value().getDate(),check.date.valid()]),[2028,2,1,true]);
       assert.deepEqual(await page.evaluate(()=>{const ds=check.lookup,h=ds.get(1,{model:true}),t=ds.get('1',{model:true});return [h===ds.at(0,{model:true}),h!==t,ds.indexOf(t),ds.get(1).name,t.get('name')]}),[true,true,1,'Số','Chữ']);
       assert.deepEqual(await page.evaluate(()=>[check.large.value().length,check.large.value()[0],check.large.value()[1]]),[205,0,'0']);
       assert.deepEqual(errors,[]);

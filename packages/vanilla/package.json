@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.141",
+  "version": "0.3.0-alpha.142",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -119,6 +119,7 @@
     "test:numeric-factor": "node --test --test-concurrency=1 tests/numeric-factor.test.mjs",
     "test:date-options": "node --test --test-concurrency=1 tests/date-options.test.mjs",
     "test:grid-date-input": "node --test --test-concurrency=1 tests/grid-date-input.test.mjs",
+    "test:date-localized": "node --test --test-concurrency=1 tests/date-localized.test.mjs",
     "test:date-precision": "node --test --test-concurrency=1 tests/date-precision.test.mjs",
     "test:grid-events": "node --test --test-concurrency=1 tests/grid-events.test.mjs tests/grid-virtual-keyboard.test.mjs tests/grid-grouped-keyboard.test.mjs tests/bounded-pager.test.mjs tests/grouped-fixture-cache.test.mjs",
     "test:grid-csv-config": "node --test --test-concurrency=1 tests/grid-csv-config.test.mjs",

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.141
+# Xóm UI Vanilla · API 0.3.0-alpha.142
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -158,9 +158,9 @@ const date = createDatePicker('#date', {format:'dd/MM/yyyy',min:new Date(2026,0,
 const datetime = createDateTimePicker('#datetime',{value:new Date(2026,11,27,12,30)});
 ```
 
-Cả hai có `value?: Date|null`, `min?:Date`, `max?:Date`, `format?: DateFormat` (6 pattern), `placeholder?:string`, `label?:string`, `disabled?:boolean`, `onChange(value)`, `allowEmpty?:boolean` (true). DateTime mặc định hậu tố ` HH:mm`, có tùy chọn 12 giờ. Nhập thông thường rồi blur/change/Enter sẽ kiểm tra strict, không làm tròn ngày sai hoặc giờ sai. Khi sai, `aria-invalid` + thông báo và giữ giá trị hợp lệ trước; kiểm tra `valid()` trước submit. Calendar là DOM riêng, không dùng native datepicker. `value()` trả Date clone, `setValue(date|null, emit=false)`, `valid()`, `open()`, `close()`, `enable(value=true)`, `destroy()`, `element`, `input`. `new DatePicker/DateTimePicker` cũng được hỗ trợ. Dùng `parseDate(raw,format,withTime=false)` trả Date|null, `formatDate(date,format,withTime=false)` trả string. Giờ địa phương, độ chính xác phút; không phải timezone / calendar lịch âm / localization toàn cầu. Điều hướng lịch bằng nút tháng và Tab/Enter; Alt+Down mở, Esc đóng.
+Cả hai có `value?: Date|null`, `min?:Date`, `max?:Date`, `format?: DateFormat` (sáu mẫu số cũ và grammar ngày theo ngôn ngữ có giới hạn), `placeholder?:string`, `label?:string`, `disabled?:boolean`, `onChange(value)`, `allowEmpty?:boolean` (true). DateTime mặc định hậu tố ` HH:mm`, có tùy chọn 12 giờ. Nhập thông thường rồi blur/change/Enter sẽ kiểm tra strict, không làm tròn ngày sai hoặc giờ sai. Khi sai, `aria-invalid` + thông báo và giữ giá trị hợp lệ trước; kiểm tra `valid()` trước submit. Calendar là DOM riêng, không dùng native datepicker. `value()` trả Date clone, `setValue(date|null, emit=false)`, `valid()`, `open()`, `close()`, `enable(value=true)`, `destroy()`, `element`, `input`. `new DatePicker/DateTimePicker` cũng được hỗ trợ. Dùng `parseDate(raw,format,withTime=false,timeFormat="HH:mm",culture="vi-VN")` trả Date|null, `formatDate(date,format,withTime=false,timeFormat="HH:mm",culture="vi-VN")` trả string. Giờ địa phương, nhập phút hoặc giây; không phải timezone converter, lịch âm hoặc localization toàn cầu. Điều hướng lịch bằng nút tháng và Tab/Enter; Alt+Down mở, Esc đóng.
 
-Xem lịch nâng cao (DATE-OPTIONS.md): typed templates, ngày đặc biệt, tuần ISO, start/depth, giới hạn ca mỗi ngày, parseFormats và appearance.
+Xem lịch nâng cao (DATE-OPTIONS.md): typed templates, ngày đặc biệt, tuần ISO, start/depth, giới hạn ca mỗi ngày, parseFormats và appearance. Xem [DATE-LOCALIZED.md](DATE-LOCALIZED.md) cho token ngày, tên tháng/thứ, literal và Grid.
 
 ## DropDownList / MultiSelect / AutoComplete / ComboBox
 
@@ -1375,3 +1375,7 @@ Register the optional report engine with `enableGridReports(grid)` from `@hao159
 ### Alpha.139 — InputAdornment dùng chung
 
 Native NumericTextBox và các Choice dùng cùng InputAdornment (text/icon/template/separator/render). render(ctx) DOM mới có signal/getState/own(widget), lifecycle chủ/con, thay đổi trạng thái an toàn, form tách riêng; không tự thay đổi giá trị raw hay chạy HTML. Xem [hướng dẫn](INPUT-ADORNMENTS.md) và demo/input-adornments.html. Không nhận mọi tên icon hoặc template HTML Kendo.
+
+### Alpha.142 — strict localized date formats
+
+DatePicker/DateTimePicker format, parseFormats và culture dùng chung grammar Gregorian có đúng một ngày, tháng, năm bốn chữ số, tùy chọn thứ; mẫu có tên tháng/thứ theo Intl. Helper pure Date có thêm culture cuối; Grid dateEditor/dateFilter dùng chính widget native. Commit nhập tay cùng ngày giờ hiển thị giữ epoch-ms; setter chuỗi programmatic dùng độ chính xác của chuỗi như trước. [Token, giới hạn và demo](DATE-LOCALIZED.md). Không hỗ trợ mask chữ, năm hai chữ số, timezone tokens hay mọi format Kendo. Giữ partial.

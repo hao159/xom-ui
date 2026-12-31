@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.141",
+  "version": "0.3.0-alpha.142",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 279,
-    "componentSuiteOnly": 315
+    "namedTest": 285,
+    "componentSuiteOnly": 309
   },
   "rows": [
     {
@@ -2668,9 +2668,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "culture",
-      "why": "Locale calendar; chưa full locale parse.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Intl Gregorian calendar plus strict case-insensitive localized month/weekday text in bounded custom date patterns; weekday verified and no timezone conversion. Non-Gregorian/full Kendo cultures remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-localized.test.mjs :: desktop and touch date widgets use named calendars, strict typed input, alternate formats, exact timestamps and numeric mask",
+      "assertion": "Actual Vietnamese, English and French in desktop/touch UI; locale month/weekday calendar/input names, accents and weekday validation.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
     },
     {
       "name": "dateInput",
@@ -2747,9 +2749,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "format",
-      "why": "6 fixed numeric patterns, DateTime 12h/24h; not arbitrary locale formats.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Six legacy numeric patterns plus bounded d/dd, M/MM/MMM/MMMM, yyyy, optional ddd/dddd, separated/quoted literals, exact Gregorian DateTime with existing 12h/24h timeFormat. No two-digit years, arbitrary timezone patterns or named segmented mask.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-localized.test.mjs :: bounded localized Gregorian patterns, literal grammar, independent civil oracle and strict ambiguity rejection",
+      "assertion": "1080 independent civil/Intl date checks across 8 locales, leap, invalid weekday, strict literals and DateTime 12h seconds; invalid grammar/date rejected.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
     },
     {
       "name": "inputMode",
@@ -2850,9 +2854,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "parseFormats",
-      "why": "Strict fixed whitelist, primary wins, conflicting alternative results rejected; not every Kendo date format.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Strict bounded localized four-digit-year grammar and numeric legacy formats, primary wins, conflicting alternatives rejected. Named alternate paste into numeric mask. Max 32 standalone / 6 Grid; no incomplete dates or all Kendo tokens.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-localized.test.mjs :: desktop and touch date widgets use named calendars, strict typed input, alternate formats, exact timestamps and numeric mask",
+      "assertion": "DatePicker ambiguous numeric fallbacks rejected and named alternate pasted into numeric mask; DateTime alternate yyyy-MM-dd canonicalized without altering exact epoch-ms or emitting change.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
     },
     {
       "name": "rounded",
@@ -3178,9 +3184,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "culture",
-      "why": "Locale calendar; chưa full locale parse.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Intl Gregorian calendar plus strict case-insensitive localized month/weekday text in bounded custom date patterns; weekday verified and no timezone conversion. Non-Gregorian/full Kendo cultures remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-localized.test.mjs :: actual Grid row/menu dateFilter and popup dateEditor transmit one exact authorized Date, invalid zero reads or writes",
+      "assertion": "Actual French DateTime filter and English DateTime popup editor independently configured in Grid, desktop/touch. Wrong weekday no request, valid Date wire exact ISO and previous .789 ms preserved.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
     },
     {
       "name": "dateInput",
@@ -3268,9 +3276,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "format",
-      "why": "6 fixed numeric patterns, DateTime 12h/24h; not arbitrary locale formats.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Six legacy numeric patterns plus bounded d/dd, M/MM/MMM/MMMM, yyyy, optional ddd/dddd, separated/quoted literals, exact Gregorian DateTime with existing 12h/24h timeFormat. No two-digit years, arbitrary timezone patterns or named segmented mask.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-localized.test.mjs :: bounded localized Gregorian patterns, literal grammar, independent civil oracle and strict ambiguity rejection",
+      "assertion": "1080 independent civil/Intl date checks across 8 locales, leap, invalid weekday, strict literals and DateTime 12h seconds; invalid grammar/date rejected.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
     },
     {
       "name": "inputMode",
@@ -3384,9 +3394,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "parseFormats",
-      "why": "Strict fixed whitelist, primary wins, conflicting alternative results rejected; not every Kendo date format.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Strict bounded localized four-digit-year grammar and numeric legacy formats, primary wins, conflicting alternatives rejected. Named alternate paste into numeric mask. Max 32 standalone / 6 Grid; no incomplete dates or all Kendo tokens.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-localized.test.mjs :: desktop and touch date widgets use named calendars, strict typed input, alternate formats, exact timestamps and numeric mask",
+      "assertion": "DatePicker ambiguous numeric fallbacks rejected and named alternate pasted into numeric mask; DateTime alternate yyyy-MM-dd canonicalized without altering exact epoch-ms or emitting change.",
+      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
     },
     {
       "name": "rounded",

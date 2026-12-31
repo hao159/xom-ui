@@ -727,3 +727,17 @@ createMultiSelect('#bounded-staff',{maxSelectedItems:500});
 createMultiSelect('#invalid-cap',{maxSelectedItems:'500'});
 // @ts-expect-error resolution batch count must be number
 largeChoice.resolveSelection({maxBatches:'8'});
+
+// Strict typed date-pattern helpers and reusable localized editor/filter presets.
+const localizedFormat:import('../dist/index.js').DateFormat='dddd, d MMMM yyyy';
+const localizedOptions={culture:'vi-VN',format:localizedFormat,parseFormats:['d/M/yyyy','yyyy-MM-dd','d MMMM yyyy']} satisfies import('../dist/index.js').DateOptions;
+const localDate=createDatePicker('#local-date',localizedOptions);
+localDate.value('Thứ Ba, 29 tháng 2 2028');
+const localizedColumn:import('../dist/index.js').GridColumn<{stamp:Date}>={field:'stamp',type:'datetime',dateEditor:{...localizedOptions,timeFormat:'h:mm:ss tt'},dateFilter:{culture:'fr-FR',format:'d MMMM yyyy',timeFormat:'HH:mm:ss'}};
+void localizedColumn;
+declare const formatLocalizedHelper:typeof import('../dist/index.js').formatDate;
+declare const parseLocalizedHelper:typeof import('../dist/index.js').parseDate;
+const formattedLocal:string=formatLocalizedHelper(new Date(),localizedFormat,false,'HH:mm','vi-VN');
+const parsedLocal:Date|null=parseLocalizedHelper(formattedLocal,localizedFormat,false,'HH:mm','vi-VN');void parsedLocal;
+// @ts-expect-error DateFormat requires a four-digit year token.
+const unsupportedTwoDigitPattern:import('../dist/index.js').DateFormat='d MMM yy';void unsupportedTwoDigitPattern;

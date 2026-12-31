@@ -181,7 +181,7 @@ add('DateOptions',`
 value¦Initial Date/null, detached. DatePicker local civil date; DateTimePicker preserves exact epoch millisecond including hidden precision and DST fold through no-op input.¦null¦value:new Date(2028,1,15,10,30,45,789)
 min¦Giới hạn ngày/thời điểm dưới.¦Không ràng buộc dưới nếu không đặt¦min:new Date(2026,0,1)
 max¦Giới hạn ngày/thời điểm trên.¦Không ràng buộc trên nếu không đặt¦max:new Date(2026,11,31)
-format¦Sáu pattern ngày strict; DateTime nối timeFormat.¦dd/MM/yyyy¦format:'dd/MM/yyyy'
+format¦Mẫu ngày Gregorian strict, bắt buộc d/M/yyyy; tên MMM/MMMM và thứ ddd/dddd theo culture, literal giới hạn. DateTime nối timeFormat. Segment mask chỉ sáu mẫu số.¦dd/MM/yyyy¦format:'dddd, d MMMM yyyy'
 placeholder¦Gợi ý nhập khi trống.¦Theo control¦placeholder:'dd/MM/yyyy'
 label¦Nhãn accessible cho input.¦¦label:'Ngày đặt'
 disabled¦Vô hiệu hóa control.¦false¦disabled:true
@@ -271,7 +271,7 @@ const names=['DataSource','Grid','DatePicker','DateTimePicker','DropDownList','M
 const specs=[
  {id:'datasource',name:'DataSource',family:'Dữ liệu',summary:'Query source typed, local/remote callbacks, snapshot, subscriptions, native range cache.',option:['DataSourceOptions'],classes:['DataSource'],types:['Query','ReadResult','DataSnapshot','FilterLeaf','FilterGroup','Sort','Aggregate','Group','GroupResult','Filter','FilterOperator','AggregateValues','Path','Primitive','RowId','WindowStore'],funcs:['createDataSource','getField','compare','matches','summarize','makeGroups','queryLocal','validateIndependentQuery'],init:"const ds=createDataSource({data:orders,idField:'id',pageSize:25});\nawait ds.read();"},
  {id:'grid',name:'Grid',family:'Dữ liệu',summary:'Grid DOM TypeScript độc lập: filter row/menu, server paging, local/flat virtual, popup CRUD và CSV; không có row resize/XLSX/PDF.',option:['GridOptions'],classes:['Grid'],types:['GridColumn','GridEditOptions','ColumnType'],funcs:['createGrid','toCsv'],init:"const grid=createGrid('#orders',{dataSource:orders,columns:['id','name','amount'],filterMode:'row',debounceMs:300});"},
- ...names.slice(2,8).map(name=>{const date=name.includes('Date');return {id:name.toLowerCase(),name,family:'Biểu mẫu',summary:date?(name==='DatePicker'?'Calendar local, nhập tay strict, 6 ngày format.':'Calendar ngày giờ local, exact timestamp, nhập phút/giây, không phải timezone converter.'):(name==='MultiSelect'?'Chọn nhiều IDs, chips và lookup.':name==='DropDownList'?'Chọn một ID có tìm kiếm.':'Nhập text/gợi ý label, không phải selector ID.'),option:date?['DateOptions']:['ChoiceOptions',name==='DropDownList'?'DropDownListOptions':name==='MultiSelect'?'MultiSelectOptions':'TextChoiceOptions'],classes:date?(name==='DatePicker'?['DatePicker']:['DateTimePicker','DatePicker']):['ChoiceWidget'],types:date?['DateFormat','DateTimeOptions']:['Choice','ChoiceValue','ChoiceMode'],funcs:date?['create'+name,'formatDate','parseDate']:['create'+name],init:date?`const widget=create${name}('#picker',{format:'dd/MM/yyyy'});`:`const widget=create${name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],debounceMs:250});`}}),
+ ...names.slice(2,8).map(name=>{const date=name.includes('Date');return {id:name.toLowerCase(),name,family:'Biểu mẫu',summary:date?(name==='DatePicker'?'Calendar Gregorian local, nhập tay strict, grammar ngày theo ngôn ngữ.':'Calendar ngày giờ local, exact timestamp, nhập phút/giây, không phải timezone converter.'):(name==='MultiSelect'?'Chọn nhiều IDs, chips và lookup.':name==='DropDownList'?'Chọn một ID có tìm kiếm.':'Nhập text/gợi ý label, không phải selector ID.'),option:date?['DateOptions']:['ChoiceOptions',name==='DropDownList'?'DropDownListOptions':name==='MultiSelect'?'MultiSelectOptions':'TextChoiceOptions'],classes:date?(name==='DatePicker'?['DatePicker']:['DateTimePicker','DatePicker']):['ChoiceWidget'],types:date?['DateFormat','DateTimeOptions']:['Choice','ChoiceValue','ChoiceMode'],funcs:date?['create'+name,'formatDate','parseDate']:['create'+name],init:date?`const widget=create${name}('#picker',{format:'dd/MM/yyyy'});`:`const widget=create${name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],debounceMs:250});`}}),
  {id:'theme',name:'Theme & tokens',family:'Giao diện',summary:'8 palette sáng/tối theo host, CSS token --xv-* và density. Chưa auto system mode / get/resetTheme.',option:['ThemeOptions'],classes:[],types:['Theme','Host'],funcs:['setTheme'],init:"setTheme('#app',{preset:'shadcn',mode:'light',density:'compact'});"}
 ];
 const typeDesc={
@@ -288,7 +288,7 @@ const typeDesc={
  GridColumn:'Cấu hình một cột Grid native, không phải GridColumn của legacy.',
  GridEditOptions:'Popup CRUD callbacks; backend remote mutation chưa kiểm thử.',
  ColumnType:'Kiểu editor/filter cột.',
- DateFormat:'Sáu format ngày số strict; DateTime thêm timeFormat.',
+ DateFormat:'Sáu mẫu số cũ và grammar Gregorian d/dd, M/MM/MMM/MMMM, yyyy, tùy chọn ddd/dddd và literal. Validate runtime, mask chỉ sáu mẫu.',
  DateTimeOptions:'Alias DateOptions. Với DateTimePicker, format kèm giờ/phút.',
  Choice:'Mục list dùng label text và value ID.',
  ChoiceValue:'ID string hoặc number.',
@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.141'){
+export function nativeCatalog(files,version='0.3.0-alpha.142'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -374,7 +374,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.141'){
   for(const t of c.types)type(t,'configuration');
   for(const f of c.funcs){const decl=functions.get(f);if(!decl)throw Error('Missing native export '+f);member('Functions',decl,'functions')}
   for(const m of members)if(m.category==='types')m.related=members.filter(n=>n!==m&&n.source===m.name).map(n=>n.url);
-  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix','native-kendo-audit','native-remote-batch',...(c.id==='grid'?['native-reports','native-grid-group-totals']:[]),...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
+  components.push({...c,members,docs:['native-api','native-remote','native-feature-matrix','native-kendo-audit','native-remote-batch',...(c.id==='grid'?['native-reports','native-grid-group-totals','native-date-localized']:[]),...(['datepicker','datetimepicker'].includes(c.id)?['native-date-localized']:[]),...(['Biểu mẫu','Giao diện'].includes(c.family)?['native-widgets']:[])],demoPath:'native-preview/index.html'});
  }
  return {edition:'native-alpha',version,label:'Vanilla · '+version,notice:'Preview TypeScript không jQuery/Kendo, API khác v0.5.0. Remote flat/grouped virtual, popup/inline/incell CRUD, column pin, row resize thường, date/numeric/choice controls và CSV, Reports độc lập. Chưa full Kendo API parity, grouped list paging từ server chỉ hỗ trợ giao thức read-only riêng, tree-grid, remote virtual batch editing hay spreadsheet fill/copy; production, Safari, thiết bị thật và accessibility audit chưa chạy. Fixture HTTP và browser tests là môi trường kiểm thử, không phải backend production.',components};
 }
@@ -544,7 +544,7 @@ getTheme¦Đọc theme theo host; trả preset/mode/resolvedMode/density và inl
 resetTheme¦Gỡ cấu hình theme/--xv-* khỏi host, hủy system listener; không xóa inline style khác.¦¦resetTheme('#app');
 `);
 add('DateOptions',`
-culture¦Locale dùng nhãn lịch qua Intl; format nhập vẫn trong sáu pattern DateFormat.¦vi-VN¦culture:'en-US'
+culture¦Intl Gregorian dùng cho lịch, tên tháng/thứ trong format và parseFormats; không đổi timezone. Numeric ASCII, đúng tên locale.¦vi-VN¦culture:'fr-FR'
 firstDayOfWeek¦Ngày bắt đầu tuần 0 (Chủ nhật) đến 6 (Thứ bảy).¦1 (Thứ hai)¦firstDayOfWeek:1
 disableDates¦Callback hoặc mảng Date để chặn chọn/commit ngày đó.¦Không có¦disableDates:date=>date.getDay()===0
 `);
@@ -1309,7 +1309,7 @@ Object.assign(typeDesc,{
  CalendarTemplates:'Calendar callbacks return plain text or cloned DOM Node.'
 });
 add('DateOptions',`
-parseFormats¦Strict extra whitelist. Primary format takes priority; conflicting fallback results rejected.¦[]¦parseFormats:['yyyy-MM-dd']
+parseFormats¦Strict extra date pattern list (max 32 standalone / 6 Grid). Primary takes priority; conflicting fallback results rejected, canonical primary display. Named alternatives can paste into a numeric mask.¦[]¦parseFormats:['yyyy-MM-dd','d MMMM yyyy']
 inputMode¦Native inputmode attribute.¦text¦inputMode:'numeric'
 size¦Small, medium or large.¦theme default¦size:'large'
 rounded¦none, small, medium, large, full.¦theme default¦rounded:'full'
