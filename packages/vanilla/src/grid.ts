@@ -853,13 +853,13 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
  private resizeViewport(){
   if(this.destroyed)return;
   this.applyViewportWidth();this.applyStackedTracks();
-  // A flat row-reorder Grid has no viewport-dependent row range. A resize
-  // only changes layout, not the committed row identities. Redrawing here
-  // used to detach the focused grip (including on the first observer tick)
-  // and silently cancel an armed click/keyboard move. Keep actual nodes.
-  // Any real data/layout update already queued by schedule() still redraws,
-  // and an active pointer drop keeps the previous conservative cancellation.
-  if(!this.canReorderRows()||!this.body.querySelector(':scope > tr[data-row-key]')){this.schedule();return}
+  // Flat row resizing/reordering does not depend on a viewport row range.
+  // Geometry-only observer ticks must not replace actual grips: a focused
+  // grip or captured resize gesture otherwise silently loses its DOM node.
+  // A real binding/layout change already queued by schedule() still draws;
+  // active reorder pointer drops retain their conservative cancellation.
+  const stableRowSizing=this.rowsResizable()&&!this.snapshot.query.group.length&&!this.snapshot.groupPage&&this.snapshot.settled&&!this.snapshot.loading&&!this.snapshot.error&&!this.bindingDeferred&&!this.bindingPaused;
+  if(!(this.canReorderRows()||stableRowSizing)||!this.body.querySelector(':scope > tr[data-row-key]')){this.schedule();return}
   const pointerDrop=this.layoutDrag?.kind==='row'||this.keyedItems().some(row=>row.hasAttribute('data-xv-drop'));
   if(pointerDrop){this.schedule();return}
   if(this.raf)return;
