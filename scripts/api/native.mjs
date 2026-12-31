@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.155'){
+export function nativeCatalog(files,version='0.3.0-alpha.156'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -1171,8 +1171,8 @@ cascadeFromField¦Own-property relation path and remote scope field.¦parent dat
 cascadeFromParentField¦Optional retained raw local parent property path.¦¦cascadeFromParentField:'region.key'
 cascadeOnCustomValue¦Parent custom text acceptance, child may explicitly override.¦false¦cascadeOnCustomValue:true
 onCascade¦Typed bind/change/source/destroy event; no synthetic onChange.¦¦onCascade:e=>console.log(e.parentValue)
-retainRecords¦Explicit clone of local mapped raw records for getRecord.¦false¦retainRecords:true`);
-add('ChoiceSourceOptions',`retainRecords¦Retain cloned raw local records on source replacement.¦false¦retainRecords:true`);
+retainRecords¦Explicit detached raw mapped records for local and verified native remote DataSource getRecord; bounded accepted pages/ranges and selected resolver only.¦false¦retainRecords:true`);
+add('ChoiceSourceOptions',`retainRecords¦Explicitly retain detached local or verified remote native records; stale scope and eviction guarded.¦false¦retainRecords:true`);
 add('ChoiceQuery',`cascade¦Optional scoped typed parent relation descriptor.`);
 add('ChoiceCascadeFilter',`field¦Own-property relation path.
 value¦Typed parent scalar string/number.`);
@@ -1180,7 +1180,7 @@ add('ChoiceCascadeEvent',`field¦Configured relation field.
 parentValue¦Current typed parent key or null.
 reason¦bind/change/destroy/source.`);
 add('ChoiceWidget',`subscribeValue¦Listen to actual value/metadata updates even silent setValue; unsubscribe.¦¦const off=widget.subscribeValue(v=>console.log(v));off();
-getRecord¦Cloned retained local record by ID or selected row.¦¦console.log(widget.getRecord());
+getRecord¦Detached retained local or verified remote native record by typed ID or selected row; no implicit read.¦¦console.log(widget.getRecord());
 getCascadeFilter¦Current typed relation descriptor or null.¦¦console.log(widget.getCascadeFilter());`);
 
 // Alpha.16: shared native DataSource choices; no shared Grid query mutation.
@@ -2302,3 +2302,12 @@ for(const c of specs.filter(c=>["datepicker","datetimepicker","grid"].includes(c
 typeDesc.DateFooterAction="Exactly one of days (relative to local today, ±3660), date (calendar day), clear:true, plus plain text label.";
 add("DateFooterActions",`actions¦1–8 detached native calendar shortcut action records.¦¦actions:[{label:"Tomorrow",days:1}]`);
 add("GridDateInputOptions",`footer¦Shared plain-data native calendar shortcuts or legacy boolean/text; no callback in Grid config.¦true¦footer:{actions:[{label:"Today",days:0}]}`);
+
+for(const c of specs.filter(c=>["dropdownlist","multiselect","autocomplete","combobox"].includes(c.id)))c.types.push("ChoiceItemTemplateContext","ChoiceItemTemplate");
+typeDesc.ChoiceItemTemplate="Callback receives detached projected Choice plus explicit record/template context.";
+add("ChoiceItemTemplateContext",`sender¦Actual native widget.
+kind¦option or tag.
+record¦Detached raw mapped record when explicitly retained and verified, otherwise undefined.
+index¦Current result index (global remote offset) or selected tag order.
+selected¦Current selection state.
+disabled¦Current option availability including selection cap.`);

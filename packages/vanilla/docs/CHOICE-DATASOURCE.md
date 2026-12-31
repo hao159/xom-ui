@@ -58,3 +58,19 @@ Có thể gọi setDataSource(ds) để giữ mapping field hiện có (remote d
 ## Kiểm thử
 
 `npm run build && npm run test:choice-adapter` kiểm tra query độc lập, cancellation, local typed ID/mutation/rollback, real HTTP 100.000 bản ghi (90.000 active), Grid và choice độc lập, cuộn xa, abort stale, typed cascade, từ chối row sai scope và mobile touch viewport. Demo `demo/choice-adapter.html` chạy sau khi mở server demo; static preview chỉ dùng local.
+
+## Retained native records (Alpha.156)
+
+```ts
+createDropDownList('#customer', {
+  dataSource: customers,
+  dataTextField: 'name', dataValueField: 'id',
+  retainRecords: true, dataSourcePaging: { pageSize: 20 },
+  template(item, context) {
+    const customer = context.record as { email?: string } | undefined;
+    return item.label + (customer?.email ? ' · ' + customer.email : '');
+  }
+});
+```
+
+The second template argument is shared with MultiSelect itemTemplate/tagTemplate, ComboBox and AutoComplete. `getRecord(id?)` is a snapshot, not a live editable model. On remote adapters, raw records originate solely from the accepted native DataSource page or bounded selected-ID resolver after scope/identity validation. The selected records stay available while selected; nonselected records are bounded to current page/range cache and inaccessible while gated/loading, after failure, eviction, source replacement or cascade scope change. Use retainRecords only when extra fields are needed because memory scales with retained page/range/selected records. Direct read/paged callbacks still return projected choices, not raw source records. No hidden extra HTTP or copying of Kendo implementation.

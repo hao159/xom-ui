@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.155",
+  "version": "0.3.0-alpha.156",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 290,
-    "componentSuiteOnly": 304
+    "namedTest": 295,
+    "componentSuiteOnly": 299
   },
   "rows": [
     {
@@ -4138,9 +4138,11 @@
       "component": "dropdownlist",
       "status": "partial",
       "native": "template / itemTemplate",
-      "why": "Original safe Node/text per projected Choice, not raw record.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Safe native Node/text with projected Choice and shared detached raw record/context when opted in via retainRecords for native local/remote DataSource. Proprietary template grammar/raw observable model remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
     },
     {
       "name": "valueTemplate",
@@ -4942,9 +4944,11 @@
       "component": "multiselect",
       "status": "partial",
       "native": "itemTemplate",
-      "why": "Safe Node/text projected Choice.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native text/Node with projected Choice and opt-in detached native local/remote record context.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
     },
     {
       "name": "prefixOptions",
@@ -4992,9 +4996,11 @@
       "component": "multiselect",
       "status": "partial",
       "native": "tagTemplate",
-      "why": "Safe Node/text selected Choice with remove control.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native text/Node selected Choice plus retained native record context; existing remove control remains owned.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
     },
     {
       "name": "tagMode",
@@ -5796,9 +5802,11 @@
       "component": "autocomplete",
       "status": "partial",
       "native": "template / itemTemplate",
-      "why": "Original safe Node/text per projected Choice, not raw record.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Safe native Node/text with projected Choice and shared detached raw record/context when opted in via retainRecords for native local/remote DataSource. Proprietary template grammar/raw observable model remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
     },
     {
       "name": "value",
@@ -6626,9 +6634,11 @@
       "component": "combobox",
       "status": "partial",
       "native": "template / itemTemplate",
-      "why": "Original safe Node/text per projected Choice, not raw record.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Safe native Node/text with projected Choice and shared detached raw record/context when opted in via retainRecords for native local/remote DataSource. Proprietary template grammar/raw observable model remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
     },
     {
       "name": "text",

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.155
+# Xóm UI Vanilla · API 0.3.0-alpha.156
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1414,3 +1414,7 @@ Alpha.147: `ChoiceOptionLabelContext`, `ChoiceOptionLabelTemplateContext`, `Choi
 ### Alpha.155: calendar footer shortcuts
 
 `footer:{actions:[{label:"Hôm nay",days:0},{label:"Ngày mai",days:1},{label:"Xóa",clear:true}]}` works for DatePicker and DateTimePicker, including Grid dateEditor/dateFilter. 1–8 detached plain-data actions; exactly one of days (relative to local today, ±3660), date (absolute calendar day), clear:true. DateTime day selection keeps the previous time precision when valid, otherwise uses the existing bounded available-time selection. Bounds, excluded days, required clear, closing veto, disabled and stale DOM guards apply. Text is literal. No proprietary template grammar or action callbacks. Existing footer false/string/function behavior remains.
+
+### Alpha.156: native retained record choice templates
+
+`retainRecords:true` explicitly opts into detached original records from mapped local or native remote DataSource. Remote records are retained only for accepted bounded page/range results and verified selected labels; no extra query, no fetch-all, no public Choice mutation. `template(item,context)`, `itemTemplate(item,context)` and MultiSelect `tagTemplate(item,context)` now expose `context.record`, `sender`, `index`, `kind`, `selected`, `disabled`. First projected Choice unchanged. Existing `getRecord(id?)` and DropDownList valueTemplate model now work for verified remote selections too. Context.record is undefined for raw projected choices, opted-out, unresolved, gated, failed, stale or evicted nonselected records. Never pass raw record objects through the generic transport. No arbitrary HTML strings or Kendo observable models. See [Choice DataSource](CHOICE-DATASOURCE.md).

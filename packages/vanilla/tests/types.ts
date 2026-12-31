@@ -871,3 +871,8 @@ createDateTimePicker("#shortcut-time",{footer:shortcutFooter});
 // @ts-expect-error choose exactly one action
 const badShortcut:DateFooterActions={actions:[{label:"Both",days:1,clear:true}]};
 void badShortcut;
+
+import type {ChoiceItemTemplate} from "../dist/index.js";
+const rawTemplate:ChoiceItemTemplate=(item,context)=>{const original:object|undefined=context.record;void [original,context.sender,context.index,context.kind,context.selected,context.disabled];return item.label};
+createDropDownList("#raw",{dataSource:source,retainRecords:true,template:rawTemplate});
+createMultiSelect("#rawtags",{dataSource:source,retainRecords:true,itemTemplate:rawTemplate,tagTemplate:rawTemplate});

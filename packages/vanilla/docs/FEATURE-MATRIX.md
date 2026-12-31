@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.155
+# Feature matrix — 0.3.0-alpha.156
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -357,3 +357,5 @@ Alpha.151 — strict yy two-digit year, independent 100-year pivot (default 2029
 - Alpha.154: owned nested pager pageSize, independent adaptive mode, bounded nearest unseen page buttons and morePages labels; existing source size and veto preserved; actual Chromium HTTP and touch. Standalone Pager and arbitrary nested templates remain partial.
 
 - Alpha.155: native calendar footer shortcut records with exact date, relative day and clear, shared by Grid date controls. Real Gregorian calendar/time, bounds, closing veto, lifecycle and touch; arbitrary footer templates remain partial.
+
+- Alpha.156: opt-in detached raw mapped records for native remote DataSource adapters and common choice item/tag template context; scoped actual HTTP, selected ID resolver and bounded virtual cache. Existing projected Choice contract unchanged; Kendo raw observable/template grammar remains partial.

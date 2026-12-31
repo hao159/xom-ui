@@ -2030,6 +2030,41 @@
       "test": "Calendar footer shortcuts preserve date constraints, time precision and stale-node safety",
       "assertion": "Actual desktop/touch native date shortcuts show literal label, disable excluded/out-of-range and required clear, preserve DateTime milliseconds, closing veto rerenders, stale node cannot emit; Grid dateEditor/dateFilter supplementary real integration.",
       "limits": "Days (local today ±3660), exact date day or clear; 1–8 detached actions. Existing day-only footer, no raw HTML templates or arbitrary action callbacks."
+    },
+    "dropdownlist.configuration.template": {
+      "status": "partial",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+    },
+    "combobox.configuration.template": {
+      "status": "partial",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+    },
+    "autocomplete.configuration.template": {
+      "status": "partial",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+    },
+    "multiselect.configuration.itemTemplate": {
+      "status": "partial",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+    },
+    "multiselect.configuration.tagTemplate": {
+      "status": "partial",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
+      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
     }
   }
 }
