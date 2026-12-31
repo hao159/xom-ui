@@ -167,6 +167,12 @@ map('datasource','methods',{
  data:P('data({model:true}) / data() / data(rows)','Actual source-owned model array for complete local and verified loaded remote/complete bounded collection; missing or duplicate identity rejects, local replacement retained. Remote data replacement and proprietary collection mutation remain partial.'),
  insert:P('add(row,{model:true}) / insert(index,row,{model:true})','Local append/indexed insertion returns exact source-owned new model handle captured before change callbacks; schema validation/defaults and stale UID retirement. Reentrant replacement never returns wrong model; remote ordinary/batch legacy snapshot return retained.')
 });
+// Native locale presets are obtained from Intl, not proprietary culture scripts.
+for(const component of ['datepicker','datetimepicker']){
+ const base=component+'.configuration.';
+ for(const key of ['culture','dateInput','format','timeFormat'])if(rules[base+key])rules[base+key].why+=' Gregorian Intl short/long aliases d/D, combined datetime aliases g/G/f/F and explicit clock suffixes, t/T locale hour convention, fixed numeric short-date mask on supported separators; no non-Gregorian calendar, timezone conversion or proprietary culture script.';
+ map(component,'configuration',{parseFormats:C('parseFormats','Explicit ordered native supported format alternatives (including d/D and datetime combined aliases and clock suffixes), primary display format wins, conflicting alternative dates fail closed, same strict parser for keyboard/value/paste/Grid. Bounded 32 standalone/6 Grid; supported grammar only, incomplete dates and unsupported tokens rejected.')});
+}
 // Frozen Alpha.26 status baseline ensures future promotions have named evidence.
 const packageInfo=JSON.parse(await readFile(root+'package.json','utf8'));
 const baselineRaw=await readFile(root+'docs/KENDO-API-EVIDENCE-BASELINE.json','utf8');

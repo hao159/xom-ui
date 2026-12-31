@@ -1962,11 +1962,11 @@
       "limits": "Bounded Gregorian yyyy or yy patterns, Latin digits, named labels from supported browser Intl locales; 12 numeric masks only, not timezone/era/non-Gregorian or all standard patterns; Chromium viewport not physical devices."
     },
     "datepicker.configuration.parseFormats": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/date-localized.test.mjs",
-      "test": "two-digit Gregorian year window: exhaustive independent oracle, named dates, leap rules and strict parsing",
-      "assertion": "700 independent two-digit year results across seven 100-year pivot windows plus named month/weekday/leap/invalid culture/date and exact time. Companion actual desktop/touch historical dateInput, century change and independent loopback Grid ISO filter/edit tests; original 1080 Gregorian/Intl oracle remains.",
-      "limits": "Bounded Gregorian yyyy or yy patterns, Latin digits, named labels from supported browser Intl locales; 12 numeric masks only, not timezone/era/non-Gregorian or all standard patterns; Chromium viewport not physical devices."
+      "test": "standard aliases in actual date input, masked culture, alternate datetime formats and Grid HTTP editors on desktop and touch",
+      "assertion": "Actual desktop/touch standard short/long alternatives and explicit combined date/time input; invalid date rejects with unchanged committed value; exact Grid HTTP filter and edit ISO, existing primary/pivot/mask and ambiguity tests retained. Independent 180 locale/alias comparisons in companion test.",
+      "limits": "Bounded strict supported native Gregorian grammar, no incomplete date/time-only implicit defaults, arbitrary Kendo tokens or timezone conversion."
     },
     "datepicker.configuration.culture": {
       "status": "partial",
@@ -1983,11 +1983,11 @@
       "limits": "Bounded Gregorian yyyy or yy patterns, Latin digits, named labels from supported browser Intl locales; 12 numeric masks only, not timezone/era/non-Gregorian or all standard patterns; Chromium viewport not physical devices."
     },
     "datetimepicker.configuration.parseFormats": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/date-localized.test.mjs",
-      "test": "two-digit Gregorian year window: exhaustive independent oracle, named dates, leap rules and strict parsing",
-      "assertion": "700 independent two-digit year results across seven 100-year pivot windows plus named month/weekday/leap/invalid culture/date and exact time. Companion actual desktop/touch historical dateInput, century change and independent loopback Grid ISO filter/edit tests; original 1080 Gregorian/Intl oracle remains.",
-      "limits": "Bounded Gregorian yyyy or yy patterns, Latin digits, named labels from supported browser Intl locales; 12 numeric masks only, not timezone/era/non-Gregorian or all standard patterns; Chromium viewport not physical devices."
+      "test": "standard aliases in actual date input, masked culture, alternate datetime formats and Grid HTTP editors on desktop and touch",
+      "assertion": "Actual desktop/touch standard short/long alternatives and explicit combined date/time input; invalid date rejects with unchanged committed value; exact Grid HTTP filter and edit ISO, existing primary/pivot/mask and ambiguity tests retained. Independent 180 locale/alias comparisons in companion test.",
+      "limits": "Bounded strict supported native Gregorian grammar, no incomplete date/time-only implicit defaults, arbitrary Kendo tokens or timezone conversion."
     },
     "datetimepicker.configuration.culture": {
       "status": "partial",

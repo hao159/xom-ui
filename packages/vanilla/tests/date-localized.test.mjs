@@ -168,3 +168,71 @@ test('actual Grid yy dateFilter and dateEditor send exact ISO year and preserve 
  }
  }finally{await b?.close();await new Promise(r=>server.close(r));await new Promise(r=>api.server.close(r))}
 });
+
+test('standard Gregorian aliases and combined date/time patterns have independent locale oracles and strict round trips',()=>{
+ const locales=['vi-VN','en-US','fr-FR','de-DE','ru-RU','ja-JP','ar-EG','tr-TR','zh-CN','es-ES'];let tested=0;
+ for(const locale of locales)for(const date of [civil(2028,2,29,16,5,6),civil(2031,1,2,0,0,0),civil(2030,12,9,12,59,59)]){
+  for(const alias of ['d','D','g','G','f','F']){
+   const long=['D','f','F'].includes(alias),withTime=!['d','D'].includes(alias),seconds=['G','F'].includes(alias);
+   const oracle=new Intl.DateTimeFormat(locale,{calendar:'gregory',numberingSystem:'latn',year:'numeric',month:long?'long':'numeric',day:'numeric',...(long?{weekday:'long'}:{})}).formatToParts(date).map(part=>part.value).join('');
+   const cycle=new Intl.DateTimeFormat(locale,{hour:'numeric',minute:'2-digit'}).resolvedOptions().hourCycle,twelve=cycle==='h11'||cycle==='h12',h=date.getHours(),m=String(date.getMinutes()).padStart(2,'0'),sec=seconds?':'+String(date.getSeconds()).padStart(2,'0'):'';
+   const clock=(twelve?String(h%12||12):String(h).padStart(2,'0'))+':'+m+sec+(twelve?(h<12?' AM':' PM'):'');
+   const expected=oracle+(withTime?' '+clock:'');const actual=formatDate(date,alias,withTime,'HH:mm',locale);
+   assert.equal(actual,expected,locale+' '+alias);
+   assert.deepEqual(parts(parseDate(actual,alias,withTime,'HH:mm',locale)),[date.getFullYear(),date.getMonth()+1,date.getDate(),withTime?h:0,withTime?date.getMinutes():0,withTime&&seconds?date.getSeconds():0]);
+   assert.equal(parseDate(actual+'Z',alias,withTime,'HH:mm',locale),null);assert.deepEqual(parts(parseDate(actual.replace(/[\u00a0\u202f]/g,' '),alias,withTime,'HH:mm',locale)),parts(parseDate(actual,alias,withTime,'HH:mm',locale)));tested++
+  }
+ }
+ assert.equal(tested,180);
+ const sample=civil(2028,2,29,16,5,6);
+ assert.equal(formatDate(sample,'MM/dd/yyyy hh:mm:ss tt',true),'02/29/2028 04:05:06 PM');
+ assert.deepEqual(parts(parseDate('02/29/2028 04:05:06 PM','MM/dd/yyyy hh:mm:ss tt',true)),parts(sample));
+ assert.equal(parseDate('02/30/2028 04:05:06 PM','MM/dd/yyyy hh:mm:ss tt',true),null);
+ assert.equal(formatDate(sample,'d',true,'T','de-DE'),'29.2.2028 16:05:06');
+ assert.equal(formatDate(sample,'d',true,'t','en-US'),'2/29/2028 4:05 PM');
+ assert.equal(parseDate('2/30/2028 4:05 PM','g',true,'HH:mm','en-US'),null);
+ assert.equal(parseDate('2/29/2028 4:05 PM','g',false,'HH:mm','en-US'),null);
+ assert.throws(()=>formatDate(sample,'D',false,'HH:mm','zz-ZZ'));
+});
+
+test('standard aliases in actual date input, masked culture, alternate datetime formats and Grid HTTP editors on desktop and touch',{timeout:180000},async()=>{
+ const {server,url}=await startServer(),api=await dateAuthority();let b;try{b=await launch();
+ for(const mobile of [false,true]){
+  api.reset();const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile,timezoneId:'UTC'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/date-localized.html');
+  await p.waitForFunction(()=>window.dateLocalizedDemo?.grid?.dataSource.snapshot.settled);
+  await p.evaluate(async endpoint=>{
+   const x=await import('/dist/index.js');document.body.replaceChildren();const main=document.createElement('main');document.body.append(main);
+   const widgets={};const make=(id,opts,dt=false)=>{const h=document.createElement('div');h.id=id;main.append(h);return widgets[id]=(dt?x.createDateTimePicker:x.createDatePicker)(h,opts)};
+   make('short',{format:'d',culture:'en-US',value:new Date(2028,1,29),parseFormats:['D']});
+   make('long',{format:'D',culture:'fr-FR',value:new Date(2028,1,29),parseFormats:['d']});
+   make('mask',{format:'d',culture:'de-DE',dateInput:true,value:new Date(2028,1,29)});
+   make('general',{format:'G',culture:'en-US',parseFormats:['g','MM/dd/yyyy HH:mm:ss'],value:new Date(2028,1,29,16,5,6,789)},true);
+   make('clock',{format:'d',culture:'de-DE',timeFormat:'T',value:new Date(2028,1,29,16,5,6)},true);
+   make('combined',{format:'yyyy-MM-dd HH:mm:ss',value:new Date(2028,1,29,16,5,6)},true);
+   const host=document.createElement('section');main.append(host);
+   const post=async(path,body,signal)=>{const r=await fetch(endpoint+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+   const ds=new x.DataSource({pageSize:8,read:async(q,signal)=>{const r=await post('/read',q,signal);return {...r,data:r.data.map(v=>({...v,stamp:new Date(v.stamp)}))}}});
+   const grid=x.createGrid(host,{dataSource:ds,columns:[{field:'name',title:'Tên',width:90},{field:'stamp',title:'Thời điểm',type:'datetime',width:250,required:true,dateFilter:{format:'G',culture:'en-US'},dateEditor:{format:'F',culture:'fr-FR',parseFormats:['G']}}],height:320,filterable:{mode:'both'},editable:{mode:'popup',save:(row,previous,signal,context)=>post('/write',{row,previous,context},signal)}});
+   window.standardDateDemo={widgets,grid,ds};
+  },api.url);
+  const input=id=>p.locator('#'+id+' input.xv-input'),enter=async(id,value)=>{const i=input(id);await i.fill(value);await i.press('Enter')},current=id=>p.evaluate(id=>standardDateDemo.widgets[id].value().toISOString(),id),tap=l=>mobile?l.tap():l.click();
+  assert.equal(await input('short').inputValue(),'2/29/2028');
+  await enter('short','Wednesday, March 1, 2028');assert.equal(await current('short'),'2028-03-01T00:00:00.000Z');
+  assert.equal(await input('long').inputValue(),'mardi 29 février 2028');await enter('long','01/03/2028');assert.equal(await input('long').inputValue(),'mercredi 1 mars 2028');
+  assert.equal(await input('mask').inputValue(),'29.02.2028');await enter('mask','01.03.2028');assert.equal(await current('mask'),'2028-03-01T00:00:00.000Z');
+  assert.equal(await input('general').inputValue(),'2/29/2028 4:05:06 PM');await input('general').press('Enter');assert.equal(await current('general'),'2028-02-29T16:05:06.789Z');
+  await enter('general','3/1/2028 4:06 PM');assert.equal(await current('general'),'2028-03-01T16:06:00.000Z');
+  await enter('general','2/30/2028 4:05:06 PM');assert.equal(await input('general').getAttribute('aria-invalid'),'true');assert.equal(await current('general'),'2028-03-01T16:06:00.000Z');
+  assert.equal(await input('clock').inputValue(),'29.2.2028 16:05:06');assert.equal(await input('combined').inputValue(),'2028-02-29 16:05:06');
+  await enter('combined','2028-03-01 11:02:03');assert.equal(await current('combined'),'2028-03-01T11:02:03.000Z');
+  await p.waitForFunction(()=>standardDateDemo.ds.snapshot.settled&&standardDateDemo.grid.items().length===2);
+  const row=p.getByRole('textbox',{name:'Lọc Thời điểm',exact:true});await row.fill('2/30/2028 4:05:06 PM');await row.press('Enter');assert.equal(await row.getAttribute('aria-invalid'),'true');assert.equal(api.reads.length,1);
+  await row.fill('3/1/2028 4:05:06 PM');await row.press('Enter');await p.waitForFunction(()=>standardDateDemo.ds.snapshot.settled&&standardDateDemo.ds.total()===1);assert.equal(api.reads[1].filter.filters[0].value,'2028-03-01T16:05:06.000Z');
+  await p.evaluate(()=>standardDateDemo.grid.setColumnFilter('stamp',null));await p.waitForFunction(()=>standardDateDemo.ds.snapshot.settled&&standardDateDemo.grid.items().length===2);
+  await tap(p.getByRole('button',{name:'Sửa bản ghi',exact:true}).first());const dialog=p.locator('dialog[open]'),stamp=dialog.getByRole('textbox',{name:'Thời điểm',exact:true});await stamp.waitFor();assert.equal(await stamp.inputValue(),'mardi 29 février 2028 10:30:45');
+  await stamp.fill('vendredi 31 février 2028 10:30:45');await tap(dialog.getByRole('button',{name:'Lưu',exact:true}));assert.equal(await stamp.getAttribute('aria-invalid'),'true');assert.equal(api.writes.length,0);
+  await stamp.fill('mercredi 1 mars 2028 12:01:02');await tap(dialog.getByRole('button',{name:'Lưu',exact:true}));await p.waitForFunction(()=>!standardDateDemo.grid.getEditingState().active&&standardDateDemo.ds.snapshot.settled);assert.equal(api.writes[0].row.stamp,'2028-03-01T12:01:02.000Z');
+  assert.deepEqual(errors,[]);assert.deepEqual(api.errors,[]);await p.close()
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r));await new Promise(r=>api.server.close(r))}
+});

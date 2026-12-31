@@ -1,5 +1,5 @@
 import {safeHtmlTemplate} from './safe-template.js';
-import {formatCivilDate,parseCivilDate,validateDatePattern,validateTwoDigitYearMax,expandTwoDigitYear,DEFAULT_TWO_DIGIT_YEAR_MAX} from './date-pattern.js';
+import {formatCivilDate,parseCivilDate,validateDatePattern,resolveStandardDatePattern,validateTwoDigitYearMax,expandTwoDigitYear,DEFAULT_TWO_DIGIT_YEAR_MAX} from './date-pattern.js';
 import {snapshotDateMessages,type DateMessages,type DateInputMessages} from './date-messages.js';
 export type {DateMessages,DateInputMessages} from './date-messages.js';
 import {snapshotChoiceMessages,type ChoiceMessages} from './choice-messages.js';
@@ -8,8 +8,8 @@ import {InputAdornmentPair,snapshotAdornment,snapshotChoiceOptionLabel,snapshotC
 import {DataSource,getField,matches,matchText,type Filter,type Query} from './data.js';
 import {button,debounce,el,icon,iconButton,Popup,resolveHost,uid,validatePopupOptions,type Host,type PopupWidgetOptions,type PopupCloseReason} from './dom.js';
 /** Exactly one yyyy or yy year; the bounded runtime grammar validates all tokens/literals. */
-export type DateFormat='dd/MM/yyyy'|'yyyy-MM-dd'|'MM/dd/yyyy'|'yyyy/MM/dd'|'dd-MM-yyyy'|'MM-dd-yyyy'|`${string}yy${string}`;
-export type DateTimeFormat='HH:mm'|'hh:mm tt'|'h:mm tt'|'HH:mm:ss'|'hh:mm:ss tt'|'h:mm:ss tt';
+export type DateFormat='d'|'D'|'g'|'G'|'f'|'F'|'dd/MM/yyyy'|'yyyy-MM-dd'|'MM/dd/yyyy'|'yyyy/MM/dd'|'dd-MM-yyyy'|'MM-dd-yyyy'|`${string}yy${string}`;
+export type DateTimeFormat='t'|'T'|'HH:mm'|'hh:mm tt'|'h:mm tt'|'HH:mm:ss'|'hh:mm:ss tt'|'h:mm:ss tt';
 export type DateComponentType='classic'|'modern';
 export interface DateInterval {hour?:number;minute?:number;second?:number}
 export type CalendarView='month'|'year'|'decade'|'century';
@@ -17,8 +17,28 @@ export interface CalendarCell {date:Date;value:number;inMonth:boolean;special:bo
 export interface CalendarWeek {date:Date;weekNumber:number}
 export interface CalendarTemplates {content?:(cell:CalendarCell)=>string|Node;empty?:(cell:CalendarCell)=>string|Node;weekNumber?:(week:CalendarWeek)=>string|Node}
 const DATE_FORMATS:readonly DateFormat[]=['dd/MM/yyyy','yyyy-MM-dd','MM/dd/yyyy','yyyy/MM/dd','dd-MM-yyyy','MM-dd-yyyy'];
-const DATE_MASK_FORMATS:readonly DateFormat[]=[...DATE_FORMATS,...DATE_FORMATS.map(format=>format.replace('yyyy','yy') as DateFormat)];
+const DATE_MASK_FORMATS:readonly DateFormat[]=[...DATE_FORMATS,'dd.MM.yyyy','MM.dd.yyyy','yyyy.MM.dd',...DATE_FORMATS.map(format=>format.replace('yyyy','yy') as DateFormat)];
 const TIME_FORMATS:readonly DateTimeFormat[]=['HH:mm','hh:mm tt','h:mm tt','HH:mm:ss','hh:mm:ss tt','h:mm:ss tt'];
+const COMBINED_CLOCKS=[...TIME_FORMATS].sort((a,b)=>b.length-a.length);
+/** Native locale clock convention; AM/PM remains the existing strict Latin marker. */
+export function resolveStandardTimeFormat(format:DateTimeFormat,culture:string):DateTimeFormat{
+ if(format!=='t'&&format!=='T')return format;
+ const locale=Intl.getCanonicalLocales(culture)[0];if(!locale||!Intl.DateTimeFormat.supportedLocalesOf([locale]).length)throw RangeError('Invalid date culture');
+ const cycle=new Intl.DateTimeFormat(locale,{calendar:'gregory',numberingSystem:'latn',hour:'numeric',minute:'2-digit'}).resolvedOptions().hourCycle;
+ return cycle==='h11'||cycle==='h12'?format==='T'?'h:mm:ss tt':'h:mm tt':format==='T'?'HH:mm:ss':'HH:mm'
+}
+function combinedDateClock(format:DateFormat):DateTimeFormat|undefined{
+ if(['g','G','f','F'].includes(format))return format==='G'||format==='F'?'T':'t';
+ return COMBINED_CLOCKS.find(clock=>format.endsWith(' '+clock))
+}
+function resolveDatePreset(format:DateFormat,withTime:boolean,timeFormat:DateTimeFormat,culture:string,fixed=false):{date:DateFormat;clock:DateTimeFormat}{
+ let date=format,clock=timeFormat;const combined=combinedDateClock(format);
+ if(combined!==undefined){
+  if(!withTime)throw RangeError('Combined date/time format requires DateTimePicker');
+  date=['g','G','f','F'].includes(format)?format==='g'||format==='G'?'d':'D':format.slice(0,-combined.length-1) as DateFormat;clock=combined
+ }
+ return {date:resolveStandardDatePattern(date,culture,fixed) as DateFormat,clock:resolveStandardTimeFormat(clock,culture)}
+}
 const VIEWS:readonly CalendarView[]=['month','year','decade','century'];
 export interface WidgetOpeningEvent<T> {
  readonly sender:T;
@@ -86,11 +106,11 @@ function parseClock(raw:string,format:DateTimeFormat):number|null{
  const m=new RegExp(pattern,'i').exec(raw);if(!m||+m[2]>59||second&&+m[3]>59)return null;const h=+m[1],sec=second?+m[3]:0;
  if(is24)return h<=23?h*3600+ +m[2]*60+sec:null;return h>=1&&h<=12?(h%12+(m[second?4:3].toUpperCase()==='PM'?12:0))*3600+ +m[2]*60+sec:null
 }
-export function formatDate(value:Date,format:DateFormat='dd/MM/yyyy',withTime=false,timeFormat:DateTimeFormat='HH:mm',culture='vi-VN'):string{if(!DATE_FORMATS.includes(format))return formatCivilDate(value,format,culture)+(withTime?' '+formatClock(timeSecond(value),timeFormat):'');const parts={yyyy:String(value.getFullYear()).padStart(4,'0'),MM:pad(value.getMonth()+1),dd:pad(value.getDate())};const result=format.replace(/yyyy|MM|dd/g,k=>parts[k as keyof typeof parts]);return result+(withTime?' '+formatClock(timeSecond(value),timeFormat):'')}
+export function formatDate(value:Date,format:DateFormat='dd/MM/yyyy',withTime=false,timeFormat:DateTimeFormat='HH:mm',culture='vi-VN'):string{const preset=resolveDatePreset(format,withTime,timeFormat,culture);format=preset.date;timeFormat=preset.clock;if(!DATE_FORMATS.includes(format))return formatCivilDate(value,format,culture)+(withTime?' '+formatClock(timeSecond(value),timeFormat):'');const parts={yyyy:String(value.getFullYear()).padStart(4,'0'),MM:pad(value.getMonth()+1),dd:pad(value.getDate())};const result=format.replace(/yyyy|MM|dd/g,k=>parts[k as keyof typeof parts]);return result+(withTime?' '+formatClock(timeSecond(value),timeFormat):'')}
  /** Strict local calendar parsing: rollover and nonexistent local wall times are rejected.
   * A date-only day with a midnight DST gap is still a valid calendar day. */
 export function parseDate(raw:string,format:DateFormat='dd/MM/yyyy',withTime=false,timeFormat:DateTimeFormat='HH:mm',culture='vi-VN',twoDigitYearMax=DEFAULT_TWO_DIGIT_YEAR_MAX):Date|null{return parseDateCore(raw,format,withTime,timeFormat,culture,twoDigitYearMax)}
-function parseDateCore(raw:string,format:DateFormat,withTime:boolean,timeFormat:DateTimeFormat,culture:string,twoDigitYearMax:number,yearHint?:number):Date|null{try{validateTwoDigitYearMax(twoDigitYearMax)}catch{return null}if(!TIME_FORMATS.includes(timeFormat)||typeof raw!=='string'||raw.length>256)return null;if(!DATE_FORMATS.includes(format)){let dateText=raw,n=0;if(withTime){const last=raw.lastIndexOf(' '),split=clock24(timeFormat)?last:raw.lastIndexOf(' ',last-1);if(split<0)return null;dateText=raw.slice(0,split);const clock=parseClock(raw.slice(split+1),timeFormat);if(clock===null)return null;n=clock}const fields=parseCivilDate(dateText,format,culture,twoDigitYearMax,yearHint);if(!fields)return null;const {year,month,day}=fields,h=Math.floor(n/3600),m=Math.floor(n/60)%60,sec=n%60,dt=calendarDate(year,month-1,day,h,m,sec);return dt.getFullYear()===year&&dt.getMonth()===month-1&&dt.getDate()===day&&(!withTime||dt.getHours()===h&&dt.getMinutes()===m&&dt.getSeconds()===sec)?dt:null}const tokens=format.match(/yyyy|MM|dd/g)!;const separator=format.includes('/')?'/':'-';const fields=raw.slice(0,10).split(separator);if(fields.length!==3||fields.some((v,i)=>!/^\d+$/.test(v)||v.length!==(tokens[i]==='yyyy'?4:2)))return null;const values=Object.fromEntries(tokens.map((t,i)=>[t,+fields[i]]));const y=values.yyyy,mon=values.MM,d=values.dd;const n=withTime&&raw[10]===' '?parseClock(raw.slice(11),timeFormat):!withTime&&raw.length===10?0:null;if(n===null||y<1||y>9999||mon<1||mon>12||d<1||d>31)return null;const hours=Math.floor(n/3600),mins=Math.floor(n/60)%60,secs=n%60;const dt=calendarDate(y,mon-1,d,hours,mins,secs);return dt.getFullYear()===y&&dt.getMonth()===mon-1&&dt.getDate()===d&&(!withTime||dt.getHours()===hours&&dt.getMinutes()===mins&&dt.getSeconds()===secs)?dt:null}
+function parseDateCore(raw:string,format:DateFormat,withTime:boolean,timeFormat:DateTimeFormat,culture:string,twoDigitYearMax:number,yearHint?:number):Date|null{try{validateTwoDigitYearMax(twoDigitYearMax);const preset=resolveDatePreset(format,withTime,timeFormat,culture);format=preset.date;timeFormat=preset.clock}catch{return null}if(!TIME_FORMATS.includes(timeFormat)||typeof raw!=='string'||raw.length>256)return null;if(!DATE_FORMATS.includes(format)){let dateText=raw,n=0;if(withTime){const last=raw.lastIndexOf(' '),split=clock24(timeFormat)?last:raw.lastIndexOf(' ',last-1);if(split<0)return null;dateText=raw.slice(0,split);const clock=parseClock(raw.slice(split+1),timeFormat);if(clock===null)return null;n=clock}const fields=parseCivilDate(dateText,format,culture,twoDigitYearMax,yearHint);if(!fields)return null;const {year,month,day}=fields,h=Math.floor(n/3600),m=Math.floor(n/60)%60,sec=n%60,dt=calendarDate(year,month-1,day,h,m,sec);return dt.getFullYear()===year&&dt.getMonth()===month-1&&dt.getDate()===day&&(!withTime||dt.getHours()===h&&dt.getMinutes()===m&&dt.getSeconds()===sec)?dt:null}const tokens=format.match(/yyyy|MM|dd/g)!;const separator=format.includes('/')?'/':'-';const fields=raw.slice(0,10).split(separator);if(fields.length!==3||fields.some((v,i)=>!/^\d+$/.test(v)||v.length!==(tokens[i]==='yyyy'?4:2)))return null;const values=Object.fromEntries(tokens.map((t,i)=>[t,+fields[i]]));const y=values.yyyy,mon=values.MM,d=values.dd;const n=withTime&&raw[10]===' '?parseClock(raw.slice(11),timeFormat):!withTime&&raw.length===10?0:null;if(n===null||y<1||y>9999||mon<1||mon>12||d<1||d>31)return null;const hours=Math.floor(n/3600),mins=Math.floor(n/60)%60,secs=n%60;const dt=calendarDate(y,mon-1,d,hours,mins,secs);return dt.getFullYear()===y&&dt.getMonth()===mon-1&&dt.getDate()===d&&(!withTime||dt.getHours()===hours&&dt.getMinutes()===mins&&dt.getSeconds()===secs)?dt:null}
 type DateSegmentKey='yyyy'|'yy'|'MM'|'dd'|'HH'|'hh'|'mm'|'ss'|'tt';
 interface DateSegment{key:DateSegmentKey;start:number;end:number}
 const messagePart:Record<DateSegmentKey,keyof DateInputMessages>={yyyy:'year',yy:'year',MM:'month',dd:'day',HH:'hour',hh:'hour',mm:'minute',ss:'second',tt:'dayperiod'};
@@ -136,12 +156,18 @@ function calendarContent(host:HTMLElement,content:string|Node){if(typeof content
 export class DatePicker implements ValidatedValueWidget<Date|null>,FieldConfigurable{
  readonly element:HTMLElement;readonly input:HTMLInputElement;private sourceAccentLocale?:string;private pop:Popup;private status:HTMLSpanElement;private toggleButton:HTMLButtonElement;private timeButton?:HTMLButtonElement;private current:Date|null=null;private cursor:Date=new Date();private opts:DateTimeOptions;private disabled=false;private readOnly=false;private events=new AbortController();private format:DateFormat;private view:CalendarView='month';private firstDay:number;private locale:string;private interval:number;private timeFormat:DateTimeFormat;private start:CalendarView;private depth:CalendarView;private minMinute:number;private maxMinute:number;private special=new Set<number>();private excluded=new Set<number>();private segments?:ReturnType<typeof dateMask>;private segmentPresentation?:DateMaskPresentation;private composingDate=false;private suppressedDateKeys=new WeakSet<KeyboardEvent>();private dispatchedDateKeys=new WeakSet<KeyboardEvent>();private opening=false;private switching=false;private closingView=false;private componentType:DateComponentType;private timePanel=false;private slotInterval?:{hour:number;minute:number;second:number};
  constructor(host:Host,opts:DateTimeOptions={},private datetime=false){
+  // Resolve aliases before interval/segmented validation; existing concrete
+  // options and their defaults are unchanged.
+  const culture=opts.culture??'vi-VN',requested=opts.format??'dd/MM/yyyy',combined=combinedDateClock(requested)!==undefined;
+  if(combined&&opts.timeFormat!==undefined&&resolveStandardTimeFormat(combinedDateClock(requested)!,culture)!==resolveStandardTimeFormat(opts.timeFormat,culture))throw RangeError('Combined date/time format conflicts with timeFormat');
+  const preset=resolveDatePreset(requested,datetime,opts.timeFormat??'HH:mm',culture,opts.dateInput===true);
+  opts={...opts,...(opts.format!==undefined?{format:preset.date}:{}),...(combined||opts.timeFormat!==undefined?{timeFormat:preset.clock}:{})};
   validatePopupOptions(opts);this.componentType=opts.componentType??'classic';if(!['classic','modern'].includes(this.componentType))throw RangeError('Invalid date componentType');if(opts.interval!==undefined&&(!datetime||opts.timeInterval!==undefined))throw TypeError('interval requires DateTimePicker and cannot be combined with timeInterval');if(typeof opts.interval==='object'){const v=opts.interval;if(!v||Array.isArray(v)||Object.getPrototypeOf(v)!==Object.prototype&&Object.getPrototypeOf(v)!==null||this.componentType!=='modern'||Object.keys(v).some(k=>!['hour','minute','second'].includes(k))||[v.hour,v.minute,v.second].some(n=>n!==undefined&&(!Number.isSafeInteger(n)||n<0))||(v.hour??0)>23||(v.minute??0)>59||(v.second??0)>59)throw RangeError('Invalid date interval cadence');this.slotInterval={hour:v.hour||1,minute:v.minute||1,second:v.second||(typeof opts.timeFormat==='string'&&secondFormat(opts.timeFormat)?1:0)}}else if(opts.interval!==undefined&&typeof opts.interval!=='number')throw TypeError('Invalid date interval');for(const flag of [opts.dateInput,opts.autoCorrectParts,opts.autoAdjust,opts.autoFill])if(flag!==undefined&&typeof flag!=='boolean')throw TypeError('Invalid dateInput option');if(datetime&&opts.autoFill===true)throw TypeError('autoFill is DatePicker only');if(opts.dateInput!==true&&(opts.autoCorrectParts!==undefined||opts.autoAdjust!==undefined||opts.autoFill!==undefined))throw TypeError('Date correction requires dateInput:true');this.format=opts.format??'dd/MM/yyyy';this.opts={...opts,min:opts.min&&new Date(opts.min),max:opts.max&&new Date(opts.max)};this.firstDay=opts.firstDayOfWeek??1;this.locale=opts.culture??'vi-VN';if(datetime&&this.componentType==='modern'&&opts.timeInterval===undefined&&(opts.interval===undefined||opts.interval===0)&&typeof opts.timeFormat==='string'&&secondFormat(opts.timeFormat))this.slotInterval={hour:1,minute:1,second:1};this.interval=opts.timeInterval??(typeof opts.interval==='number'?(opts.interval===0&&this.componentType==='modern'?1:opts.interval):this.slotInterval?.minute??(this.componentType==='modern'?1:30));this.timeFormat=opts.timeFormat??(this.slotInterval?.second?'HH:mm:ss':'HH:mm');this.start=opts.start??'month';this.depth=opts.depth??'month';
   if(!TIME_FORMATS.includes(this.timeFormat)||opts.parseFormats!==undefined&&(!Array.isArray(opts.parseFormats)||opts.parseFormats.length>32))throw new RangeError('Invalid date format');
   if(opts.dateInput&&!DATE_MASK_FORMATS.includes(this.format))throw new RangeError('Segmented dateInput requires a fixed numeric date format');
   this.opts.twoDigitYearMax=validateTwoDigitYearMax(opts.twoDigitYearMax===undefined?DEFAULT_TWO_DIGIT_YEAR_MAX:opts.twoDigitYearMax);
   const formats=[...new Set([this.format,...(opts.parseFormats??[])])];if(formats.length>32)throw new RangeError('Too many date parse formats');
-  for(const format of formats)if(!DATE_FORMATS.includes(format))validateDatePattern(format,this.locale);
+  for(const format of formats){const parsed=resolveDatePreset(format,datetime,this.timeFormat,this.locale);if(!DATE_FORMATS.includes(parsed.date))validateDatePattern(parsed.date,this.locale)}
   if(!VIEWS.includes(this.start)||!VIEWS.includes(this.depth)||VIEWS.indexOf(this.start)<VIEWS.indexOf(this.depth))throw new RangeError('Invalid calendar start/depth');
   for(const value of [opts.startTime,opts.endTime,...(opts.dates??[]),...(Array.isArray(opts.disableDates)?opts.disableDates:[])])if(!(value===undefined||value instanceof Date&&Number.isFinite(+value)))throw new RangeError('Invalid calendar date');
   this.minMinute=opts.startTime?timeMinute(opts.startTime):0;this.maxMinute=opts.endTime?timeMinute(opts.endTime):1439;if(this.minMinute>this.maxMinute)throw new RangeError('startTime must not exceed endTime');

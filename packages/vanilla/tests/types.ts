@@ -914,3 +914,8 @@ void [liveOrders,liveView,byUidModel,modelInsert,modelAdd,gridModel,selectedMode
 source.view({model:false});
 // @ts-expect-error default data remains detached
 const badModelCollection:RecordHandle<Order>[] = source.data();
+// Alpha.168: standard locale aliases and explicit combined patterns.
+createDatePicker('#short-date',{format:'d',parseFormats:['D'],dateInput:true,culture:'de-DE'});
+createDateTimePicker('#combined-date',{format:'G',parseFormats:['g','yyyy-MM-dd HH:mm:ss'],culture:'en-US'});
+createDateTimePicker('#locale-clock',{format:'d',timeFormat:'T',culture:'de-DE'});
+const standardClock:DateTimeFormat='t';void standardClock;

@@ -79,7 +79,8 @@ export function formatCivilDate(value:Date,format:string,culture:string):string{
 export function parseCivilDate(raw:string,format:string,culture:string,twoDigitYearMax=DEFAULT_TWO_DIGIT_YEAR_MAX,yearHint?:number):CivilDateParts|null{
  if(typeof raw!=='string'||!raw||raw.length>256||!literalSafe(raw))return null;
  let p:Pattern;try{p=compile(format,culture);validateTwoDigitYearMax(twoDigitYearMax)}catch{return null}
- const text=raw.normalize('NFC'),matches=new Map<string,CivilDateParts>();
+ const normalizedSpace=(v:string)=>v.normalize('NFC').replace(/[\u00a0\u202f]/g,' ');
+ const text=normalizedSpace(raw),matches=new Map<string,CivilDateParts>();
  type Values=Partial<Record<Field,number>>;
  const visit=(index:number,pos:number,fields:Values)=>{
   if(matches.size>1)return;
@@ -89,11 +90,28 @@ export function parseCivilDate(raw:string,format:string,culture:string,twoDigitY
    const probe=utcDate(year,month,day);if(probe.getUTCFullYear()!==year||probe.getUTCMonth()!==month-1||probe.getUTCDate()!==day||weekday!==undefined&&probe.getUTCDay()!==weekday)return;
    matches.set([year,month,day].join('/'),{year,month,day});return
   }
-  const part=p.parts[index];if('literal'in part){const value=part.literal.normalize('NFC');if(text.startsWith(value,pos))visit(index+1,pos+value.length,fields);return}
+  const part=p.parts[index];if('literal'in part){const value=normalizedSpace(part.literal);if(text.startsWith(value,pos))visit(index+1,pos+value.length,fields);return}
   const {token}=part,field=tokenField[token],names=p.labels[token];
-  if(names){for(let n=0;n<names.length;n++){const name=names[n],candidate=text.slice(pos,pos+name.length);if(folded(candidate,p.locale)===folded(name,p.locale))visit(index+1,pos+name.length,{...fields,[field]:field==='month'?n+1:n})}return}
+  if(names){for(let n=0;n<names.length;n++){const name=normalizedSpace(names[n]),candidate=text.slice(pos,pos+name.length);if(folded(candidate,p.locale)===folded(name,p.locale))visit(index+1,pos+name.length,{...fields,[field]:field==='month'?n+1:n})}return}
   const widths=token==='yyyy'?[4]:token==='d'||token==='M'?[1,2]:[2];
   for(const width of widths){const digits=text.slice(pos,pos+width);if(digits.length===width&&/^[0-9]+$/.test(digits))visit(index+1,pos+width,{...fields,[field]:token==='yy'?expandTwoDigitYear(Number(digits),twoDigitYearMax,yearHint):Number(digits)})}
  };
  visit(0,0,{});return matches.size===1?matches.values().next().value!:null
+}
+
+const presetCache=new Map<string,string>();
+/** Expand the native Gregorian short/long aliases using Intl date field order.
+ * Fixed numeric mode is used only for the segmented mask. */
+export function resolveStandardDatePattern(format:string,culture:string,fixed=false):string{
+ if(format!=='d'&&format!=='D')return format;
+ const locale=Intl.getCanonicalLocales(culture)[0];if(!locale||!Intl.DateTimeFormat.supportedLocalesOf([locale]).length)return invalid();
+ const key=JSON.stringify([format,locale,fixed]),cached=presetCache.get(key);if(cached)return cached;
+ const long=format==='D',f=new Intl.DateTimeFormat(locale,{calendar:'gregory',numberingSystem:'latn',timeZone:'UTC',year:'numeric',month:long?'long':fixed?'2-digit':'numeric',day:fixed?'2-digit':'numeric',...(long?{weekday:'long'}:{})});
+ const literal=(v:string)=>/^[ /.,:-]+$/.test(v)?v:"'"+v.replaceAll('\\','\\\\').replaceAll("'","''")+"'";
+ const pattern=f.formatToParts(utcDate(2024,1,2)).map(p=>{
+  if(p.type==='year')return 'yyyy';if(p.type==='month')return long?'MMMM':p.value.length===2?'MM':'M';
+  if(p.type==='day')return p.value.length===2?'dd':'d';if(p.type==='weekday')return 'dddd';
+  if(p.type==='literal')return literal(p.value);return invalid()
+ }).join('');
+ compile(pattern,locale);presetCache.set(key,pattern);if(presetCache.size>MAX_PATTERNS)presetCache.delete(presetCache.keys().next().value!);return pattern
 }

@@ -77,3 +77,34 @@ parseDate('01/01/30','dd/MM/yy',false,'HH:mm','vi-VN',2099); // 2030
 - Chưa đầy đủ mọi chuẩn format Kendo (timezone, era/calendar khác, mẫu thiếu ngày/tháng, named segmented mask), nên trạng thái ma trận vẫn partial.
 
 Tham khảo hành vi công khai: [yy date formatting](https://www.telerik.com/kendo-jquery-ui/documentation/globalization/intl/dateformatting), [twoDigitYearMax culture behavior](https://www.telerik.com/kendo-jquery-ui/documentation/knowledge-base/datepicker-parse-dates-greater-than-2029), [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/parseformats).
+
+### Standard native locale aliases and combined date/time patterns
+
+```ts
+createDatePicker('#date', { culture: 'en-US', format: 'd', parseFormats: ['D'] });
+createDatePicker('#mask', { culture: 'de-DE', format: 'd', dateInput: true });
+createDateTimePicker('#stamp', {
+  culture: 'en-US',
+  format: 'G',
+  parseFormats: ['g', 'MM/dd/yyyy HH:mm:ss']
+});
+createDateTimePicker('#clock', { culture: 'de-DE', format: 'd', timeFormat: 'T' });
+```
+
+- `d`: locale short Gregorian date; `D`: long date including weekday.
+- `g`/`G`: short date + short/long local clock; `f`/`F`: long date + short/long clock.
+- `t`/`T` in `timeFormat`: locale 12/24-hour convention, minute/second precision.
+- A supported clock suffix in `format` or an alternate `parseFormats` entry
+  (for example `yyyy-MM-dd HH:mm:ss`) defines an actual combined datetime
+  format. An explicitly conflicting `timeFormat` is rejected before mounting.
+- Short-date `dateInput:true` resolves to fixed numeric segments on supported
+  common separators (including dots); named long/date-time patterns remain
+  free-text strict inputs. Grid dateEditor/dateFilter use the same resolver.
+
+These patterns are derived from browser Intl Gregorian format parts, not
+Kendo culture JS. Year remains four digits, numeric digits Latin, 12-hour
+markers AM/PM. Standard alias values use local civil time, never guess a
+timezone; ordinary/NBSP/narrow-NBSP spacing in date literals is equivalent.
+No arbitrary timezone or executable format expressions, no non-Gregorian
+calendar, and no incomplete time-only inference. Primary format wins and
+conflicting alternate interpretations are rejected.

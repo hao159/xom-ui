@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.167
+# Feature matrix — 0.3.0-alpha.168
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -18,6 +18,7 @@
 | Optional XLSX/PDF export | Có, module /reports nạp riêng; local all/page/selection, remote page/window hoặc explicit bounded record-paged all | Kiểm thử XLSX/PDF thật, Unicode, tải file Chromium và giới hạn tải remote |
 | NumericTextBox | Có, locale strict, precision/round, min/max/step, format/factor, spinner, affix, readonly | Đã kiểm thử parser, test:numeric-options desktop/mobile; JavaScript Number không phải decimal kế toán |
 | DatePicker/DateTimePicker | Có, local calendar + strict parse; ca làm việc, 4 mức chọn, templates, tuần ISO, 12h/24h | unit và test:date-options desktop/mobile/DST; còn mask, adaptive/time-list |
+| Locale date/time aliases and combined formats | Có native strict Gregorian subset | d/D, g/G/f/F, t/T and explicit combined format; alternate parsing, supported fixed mask, Grid HTTP exact ISO; no proprietary cultures or timezone patterns |
 | Independent DateTime date/time view events | Có native | Real desktop/adaptive touch calendar & clock, atomic veto, direct methods, strict date/minute commit and forced cleanup |
 | Date and DateTime keyboard interception and roving calendar | Có native | Actual desktop and touch keyboard, separate widget/default veto, enabled cell traversal, time list, IME and committed selection |
 | Explicit popup mount & axis collision (six widgets) | Có native subset | Real translated/scaled geometry, fit/flip, theme, native modal containment, keyboard/HTTP, safe fallback and adaptive touch; full standalone popup remains partial |
