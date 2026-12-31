@@ -1,6 +1,6 @@
 # Choice — index, text và native binding
 
-Demo: `demo/choice-binding.html`.
+Demo: `demo/choice-binding.html` và `demo/choice-binding.html?initial=1` (callback/paged, trạng thái ID và lượt đọc).
 
 ```js
 const city = createDropDownList('#city', {
@@ -16,9 +16,29 @@ const stop = city.subscribeBinding(value=>console.log(value));
 
 - `index` áp dụng DropDownList và ComboBox, số nguyên >= -1. Bỏ qua hoặc -1 không chọn theo index. Giá trị `value` khai báo rõ (kể cả 0, chuỗi rỗng hoặc null) ưu tiên hơn index. Default native vẫn không tự chọn dòng đầu.
 - Local dùng thứ tự data item đã nhóm; optionLabel null không chiếm index. Dòng disabled hoặc index ngoài phạm vi không chọn. Không phát onChange do khởi tạo.
-- Remote paged / logical range đọc **một page đúng index** với offset bằng floor(index/take) × take; kiểm tra số dòng, typed ID, revision bắt buộc cho range. Không fetch-all. Index độc lập với query đang hiển thị; kết quả không tự sửa page/snapshot của Grid dùng chung.
-- `await widget.whenInitialSelection()` trả true nếu index được áp dụng, false khi bỏ qua, invalid/disabled/unavailable, thay nguồn, user mở/tìm/giao lệnh setValue hoặc destroy. Provider bỏ qua abort vẫn không được ghi đè. Timeout có onError. Legacy read callback không được prefetch toàn danh sách chỉ để giải index.
+- Callback `read(term, signal, cascade?)` nhận **một** yêu cầu rỗng có chủ đích để giải index, kể cả khi `minLength` đang chặn tìm kiếm thông thường. Chỉ chấp nhận mảng Choice hợp lệ tối đa 10.000 mục, không phân trang ngầm để dò index, timeout 15 giây. Thứ tự nhóm/native giống danh sách thực tế; ID kiểu số và chuỗi không nhập nhằng.
+- `autoBind:true` dùng chung kết quả callback / page thường / range đầu cho lần bind đầu. `onDataBound` thấy đúng index đã chọn, không đọc trùng. Local cũng chọn trước bind. Với range eager nếu index ngoài page đầu, xác minh page mục tiêu trước rồi mới đọc viewport đầu (hai page khác nhau, không dò các page trước). `autoBind:false` chỉ xác minh mục chọn, không bind danh sách hoặc phát dataBound; mở danh sách vẫn đọc theo chính sách cũ.
+- Remote paged / logical range đọc đúng page mục tiêu với offset bằng floor(index/take) × take; kiểm tra số dòng, typed ID, revision bắt buộc cho range. Không fetch-all. Eager page thường bind ngay chính page đó; index ngoài phạm vi không tự chuyển sang page cuối để đoán lựa chọn. Kết quả không tự sửa query/snapshot của Grid/DataSource dùng chung.
+- `await widget.whenInitialSelection()` trả true nếu index được áp dụng, false khi bỏ qua, invalid/disabled/unavailable, thay nguồn, user mở/tìm/setValue, đổi disabled/readonly/cascade hoặc destroy. Provider bỏ qua abort vẫn không được ghi đè. Timeout và phản hồi lỗi báo onError. `select()` có thể trả index đã xác minh trước khi popup lần đầu bind; sau đó vẫn theo kết quả hiện tại. Giá trị đã khai báo ưu tiên, không gọi callback chỉ để giải index khi index = -1.
 - `text` cho Dropdown là nhãn hiển thị tạm cho ID đã khai báo nhưng chưa xác minh; nếu resolver cung cấp record, dùng nhãn thật. Không tạo fake dataItem, không chặn resolveValues. Text không kèm ID chỉ là placeholder, không đoán ID. ComboBox `text` là text ban đầu nếu chưa có `value`.
+
+```ts
+const combo = createComboBox('#customer', {
+  autoBind: true,
+  index: 1,
+  valuePrimitive: true,
+  read: async (term, signal) => {
+    const response = await fetch('/api/customers?term=' + encodeURIComponent(term), {signal});
+    if (!response.ok) throw Error('Không tải được danh sách khách');
+    return response.json(); // Choice[], bounded callback result
+  }
+});
+if (await combo.whenInitialSelection()) {
+  console.log(combo.bindingValue()); // actual typed ID
+}
+```
+
+ComboBox `index` là API native: số thứ tự bắt đầu bằng 0, mặc định -1, hành vi lựa chọn ban đầu đã kiểm chứng độc lập trên local, callback, paged và virtual. DropDownList vẫn một phần vì Xóm UI giữ mặc định không chọn mục đầu và optionLabel null không chiếm index; không đánh đồng với dropdown item index của Kendo.
 
 ## Binding không phụ thuộc MVVM
 
@@ -34,7 +54,7 @@ Nếu object của ID chưa xác minh (kể cả multi chỉ thiếu một ID), 
 
 Text widget nhớ đúng typed ID khi user chọn item/index; hai item cùng label vẫn phân biệt qua binding. Chỉ suy ra ID từ text khi có đúng một nhãn local hoàn chỉnh; không đoán từ một phần remote page. ComboBox `syncValueAndText:false` giữ text tự nhập trong value() nhưng trả null qua bindingValue(); true mặc định trả text tự nhập nếu primitive. Khi chọn hai ID khác nhau cùng label, binding thay đổi nhưng legacy onChange(text) không phát nếu text không đổi. Không phải Kendo MVVM, không thay đổi hợp đồng text value().
 
-Tham khảo hành vi public: [index](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/index), [text](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/text), [valuePrimitive](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/valueprimitive), [syncValueAndText](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/syncvalueandtext).
+Tham khảo hành vi public: [ComboBox index](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/index), [DropDownList index](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/index), [text](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/text), [valuePrimitive](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/valueprimitive), [syncValueAndText](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/syncvalueandtext).
 
 Ngoại lệ từ Alpha.28: AutoComplete với `separator` bật luôn binding chuỗi nhiều token, không suy ra ID, kể cả `valuePrimitive:false`. Xem CHOICE-SEPARATOR.md.
 

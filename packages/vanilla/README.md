@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.145 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.146 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.145.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.146.tgz
 ```
 
 ```ts
@@ -205,3 +205,5 @@ NumericTextBox `options` exposes an effective detached native snapshot; `setOpti
 - [Grid context menu nhóm & submenu (Alpha.144)](docs/GRID-CONTEXT.md#alpha144--menu-nhóm-và-submenu) — chuyển thứ tự nhóm từ menu gọn, menu phân cấp có bàn phím/RTL/touch, callback và veto native.
 
 - [Grid context tools (Alpha.145)](docs/GRID-CONTEXT.md#alpha145--bộ-công-cụ-và-lệnh-đặt-tên) — clipboard kèm/không tiêu đề, đổi vị trí hàng theo hai bước, optional Excel/PDF, lệnh đặt tên theo Grid và SVG native.
+
+Alpha.146: ComboBox explicit initial index supports local, callback, ordinary paging and verified logical ranges; eager startup shares the initial read, preserves typed ID, and fails safely on stale/invalid results. [Binding / initial index](docs/CHOICE-BINDING.md).

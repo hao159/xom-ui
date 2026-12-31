@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.145'){
+export function nativeCatalog(files,version='0.3.0-alpha.146'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1446,16 +1446,16 @@ specs.find(c=>c.id==='combobox').option.push('ComboBoxOptions');
 typeDesc.ChoiceBindingValue='Typed primitive(s), verified projected Choice(s), null, or undefined until verified; not Kendo MVVM.';
 add('ChoiceOptions',`valuePrimitive¦Explicit native model projection via bindingValue: primitive IDs or verified Choice records.¦true¦valuePrimitive:false`);
 add('DropDownListOptions',`
-index¦Explicit initial data index, local grouped order or one bounded remote page; optionLabel not counted.¦none¦index:1
+index¦Explicit initial data index; local grouped, bounded callback, targeted page or verified range; optionLabel not counted. Eager shares first proof.¦none¦index:1
 text¦Temporary display fallback for unresolved typed value; replaced by verified label.¦¦text:'Đang xác minh'
 `);
 add('ComboBoxOptions',`
-index¦Explicit data index, local or one bounded remote page.¦none¦index:1
+index¦Zero-based initial item; default -1. Local grouped, bounded callback, ordinary page or verified range; explicit value wins, eager first bind shares initial proof.¦-1¦index:1
 text¦Initial text if no explicit value.¦¦text:'Món tự nhập'
 syncValueAndText¦True custom text is primitive binding; false binding null, text value unchanged.¦true¦syncValueAndText:false
 `);
 add('ChoiceWidget',`
-whenInitialSelection¦Promise<boolean> for explicit initial index outcome; false if absent/stale/invalid.¦¦await widget.whenInitialSelection();
+whenInitialSelection¦Promise<boolean> for verified initial index outcome; local/lookup/page/range, false if absent/stale/invalid, timeout or canceled. Eager binding sees verified selection.¦¦await widget.whenInitialSelection();
 bindingValue¦Explicit native model projection independent of existing value() contract.¦¦console.log(widget.bindingValue());
 subscribeBinding¦Subscribe to actual binding projection change, returns unsubscribe.¦¦const stop=widget.subscribeBinding(v=>console.log(v));stop();
 `);

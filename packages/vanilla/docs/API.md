@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.145
+# Xóm UI Vanilla · API 0.3.0-alpha.146
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1379,3 +1379,6 @@ Native NumericTextBox và các Choice dùng cùng InputAdornment (text/icon/temp
 ### Alpha.142 — strict localized date formats
 
 DatePicker/DateTimePicker format, parseFormats và culture dùng chung grammar Gregorian có đúng một ngày, tháng, năm bốn chữ số, tùy chọn thứ; mẫu có tên tháng/thứ theo Intl. Helper pure Date có thêm culture cuối; Grid dateEditor/dateFilter dùng chính widget native. Commit nhập tay cùng ngày giờ hiển thị giữ epoch-ms; setter chuỗi programmatic dùng độ chính xác của chuỗi như trước. [Token, giới hạn và demo](DATE-LOCALIZED.md). Không hỗ trợ mask chữ, năm hai chữ số, timezone tokens hay mọi format Kendo. Giữ partial.
+
+
+Alpha.146: `ComboBoxOptions.index` / `whenInitialSelection()` support explicit bounded callback reads, verified page/range and local binding, reuse the first eager response, and preserve typed selection and lifecycle cancellation. [Initial index contract and demo](CHOICE-BINDING.md).

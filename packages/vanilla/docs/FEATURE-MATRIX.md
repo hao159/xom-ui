@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.145
+# Feature matrix — 0.3.0-alpha.146
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -339,3 +339,5 @@ Alpha.143 — ordinary deferred Grid state restoration before the initial read: 
 Alpha.144 — Grid group-chip context menu and bounded recursive `items` submenu tree across header/body/groups; native move-group commands reuse cancellable descriptor query; actual compact group chips, true desktop side flip/RTL and touch drill-in/back, verified 100k server groups plus typed ownership and per-panel lifecycle. `contextMenu` remains partial (native action callbacks, not all Kendo predefined tools or command registry). Matrix 438 native / 156 partial / 22 N/A.
 
 Alpha.145 — documented Grid ContextMenu command catalogue complete under native capability guards: explicit clipboard with/without headers (old no-header remains), local-only selected-row reorder arm/commit, optional registered Excel/PDF exports, per-instance named command aliases and shared safe SVG. Real desktop/touch exact clipboard, independent XLSX/PDF parsing and 100k remote cap, stale/disabled/veto and no external reorder. Matrix unchanged 438 native / 156 partial / 22 N/A: contextMenu remains partial for legacy header default, native registry and no remote row reorder/executable templates.
+
+Alpha.146 — ComboBox initial index is independently native: default no index (-1), local and bounded callback result, targeted ordinary server page, verified virtual first/far page; eager first binding shares its proof, typed identity preserved, stale/invalid/timeout zero false selection. DropDownList retains partial (null option/index convention). 439 native / 155 partial / 22 N/A.

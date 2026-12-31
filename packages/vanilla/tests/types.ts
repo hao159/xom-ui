@@ -770,3 +770,19 @@ const invalidAlias:GridContextNamedItem<Order>={name:'bad',text:'Bad',command:'i
 // @ts-expect-error must be boolean
 const invalidCopyHeaders:GridContextMenuOptions<Order>={copySelectionHeaders:'true'};
 void invalidAlias;void invalidCopyHeaders;
+
+// Alpha.146 initial typed selection from a bounded callback or shared paging.
+const callbackInitial = {
+ index:1,autoBind:true,valuePrimitive:false,
+ read:async(term:string,signal:AbortSignal,cascade?:import('../dist/index.js').ChoiceCascadeFilter):Promise<import('../dist/index.js').Choice[]>=>{
+  signal.throwIfAborted();void cascade;return [{value:0,label:term},{value:'0',label:term}];
+ },
+ onDataBound:function(this:import('../dist/index.js').ChoiceWidget<string>,items:readonly import('../dist/index.js').Choice[],event:import('../dist/index.js').ChoiceDataBoundEvent){items[0]?.value;event.total;this.dataItem()?.value;}
+} satisfies import('../dist/index.js').ComboBoxOptions;
+const callbackInitialCombo=createComboBox('#init-callback',callbackInitial);
+const initialized:boolean=await callbackInitialCombo.whenInitialSelection();
+const chosenTypedId:number|string|undefined=callbackInitialCombo.dataItem()?.value;
+void initialized;void chosenTypedId;
+// @ts-expect-error index is numeric, not a textual lookup
+const invalidInitial:import('../dist/index.js').ComboBoxOptions={index:'1',items:[]};
+void invalidInitial;

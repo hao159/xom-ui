@@ -28,3 +28,14 @@ export function selectionLimitResolve(values){
  if(!Array.isArray(values)||values.length>200||values.some(v=>!(typeof v==='string'||typeof v==='number'&&Number.isFinite(v)))||new Set(values).size!==values.length)throw Error('Invalid selection resolution');
  return values.flatMap(v=>selectionLimitIndex.has(v)?[{...selectionLimitIndex.get(v)}]:[])
 }
+
+/** Small, intentionally interleaved synthetic groups; numeric/string IDs are
+ * distinct. Used only by the standalone choice-initial demo and test server. */
+export function initialChoiceLookup(term='',parent=null){
+ const rows=parent===0?[{value:100,label:'Nhóm số 0'},{value:101,label:'Nhóm số 1'}]:parent==='0'?[{value:'100',label:'Nhóm chuỗi 0'},{value:'101',label:'Nhóm chuỗi 1'}]:[
+  {value:0,label:'Trà sen',group:'Đồ uống'},{value:2,label:'Bánh mì',group:'Món ăn'},
+  {value:'0',label:'Trà sen',group:'Đồ uống'},{value:3,label:'Cà phê',group:'Đồ uống',disabled:true},
+  {value:4,label:'Bánh cuốn',group:'Món ăn'}
+ ];
+ return rows.filter(r=>r.label.toLocaleLowerCase('vi-VN').includes(term.toLocaleLowerCase('vi-VN')))
+}
