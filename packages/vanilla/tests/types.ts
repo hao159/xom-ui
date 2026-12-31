@@ -822,3 +822,22 @@ void headers148;
 // @ts-expect-error only synchronous literal or detached Node renderer
 const badHeader148:GridColumn<Order>={field:'status',groupHeaderTemplate:async()=>''};
 void badHeader148;
+
+// Alpha.149: explicit typed-value ComboBox; legacy import keeps string value.
+import type {ComboBoxFieldOptions,ComboBoxFieldState,ChoiceValue,ChoiceWidget} from '../dist/index.js';
+const fieldOpts:ComboBoxFieldOptions={valueMode:'field',items:[{value:0,label:'Zero'},{value:'',label:'Empty'}],value:0,name:'product',syncValueAndText:false,change:function(e:ChoiceChangeEvent<ChoiceValue|null>){const sender:ChoiceWidget<ChoiceValue|null>=e.sender;const value:ChoiceValue|null=e.value;const text:string|undefined=e.text;void sender;void value;void text}};
+const fieldCombo=createComboBox('#field',fieldOpts);
+const fieldState:ComboBoxFieldState=fieldCombo.getFieldValueState();
+const fieldValue:ChoiceValue|null=fieldCombo.value();
+const fieldVerified:boolean=await fieldCombo.setFieldValue('');
+const fieldText:string=fieldCombo.text();
+fieldCombo.value(null);fieldCombo.value(0);fieldCombo.value('0');
+void fieldState;void fieldValue;void fieldVerified;void fieldText;
+// @ts-expect-error typed field mode only accepts finite scalar IDs or null
+fieldCombo.value([0]);
+// @ts-expect-error legacy ComboBox value() still requires text
+bindingCombo.value(0);
+// @ts-expect-error numeric initial value requires explicit field mode
+createComboBox('#legacy',{value:0});
+// @ts-expect-error typed form-name must be a string
+createComboBox('#bad',{valueMode:'field',name:7});

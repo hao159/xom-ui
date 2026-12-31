@@ -220,7 +220,7 @@ onChange¦Callback nhận bản sao mảng đã chọn.¦¦onChange:ids=>console
 maxSelected¦Số tag tối đa được chọn.¦Không giới hạn nếu không đặt¦maxSelected:2
 `);
 add('TextChoiceOptions',`
-value¦Text tự do hoặc nhãn của item đã chọn; không trả ID của item.¦Chuỗi rỗng¦value:'An'
+value¦Text tự do hoặc nhãn mặc định; ComboBox opt-in field mode nhận ID typed độc lập, không đổi AutoComplete.¦Chuỗi rỗng¦value:'An'
 onChange¦Callback chuỗi text.¦¦onChange:text=>console.log(text)
 `);
 add('Choice',`
@@ -232,7 +232,7 @@ add('ChoiceWidget',`
 constructor¦Constructor generic ChoiceWidget; ưu tiên factory từng control để đúng kiểu và initial value.¦¦// Ưu tiên const widget = createDropDownList('#picker',{items:[]});
 element¦Host HTMLElement.
 input¦HTMLInputElement của control.
-value¦Native typed getter/setter, MultiSelect clone; silent typed setter. ComboBox remains text; no Kendo automatic remote prefetch/filter reset.¦¦widget.value(widget.value());
+value¦Native typed getter/setter, MultiSelect clone; silent typed setter. ComboBox default remains text; opt-in valueMode:'field' separates typed ID from label. Use setFieldValue for bounded unresolved ID; no Kendo automatic remote prefetch/filter reset.¦¦widget.value(widget.value());
 setValue¦Đặt giá trị theo kiểu của control. Mặc định không emit onChange.¦emit=false¦widget.setValue(1,true);
 open¦Mở popup tìm và chọn.¦¦widget.open();
 close¦Đóng popup.¦¦widget.close();
@@ -254,7 +254,7 @@ createDateTimePicker¦Factory ngày giờ local đến phút.¦¦const widget=cr
 createDropDownList¦Factory chọn 1 ID.¦¦const widget=createDropDownList('#picker',{items:[{value:1,label:'An'}],value:1});
 createMultiSelect¦Factory chọn nhiều IDs.¦¦const widget=createMultiSelect('#picker',{items:[{value:1,label:'An'}],value:[1]});
 createAutoComplete¦Factory gợi ý text, chọn nhãn hoặc nhập tự do.¦¦const widget=createAutoComplete('#picker',{items:[{value:1,label:'An'}],debounceMs:250});
-createComboBox¦Factory nhập hoặc chọn text nhãn, không dùng làm selector ID.¦¦const widget=createComboBox('#picker',{items:[{value:1,label:'An'}],value:'An'});
+createComboBox¦Factory nhập text nhãn mặc định, hoặc opt-in valueMode:'field' chọn typed ID và nhãn độc lập.¦¦const widget=createComboBox('#picker',{items:[{value:1,label:'An'}],value:'An'});
 getField¦Đọc own-property theo đường dẫn, chặn prototype traversal.¦¦console.log(getField({order:{amount:300}},'order.amount'));
 compare¦So sánh primitive/Date để sort local.¦¦console.log(compare(2,5));
 matches¦Kiểm tra một row có khớp filter không.¦¦console.log(matches({name:'An'},{field:'name',operator:'contains',value:'an'}));
@@ -322,13 +322,18 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.148'){
- const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
+export function nativeCatalog(files,version='0.3.0-alpha.149'){
+ const nativeDeclarations=files.map(normalize).join('\n');
+ const {declarations,functions}=parseDeclarations(nativeDeclarations);
+ const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
+ if(comboOverloads.length!==2)throw Error('Expected both native ComboBox overloads');
+ functions.get('createComboBox').signature=comboOverloads.join('\n');
  const components=[];
  for(const c of specs){
   const seen=new Map(),members=[];
   function member(source,m,category,key=m.name){
    if(m.name.startsWith('private'))return;
+   if(source==='ChoiceWidget'&&['getFieldValueState','setFieldValue'].includes(m.name)&&c.id!=='combobox')return;
    const url=`native-alpha/${c.id}/${category}/${key}.html`;
    if(seen.has(url)){const prev=seen.get(url);if(!prev.signature.includes(m.signature))prev.signature+='\n'+m.signature;return}
    const common=source==='InputAppearanceOptions'||source==='InputFieldOptions';
@@ -365,7 +370,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.148'){
     members.push({url,name,title:name,key:name,source:name,category:'types',signature:decl.signature,description:typeDesc[name]||`Kiểu công khai ${name} của native alpha.`,status:'Native preview · v'+version,optional:false,component:c.id,componentName:c.name});
    }
    for(const m of decl.members){
-    const cat=category==='methods'?(m.kind==='methods'?'methods':'properties'):category==='options'?(m.name.startsWith('on')||name==='GridOptions'&&['excelExport','pdfExport'].includes(m.name)||m.name==='change'&&['DropDownListOptions','ComboBoxOptions'].includes(name)?'events':'options'):name.endsWith('WindowStore')?(m.kind==='methods'?'methods':'properties'):'configuration';
+    const cat=category==='methods'?(m.kind==='methods'?'methods':'properties'):category==='options'?(m.name.startsWith('on')||name==='GridOptions'&&['excelExport','pdfExport'].includes(m.name)||m.name==='change'&&['DropDownListOptions','ComboBoxOptions','ComboBoxFieldOptions'].includes(name)?'events':'options'):name.endsWith('WindowStore')?(m.kind==='methods'?'methods':'properties'):'configuration';
     member(name,m,cat,category==='configuration'?name+'.'+m.name:m.name);
    }
   }
@@ -2247,3 +2252,27 @@ getState¦Frozen detached effective parent state; does not mutate owner.
 own¦Only during render; transfer newly created detached native widget whose element belongs to returned DOM. Inherits parent state; disposed once.`);
 add('InputAdornmentState',`disabled¦Parent is effectively disabled.
 readonly¦Parent is effectively readonly.`);
+
+// Alpha.149 explicit native typed field-value ComboBox, original text mode unchanged.
+const fieldComboSpec=specs.find(c=>c.id==='combobox');
+fieldComboSpec.option.push('ComboBoxFieldOptions');fieldComboSpec.types.push('ComboBoxFieldState');
+fieldComboSpec.summary='ComboBox text mặc định hoặc opt-in ID typed độc lập với text, exact verified local/paged ID and model.';
+fieldComboSpec.init="const widget=createComboBox('#product',{valueMode:'field',items:[{value:0,label:'Trà sen'},{value:'0',label:'Trà sen'}],value:0,name:'productId'});";
+typeDesc.ComboBoxFieldState='Detached native typed-value snapshot; a provisional label or custom text is never a fake selected record.';
+resultScopes.add('ComboBoxFieldState');
+add('ComboBoxOptions',`valueMode¦Default legacy text mode. For independent typed ID/value and displayed text, use ComboBoxFieldOptions with explicit valueMode:'field'.¦text¦valueMode:'text'`);
+add('ComboBoxFieldOptions',`valueMode¦Explicit field mode returns ChoiceWidget<ChoiceValue|null>, without changing existing text defaults.¦required¦valueMode:'field'
+value¦Verified typed ID, 0 and '' valid; null explicitly clears. Unloaded ID requires explicit paged.resolveValues.¦null¦value:0
+index¦Optional initial index when explicit value is omitted; same verified local/bounded paging semantics.¦-1¦index:1
+text¦Initial custom text or provisional display for an unresolved explicit ID; never a fake value.¦undefined¦text:'Đang xác minh…'
+syncValueAndText¦True commits custom text as scalar string; false retains custom text with null value. Neither creates selected record.¦true¦syncValueAndText:false
+name¦Optional native hidden form field; null, pending, disabled, composing or uncommitted draft omitted.¦undefined¦name:'productId'
+change¦Native canonical actual typed value/text/selected ID transitions, silent setters.¦undefined¦change:e=>console.log(e.value,e.text)
+onChange¦Typed value first argument and committed native event. Preserve legacy text mode separately.¦undefined¦onChange:(value,event)=>console.log(value,event.text)`);
+add('ComboBoxFieldState',`kind¦Selected, custom, empty or pending; only selected has verified data identity.¦¦state.kind
+value¦Committed typed scalar or null.¦¦state.value
+text¦Committed displayed label or custom text; pending is provisional.¦¦state.text
+dataValue¦Exact verified selected ID, including empty string or numeric zero. Missing for custom, empty or pending.¦¦state.dataValue
+pendingValue¦Requested but not yet verified startup ID. Never a submitted value.¦¦state.pendingValue`);
+add('ChoiceWidget',`getFieldValueState¦For ComboBox valueMode:'field' only; returns detached typed identity/text state.¦¦console.log(widget.getFieldValueState());
+setFieldValue¦For mapped ComboBox only; silent exact known ID or one bounded explicit resolver call with typed ID, scope/abort fences. False if missing, malformed, cancelled or stale.¦¦await widget.setFieldValue(98765);`);

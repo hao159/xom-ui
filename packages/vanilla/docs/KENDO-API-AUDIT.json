@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.148",
+  "version": "0.3.0-alpha.149",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 285,
-    "componentSuiteOnly": 309
+    "namedTest": 287,
+    "componentSuiteOnly": 307
   },
   "rows": [
     {
@@ -6593,12 +6593,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/syncvalueandtext",
       "component": "combobox",
       "status": "partial",
-      "native": "syncValueAndText / bindingValue",
-      "why": "True custom text primitive; false clears binding selection while keeping text; legacy value() remains text.",
+      "native": "syncValueAndText / valueMode:'field' / bindingValue",
+      "why": "Opt-in true custom text scalar, false null typed value while retaining text; verified selection independent. Legacy text value unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-binding.test.mjs :: initial local index and object/primitive binding preserve duplicate labels and typed identity",
-      "assertion": "False keeps custom typed text but bindingValue null; true keeps custom typed text as primitive.",
-      "limits": "Applied to bindingValue(), not existing text value() contract; no Kendo MVVM."
+      "evidence": "tests/choice-field-value.test.mjs :: Typed field ComboBox real desktop and mobile: exact IDs, no fake model, actual form, custom and cascade",
+      "assertion": "Actual desktop and touch typed selection 0 / string 0 / empty ID; user custom true commits string and false null with text, no fake object, native FormData excludes null and draft.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     {
       "name": "headerTemplate",
@@ -6630,12 +6630,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/text",
       "component": "combobox",
       "status": "partial",
-      "native": "text",
-      "why": "Initial native text fallback when no explicit value; value() remains independent text contract.",
+      "native": "text / valueMode:'field'",
+      "why": "Provisional display for unverified ID in field mode, no submitted value; old initial text contract remains.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-binding.test.mjs :: initial local index and object/primitive binding preserve duplicate labels and typed identity",
-      "assertion": "Initial text Tự nhập is the native value and binding projection, then actual custom entry replaces it.",
-      "limits": "Native text value contract differs from separate Kendo value/text; initial fallback exercised in fixture."
+      "evidence": "tests/choice-field-value.test.mjs :: Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
+      "assertion": "Provisional label visible while pending; null value, absent form and dataItem. Exact verified result replaces initial display, late/cancelled proof cannot commit.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     {
       "name": "value",
@@ -6643,10 +6643,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/value",
       "component": "combobox",
       "status": "partial",
-      "native": "value / setValue",
-      "why": "Kiểu khác tùy widget.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "valueMode:'field' / value / setFieldValue",
+      "why": "Opt-in verified typed ID, null versus real empty/zero; explicit one-ID provider, native form. Legacy text default remains and no implicit callback prefetch.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-field-value.test.mjs :: Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
+      "assertion": "Pending ID 98765 has no fake value/form; one exact wire request proves selected ID, numeric/string 1 and missing, disabled, stale, callback ignored-abort, rebind and destroy rejected.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     {
       "name": "valuePrimitive",
@@ -6657,9 +6659,9 @@
       "native": "valuePrimitive / bindingValue / subscribeBinding",
       "why": "Native explicit typed primitive or verified projected Choice; unresolved object undefined, no Kendo MVVM.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-binding.test.mjs :: initial local index and object/primitive binding preserve duplicate labels and typed identity",
-      "assertion": "Two identical labels with numeric/string 0 resolved by actual selected ID, binding event detects identity change.",
-      "limits": "Native bindingValue separate from legacy text value(), no Kendo MVVM."
+      "evidence": "tests/choice-field-value.test.mjs :: Mapped ComboBox composes shared DataSource, verified text/first-bind, custom cascade, selection veto and detached records",
+      "assertion": "Object projection and optional raw local record are detached; shared source renames update actual label/scope without user change, removed selection null, no Grid query mutation.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     {
       "name": "virtual",
@@ -6667,10 +6669,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/virtual",
       "component": "combobox",
       "status": "partial",
-      "native": "virtual / paged.scroll",
-      "why": "Local and remote logical scroll; text modes use labels rather than typed Kendo value mapping.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "virtual / paged.scroll / locateValue / valueMode:'field'",
+      "why": "Opt-in remote typed identity mapper with revision/row proof, bounded pages, explicit resolver; legacy text default and proprietary Kendo valueMapper/config semantics differ.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-field-value.test.mjs :: Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
+      "assertion": "Actual 100k-row HTTP offset/take <=40, revision-checked mapper locates 98765 exact selected typed ID; no fetch-all.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices. Native mapper signature differs."
     },
     {
       "name": "close",
@@ -6829,12 +6833,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/text",
       "component": "combobox",
       "status": "partial",
-      "native": "text() / text(label) / setText(label)",
-      "why": "Silent exact local/known setter, typed identity and optional explicit bounded paged exact lookup. ComboBox explicit unbound stays text-only; custom text, duplicate/disabled/missing and stale guards. Legacy implicit binding and callback off-page remain partial.",
+      "native": "text / setText / valueMode:'field'",
+      "why": "Separate committed label and typed ID with safe exact local/explicit bounded remote lookup; duplicates reject rather than infer. Legacy text and autoBind behavior retained.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-text.test.mjs :: exact choice text setters preserve typed identity, unbound custom text and bounded stale-safe remote lookup",
-      "assertion": "Actual Chromium desktop and touch, unique typed selected ID and silent programmatic setter, duplicate/disabled/missing rejection, explicit unbound ComboBox no read, custom text binding, exact bounded HTTP 100k and remote virtual lookup, wrong label/revision/duplicate rejection, ignored-abort stale guard and unchanged open query state.",
-      "limits": "Synchronous exact local or known label; explicit async paged lookup for unloaded values. Legacy callback off-page, implicit prefetch and ambiguous labels not supported; native typed binding and custom text differ from some Kendo behavior."
+      "evidence": "tests/choice-field-value.test.mjs :: Mapped ComboBox composes shared DataSource, verified text/first-bind, custom cascade, selection veto and detached records",
+      "assertion": "Programmatic exact bounded HTTP lookup 99999, missing custom text, shared DataSource rebind with retained raw fields; no fake records.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices. Duplicate labels and callback-only off-page lookup remain unsupported."
     },
     {
       "name": "toggle",
@@ -6853,12 +6857,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/value",
       "component": "combobox",
       "status": "partial",
-      "native": "value() / value(typed) / setValue",
-      "why": "Native typed getter/setter, silent default; remote unresolved IDs and existing typed/text contract, not Kendo prefetch/reset-filter or ComboBox ID binding.",
+      "native": "value / setValue / setFieldValue / valueMode:'field'",
+      "why": "Opt-in independent verified typed scalar, silent exact known and bounded async unresolved value. Legacy text getter/setter unchanged; no implicit remote prefetch.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
-      "assertion": "Native typed text setter custom value and empty string clear, no synthetic onChange.",
-      "limits": "Legacy text contract is not Kendo selected ID value; bindingValue explicit."
+      "evidence": "tests/choice-field-value.test.mjs :: Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
+      "assertion": "Verified ID getter and silent exact setter; unknown/disabled/wrong type/duplicates preserve prior selection; explicit one-ID async resolver, abort/stale guards.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     {
       "name": "change",

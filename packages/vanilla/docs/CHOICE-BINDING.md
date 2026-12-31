@@ -77,3 +77,32 @@ if (!await drop.setText('Hà Nội')) {
 }
 ```
 The provider must honor exact `filter:'eq'`, `ignoreCase:false`, offset 0 and the configured bounded take. A complete exact count of 1 with the matching enabled item proves an ID; zero results may become custom ComboBox text only, never a fabricated dropdown ID. Scroll sources also require a revision. One independent bounded read does not change the displayed search/page, open a popup, or emit dataBound. New selection/input/source or lifecycle changes invalidate the pending lookup. For legacy unpaged callback lookup only already-known exact labels are supported; use the paged reader for off-page resolution. This is a typed native extension; the full legacy Kendo implicit binding and matching behavior remains partial.
+
+## ComboBox ID thật (Alpha.149)
+
+Demo: `demo/choice-binding.html?field=1`. Chỉ cần thêm `valueMode:'field'` nếu ứng dụng muốn hợp đồng ID và text riêng; mặc định ComboBox cũ vẫn trả text từ `value()`, không bắt buộc sửa code đang chạy.
+
+```ts
+const product = createComboBox('#product', {
+  valueMode:'field',
+  items:[{value:0,label:'Trà sen'},{value:'0',label:'Trà sen'},{value:'',label:'Mã rỗng thật'}],
+  value:0, name:'productId',
+  syncValueAndText:false,
+  change:e=>showProduct(e.value, e.text)
+});
+product.value(); // 0 (number), not label or string '0'
+product.text();  // 'Trà sen'
+product.value('0'); // exact enabled known string ID, silent
+product.text('Món tự nhập'); // value null, text independent
+product.value(null); // clear both; not the valid ID ''
+```
+
+- `ComboBoxFieldOptions` and the typed overload return `ChoiceWidget<ChoiceValue|null>`. `getFieldValueState()` is a detached snapshot: kind `selected`, `custom`, `empty`, or `pending`; selected metadata `dataValue` exists only for an actual verified typed record. Numeric 0, string "0", empty ID "", and null are distinct. With `syncValueAndText:true` (default in field mode), intentional custom text is the scalar string; false commits null while retaining text. Both cases have no `dataItem()` or fake selected record. Duplicate/disabled labels never select by guessing: typed user text stays custom; exact programmatic text lookup rejects an ambiguous/unavailable label.
+- `value(typed)` / `setValue(typed)` accept known enabled exact ID or null, silently; an unknown ID throws without changing the previous selection. `await setFieldValue(id)` controls one explicit `paged.resolveValues([id],signal,cascade?)` operation if unloaded. The result must contain at most one exact typed enabled record, not a string/number coercion. Missing/invalid/cancelled/timeout returns false with previous committed state unchanged; invalid response reports onError. Nonpaged callback-only sources do not implicitly read all results to resolve an unloaded ID. The native range mapper `paged.locateValue` verifies actual index/revision when opening a virtual list.
+- Initial remote `value` with provisional `text` and `autoBind:false` only runs the one-ID resolver; while pending, `value()` is null, no dataItem or form entry, and `await whenInitialSelection()` reports proof. With eager bind, the first bounded list read follows verification. Missing/invalid initial value clears provisional text. Use `index` instead for index-first lookup (explicit value including null wins).
+- `text(label)` performs silent exact local/known lookup or custom entry, `await setText(label)` supports one bounded exact paged query, with zero count becoming custom and duplicates rejected. Explicit `autoBind:false` before any bind stays text-only as in legacy mode; no hidden read. Actual typing can infer a unique enabled label only from the complete local list, not a remote fragment.
+- The optional `name` creates a native hidden form control. FormData omits null/pending, disabled, IME and uncommitted changed text; an actual empty business ID is included as an empty string. Readonly submits the committed value. HTTP form serialization is string-based (0 and "0" both serialize as "0"); use the typed JS value or JSON for exact typed wire IDs. Forms still must validate incoming identity server-side.
+- Cross-component: native DataSource can be shared with Grid; ComboBox projection doesn't mutate Grid paging/filter/sort. Local retained record paths and verified typed cascade IDs (including empty) work; custom text only cascades when explicitly opted in. On source replacement, keep an ID only if verified in new source, never hold stale metadata. Programmatic values/selection and metadata refresh don't emit user change; actual user selection/input exposes previous/current typed value and committed text in the existing canonical event.
+- No jQuery/Kendo MVVM, no proprietary template syntax, implicit Kendo prefetch, unsupported remote callback identity inference, unverified labels as IDs, or loss of previous default API. The corresponding Kendo matrix rows remain **partial** because field semantics opt-in; this is a native migration path, not a drop-in claim.
+
+Public references: [ComboBox value()](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/value), [text()](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/text), [configuration text](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/text), [syncValueAndText](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/syncvalueandtext), [virtual](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/virtual).

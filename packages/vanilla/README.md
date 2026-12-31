@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.148 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.149 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.148.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.149.tgz
 ```
 
 ```ts
@@ -211,3 +211,5 @@ Alpha.146: ComboBox explicit initial index supports local, callback, ordinary pa
 Alpha.147: mapped DropDownList option-label model, detached contextual value/label templates, and shared Grid item editor / boolean filter presets without confusing null and real typed IDs. [Choice adornments and mapped label](docs/CHOICE-ADORNMENTS.md).
 
 - [Mẫu header nhóm, tổng theo từng cột và footer đã xác minh](docs/GRID-GROUP-TOTALS.md#mẫu-header-và-tổng-theo-cột-alpha148) ([demo](demo/group-totals.html?headers=1)).
+
+Alpha.149: ComboBox opt-in `valueMode:'field'` (verified typed IDs, separate text, native FormData, custom entry, shared DataSource/cascade and bounded ID resolution). Legacy text value is unchanged. [Guide](docs/CHOICE-BINDING.md#combobox-id-thật-alpha149).

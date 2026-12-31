@@ -80,10 +80,10 @@
     },
     "combobox.configuration.text": {
       "status": "partial",
-      "file": "tests/choice-binding.test.mjs",
-      "test": "initial local index and object/primitive binding preserve duplicate labels and typed identity",
-      "assertion": "Initial text Tự nhập is the native value and binding projection, then actual custom entry replaces it.",
-      "limits": "Native text value contract differs from separate Kendo value/text; initial fallback exercised in fixture."
+      "file": "tests/choice-field-value.test.mjs",
+      "test": "Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
+      "assertion": "Provisional label visible while pending; null value, absent form and dataItem. Exact verified result replaces initial display, late/cancelled proof cannot commit.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     "dropdownlist.configuration.valuePrimitive": {
       "status": "partial",
@@ -108,17 +108,17 @@
     },
     "combobox.configuration.valuePrimitive": {
       "status": "partial",
-      "file": "tests/choice-binding.test.mjs",
-      "test": "initial local index and object/primitive binding preserve duplicate labels and typed identity",
-      "assertion": "Two identical labels with numeric/string 0 resolved by actual selected ID, binding event detects identity change.",
-      "limits": "Native bindingValue separate from legacy text value(), no Kendo MVVM."
+      "file": "tests/choice-field-value.test.mjs",
+      "test": "Mapped ComboBox composes shared DataSource, verified text/first-bind, custom cascade, selection veto and detached records",
+      "assertion": "Object projection and optional raw local record are detached; shared source renames update actual label/scope without user change, removed selection null, no Grid query mutation.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     "combobox.configuration.syncValueAndText": {
       "status": "partial",
-      "file": "tests/choice-binding.test.mjs",
-      "test": "initial local index and object/primitive binding preserve duplicate labels and typed identity",
-      "assertion": "False keeps custom typed text but bindingValue null; true keeps custom typed text as primitive.",
-      "limits": "Applied to bindingValue(), not existing text value() contract; no Kendo MVVM."
+      "file": "tests/choice-field-value.test.mjs",
+      "test": "Typed field ComboBox real desktop and mobile: exact IDs, no fake model, actual form, custom and cascade",
+      "assertion": "Actual desktop and touch typed selection 0 / string 0 / empty ID; user custom true commits string and false null with text, no fake object, native FormData excludes null and draft.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     "autocomplete.configuration.separator": {
       "status": "native",
@@ -1165,10 +1165,10 @@
     },
     "combobox.methods.value": {
       "status": "partial",
-      "file": "tests/date-options.test.mjs",
-      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
-      "assertion": "Native typed text setter custom value and empty string clear, no synthetic onChange.",
-      "limits": "Legacy text contract is not Kendo selected ID value; bindingValue explicit."
+      "file": "tests/choice-field-value.test.mjs",
+      "test": "Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
+      "assertion": "Verified ID getter and silent exact setter; unknown/disabled/wrong type/duplicates preserve prior selection; explicit one-ID async resolver, abort/stale guards.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     "dropdownlist.configuration.delay": {
       "status": "native",
@@ -1592,10 +1592,10 @@
     },
     "combobox.methods.text": {
       "status": "partial",
-      "file": "tests/choice-text.test.mjs",
-      "test": "exact choice text setters preserve typed identity, unbound custom text and bounded stale-safe remote lookup",
-      "assertion": "Actual Chromium desktop and touch, unique typed selected ID and silent programmatic setter, duplicate/disabled/missing rejection, explicit unbound ComboBox no read, custom text binding, exact bounded HTTP 100k and remote virtual lookup, wrong label/revision/duplicate rejection, ignored-abort stale guard and unchanged open query state.",
-      "limits": "Synchronous exact local or known label; explicit async paged lookup for unloaded values. Legacy callback off-page, implicit prefetch and ambiguous labels not supported; native typed binding and custom text differ from some Kendo behavior."
+      "file": "tests/choice-field-value.test.mjs",
+      "test": "Mapped ComboBox composes shared DataSource, verified text/first-bind, custom cascade, selection veto and detached records",
+      "assertion": "Programmatic exact bounded HTTP lookup 99999, missing custom text, shared DataSource rebind with retained raw fields; no fake records.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices. Duplicate labels and callback-only off-page lookup remain unsupported."
     },
     "grid.configuration.navigatable": {
       "status": "partial",
@@ -1995,6 +1995,20 @@
       "test": "actual Grid row/menu dateFilter and popup dateEditor transmit one exact authorized Date, invalid zero reads or writes",
       "assertion": "Actual French DateTime filter and English DateTime popup editor independently configured in Grid, desktop/touch. Wrong weekday no request, valid Date wire exact ISO and previous .789 ms preserved.",
       "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no two-digit year, timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
+    },
+    "combobox.configuration.value": {
+      "status": "partial",
+      "file": "tests/choice-field-value.test.mjs",
+      "test": "Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
+      "assertion": "Pending ID 98765 has no fake value/form; one exact wire request proves selected ID, numeric/string 1 and missing, disabled, stale, callback ignored-abort, rebind and destroy rejected.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+    },
+    "combobox.configuration.virtual": {
+      "status": "partial",
+      "file": "tests/choice-field-value.test.mjs",
+      "test": "Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
+      "assertion": "Actual 100k-row HTTP offset/take <=40, revision-checked mapper locates 98765 exact selected typed ID; no fetch-all.",
+      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices. Native mapper signature differs."
     }
   }
 }
