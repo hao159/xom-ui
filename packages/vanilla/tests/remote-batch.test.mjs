@@ -145,6 +145,19 @@ test('actual Grid offline edits, reload, lost receipt and reconnect desktop and 
  const m=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});m.on('pageerror',e=>errors.push(e.message));await m.goto(url+'/?offlineEdits=1&mode=popup');await m.waitForFunction(()=>window.batchDemo?.ds.snapshot.settled);await m.locator('#off').tap();await m.locator('tbody tr[data-row-id="1"]').getByRole('button',{name:'Sửa bản ghi'}).tap();await m.locator('dialog[open]').getByRole('textbox',{name:'Tên đơn',exact:true}).fill('Mobile offline');await m.locator('dialog[open]').getByRole('button',{name:'Lưu',exact:true}).tap();await m.waitForFunction(()=>batchDemo.ds.getDraft(1)?.row?.name==='Mobile offline'&&!batchDemo.grid.getEditingState().active);assert.equal(diagnostics().attempts,2);await m.screenshot({path:'artifacts/alpha43-offline-mobile.png'});await m.locator('#on').tap();await m.waitForFunction(()=>batchDemo.ds.snapshot.settled&&batchDemo.ds.get(1)?.name==='Mobile offline');assert.equal(diagnostics().commits,2);assert.deepEqual(errors,[])
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+test('actual offline delete confirmation validates journal projection and rejects changed or already deleted rows', {timeout:120000},async()=>{
+ const {server,url,diagnostics}=await startBatchServer();let b;try{b=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const touch of [false,true]){
+  const p=await b.newPage({viewport:{width:touch?390:1280,height:850},isMobile:touch,hasTouch:touch}),press=async l=>touch?l.tap():l.click(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(url+'/?offlineEdits=1');await p.waitForFunction(()=>window.batchDemo?.ds.snapshot.settled);await press(p.locator('#off'));await p.waitForFunction(()=>batchDemo.ds.canEditOffline());
+  assert.equal(await p.evaluate(()=>batchDemo.ds.get(2)),undefined);assert.equal(await p.evaluate(()=>batchDemo.ds.offlineView().filter(r=>r.id===2).length),1);
+  const remove=()=>press(p.locator('tbody tr[data-row-id="2"]').getByRole('button',{name:'Xóa bản ghi'})),dialog=p.locator('dialog[open]'),confirm=()=>press(dialog.getByRole('button',{name:'Xóa',exact:true})),cancel=()=>press(dialog.getByRole('button',{name:'Hủy',exact:true}));
+  await remove();await p.evaluate(()=>batchDemo.ds.update(2,{name:'Changed while confirming'}));await confirm();assert.match(await dialog.innerText(),/Bản ghi đã thay đổi/);assert.equal(await p.evaluate(()=>batchDemo.ds.getDraft(2)?.kind),'update');await cancel();await dialog.waitFor({state:'hidden'});
+  await remove();await confirm();await p.waitForFunction(()=>batchDemo.ds.getDraft(2)?.kind==='delete'&&!batchDemo.grid.getEditingState().active);assert.equal(await p.evaluate(()=>batchDemo.ds.offlineView().some(r=>r.id===2)),false);
+  await p.evaluate(()=>batchDemo.ds.cancelChanges(2));await p.waitForFunction(()=>batchDemo.ds.pendingCount()===0);await remove();await p.evaluate(()=>batchDemo.ds.remove(2));await confirm();assert.match(await dialog.innerText(),/Bản ghi đã thay đổi/);assert.equal(await p.evaluate(()=>batchDemo.ds.pendingCount()),1);assert.equal(diagnostics().attempts,0);assert.deepEqual(errors,[]);await p.close();
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
 test('offlineData complete marked snapshot setter is atomic, validated and survives reload to real HTTP',async()=>{
  const {server,url,diagnostics}=await startBatchServer();try{
  let cache=null,journal=null,quota=false;const storage={getItem:()=>cache,setItem:v=>cache=v},durable={getItem:()=>journal,setItem:v=>{if(quota)throw Error('quota');journal=v},removeItem:()=>journal=null};const schema={model:{id:'id',fields:{id:{type:'number',readOnly:true},name:{type:'string',required:true},city:{type:'string',readOnly:true},amount:{type:'number',validate:v=>v>=0||'nonnegative'}}}};
