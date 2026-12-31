@@ -213,3 +213,11 @@ Alpha.147: mapped DropDownList option-label model, detached contextual value/lab
 - [Mẫu header nhóm, tổng theo từng cột và footer đã xác minh](docs/GRID-GROUP-TOTALS.md#mẫu-header-và-tổng-theo-cột-alpha148) ([demo](demo/group-totals.html?headers=1)).
 
 Alpha.149: ComboBox opt-in `valueMode:'field'` (verified typed IDs, separate text, native FormData, custom entry, shared DataSource/cascade and bounded ID resolution). Legacy text value is unchanged. [Guide](docs/CHOICE-BINDING.md#combobox-id-thật-alpha149).
+
+## CI và gom các thay đổi để duyệt
+
+Workflow **Verify Xóm UI Vanilla** chạy đầy đủ qua pull request (kể cả draft PR) có thay đổi native, hoặc push thay đổi native vào `main`. Push lên nhánh feature đã có PR không tạo thêm một bản chạy Vanilla trùng SHA. Nhánh feature chưa mở PR sẽ chưa có kiểm tra Vanilla hosted; phải mở PR hoặc dùng lần chạy chủ động khi workflow đã có trên default branch. `workflow_dispatch` cho phép chạy lại toàn bộ chủ động sau khi workflow được đưa vào default branch.
+
+Khi có commit mới trên cùng PR, lần kiểm tra cũ của PR bị thay thế và được hủy. Các PR khác nhau, push vào main và lần chạy thủ công có nhóm chạy riêng, không hủy lẫn nhau. Path filter, tên workflow/job, quyền chỉ đọc, toàn bộ unit/typecheck/audit, bộ browser thật, package, artifact và build vẫn giữ nguyên. Legacy CI, docs preview, Pages và release là những workflow riêng, không đổi trong bước này.
+
+Đề xuất gom khoảng ba nhóm API liên quan trong **các commit trung gian chưa push**: mỗi nhóm phải qua build, typecheck, test tập trung và kiểm tra browser theo phạm vi, lưu SHA và evidence riêng; khi tất cả sẵn sàng, chỉ push SHA cuối vào draft PR để chạy đầy đủ Vanilla, docs và legacy một lần. Nếu một kiểm tra cuối thất bại, sửa nguyên nhân, kiểm tra lại rồi mới đưa bản mới vào PR. Không merge hoặc release khi chưa có kết quả CI xanh đúng SHA cuối. Như vậy ba lần push riêng kèm hai trigger cũ có thể tạo sáu lượt Vanilla, trong khi gom ba nhóm và trigger PR mới chỉ tạo một lượt; thời gian của lượt đầy đủ không bị rút ngắn bằng cách giảm kiểm thử.

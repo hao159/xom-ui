@@ -1,6 +1,8 @@
 name: Verify Xóm UI Vanilla
 on:
+  # Feature branches are verified by their PR, not again by the same push.
   push:
+    branches: [main]
     paths:
       - 'packages/vanilla/**'
       - '.github/workflows/vanilla-ci.yml'
@@ -8,8 +10,14 @@ on:
     paths:
       - 'packages/vanilla/**'
       - '.github/workflows/vanilla-ci.yml'
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  # Only superseded runs of the same PR may cancel each other. Main
+  # pushes and manual runs have distinct IDs so they retain full checks.
+  group: vanilla-ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   native:
     runs-on: ubuntu-latest
