@@ -757,3 +757,16 @@ createGrid<Order>('#nested-context',{dataSource:source,columns:['id','name'],gro
 // @ts-expect-error a branch cannot also execute a leaf action
 const mixedContext:GridContextSubmenu<Order>={name:'mixed',text:'Mixed',items:['select'],action:()=>{}};
 void mixedContext;
+
+// Alpha.145 explicit per-Grid command aliases and shared SVG descriptor.
+import type {GridContextNamedItem,GridContextCommandHandler,GridContextItemBase} from '../dist/index.js';
+const inspectNamed:GridContextCommandHandler<Order>=function(context){const id:number|string|null=context.id;const ds:DataSource<Order>=this.dataSource;void id;void ds;};
+const namedAlias:GridContextNamedItem<Order>={name:'investigate',text:'Investigate',command:'inspect',icon:{name:'search',variant:'duotone'},disabled:context=>context.id===null};
+const commonItem:GridContextItemBase<Order>=namedAlias;void commonItem;
+const namedContextConfig:GridContextMenuOptions<Order>={commands:{inspect:inspectNamed},copySelectionHeaders:true,body:[namedAlias,{name:'export',text:'Export',items:['exportExcel','exportPDF']},'copySelectionNoHeaders','copySelectionWithHeaders','reorderRow'],select(e){if(e.command==='inspect')e.preventDefault();}};
+createGrid<Order>('#named-context',{dataSource:source,columns:['id','name'],contextMenu:namedContextConfig});
+// @ts-expect-error alias cannot also supply executable action
+const invalidAlias:GridContextNamedItem<Order>={name:'bad',text:'Bad',command:'inspect',action:()=>{}};
+// @ts-expect-error must be boolean
+const invalidCopyHeaders:GridContextMenuOptions<Order>={copySelectionHeaders:'true'};
+void invalidAlias;void invalidCopyHeaders;

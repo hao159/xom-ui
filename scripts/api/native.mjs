@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.144'){
+export function nativeCatalog(files,version='0.3.0-alpha.145'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -1536,11 +1536,14 @@ complete¦False if selection includes unloaded IDs or unverified page.¦¦
 unloadedRows¦Number of selected IDs not present in verified current page.¦¦`);
 
 // Alpha.36 native context menu.
-specs.find(c=>c.id==='grid').types.push('GridContextCommand','GridContextTarget','GridContextCustomItem','GridContextSubmenu','GridContextMenuItem','GridContextMenuEvent','GridContextMenuSelectEvent','GridContextMenuOptions');
-typeDesc.GridContextMenuOptions='Native head/body and opt-in group chip context actions, recursive submenus and cancellable per-panel lifecycle.';
+specs.find(c=>c.id==='grid').types.push('GridContextCommand','GridContextTarget','GridContextItemBase','GridContextCommandHandler','GridContextCustomItem','GridContextNamedItem','GridContextSubmenu','GridContextMenuItem','GridContextMenuEvent','GridContextMenuSelectEvent','GridContextMenuOptions');
+typeDesc.GridContextMenuOptions='Native head/body/group chips, recursive submenus, named scoped commands and cancellable per-panel lifecycle. Explicit copy headers, optional report and local reorder guards.';
+typeDesc.GridContextItemBase='Common name, literal text, safe native SVG icon and optional synchronous disabled policy.';
+typeDesc.GridContextNamedItem='Alias to a built-in or an explicitly registered per-Grid command; text, icon and disabled policy; no action or items on alias.';
+typeDesc.GridContextCommandHandler='Per-Grid callback receives detached current target and actual native Grid as this. No global executable registry.';
 typeDesc.GridContextSubmenu='Bounded named literal-text submenu branch with items and optional disabled policy; mutually exclusive with action. Unique command names, max depth four and 100 items per area.';
 typeDesc.GridContextTarget='Detached row and typed ID/field or group index/descriptor, owned DOM target and optional detached parent menuPath.';
-typeDesc.GridContextCommand='Supported native built-in action identifiers.';
+typeDesc.GridContextCommand='Supported native built-in identifiers including copySelectionNoHeaders/copySelectionWithHeaders, local reorderRow, registered exportExcel/exportPDF, group move and prior tools.';
 typeDesc.GridContextCustomItem='Literal text, callback and optional disabled predicate.';
 add('Grid',`openContextMenu¦Open configured native context menu on owned header/row/cell or opt-in group chip, optional viewport point.¦¦grid.openContextMenu(grid.items()[0]);
 closeContextMenu¦Request dismissal, return false on close veto.¦¦grid.closeContextMenu();`);
@@ -1548,9 +1551,11 @@ add('GridOptions',`contextMenu¦Opt-in native head/body and group-chip menus; tr
 add('GridContextMenuOptions',`head¦Column header commands, false disables area.¦Default header actions¦head:['sortAsc','sortDesc']
 body¦Record row/cell actions, false disables area.¦Default body actions¦body:['select','highlight']
 groups¦Opt-in group-chip actions; true defaults previous/next, false disables, arrays allow recursive submenus. Requires group panel.¦false in object form¦groups:[{name:'order',text:'Đổi vị trí',items:['moveGroupPrevious','moveGroupNext']}]
+commands¦Bounded per-Grid named native callbacks; aliases use command by name, built-in names cannot be overridden. Callback this is Grid; context detached.¦¦commands:{inspect(c){console.log(c.id)}}
+copySelectionHeaders¦Explicitly include header row for copySelection, retaining preexisting no-headers default; independent copySelectionNoHeaders/copySelectionWithHeaders commands.¦false¦copySelectionHeaders:true
 open¦Synchronous prior-open veto for root and each submenu; menuPath identifies parent branch path.¦¦open:e=>{if(e.id===0)e.preventDefault()}
 close¦Synchronous user-close veto for each panel; closing all preflights deepest first. Forced stale cleanup cannot veto.¦¦close:e=>true
-select¦Synchronous command veto before close and action.¦¦select:e=>{if(e.name==='destroy')e.preventDefault()}
+select¦Synchronous command veto before close and action; alias target in optional command field.¦¦select:e=>{if(e.name==='destroy'||e.command==='destroy')e.preventDefault()}
 activate¦Notification after each native menu panel is mounted and positioned.
 deactivate¦Notification after each panel is removed, deepest first.`);
 

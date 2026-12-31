@@ -9,7 +9,7 @@ import {normalizeToolbar,type GridToolbarCommand,type GridToolbarItem,type GridT
 export type {GridToolbarCommand,GridToolbarCommandItem,ToolbarActionEvent,ToolbarActionItem,GridToolbarActionEvent,GridToolbarActionItem,GridToolbarSeparator,GridToolbarItem,GridToolbarOptions} from './grid-toolbar.js';
 import {normalizeColumnMenu,columnMenuSections,type GridColumnMenuOptions} from './grid-column-menu.js';
 export type {GridColumnMenuOptions,GridColumnMenuGroup,GridColumnMenuVisibilityOptions,GridColumnMenuMessages} from './grid-column-menu.js';
-import {snapshotInputAppearance,applyInputAppearance,type InputAppearanceOptions,type InputSize} from './input-contract.js';
+import {snapshotInputAppearance,applyInputAppearance,iconSnapshot,drawAdornmentIcon,type InputAdornmentIcon,type InputAppearanceOptions,type InputSize} from './input-contract.js';
 import {VirtualRecordUidLease} from './virtual-record-uid.js';
 import {planGridAI,normalizeGridAI,normalizeGridSmartBox,type GridAIColumn,type GridAIRequest,type GridAIPreview,type GridAIOptions,type GridSmartBoxOptions,type GridSmartBoxMode} from './grid-ai.js';
 export type {GridAIColumn,GridAIRequest,GridAICommand,GridAIResponse,GridAIPreview,GridAIProvider,GridAIOptions,GridSmartBoxOptions,GridSmartBoxMode} from './grid-ai.js';
@@ -139,7 +139,7 @@ export interface GridRowReorderEvent<T extends object>{
  readonly records:readonly object[];
  readonly oldIndex:number;readonly newIndex:number;readonly oldSourceIndex:number;readonly newSourceIndex:number;readonly insertIndex:number;readonly position:'before'|'after';readonly source:'pointer'|'keyboard';readonly defaultPrevented:boolean;preventDefault():void
 }
-interface RowGesture<T extends object>{id:RowId;ids:readonly RowId[];source:DataSource<T>;snapshot:DataSnapshot<T>;epoch:number;cellEpoch:number;selection:readonly RowId[];rows:readonly HTMLTableRowElement[];origin:HTMLTableRowElement}
+interface RowGesture<T extends object>{localOnly?:boolean;id:RowId;ids:readonly RowId[];source:DataSource<T>;snapshot:DataSnapshot<T>;epoch:number;cellEpoch:number;selection:readonly RowId[];rows:readonly HTMLTableRowElement[];origin:HTMLTableRowElement}
 interface RowDropGuard{grid:Grid<any>;id:RowId;row:HTMLTableRowElement;source:DataSource<any>;snapshot:DataSnapshot<any>;epoch:number;cellEpoch:number;viewportWidth:number;viewportHeight:number;after:boolean}
 interface LayoutDrag<T extends object>{pointer:number;ids?:readonly RowId[];kind:'column'|'row';field?:Path<T>;id?:RowId;targetField?:Path<T>;targetId?:RowId;after?:boolean;epoch:number;startX:number;startY:number;moved:boolean;rowCapture?:RowGesture<T>;targetGuard?:RowDropGuard;secondClick?:boolean}
 const rowDropGrids=new WeakMap<HTMLElement,Grid<any>>();
@@ -175,17 +175,21 @@ export type GridSelectionAggregateName='count'|'sum'|'average'|'min'|'max'|'earl
 export type GridSelectionAggregateValues=Partial<Record<GridSelectionAggregateName,number|Date|null>>;
 export interface GridSelectionSummary{aggregates:GridSelectionAggregateValues;complete:boolean;unloadedRows:number}
 const selectionAggregateNames:readonly GridSelectionAggregateName[]=['count','sum','average','min','max','earliest','latest','isTrue','isFalse'];
-export type GridContextCommand='separator'|'sortAsc'|'sortDesc'|'clearSort'|'columnMenu'|'autoFit'|'create'|'edit'|'destroy'|'select'|'copySelection'|'highlight'|'clearHighlight'|'exportCSV'|'moveGroupPrevious'|'moveGroupNext';
+export type GridContextCommand='separator'|'sortAsc'|'sortDesc'|'clearSort'|'columnMenu'|'autoFit'|'create'|'edit'|'destroy'|'select'|'copySelection'|'copySelectionNoHeaders'|'copySelectionWithHeaders'|'reorderRow'|'highlight'|'clearHighlight'|'exportCSV'|'exportExcel'|'exportPDF'|'moveGroupPrevious'|'moveGroupNext';
 export interface GridContextTarget<T extends object>{area:'head'|'body'|'groups';field:Path<T>|null;id:RowId|null;row:T|null;target:HTMLElement;/** Present only for an owned group-panel chip. */group?:Readonly<{index:number;descriptor:Group<T>}>;/** Parent submenu names; omitted for the root panel. */menuPath?:readonly string[]}
-export interface GridContextCustomItem<T extends object>{name:string;text:string;action:(context:GridContextTarget<T>)=>void|Promise<void>;items?:never;disabled?:boolean|((context:GridContextTarget<T>)=>boolean)}
-export interface GridContextSubmenu<T extends object>{name:string;text:string;items:readonly GridContextMenuItem<T>[];action?:never;disabled?:boolean|((context:GridContextTarget<T>)=>boolean)}
-export type GridContextMenuItem<T extends object>=GridContextCommand|GridContextCustomItem<T>|GridContextSubmenu<T>;
+export type GridContextCommandHandler<T extends object>=(this:Grid<T>,context:GridContextTarget<T>)=>void|Promise<void>;
+export interface GridContextItemBase<T extends object>{name:string;text:string;icon?:InputAdornmentIcon;disabled?:boolean|((context:GridContextTarget<T>)=>boolean)}
+export interface GridContextCustomItem<T extends object> extends GridContextItemBase<T>{action:(context:GridContextTarget<T>)=>void|Promise<void>;items?:never;command?:never}
+/** Alias for a documented built-in or an explicitly registered per-Grid native callback. */
+export interface GridContextNamedItem<T extends object> extends GridContextItemBase<T>{command:string;action?:never;items?:never}
+export interface GridContextSubmenu<T extends object> extends GridContextItemBase<T>{items:readonly GridContextMenuItem<T>[];action?:never;command?:never}
+export type GridContextMenuItem<T extends object>=GridContextCommand|GridContextCustomItem<T>|GridContextNamedItem<T>|GridContextSubmenu<T>;
 interface ContextPanel{menu:HTMLElement;path:readonly string[];trigger?:HTMLButtonElement;drill:boolean;ctl:AbortController}
 interface ContextSession<T extends object>{context:GridContextTarget<T>;panels:ContextPanel[];ctl:AbortController;epoch:number;source:number;query:string;focus:HTMLElement;anchorButton?:HTMLElement;invoking:boolean;rtl:boolean}
 export interface GridContextMenuEvent<T extends object> extends GridContextTarget<T>{preventDefault:()=>void}
-export interface GridContextMenuSelectEvent<T extends object> extends GridContextMenuEvent<T>{name:string}
-export interface GridContextMenuOptions<T extends object>{head?:false|readonly GridContextMenuItem<T>[];body?:false|readonly GridContextMenuItem<T>[];/** Opt in to actions on group-panel chips. true uses the default move commands. */groups?:boolean|readonly GridContextMenuItem<T>[];open?:(event:GridContextMenuEvent<T>)=>boolean|void;close?:(event:GridContextMenuEvent<T>)=>boolean|void;select?:(event:GridContextMenuSelectEvent<T>)=>boolean|void;activate?:(context:GridContextTarget<T>)=>void;deactivate?:(context:GridContextTarget<T>)=>void}
-const contextCommands:readonly GridContextCommand[]=['separator','sortAsc','sortDesc','clearSort','columnMenu','autoFit','create','edit','destroy','select','copySelection','highlight','clearHighlight','exportCSV','moveGroupPrevious','moveGroupNext'];
+export interface GridContextMenuSelectEvent<T extends object> extends GridContextMenuEvent<T>{name:string;/** Alias target; omitted for legacy direct items. */command?:string}
+export interface GridContextMenuOptions<T extends object>{head?:false|readonly GridContextMenuItem<T>[];body?:false|readonly GridContextMenuItem<T>[];/** Opt in to actions on group-panel chips. true uses the default move commands. */groups?:boolean|readonly GridContextMenuItem<T>[];/** Scoped named handlers, no global registry or source-code strings. */commands?:Readonly<Record<string,GridContextCommandHandler<T>>>;/** Legacy default false; true makes copySelection include headers. */copySelectionHeaders?:boolean;open?:(event:GridContextMenuEvent<T>)=>boolean|void;close?:(event:GridContextMenuEvent<T>)=>boolean|void;select?:(event:GridContextMenuSelectEvent<T>)=>boolean|void;activate?:(context:GridContextTarget<T>)=>void;deactivate?:(context:GridContextTarget<T>)=>void}
+const contextCommands:readonly GridContextCommand[]=['separator','sortAsc','sortDesc','clearSort','columnMenu','autoFit','create','edit','destroy','select','copySelection','copySelectionNoHeaders','copySelectionWithHeaders','reorderRow','highlight','clearHighlight','exportCSV','exportExcel','exportPDF','moveGroupPrevious','moveGroupNext'];
 export type GridLoaderType='loadingPanel'|'skeleton';
 export interface GridMessages {
  noRecords?:string;filterCellTitle?:string;toolbarLabel?:string;loading?:string;loadError?:string;retry?:string;
@@ -540,7 +544,12 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
    if(!stateObject(input))throw Error('Invalid context menu object');const out:Record<string,unknown>=Object.create(null);
    for(const key of Reflect.ownKeys(input)){const d=Object.getOwnPropertyDescriptor(input,key);if(typeof key!=='string'||!allowed.includes(key)||!d?.enumerable||!('value'in d))throw Error('Invalid context menu property');out[key]=d.value}return out
   };
-  const result=data(value,['head','body','groups','open','close','select','activate','deactivate']) as unknown as GridContextMenuOptions<T>;
+  const result=data(value,['head','body','groups','commands','copySelectionHeaders','open','close','select','activate','deactivate']) as unknown as GridContextMenuOptions<T>;
+  if(result.copySelectionHeaders!==undefined&&typeof result.copySelectionHeaders!=='boolean')throw Error('Invalid context copy header option');
+  if(result.commands!==undefined){
+   if(!stateObject(result.commands))throw Error('Invalid context menu registry');const keys=Reflect.ownKeys(result.commands);if(keys.length>100)throw Error('Too many named context commands');const commands:Record<string,GridContextCommandHandler<T>>=Object.create(null);
+   for(const key of keys){const d=Object.getOwnPropertyDescriptor(result.commands,key);if(typeof key!=='string'||!/^[a-zA-Z][a-zA-Z0-9_.:-]{0,99}$/.test(key)||forbidden.has(key)||contextCommands.includes(key as GridContextCommand)||!d?.enumerable||!('value'in d)||typeof d.value!=='function')throw Error('Invalid named context command');commands[key]=d.value as GridContextCommandHandler<T>}result.commands=Object.freeze(commands)
+  }
   for(const area of ['head','body','groups'] as const){
    const list=result[area];if(list===false||list===undefined||area==='groups'&&list===true)continue;
    const names=new Set<string>(),active=new Set<readonly unknown[]>();let count=0;
@@ -550,11 +559,13 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
     try{for(let i=0;i<entries.length;i++){
      const d=Object.getOwnPropertyDescriptor(entries,String(i));if(!d?.enumerable||!('value'in d)||++count>100)throw Error('Invalid contextMenu items');const item=d.value;
      if(typeof item==='string'){if(!contextCommands.includes(item as GridContextCommand))throw Error('Unknown context command');if(item!=='separator'&&names.has(item))throw Error('Duplicate context command');names.add(item);out.push(item as GridContextCommand);continue}
-     const v=data(item,['name','text','action','items','disabled']),{name,text,disabled}=v;
-     if(typeof name!=='string'||!name.trim()||name.length>100||names.has(name)||contextCommands.includes(name as GridContextCommand)||typeof text!=='string'||!text.trim()||text.length>200||disabled!==undefined&&typeof disabled!=='boolean'&&typeof disabled!=='function')throw Error('Invalid custom context command');
+     const v=data(item,['name','text','action','items','command','icon','disabled']),{name,text,disabled,command}=v;
+     if(typeof name!=='string'||!name.trim()||name.length>100||names.has(name)||contextCommands.includes(name as GridContextCommand)&&name!==command||typeof text!=='string'||!text.trim()||text.length>200||disabled!==undefined&&typeof disabled!=='boolean'&&typeof disabled!=='function')throw Error('Invalid custom context command');
+     const itemIcon=v.icon===undefined?undefined:iconSnapshot(v.icon as InputAdornmentIcon),common={name,text,disabled:disabled as GridContextItemBase<T>['disabled'],...(itemIcon===undefined?{}:{icon:itemIcon})};
      names.add(name);
-     if('items'in v){if('action'in v)throw Error('Submenu cannot execute a command');out.push({name,text,items:copy(v.items,depth+1),disabled:disabled as GridContextSubmenu<T>['disabled']})}
-     else{if(typeof v.action!=='function')throw Error('Invalid custom context command');out.push({name,text,action:v.action as GridContextCustomItem<T>['action'],disabled:disabled as GridContextCustomItem<T>['disabled']})}
+     if('items'in v){if('action'in v||'command'in v)throw Error('Submenu cannot execute a command');out.push({...common,items:copy(v.items,depth+1)})}
+     else if('command'in v){if('action'in v||typeof command!=='string'||command==='separator'||!contextCommands.includes(command as GridContextCommand)&&!Object.hasOwn(result.commands??{},command))throw Error('Unknown or conflicting named context command');out.push({...common,command})}
+     else{if(typeof v.action!=='function')throw Error('Invalid custom context command');out.push({...common,action:v.action as GridContextCustomItem<T>['action']})}
     }}finally{active.delete(entries)}return out
    };
    result[area]=copy(list,0);
@@ -562,7 +573,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   for(const name of ['open','close','select','activate','deactivate'] as const)if(result[name]!==undefined&&typeof result[name]!=='function')throw Error('Invalid context menu callback');return result
  }
  private groupContextEnabled(){const groups=this.contextConfig?.groups;return groups===true||Array.isArray(groups)&&groups.length>0}
- private groupContextMoves(){const list=this.contextConfig?.groups;if(list===true)return true;if(!Array.isArray(list))return false;const find=(items:readonly GridContextMenuItem<T>[],command:GridContextCommand):boolean=>items.some(item=>item===command||typeof item==='object'&&item.items!==undefined&&!item.disabled&&find(item.items,command));return find(list,'moveGroupPrevious')&&find(list,'moveGroupNext')}
+ private groupContextMoves(){const list=this.contextConfig?.groups;if(list===true)return true;if(!Array.isArray(list))return false;const find=(items:readonly GridContextMenuItem<T>[],command:GridContextCommand):boolean=>items.some(item=>item===command||typeof item==='object'&&!item.disabled&&(item.command===command||item.items!==undefined&&find(item.items,command)));return find(list,'moveGroupPrevious')&&find(list,'moveGroupNext')}
  private contextTarget(target:HTMLElement):GridContextTarget<T>|undefined{
   if(this.destroyed||!this.contextConfig||this.bindingDeferred||this.bindingPaused||this.editing||this.mutationPending||this.editEventActive||this.contextLifecycle||!this.isVirtual&&(!this.snapshot.settled||this.snapshot.loading||this.snapshot.error)||!target.isConnected||target.closest('.xv-grid')!==this.element||target.closest('input,textarea,select,a,[contenteditable]:not([contenteditable=false]),.xv-resizer,.xv-row-resizer,.xv-column-drag,.xv-row-drag'))return;
   const chip=target.closest<HTMLElement>('.xv-group-chip[data-group-field]');
@@ -599,7 +610,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
  }
  private dismissContext(restore:boolean,force=false):boolean{const session=this.contextSession;return !session||this.closeContextPanels(session,0,restore,force)}
  closeContextMenu():boolean{return !this.contextLifecycle&&this.dismissContext(true)}
- private contextAction(name:GridContextCommand,context:GridContextTarget<T>):{text:string;icon?:string;run:()=>unknown;disabled:boolean}|undefined{
+ private contextAction(name:GridContextCommand,context:GridContextTarget<T>):{text:string;icon?:string;run:()=>unknown;disabled:boolean;current?:()=>boolean}|undefined{
   const field=context.field,c=this.columnModel.find(item=>item.field===field),id=context.id;const sort=!!c&&this.opts.sortable!==false&&c.sortable!==false;const edit=this.editEnabled()&&this.canStageRemote()&&!this.editing;const localOrBatch=!this.dataSource.remote||this.dataSource.remoteBatchEnabled;const loaded=id!==null&&(this.snapshot.data.some(row=>this.dataSource.id(row)===id)||this.pinConfig.persist&&this.rowPins.has(id)&&!!this.rowPinRecord(id));
   if(context.area==='groups'){
    if(name!=='moveGroupPrevious'&&name!=='moveGroupNext')return;
@@ -616,7 +627,17 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
    case 'edit':return id!==null?{text:this.messages.commands?.edit??'Sửa bản ghi',icon:'edit',disabled:!edit||!loaded||!this.remoteWrite('update')||this.editMode()==='incell'&&(!c||c.editable===false||c.field===this.dataSource.idField),run:()=>this.editMode()==='incell'?this.editCell(id,c!.field):this.editRow(id)}:undefined;
    case 'destroy':return id!==null?{text:this.messages.commands?.destroy??'Xóa bản ghi',icon:'trash',disabled:!edit||!loaded||!this.remoteWrite('destroy'),run:()=>this.removeRow(id)}:undefined;
    case 'select':return id!==null?{text:'Chọn',disabled:!this.opts.selectable&&(!this.opts.cellSelection||!c||!!this.snapshot.query.group.length),run:()=>this.opts.cellSelection&&c?this.pickCell({id,field:c.field},false,false,'pointer'):this.selectRow(id,this.opts.selectable==='multiple','pointer')}:undefined;
-   case 'copySelection':return {text:'Sao chép vùng chọn',disabled:this.copyDelimiter===null||!this.select().length,run:()=>this.copySelectionToClipboard()};
+   case 'copySelection':case 'copySelectionNoHeaders':case 'copySelectionWithHeaders':{
+    const headers=name==='copySelectionWithHeaders'||name==='copySelection'&&this.contextConfig?.copySelectionHeaders===true;
+    const nodes=this.select(),selection=fingerprint([this.getSelection(),this.getSelectedCells()]);
+    const current=()=>{const actual=this.select();return this.copyDelimiter!==null&&!!nodes.length&&actual.length===nodes.length&&actual.every((node,i)=>node===nodes[i])&&fingerprint([this.getSelection(),this.getSelectedCells()])===selection};
+    return {text:name==='copySelectionNoHeaders'?'Sao chép không tiêu đề':headers?'Sao chép cả tiêu đề':'Sao chép vùng chọn',disabled:!current(),current,run:()=>this.copySelectionToClipboard(headers)}
+   }
+   case 'reorderRow':{if(id===null)return;const capture=this.captureRowGesture(id),current=()=>!!capture&&this.rowGestureCurrent(capture);return {text:'Đổi vị trí hàng',icon:'grip',disabled:!current(),current,run:()=>{if(capture)this.armRowClick({...capture,localOnly:true},true)}}}
+   case 'exportExcel':case 'exportPDF':{
+    const provider=this.reportProvider,current=()=>!!provider&&provider===this.reportProvider&&!this.reportController&&!this.csvController&&!this.exportEventActive&&!this.destroyed&&!this.bindingDeferred&&!this.bindingPaused&&!this.editing&&!this.mutationPending&&!this.dataSource.hasOfflineChanges()&&!(this.dataSource.remoteBatchEnabled&&this.dataSource.hasChanges());
+    return {text:name==='exportExcel'?'Xuất Excel':'Xuất PDF',icon:'file',disabled:!current(),current,run:()=>name==='exportExcel'?this.saveAsExcel():this.saveAsPDF()}
+   }
    case 'highlight':return id!==null?{text:'Đánh dấu',disabled:false,run:()=>this.highlight(context.target)}:undefined;
    case 'clearHighlight':return {text:'Bỏ đánh dấu',disabled:!this.highlightedCells.size&&!this.highlightedRows.size,run:()=>this.clearHighlight()};
    case 'exportCSV':return {text:'Xuất CSV',disabled:this.dataSource.remoteBatchEnabled&&this.dataSource.hasChanges(),run:()=>this.saveAsCSV()};
@@ -624,10 +645,10 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   }
  }
  private moveContextGroup(groups:Group<T>[],context:GridContextTarget<T>){
-  const source=this.dataSource,expected=fingerprint(groups),focused=context.target.contains(document.activeElement),ctl=new AbortController(),cancel=()=>ctl.abort();
+  const source=this.dataSource,expected=fingerprint({...source.query,group:groups,offset:0}),focused=context.target.contains(document.activeElement),ctl=new AbortController(),cancel=()=>ctl.abort();
   if(focused){document.addEventListener('pointerdown',cancel,{signal:ctl.signal,capture:true,once:true});document.addEventListener('keydown',cancel,{signal:ctl.signal,capture:true,once:true});document.addEventListener('focusin',cancel,{signal:ctl.signal,capture:true,once:true});this.events.signal.addEventListener('abort',cancel,{once:true})}
   return this.applyQuery({group:groups}).then(result=>{
-   if(focused&&!ctl.signal.aborted&&!this.destroyed&&source===this.dataSource&&result.settled&&!result.error&&fingerprint(source.query.group)===expected&&(document.activeElement===document.body||context.target.contains(document.activeElement))){
+   if(focused&&!ctl.signal.aborted&&!this.destroyed&&source===this.dataSource&&result.settled&&!result.error&&fingerprint(source.query)===expected&&fingerprint(result.query)===expected&&(document.activeElement===document.body||context.target.contains(document.activeElement))){
     const chip=[...this.toolbar.querySelectorAll<HTMLElement>('.xv-group-chip[data-group-field]')].find(node=>this.contextGroupChips.get(node)?.field===context.field);
     chip?.querySelector<HTMLElement>('.xv-group-context')?.focus({preventScroll:true})
    }return result
@@ -651,17 +672,23 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
  private buildContextPanel(session:ContextSession<T>,entries:readonly GridContextMenuItem<T>[],path:readonly string[],explicit:boolean,trigger?:HTMLButtonElement):ContextPanel{
   const menu=el('div','xv-popup '+(trigger?'xv-context-submenu':'xv-context-menu'));menu.id=uid('xv-context');menu.setAttribute('role','menu');menu.setAttribute('aria-label',trigger?.textContent?.trim()|| (session.context.area==='head'?'Tùy chọn cột':session.context.area==='groups'?'Tùy chọn nhóm':'Tùy chọn bản ghi'));menu.tabIndex=-1;menu.style.zIndex=String(5100+path.length);
   const panel:ContextPanel={menu,path,trigger,drill:false,ctl:new AbortController()},opts=this.contextConfig!,context=this.contextForPanel(session,panel);
-  const add=(name:string,text:string,disabled:boolean,run:()=>unknown,ico?:string,children?:readonly GridContextMenuItem<T>[])=>{
+  const add=(name:string,text:string,disabled:boolean,run:()=>unknown,ico?:string,children?:readonly GridContextMenuItem<T>[],customIcon?:InputAdornmentIcon,current?:()=>boolean,command?:string)=>{
    const b=button(text,()=>{if(disabled||session.invoking||!this.contextCurrent(session)||!menu.isConnected||menu.hidden)return;session.invoking=true;
-    try{if(children){this.openContextBranch(session,panel,b,name,children);return}
-     if(!this.contextIntent(opts.select,{...context,name})||!this.contextCurrent(session)||!this.dismissContext(true))return;
-     if(!this.contextCurrent(session,false))return;const result=run();if(result&&typeof (result as PromiseLike<unknown>).then==='function')void Promise.resolve(result).catch(e=>{if(!this.destroyed)this.report(e)})
+    try{if(current&&(!current()||!this.contextCurrent(session))){this.dismissContext(false,true);return}if(children){this.openContextBranch(session,panel,b,name,children);return}
+     if(!this.contextIntent(opts.select,{...context,name,...(command===undefined?{}:{command})})||!this.contextCurrent(session))return;if(current&&(!current()||!this.contextCurrent(session))){this.dismissContext(false,true);return}if(!this.dismissContext(true))return;
+     if(!this.contextCurrent(session,false)||current&&(!current()||!this.contextCurrent(session,false)))return;const result=run();if(result&&typeof (result as PromiseLike<unknown>).then==='function')void Promise.resolve(result).catch(e=>{if(!this.destroyed)this.report(e)})
     }catch(e){if(!this.destroyed)this.report(e)}finally{session.invoking=false}
-   },'xv-menu-action xv-context-action');b.dataset.command=name;b.setAttribute('role','menuitem');b.setAttribute('aria-disabled',String(disabled));b.disabled=disabled;b.tabIndex=-1;if(ico)b.prepend(icon(ico));if(children){b.dataset.xvContextBranch='';b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.append(icon(session.rtl?'left':'right'));b.lastElementChild?.classList.add('xv-context-arrow')}menu.append(b)
+   },'xv-menu-action xv-context-action');b.dataset.command=name;b.setAttribute('role','menuitem');b.setAttribute('aria-disabled',String(disabled));b.disabled=disabled;b.tabIndex=-1;if(customIcon!==undefined)b.prepend(drawAdornmentIcon(customIcon));else if(ico)b.prepend(icon(ico));if(command!==undefined)b.dataset.xvContextCommand=command;if(children){b.dataset.xvContextBranch='';b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.append(icon(session.rtl?'left':'right'));b.lastElementChild?.classList.add('xv-context-arrow')}menu.append(b)
   };
   for(const item of entries){if(item==='separator'){if(menu.lastElementChild&&menu.lastElementChild.getAttribute('role')!=='separator'){const hr=el('div','xv-context-separator');hr.setAttribute('role','separator');menu.append(hr)}continue}
-   if(typeof item==='string'){const action=this.contextAction(item,context);if(!action||!explicit&&action.disabled)continue;add(item,action.text,action.disabled,action.run,action.icon)}
-   else{const value:unknown=typeof item.disabled==='function'?item.disabled(this.cloneContext(context)):item.disabled??false;if(value&&typeof (value as PromiseLike<unknown>).then==='function')void Promise.resolve(value).catch(()=>{});if(typeof value!=='boolean')throw Error('Context menu disabled callback must return a boolean synchronously');const disabled=value;if(item.items!==undefined)add(item.name,item.text,disabled,()=>{},undefined,item.items);else add(item.name,item.text,disabled,()=>item.action(this.cloneContext(context)))}
+   if(typeof item==='string'){const action=this.contextAction(item,context);if(!action||!explicit&&action.disabled)continue;add(item,action.text,action.disabled,action.run,action.icon,undefined,undefined,action.current)}
+   else{const isDisabled=()=>{const value:unknown=typeof item.disabled==='function'?item.disabled(this.cloneContext(context)):item.disabled??false;if(value&&typeof (value as PromiseLike<unknown>).then==='function')void Promise.resolve(value).catch(()=>{});if(typeof value!=='boolean')throw Error('Context menu disabled callback must return a boolean synchronously');return value};const disabled=isDisabled();
+    if(item.items!==undefined)add(item.name,item.text,disabled,()=>{},undefined,item.items,item.icon);
+    else if(item.command!==undefined){
+     if(contextCommands.includes(item.command as GridContextCommand)){const action=this.contextAction(item.command as GridContextCommand,context);if(action)add(item.name,item.text,disabled||action.disabled,action.run,action.icon,undefined,item.icon,()=>!isDisabled()&&(!action.current||action.current()),item.command)}
+     else {const handler=opts.commands![item.command];add(item.name,item.text,disabled,()=>handler.call(this,this.cloneContext(context)),undefined,undefined,item.icon,()=>!isDisabled(),item.command)}
+    }else add(item.name,item.text,disabled,()=>item.action(this.cloneContext(context)),undefined,undefined,item.icon)
+   }
   }
   if(menu.lastElementChild?.getAttribute('role')==='separator')menu.lastElementChild.remove();
   const signal=panel.ctl.signal,buttons=()=>[...menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
@@ -688,15 +715,15 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
  openContextMenu(target:HTMLElement,point?:{x:number;y:number}):boolean{
   const context=this.contextTarget(target);if(!context)return false;const opts=this.contextConfig!,own=opts[context.area];if(own===false)return false;
   if(point&&(!Number.isFinite(point.x)||!Number.isFinite(point.y)))throw Error('Invalid context menu point');
-  const defaults:readonly GridContextCommand[]=context.area==='head'?['sortAsc','sortDesc','clearSort','separator','columnMenu','autoFit','separator','exportCSV']:context.area==='groups'?['moveGroupPrevious','moveGroupNext']:['select','edit','destroy','create','separator','copySelection','highlight','clearHighlight','separator','exportCSV'];
+  const defaults:readonly GridContextCommand[]=context.area==='head'?['sortAsc','sortDesc','clearSort','separator','columnMenu','autoFit','separator','exportCSV','exportExcel','exportPDF']:context.area==='groups'?['moveGroupPrevious','moveGroupNext']:['select','edit','destroy','create','separator','copySelection',...(opts.copySelectionHeaders?['copySelectionNoHeaders' as const]:[]),'reorderRow','highlight','clearHighlight','separator','exportCSV','exportExcel','exportPDF'];
   const focus=target.tabIndex>=0||target.hasAttribute('tabindex')?target:context.area==='head'?context.target.querySelector<HTMLElement>('.xv-column-label')??context.target:context.area==='groups'?context.target.querySelector<HTMLElement>('.xv-group-context,.xv-group-sort')??context.target:context.target.closest<HTMLElement>('tr[data-row-key]')??context.target;
   const session:ContextSession<T>={context,panels:[],ctl:new AbortController(),epoch:this.cellEpoch,source:this.sourceEpoch,query:fingerprint(this.dataSource.query),focus,anchorButton:target.classList.contains('xv-group-context')?target:undefined,invoking:false,rtl:getComputedStyle(this.element).direction==='rtl'};
   let root:ContextPanel;try{root=this.buildContextPanel(session,Array.isArray(own)?own:defaults,[],Array.isArray(own)||context.area==='groups');session.panels.push(root)}
   catch(error){session.ctl.abort();this.report(error);return false}
   if(!root.menu.querySelector('button')||!this.contextIntent(opts.open,context)||!this.contextCurrent(session,false)||!this.dismissContext(false)||!this.contextCurrent(session,false)){session.ctl.abort();root.ctl.abort();return false}
   for(const p of this.popups)p.hide();
-  this.contextSession=session;this.element.append(root.menu);const rect=context.target.getBoundingClientRect();
-  if(!this.positionContextPanel(root,{x:point?.x??rect.left,y:point?.y??rect.bottom})){this.dismissContext(false,true);return false}
+  this.element.append(root.menu);const rect=context.target.getBoundingClientRect();
+  if(!this.positionContextPanel(root,{x:point?.x??rect.left,y:point?.y??rect.bottom})){session.ctl.abort();root.ctl.abort();root.menu.remove();return false}this.contextSession=session;
   session.anchorButton?.setAttribute('aria-expanded','true');session.anchorButton?.setAttribute('aria-controls',root.menu.id);
   const signal=session.ctl.signal,within=(target:EventTarget|null)=>target instanceof Node&&session.panels.some(p=>p.menu.contains(target));this.focusContextItem(root);
   document.addEventListener('pointerdown',e=>{if(!within(e.target))this.dismissContext(false)},{signal,capture:true});
@@ -1606,10 +1633,10 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   if(!this.canReorderRows()||this.rowReorderActive||g.source!==this.dataSource||g.snapshot!==this.snapshot||g.epoch!==this.bindingEpoch||g.cellEpoch!==this.cellEpoch||g.origin!==this.ownedReorderRow(g.id))return false;
   const ids=this.dragRowIds(g.id),selection=this.getSelection();return ids.length===g.ids.length&&ids.every((id,i)=>id===g.ids[i]&&g.rows[i]===this.ownedReorderRow(id))&&selection.length===g.selection.length&&selection.every((id,i)=>id===g.selection[i])
  }
- private dropGuard(target:Element|null,clientY?:number):RowDropGuard|undefined{
+ private dropGuard(target:Element|null,clientY?:number,localOnly=false):RowDropGuard|undefined{
   const node=target?.closest<HTMLElement>('.xv-grid'),grid=node===this.element?this:node?rowDropGrids.get(node):undefined;
   if(!grid||!grid.canReorderRows()||grid.rowReorderActive||target!.closest('table')!==grid.table)return;
-  if(grid!==this&&(!this.rowDropGroup||grid.rowDropGroup!==this.rowDropGroup||!grid.opts.rowReorder))return;
+  if(grid!==this&&(localOnly||!this.rowDropGroup||grid.rowDropGroup!==this.rowDropGroup||!grid.opts.rowReorder))return;
   const row=target!.closest<HTMLTableRowElement>('tr[data-row-key]');if(!row||row.parentElement!==grid.body)return;
   let id:RowId;try{id=JSON.parse(row.dataset.rowKey!)[1]}catch{return}
   if(!stateId(id)||grid.ownedReorderRow(id)!==row)return;
@@ -1638,12 +1665,12 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
  }
  private async applyRowDrop(g:RowGesture<T>,target:RowDropGuard,interaction:'pointer'|'keyboard'){
   if(!this.rowGestureCurrent(g)||!this.currentDropGuard(target))return false;
-  if(target.grid!==this)return this.externalRowDrop(g,target,interaction);
+  if(target.grid!==this)return g.localOnly?false:this.externalRowDrop(g,target,interaction);
   return this.commitRowReorder(g.id,target.id,target.after?'after':'before',interaction,g.ids)
  }
  private clearRowClick(){if(armedRowGrid===this)armedRowGrid=undefined;const g=this.rowClick;this.rowClick=undefined;if(g){delete g.origin.dataset.xvRowMoveArmed;const handle=g.origin.querySelector('.xv-row-drag');handle?.setAttribute('aria-pressed','false')}}
- private armRowClick(g:RowGesture<T>){
-  if(!this.rowClickMove||!this.rowGestureCurrent(g))return;
+ private armRowClick(g:RowGesture<T>,explicit=false){
+  if(!explicit&&!this.rowClickMove||!this.rowGestureCurrent(g))return;
   if(armedRowGrid&&armedRowGrid!==this)armedRowGrid.clearRowClick();
   this.clearRowClick();this.rowClick=g;armedRowGrid=this;g.origin.dataset.xvRowMoveArmed='true';g.origin.querySelector('.xv-row-drag')?.setAttribute('aria-pressed','true');
  }
@@ -1652,7 +1679,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   if(!this.rowGestureCurrent(g)){this.clearRowClick();return}
   const node=e.target instanceof Element?e.target:null,interactive=node?.closest('button,input,a,textarea,select,[contenteditable=true]');
   if(interactive&&!interactive.matches('.xv-row-drag')){this.clearRowClick();return}
-  const target=this.dropGuard(node,e.clientY);if(!target){this.clearRowClick();return}
+  const target=this.dropGuard(node,e.clientY,!!g.localOnly);if(!target){this.clearRowClick();return}
   e.preventDefault();e.stopImmediatePropagation();
   this.clearRowClick();
   this.layoutDrag={pointer:e.pointerId,kind:'row',ids:g.ids,id:g.id,epoch:g.cellEpoch,startX:e.clientX,startY:e.clientY,moved:false,rowCapture:g,targetGuard:target,targetId:target.id,after:target.after,secondClick:true};
@@ -1664,7 +1691,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   if(e.key!=='Enter'&&e.key!==' '||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
   const node=e.target instanceof Element?e.target:null;if(!node?.matches('tr[data-row-key],.xv-row-drag'))return;
   if(!this.rowGestureCurrent(g)){this.clearRowClick();return}
-  const target=this.dropGuard(node);if(!target)return;
+  const target=this.dropGuard(node,undefined,!!g.localOnly);if(!target){if(g.localOnly)this.clearRowClick();return}
   e.preventDefault();e.stopImmediatePropagation();this.clearRowClick();
   if(target.grid===this&&g.ids.includes(target.id))return;
   void this.applyRowDrop(g,target,'keyboard').catch(error=>this.report(error))
@@ -1702,7 +1729,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   for(const n of this.table.querySelectorAll('[data-xv-drop]'))if(n.closest('table')===this.table)n.removeAttribute('data-xv-drop');
   d.targetField=undefined;d.targetId=undefined;const target=document.elementFromPoint(e.clientX,e.clientY);
   if(d.kind==='column'){if(!target||target.closest('table')!==this.table)return;const th=target.closest<HTMLElement>('th[data-field]');if(!th||!th.classList.contains('xv-th')||!this.head.contains(th))return;const c=this.columnModel.find(c=>c.field===th.dataset.field),source=this.columnModel.find(c=>c.field===d.field);if(!c||c===source||c.pinned!==source?.pinned)return;const rect=th.getBoundingClientRect();d.targetField=c.field;d.after=e.clientX>rect.left+rect.width/2;th.dataset.xvDrop=d.after?'right':'left'}
-  else {if(!d.moved)return;const guard=this.dropGuard(target,e.clientY);if(!guard||guard.grid===this&&d.ids?.includes(guard.id))return;d.targetGuard=guard;d.targetId=guard.id;d.after=guard.after;guard.row.dataset.xvDrop=guard.after?'bottom':'top'}
+  else {if(!d.moved)return;const guard=this.dropGuard(target,e.clientY,!!d.rowCapture?.localOnly);if(!guard||guard.grid===this&&d.ids?.includes(guard.id))return;d.targetGuard=guard;d.targetId=guard.id;d.after=guard.after;guard.row.dataset.xvDrop=guard.after?'bottom':'top'}
   e.preventDefault()
  }
  private ownEvent(e:Event){return !(e.target instanceof Element)||e.target.closest('.xv-grid')===this.element&&(!e.target.closest('.xv-detail-host')||!this.element.contains(e.target.closest('.xv-detail-host')))}

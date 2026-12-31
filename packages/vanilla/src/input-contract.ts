@@ -124,7 +124,7 @@ const filledAdornmentPaths:Record<InputAdornmentIconName,string>={
 };
 const admittedIconElements=new Set(['svg','g','path','rect','circle','ellipse','line','polyline','polygon','title','desc']);
 const admittedIconAttrs=new Set(['viewBox','width','height','fill','fill-rule','fill-opacity','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-opacity','stroke-dasharray','opacity','transform','d','x','y','x1','x2','y1','y2','cx','cy','r','rx','ry','points','xmlns','aria-hidden','role','focusable']);
-function iconSnapshot(value:InputAdornmentIcon):InputAdornmentIcon{
+export function iconSnapshot(value:InputAdornmentIcon):InputAdornmentIcon{
  if(value instanceof SVGSVGElement){
   const all=[value,...value.querySelectorAll('*')];
   if(all.length>128||all.some(node=>node.namespaceURI!=='http://www.w3.org/2000/svg'||!admittedIconElements.has(node.localName)||Array.from(node.attributes).some(a=>!admittedIconAttrs.has(a.name)||/url\s*\(|javascript:|expression\s*\(/i.test(a.value))))throw TypeError('Invalid decorative SVG adornment');
@@ -137,7 +137,7 @@ function iconSnapshot(value:InputAdornmentIcon):InputAdornmentIcon{
  if(!copy.name||!adornmentNames.includes(copy.name)||copy.variant!==undefined&&!['outline','solid','duotone'].includes(copy.variant))throw TypeError('Invalid input adornment icon');
  return {name:copy.name,variant:copy.variant}
 }
-function drawAdornmentIcon(value:InputAdornmentIcon){
+export function drawAdornmentIcon(value:InputAdornmentIcon){
  const svg=value instanceof SVGSVGElement?value.cloneNode(true) as SVGSVGElement:icon(typeof value==='string'?value:value.name);
  if(!(value instanceof SVGSVGElement)&&typeof value==='object'&&value.variant&&value.variant!=='outline'){
   const p=document.createElementNS('http://www.w3.org/2000/svg','path');

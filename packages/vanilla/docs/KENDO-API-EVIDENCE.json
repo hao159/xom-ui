@@ -549,10 +549,10 @@
     },
     "grid.configuration.contextMenu": {
       "status": "partial",
-      "file": "tests/grid-context-submenu.test.mjs",
-      "test": "nested group context desktop pointer and keyboard, exact remote grouping and veto, stale node never executes",
-      "assertion": "Desktop actual right-click group chip and header Shift+F10, side flyout and edge flip, recursive commands, lifecycle ordering and open/select/close/group veto, exact 100k HTTP group descriptor move one request with authoritative counts/sums independent oracle, stale node and forged DOM reject. Separate native touch drill-in/back, RTL translated/scaled landscape, actual row actions and literal text; bounded validation and old flat context regressions retained.",
-      "limits": "Native head/body and opt-in group panel chips, literal text named items and callback actions, up to four submenu depths and 100 entries/area. Partial proprietary registry/all built-in commands, no arbitrary HTML/long press, no physical device/cross-browser claim."
+      "file": "tests/grid-context-tools.test.mjs",
+      "test": "named context tools desktop: exact clipboard headers, scoped registry/icon snapshot, real Excel/PDF bytes and provider guard",
+      "assertion": "Actual browser scoped named registry callbacks/alias and shared icon descriptors, exact clipboard bytes with/without headers including safe formula and typed IDs, stale selection and disabled alias fail closed, registered actual Excel/PDF independently parsed, provider unregister no action. Separate touch selected-block local reorder arm/keyboard/veto, legacy default clipboard, 100k remote all limit rejects without additional read, actual page report, invalid registry/icon and no cross-grid move even opt-in dropGroup. A144 nested group/submenu and old flat fixtures retained.",
+      "limits": "Native capability guards: local flat row reorder only, optional explicitly registered report module, legacy copySelection no-header default (copySelectionHeaders:true for migration), per-Grid native callback registry instead of proprietary command/template runtime, no long press or physical devices."
     },
     "datasource.configuration.accentFoldingFiltering": {
       "status": "native",

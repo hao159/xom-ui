@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.144
+# Feature matrix — 0.3.0-alpha.145
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -337,3 +337,5 @@ Alpha.142: 438 native / 156 partial / 22 N/A giữ nguyên. DatePicker/DateTimeP
 Alpha.143 — ordinary deferred Grid state restoration before the initial read: `autoBind:false` with saved-only read, strict verified `setQuery`, no default fallback, explicit retry, shared source opt-in/supersession. Real Chromium desktop/touch and independent 100k HTTP oracle. `getOptions/setOptions` retain partial status (safe version-1 view state, no arbitrary executable/runtime configuration; initial virtual/logical group paging excluded). Matrix 438 native / 156 partial / 22 N/A.
 
 Alpha.144 — Grid group-chip context menu and bounded recursive `items` submenu tree across header/body/groups; native move-group commands reuse cancellable descriptor query; actual compact group chips, true desktop side flip/RTL and touch drill-in/back, verified 100k server groups plus typed ownership and per-panel lifecycle. `contextMenu` remains partial (native action callbacks, not all Kendo predefined tools or command registry). Matrix 438 native / 156 partial / 22 N/A.
+
+Alpha.145 — documented Grid ContextMenu command catalogue complete under native capability guards: explicit clipboard with/without headers (old no-header remains), local-only selected-row reorder arm/commit, optional registered Excel/PDF exports, per-instance named command aliases and shared safe SVG. Real desktop/touch exact clipboard, independent XLSX/PDF parsing and 100k remote cap, stale/disabled/veto and no external reorder. Matrix unchanged 438 native / 156 partial / 22 N/A: contextMenu remains partial for legacy header default, native registry and no remote row reorder/executable templates.
