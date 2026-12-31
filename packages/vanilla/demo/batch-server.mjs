@@ -8,7 +8,7 @@ function validRow(row){return !!row&&Object.keys(row).every(k=>fields.has(k))&&N
 export function startBatchServer(port=0){
  let rows=initial(),revision=1,commits=0,attempts=0;const receipts=new Map(),requests=[];
  const root=fileURLToPath(new URL('../',import.meta.url));
- const allowed=new Set(['/demo/batch.html','/demo/batch.js','/dist/index.js','/dist/data.js','/dist/dom.js','/dist/grid.js','/dist/grid-csv.js','/dist/grid-grouping.js','/dist/grid-sticky-groups.js','/dist/virtual-record-uid.js','/dist/input-contract.js','/dist/grid-ai.js','/dist/grid-column-menu.js','/dist/grid-toolbar.js','/dist/choice-messages.js','/dist/date-messages.js','/dist/date-pattern.js','/dist/grouped-window.js','/dist/widgets.js','/dist/clipboard.js','/dist/distinct.js','/dist/numeric.js','/dist/xom-ui.css']);
+ const allowed=new Set(['/demo/batch.html','/demo/batch.js','/dist/index.js','/dist/data.js','/dist/dom.js','/dist/grid.js','/dist/grid-csv.js','/dist/grid-grouping.js','/dist/grid-sticky-groups.js','/dist/virtual-record-uid.js','/dist/input-contract.js','/dist/safe-template.js','/dist/grid-ai.js','/dist/grid-column-menu.js','/dist/grid-toolbar.js','/dist/choice-messages.js','/dist/date-messages.js','/dist/date-pattern.js','/dist/grouped-window.js','/dist/widgets.js','/dist/clipboard.js','/dist/distinct.js','/dist/numeric.js','/dist/xom-ui.css']);
  const token=()=>String(revision);
  // Fixture only: one-process synchronous commit is all-or-nothing for this in-memory dataset.
  // Production adapter must lock/transactionally update data, revision and receipt in one DB transaction.
