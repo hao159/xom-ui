@@ -876,3 +876,10 @@ import type {ChoiceItemTemplate} from "../dist/index.js";
 const rawTemplate:ChoiceItemTemplate=(item,context)=>{const original:object|undefined=context.record;void [original,context.sender,context.index,context.kind,context.selected,context.disabled];return item.label};
 createDropDownList("#raw",{dataSource:source,retainRecords:true,template:rawTemplate});
 createMultiSelect("#rawtags",{dataSource:source,retainRecords:true,itemTemplate:rawTemplate,tagTemplate:rawTemplate});
+
+const rawChoice158:object|undefined=choice80.dataItem(undefined,{record:true});
+const rawChoices158:object[]=choice80.dataItems({record:true});
+const legacyChoice158:import('../dist/index.js').Choice|undefined=choice80.dataItem(0);
+void [rawChoice158,rawChoices158,legacyChoice158];
+// @ts-expect-error raw read flag must be true
+choice80.dataItems({record:false});

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.157
+# Xóm UI Vanilla · API 0.3.0-alpha.158
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1423,3 +1423,7 @@ Alpha.147: `ChoiceOptionLabelContext`, `ChoiceOptionLabelTemplateContext`, `Choi
 
 `editable: { confirmation: true | false | string | ((row) => string), confirmDelete?: string, cancelDelete?: string }`.
 Mặc định vẫn yêu cầu xác nhận. Callback nhận bản sao tách biệt của dòng hiện tại và trả text, không HTML; nhãn có thể dịch riêng. `false` bỏ hộp xác nhận ban đầu, không bỏ veto `onRemove`, kiểm tra quyền/capability, mutation hoặc lỗi. Nếu callback xóa remote do app quản lý thất bại, hộp retry hiển thị lỗi và giữ mutation ID. Khi dòng thay đổi trong lúc xác nhận, chọn lại dòng. API `removeRow` và menu/command dùng cùng đường xóa. Không phải cấu hình Kendo Window/template hoặc xác thực quyền backend.
+
+### Đọc record gốc từ choice
+
+Với `retainRecords:true`, `dataItem(indexOrNode, {record:true})` đọc bản sao record gốc được giữ lại (truyền `undefined` để đọc item được chọn); `dataItems({record:true})` trả record đã xác minh của các mục đang chọn theo thứ tự ID được chọn. Mục chưa giải được bị bỏ qua, không gọi mạng; dùng `resolveSelection` / `getRecord` khi ứng dụng cần xác minh từng ID. Index và DOM node chỉ có ý nghĩa trong kết quả hiện hành, không đọc ngoài cửa sổ cache hay scope. Không có opt-in thì kết quả raw là undefined/[]; mặc định `dataItem()` và `dataItems()` vẫn là Choice. Không phải ObservableObject của Kendo.

@@ -1088,10 +1088,10 @@
     },
     "combobox.methods.dataItem": {
       "status": "partial",
-      "file": "tests/choice-range.test.mjs",
-      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
-      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
-      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
+      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
     },
     "autocomplete.methods.select": {
       "status": "native",
@@ -1102,10 +1102,10 @@
     },
     "autocomplete.methods.dataItem": {
       "status": "partial",
-      "file": "tests/choice-range.test.mjs",
-      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
-      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
-      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
+      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
     },
     "dropdownlist.methods.select": {
       "status": "partial",
@@ -1116,10 +1116,10 @@
     },
     "dropdownlist.methods.dataItem": {
       "status": "partial",
-      "file": "tests/choice-range.test.mjs",
-      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
-      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
-      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
+      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
     },
     "datepicker.methods.value": {
       "status": "native",
@@ -2065,6 +2065,13 @@
       "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
       "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
       "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+    },
+    "multiselect.methods.dataItems": {
+      "status": "partial",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
+      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
     }
   }
 }

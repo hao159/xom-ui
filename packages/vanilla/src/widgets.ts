@@ -494,6 +494,9 @@ export interface ChoicePageState{term:string;offset:number;take:number;total:num
 export interface ChoiceDataSourcePaging{pageSize?:number;scroll?:boolean|ChoiceRangeOptions;locateValue?:ChoicePageOptions['locateValue'];autoLocate?:boolean}
 export interface ChoiceSourceOptions{retainRecords?:boolean;items?:readonly Choice[];dataSource?:readonly object[]|DataSource<any>;dataSourcePaging?:ChoiceDataSourcePaging;dataTextField?:string;dataValueField?:string;dataDisabledField?:string;dataGroupField?:string;read?:(term:string,signal:AbortSignal,cascade?:ChoiceCascadeFilter)=>Promise<Choice[]>;paged?:ChoicePageOptions}
 export type ChoiceContent=string|Node;
+/** Explicit native raw-record read; requires retainRecords. Never triggers transport. */
+export interface ChoiceRecordReadOptions{readonly record:true}
+
 /** Detached original record for explicitly retained native DataSource choices. */
 export interface ChoiceItemTemplateContext{
  readonly sender:ChoiceWidget<any>;readonly kind:'option'|'tag';readonly record:object|undefined;
@@ -1370,8 +1373,22 @@ this.input.addEventListener('focus',()=>{if(this.pop.adaptiveAvailable&&!this.po
  /** Current rendered, verified data options only. No groups, placeholders, or synthetic optionLabel. */
  items():HTMLElement[]{if(this.destroyed||!this.pop.open||this.loading||this.failure)return [];return this.renderedOptions.filter(node=>node.isConnected&&this.list.contains(node)&&this.renderedOptionItems.has(node))}
  private optionReference(node:HTMLElement):{item:Choice;index:number}|undefined{if(!(node instanceof HTMLElement)||!this.items().includes(node))return undefined;const bound=this.renderedOptionItems.get(node);if(!bound)return undefined;const current=this.opts.paged?.scroll?this.range?.itemAt(bound.index):(this.searched?this.visible:this.base)[bound.index];return current===bound.item?bound:undefined}
- dataItems():Choice[]{if(this.mode==='multi')return (this.state as ChoiceValue[]).flatMap(v=>this.known.has(v)?[{...this.known.get(v)!}]:[]);const item=this.dataItem();return item?[item]:[]}
- dataItem(index?:number|HTMLElement):Choice|undefined{if(index!==undefined){const item=typeof index==='number'?(this.opts.paged?.scroll?this.range?.itemAt(index):(this.searched?this.visible:this.base)[index]):this.optionReference(index)?.item;return item&&{...item}}if(this.mode==='multi')return this.dataItems()[0];const item=this.mode==='dropdown'?this.known.get(this.state as ChoiceValue):this.selectedTextId===undefined?undefined:this.known.get(this.selectedTextId);return item&&(!this.textChoice()||this.fieldMode()&&item.value===this.state||item.label===this.state)?{...item}:undefined}
+ dataItems():Choice[];
+ dataItems(options:ChoiceRecordReadOptions):object[];
+ dataItems(options?:ChoiceRecordReadOptions):Choice[]|object[]{
+  if(options!==undefined){
+   if(options?.record!==true)throw TypeError('Invalid record read options');
+   const ids=this.mode==='multi'?[...this.state as ChoiceValue[]]:this.dataItems().map(item=>item.value);
+   return ids.flatMap(id=>{const record=this.getRecord(id);return record===undefined?[]:[record]})
+  }
+  if(this.mode==='multi')return (this.state as ChoiceValue[]).flatMap(v=>this.known.has(v)?[{...this.known.get(v)!}]:[]);const item=this.dataItem();return item?[item]:[]
+ }
+ dataItem(index?:number|HTMLElement):Choice|undefined;
+ dataItem(index:number|HTMLElement|undefined,options:ChoiceRecordReadOptions):object|undefined;
+ dataItem(index?:number|HTMLElement,options?:ChoiceRecordReadOptions):Choice|object|undefined{
+  if(options!==undefined){if(options?.record!==true)throw TypeError('Invalid record read options');const item=this.dataItem(index);return item===undefined?undefined:this.getRecord(item.value)}
+  if(index!==undefined){const item=typeof index==='number'?(this.opts.paged?.scroll?this.range?.itemAt(index):(this.searched?this.visible:this.base)[index]):this.optionReference(index)?.item;return item&&{...item}}if(this.mode==='multi')return this.dataItems()[0];const item=this.mode==='dropdown'?this.known.get(this.state as ChoiceValue):this.selectedTextId===undefined?undefined:this.known.get(this.selectedTextId);return item&&(!this.textChoice()||this.fieldMode()&&item.value===this.state||item.label===this.state)?{...item}:undefined
+ }
  select():number;
  select(target:number|HTMLElement|((item:Choice)=>boolean),emit?:boolean):void;
  select(target?:number|HTMLElement|((item:Choice)=>boolean),emit=false):number|void{

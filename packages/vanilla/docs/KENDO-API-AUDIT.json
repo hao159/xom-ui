@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.157",
+  "version": "0.3.0-alpha.158",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 295,
-    "componentSuiteOnly": 299
+    "namedTest": 296,
+    "componentSuiteOnly": 298
   },
   "rows": [
     {
@@ -4225,11 +4225,11 @@
       "component": "dropdownlist",
       "status": "partial",
       "native": "dataItem(index | node) / getRecord",
-      "why": "Projected Choice, owned current native option node or verified loaded index, optional retained raw local record; no remote raw model.",
+      "why": "Projected Choice or explicit {record:true} detached retained local/verified bounded remote raw record, by owned option, index or selection. No live Kendo model.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
-      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
-      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
+      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
+      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
     },
     {
       "name": "destroy",
@@ -5114,9 +5114,11 @@
       "component": "multiselect",
       "status": "partial",
       "native": "dataItems / resolveSelection",
-      "why": "Selected known choices, off-page resolver; chưa raw original record.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Selected known choices or explicit dataItems({record:true}) retained verified raw records in selection order, unresolved omitted; no fetch/live model.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
+      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
     },
     {
       "name": "destroy",
@@ -5861,11 +5863,11 @@
       "component": "autocomplete",
       "status": "partial",
       "native": "dataItem(index | node) / getRecord",
-      "why": "Projected Choice, owned current native option node or verified loaded index, optional retained raw local record; no remote raw model.",
+      "why": "Projected Choice or explicit {record:true} detached retained local/verified bounded remote raw record, by owned option, index or selection. No live Kendo model.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
-      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
-      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
+      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
+      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
     },
     {
       "name": "destroy",
@@ -6710,11 +6712,11 @@
       "component": "combobox",
       "status": "partial",
       "native": "dataItem(index | node) / getRecord",
-      "why": "Projected Choice, owned current native option node or verified loaded index, optional retained raw local record; no remote raw model.",
+      "why": "Projected Choice or explicit {record:true} detached retained local/verified bounded remote raw record, by owned option, index or selection. No live Kendo model.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-range.test.mjs :: native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
-      "assertion": "Actual owned native option returns detached projected choice, mutated DOM index ignored, stale node rejected.",
-      "limits": "Projected Choice not arbitrary raw source model; no remote raw model."
+      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
+      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
+      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
     },
     {
       "name": "destroy",

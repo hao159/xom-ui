@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.157'){
+export function nativeCatalog(files,version='0.3.0-alpha.158'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -736,8 +736,8 @@ onError¦Callback Error provider lookup.¦¦onError:error=>console.error(error.m
 add('ChoiceWidget',`
 getItems¦Bản sao danh sách data đã tải/lọc.¦¦console.log(widget.getItems());
 items¦Actual owned rendered native option elements while open; excludes groups, placeholders, null optionLabel; empty when closed. No network call.¦¦console.log(widget.items());
-dataItems¦Danh sách selected choices đã biết, không query server.¦¦console.log(widget.dataItems());
-dataItem¦Projected detached Choice by loaded numeric index, selected item or actual current owned native option element. Stale/foreign returns undefined.¦¦console.log(widget.dataItem(widget.items()[0]));
+dataItems¦Danh sách selected choices đã biết, hoặc dataItems({record:true}) trả bản sao raw record đã xác minh với retainRecords; bỏ qua unresolved, không query server.¦¦console.log(widget.dataItems());
+dataItem¦Projected detached Choice by loaded numeric index, selected item or actual current owned native option element; explicit second {record:true} yields retained verified detached raw record. Stale/foreign returns undefined.¦¦console.log(widget.dataItem(widget.items()[0]));
 select¦Getter current data index or -1; setter loaded index, live owned option node or predicate on complete nonvirtual local source. Silent default, reject stale/disabled/foreign; no remote predicate or fetch-all. Null optionLabel excluded from data indices.¦false¦widget.select(widget.items()[0]);
 text¦Label hiện tại hoặc text freeform; MultiSelect nối labels.¦¦console.log(widget.text());
 search¦Lookup term ngay, không debounce programmatic; open popup.¦¦await widget.search('An');
@@ -2317,3 +2317,5 @@ confirmation¦Xác nhận xóa: true mặc định, false bỏ xác nhận ban �
 confirmDelete¦Nhãn nút xác nhận xóa.¦Xóa¦confirmDelete:'Đồng ý xóa'
 cancelDelete¦Nhãn nút giữ lại.¦Hủy¦cancelDelete:'Giữ lại'
 `);
+
+add('ChoiceRecordReadOptions',`record¦True để đọc record gốc đã xác minh; không fetch.¦true¦{record:true}`);
