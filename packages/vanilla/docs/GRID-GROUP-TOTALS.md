@@ -78,13 +78,43 @@ groupable: {
 
 Trả chuỗi bằng textContent hoặc một Node cùng document, mới tạo và chưa gắn vào cây; Node được clone để tránh lấy DOM của ứng dụng. Không thực thi template HTML/string hoặc callback bất đồng bộ. Nếu mẫu lỗi, hàng dùng tổng mặc định đã xác minh, báo `onError`; không thay source. Dùng `values.sum ?? '—'` với nhóm không khai báo sum.
 
+## Mẫu header và tổng theo cột (Alpha.148)
+
+[Demo đầu nhóm có tổng theo cột](../demo/group-totals.html?headers=1). Mỗi ô tổng nằm trong chính table và đi theo thứ tự cột hiện tại, không phải một bảng/overlay riêng.
+
+```ts
+const grid = createGrid<Order>('#orders', {
+  dataSource: source,
+  columns: [
+    { field: 'id', width: 150, aggregates: ['count'],
+      groupHeaderColumnTemplate: ({ values }) => `Số đơn: ${values.count ?? '—'}` },
+    { field: 'city',
+      groupHeaderTemplate: ({ value, count }) => `Khu vực ${value} · ${count} đơn` },
+    { field: 'amount', type: 'number', aggregates: ['sum'],
+      groupHeaderColumnTemplate: ({ values }) =>
+        values.sum == null ? '—' : new Intl.NumberFormat('vi-VN').format(Number(values.sum)) + ' ₫'
+    }
+  ],
+  groupable: true
+});
+```
+
+- `groupHeaderTemplate`: mẫu của **cột đang được dùng để nhóm**, xuất hiện cạnh nút mở/thu thực của hàng nhóm, kể cả khi cột nhóm bị ẩn. Nếu nhiều cấp, mỗi cấp dùng đúng field nhóm của mình. Ưu tiên cao hơn `groupHeaderColumnTemplate` của **cột đầu tiên đang nhìn thấy**.
+- `groupHeaderColumnTemplate`: mẫu tại mỗi cột thực đang nhìn thấy của hàng nhóm. Nếu không có mẫu riêng cho field nhóm, mẫu của cột đầu tiên xuất hiện cạnh toggle; cột còn lại chỉ render mẫu đã cấu hình. Ẩn/hiện, đổi vị trí, resize, ghim trái/phải đều theo cột thật. Cố định nút toggle và focus khi mở/thu bằng chuột, touch, Enter; cột khác không có nút mở nhóm nhân bản. Chỉ hàng header không làm tăng số record, selection, export hoặc page totals.
+- `GridGroupHeaderTemplate<T>` là chuỗi literal tối đa 2.000 ký tự hoặc hàm đồng bộ trả chuỗi/Node trình bày phù hợp. `GridGroupHeaderContext<T>`: `kind` (group/column), `path`, `field` (field nhóm), `value` (giá trị typed), `columnField` (field khai báo mẫu), `depth`, `count` toàn nhóm, `aggregates`, `values` của đúng cột khai báo mẫu, `collapsed`. Clone riêng từng callback; không đưa record ngoài trang, không sao chép nhánh nhóm không giới hạn. Chỉ metric mà query.group ở đúng cấp đã yêu cầu; `values.sum ?? '—'` nếu không có. Không suy ra từ data trang.
+- Node tách rời cùng document được dựng lại qua tập thẻ trang trí inert có giới hạn độ sâu, kích thước và thuộc tính (text/span/strong/small/định dạng tương tự/SVG nguyên bản đã validate). Không cho script, HTML string, input, link, tải tài nguyên, listener hay custom element. Async bị từ chối, lỗi template báo `onError` và dùng nhãn mặc định hoặc metric thật thay thế. Nếu metadata chưa xác minh, không gọi template và không hiện tổng/count của một phần trang thay thế; khi server trả thiếu metric, DataSource báo lỗi tải. Scope mới và kết quả cũ không trộn.
+- Mẫu nhãn `groupHeaderTemplate` đã thử ở local/HTTP conventional, groupPaging local/server, grouped local/HTTP virtual và sticky header conventional. Virtual giữ chiều cao row cố định, label dài bị cắt; không thêm HTTP vì template. Mẫu **theo cột** hỗ trợ conventional local/HTTP và logical groupPaging nonvirtual. Chưa hỗ trợ aligned virtual, stacked hoặc cùng stickyHeaders (row chuyển vị trí và cell pin dễ bị lệch); cấu hình không tương thích bị từ chối trước mount, không giả lập overlay. Sticky footer conventional có thể dùng cùng aligned header. Kendo raw HTML/template expressions, ngữ cảnh items tùy ý, full nested options vẫn partial. Các callback được gọi khi render, không nên gọi mutation/source query trong callback.
+- Kết quả server thật vẫn do server chịu trách nhiệm. Test loopback HTTP kiểm tra exact nested path/count/sum bằng fixture độc lập, page nhỏ 4 trên 60 record, lọc 20, thiếu metric, không đọc khi collapse conventional; logical/virtual read bị giới hạn theo protocol, bỏ response cũ dù provider không honor abort. Chromium desktop và mobile giả lập; chưa đo Safari/Firefox hay điện thoại thật.
+
+Đối chiếu [group header](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns.groupheadertemplate), [group header column](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns.groupheadercolumntemplate) và [group templates](https://www.telerik.com/kendo-jquery-ui/documentation/controls/grid/templates/group-templates). Xóm UI dùng API và cách render native độc lập.
+
 ## Hợp đồng local và server
 
 - Local: group metadata đến từ toàn bộ tập sau lọc, trước paging. Chỉ render records trang hiện tại. Đổi trang không đổi count/subtotal của group; lọc thực sẽ tạo metadata mới. Không lấy tổng từ các record đang nhìn thấy. Group header và event mở/đóng trong chế độ footer dùng count toàn nhóm đã xác minh.
 - Remote thông thường: mỗi hành động tạo/đổi nhóm dùng query.group với descriptors và đúng một request trong trường hợp bình thường. Server phải trả `groups` có cây tương ứng page (leaves khớp data), **count và aggregates trên toàn nhóm sau lọc**. DataSource kiểm chứng đường dẫn, ID, count bounds, kiểu và sự đầy đủ của aggregate đã yêu cầu; server vẫn chịu trách nhiệm con số chính xác về dữ liệu thật. Nếu thiếu sum/mismatch, trả lỗi tải; Grid không hiện footer giả hoặc tổng page thay thế. Mở/thu gọn nhóm đã tải không cần request riêng cho footers (thêm, bỏ hoặc đổi descriptor vẫn cần server read). Tổng `snapshot.aggregates` toàn query độc lập với tổng nhóm.
 - Không thêm mỗi footer vào `data`, `items()` record, tổng records, selection, CSV/Reports hoặc offset/take. Bounded complete remote không cần thêm HTTP khi cache đã xác minh đáp ứng.
 - Các cấu hình footer mới chỉ hỗ trợ layout cột nonvirtual conventional record page. Không kết hợp với logical groupPaging, virtual (local/remote) hoặc stacked layout; từ chối rõ khi khởi tạo, thay source/layout không tương thích. Giao thức `groupedRead.includeFooters` cũ không đổi. Sort direction, panel và khai báo aggregates vẫn dùng được nếu các chế độ cũ hỗ trợ group.
-- Chưa hỗ trợ custom group comparator, sticky groups trong logical/virtual/stacked mode, Kendo string templates, full nested group/header templates, hoặc toàn bộ API thương mại. Ma trận top-level columns/groupable vẫn partial. Không tự nhận full Kendo parity.
+- Chưa hỗ trợ custom group comparator, sticky groups trong logical/virtual/stacked mode, Kendo string templates, full nested group/template parity, hoặc toàn bộ API thương mại. Ma trận top-level columns/groupable vẫn partial. Không tự nhận full Kendo parity.
 
 Demo local + HTTP: [group-totals.html](../demo/group-totals.html). Bản GitHub Pages dùng fixture trong trình duyệt, không truy cập backend.
 

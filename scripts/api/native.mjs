@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.147'){
+export function nativeCatalog(files,version='0.3.0-alpha.148'){
  const {declarations,functions}=parseDeclarations(files.map(normalize).join('\n'));
  const components=[];
  for(const c of specs){
@@ -2169,6 +2169,23 @@ field¦Column field receiving the template.¦¦ctx.field
 aggregates¦Detached requested verified values for all configured fields at this level.¦¦ctx.aggregates
 values¦Requested verified metrics of this exact column; missing key if not requested.¦¦ctx.values.sum
 collapsed¦True when own group is collapsed and footer retained.¦¦ctx.collapsed`);
+
+// Alpha.148 whole-group label and aligned native group-header cells.
+specs.find(c=>c.id==='grid').types.push('GridGroupHeaderContext','GridGroupHeaderTemplate');
+Object.assign(typeDesc,{GridGroupHeaderContext:'Detached typed verified whole-group header context. No raw or unbounded records, aggregates only from this group descriptor.',GridGroupHeaderTemplate:'Literal text or synchronous bounded inert detached native DOM formatting callback.'});
+resultScopes.add('GridGroupHeaderContext');
+add('GridColumn',`groupHeaderTemplate¦Template of the actual grouping field beside the real toggle, even when the field is hidden. Wins over first visible column template. Verified whole-group metadata.¦undefined¦groupHeaderTemplate:ctx=>String(ctx.value)+' ('+ctx.count+')'
+groupHeaderColumnTemplate¦Column-aligned native group header summary. Follows hidden/pinned/reordered leaves; first visible column uses groupHeaderTemplate first. Conventional and ordinary logical nonvirtual columns only, no stacked/virtual/stickyHeaders.¦undefined¦groupHeaderColumnTemplate:ctx=>String(ctx.values.sum??'—')`);
+add('GridGroupHeaderContext',`kind¦Whether this is the active field group template or a column-aligned summary.¦¦ctx.kind
+path¦Detached typed complete group path.¦¦ctx.path
+field¦Actual active group descriptor field.¦¦ctx.field
+value¦Actual typed value of that group.¦¦ctx.value
+columnField¦Field that declares this template, not necessarily the grouped field.¦¦ctx.columnField
+depth¦Zero-based group level.¦¦ctx.depth
+count¦Verified whole filtered group record count.¦¦ctx.count
+aggregates¦Detached verified requested metrics for this group level; never current page substituted.¦¦ctx.aggregates
+values¦Metrics requested for the declaring column; missing if not requested.¦¦ctx.values.sum
+collapsed¦Whether this group is currently collapsed.¦¦ctx.collapsed`);
 
 // Alpha.136 first-party optional report registration; core stays import-free.
 add('Grid',`saveAsExcel¦Actual XLSX via registered first-party Reports; current page by default, explicit bounded all remote, local all or selection. One cancellable native event; returns bytes.¦page¦const detach=enableGridReports(grid); await grid.saveAsExcel({allPages:true,remoteAllLimit:500});¦No implicit report engine load, proxy or unbounded remote read.

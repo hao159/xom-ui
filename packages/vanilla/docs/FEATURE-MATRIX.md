@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.147
+# Feature matrix — 0.3.0-alpha.148
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -343,3 +343,5 @@ Alpha.145 — documented Grid ContextMenu command catalogue complete under nativ
 Alpha.146 — ComboBox initial index is independently native: default no index (-1), local and bounded callback result, targeted ordinary server page, verified virtual first/far page; eager first binding shares its proof, typed identity preserved, stale/invalid/timeout zero false selection. DropDownList retains partial (null option/index convention). 439 native / 155 partial / 22 N/A.
 
 Alpha.147 — DropDownList mapped optionLabel data, detached raw-model context in native label/value renderer, bounded inert output, Grid choiceEditor and boolean row/menu choiceFilter with exact null clear and required validation. Matrix remains 439 native / 155 partial / 22 N/A (no proprietary HTML/template syntax or legacy null/index claims).
+
+Alpha.148 — native groupHeaderTemplate / groupHeaderColumnTemplate with whole verified path/count/aggregates, grouping field wins first visible column, actual aligned nonvirtual cells, hide/pin/order, logical/virtual single-label mode and sticky conventional. Matrix 439 native / 155 partial / 22 N/A (columns remains partial: no raw HTML/records or aligned virtual/stacked/stickyHeaders). [Guide](GRID-GROUP-TOTALS.md).

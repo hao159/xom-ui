@@ -806,3 +806,19 @@ const boolPresentationColumn:import('../dist/index.js').GridColumn<{paid:boolean
 const noValueOverride:GridChoiceInputOptions={optionLabel:'Chọn',value:0};void noValueOverride;
 // @ts-expect-error template context does not permit numeric raw template.
 const badValueTemplate:ChoicePresentationOptions={valueTemplate:42};void badValueTemplate;
+
+// Alpha.148 group headers use whole verified metadata in detached typed callbacks.
+import type { GridGroupHeaderContext, GridGroupHeaderTemplate, GridColumn, Path } from '../dist/index.js';
+const groupLabel148: GridGroupHeaderTemplate<Order> = (ctx:GridGroupHeaderContext<Order>) => {
+ const mode:'group'|'column'=ctx.kind;
+ const field:Path<Order>=ctx.columnField;
+ return mode+' '+field+': '+String(ctx.value)+' ('+ctx.count+')';
+};
+const headers148:GridColumn<Order>[]=[
+ {field:'status',groupHeaderTemplate:groupLabel148},
+ {field:'amount',aggregates:['sum'],groupHeaderColumnTemplate:ctx=>String(ctx.values.sum??'—')}
+];
+void headers148;
+// @ts-expect-error only synchronous literal or detached Node renderer
+const badHeader148:GridColumn<Order>={field:'status',groupHeaderTemplate:async()=>''};
+void badHeader148;

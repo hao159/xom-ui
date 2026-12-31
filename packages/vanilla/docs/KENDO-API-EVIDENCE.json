@@ -465,10 +465,10 @@
     },
     "grid.configuration.columns": {
       "status": "partial",
-      "file": "tests/grid-date-input.test.mjs",
-      "test": "Grid dateEditor composes native date options in popup/inline/incell, preserves exact source dates and rejects invalid records/options",
-      "assertion": "Three header levels align with actual body leaf geometry; group spans follow hide/reorder/pin, resize and group actions, mobile stacked paths. A123 actual DateEditor per-column presets apply exact formats/appearance and strict bounds in all edit modes on desktop/touch; hidden epoch precision/civil raw value preserved on unrelated edit, invalid typed value blocks saving, zero nested getter reads and detached options.",
-      "limits": "Title/columns groups only. Group styling, group-level commands and hierarchical reports remain partial. Date presets are native plain-data subsets, not arbitrary callbacks."
+      "file": "tests/group-headers.test.mjs",
+      "test": "aligned group header templates: local whole-query nested totals, hidden grouped field precedence, real cells, pinned/reordered columns, keyboard and untouched export",
+      "assertion": "Independent 60-record fixture verifies nested whole counts/sums when page has only four records; actual visible leaf geometry, hidden grouped field precedence, pinned/reordered columns and keyboard collapse. Previous column bands/date preset tests remain in CI. Separate actual HTTP tests verify logical/virtual metadata and stale fencing.",
+      "limits": "Native detached bounded text/Node callbacks; no raw Kendo HTML/item tree. Aligned headers exclude virtual/stacked/stickyHeaders; columns umbrella remains partial."
     },
     "grid.configuration.editable": {
       "status": "partial",

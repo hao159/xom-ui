@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.147",
+  "version": "0.3.0-alpha.148",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -54,7 +54,7 @@
     "test:group-resize": "node --test --test-concurrency=1 tests/group-resize.test.mjs",
     "test:column-bands": "node --test --test-concurrency=1 tests/column-bands.test.mjs",
     "test:grid-sticky-groups": "node --test --test-concurrency=1 tests/grid-sticky-groups.test.mjs",
-    "test:group-totals": "node --test --test-concurrency=1 tests/group-totals.test.mjs",
+    "test:group-totals": "node --test --test-concurrency=1 tests/group-totals.test.mjs tests/group-headers.test.mjs",
     "test:group-panel": "node --test --test-concurrency=1 tests/group-panel.test.mjs",
     "test:datasource-lookup": "node --test --test-concurrency=1 tests/datasource-lookup.test.mjs",
     "test:record-handle": "node --test --test-concurrency=1 tests/record-handle.test.mjs",

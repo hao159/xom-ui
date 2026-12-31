@@ -506,3 +506,17 @@ dialog.xv-adaptive .xv-time-lane-list{max-height:min(34dvh,240px)}
 .xv-context-action[aria-expanded=true]{background:var(--xv-alt)}
 .xv-context-back{border-bottom:1px solid var(--xv-border);font-weight:650;margin-block-end:3px}
 @media(max-width:600px),(pointer:coarse){.xv-context-action{min-height:44px;padding:6px 12px}}
+
+/* Opt-in native column-aligned grouping summaries use the table's real leaf
+   cells, not a second grid, overlay or cloned group controls. */
+.xv-group-row[data-xv-group-aligned] td{vertical-align:middle}
+.xv-group-row[data-xv-group-aligned] .xv-group-toggle{display:inline-flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.xv-group-header-arrow{flex:none}
+.xv-group-header-label,.xv-group-header-summary{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xv-group-header-summary{display:block;font-variant-numeric:tabular-nums}
+.xv-group-row[data-xv-group-aligned] td:first-child .xv-group-toggle{margin-inline-start:min(calc(var(--xv-group-depth,0)*8px),max(0px,calc(100% - 86px)))}
+.xv-group-row[data-xv-group-aligned] .xv-group-footer-unavailable{display:block}
+.xv-fixed-virtual .xv-group-header-label{display:inline-block;vertical-align:middle;max-width:calc(100% - 24px)}
+.xv-fixed-virtual .xv-group-row[data-xv-group-header] .xv-group-toggle{display:inline-flex;align-items:center;gap:5px;max-height:var(--xv-row-height);max-width:100%;overflow:hidden;vertical-align:middle}
+.xv-fixed-virtual .xv-group-row[data-xv-group-header] .xv-group-header-label{max-height:calc(var(--xv-row-height) - 8px)}
+@media(max-width:600px){.xv-group-row[data-xv-group-aligned] .xv-group-header-label{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.2}}

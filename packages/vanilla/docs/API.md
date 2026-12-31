@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.147
+# Xóm UI Vanilla · API 0.3.0-alpha.148
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1385,3 +1385,8 @@ Alpha.146: `ComboBoxOptions.index` / `whenInitialSelection()` support explicit b
 
 
 Alpha.147: `ChoiceOptionLabelContext`, `ChoiceOptionLabelTemplateContext`, `ChoiceValueTemplateContext`, `ChoicePresentationOptions`, `getOptionLabel()`, `GridColumn.choiceEditor` and boolean `choiceFilter`. [Mapped labels and safe templates](CHOICE-ADORNMENTS.md).
+
+
+### Alpha.148 · Group header templates and aligned per-column totals
+
+`GridColumn.groupHeaderTemplate` owns the group label beside the real toggle; hidden grouping fields retain their template. `groupHeaderColumnTemplate` renders aligned native leaf cells and uses first-visible-column priority only when the active group column has no header template. Typed detached `GridGroupHeaderContext<T>` provides full verified path/count/requested aggregates and per-declaring-column values, never page-only sums or unbounded items. Literal strings and bounded inert detached Node formatting only. Single-label template also works with verified logical/virtual group entries and conventional sticky headers. Aligned cells: conventional or ordinary logical nonvirtual columns, including pins/hide/reorder; not virtual/stacked/stickyHeaders. [Details and actual HTTP demo](GRID-GROUP-TOTALS.md#mẫu-header-và-tổng-theo-cột-alpha148).

@@ -29,6 +29,26 @@ export interface GridGroupFooterContext<T>{
  readonly collapsed:boolean;
 }
 export type GridGroupFooterTemplate<T>=string|((context:GridGroupFooterContext<T>)=>Node|string);
+/** Only authoritative group metadata, without an unbounded or partial record projection. */
+export interface GridGroupHeaderContext<T>{
+ readonly kind:'group'|'column';
+ readonly path:readonly {field:Path<T>;value:Primitive}[];
+ /** The active grouping descriptor (even if its column is hidden). */
+ readonly field:Path<T>;
+ readonly value:Primitive;
+ /** The column on which this template was declared. */
+ readonly columnField:Path<T>;
+ readonly depth:number;
+ readonly count:number;
+ readonly aggregates:AggregateValues;
+ readonly values:Readonly<Partial<Record<GridGroupAggregateName,Primitive>>>;
+ readonly collapsed:boolean;
+}
+export type GridGroupHeaderTemplate<T>=string|((context:GridGroupHeaderContext<T>)=>Node|string);
+export function snapshotGroupHeader<T>(value:GridGroupHeaderTemplate<T>|undefined,option:string):GridGroupHeaderTemplate<T>|undefined{
+ if(value!==undefined&&(typeof value!=='function'&&(typeof value!=='string'||value.length>2000)))throw Error('Invalid '+option);return value
+}
+
 export interface NormalizedGrouping{readonly enabled:boolean;readonly panel:boolean;readonly dir:'asc'|'desc';readonly footer:boolean;readonly showFooter:boolean;readonly stickyHeaders:boolean;readonly stickyFooters:boolean;readonly messages:Readonly<GridGroupMessages>}
 const operations=['count','sum','average','min','max'] as const;
 const object=(v:unknown,allowed:readonly string[]):Record<string,unknown>=>{
@@ -61,7 +81,7 @@ export function snapshotGroupFooter<T>(value:GridGroupFooterTemplate<T>|undefine
  if(value!==undefined&&(typeof value!=='function'&&(typeof value!=='string'||value.length>2000)))throw Error('Invalid groupFooterTemplate');return value
 }
 /** Only use explicitly requested verified values, never recompute from page rows. */
-export function verifiedGroupFooter<T>(group:GroupResult<T>|undefined,specs:readonly Aggregate<T>[]):{count:number;aggregates:AggregateValues}|undefined{
+export function verifiedGroupFooter<T>(group:Pick<GroupResult<T>,'count'|'aggregates'>|undefined,specs:readonly Aggregate<T>[]):{count:number;aggregates:AggregateValues}|undefined{
  if(!group||!Number.isSafeInteger(group.count)||group.count<1)return undefined;
  const aggregates:AggregateValues=Object.create(null);
  for(const spec of specs){
