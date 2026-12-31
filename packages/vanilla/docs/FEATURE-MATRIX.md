@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.166
+# Feature matrix — 0.3.0-alpha.167
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -23,6 +23,7 @@
 | Explicit popup mount & axis collision (six widgets) | Có native subset | Real translated/scaled geometry, fit/flip, theme, native modal containment, keyboard/HTTP, safe fallback and adaptive touch; full standalone popup remains partial |
 | DropDownList/MultiSelect/AutoComplete/ComboBox | Có, local/remote suggestions + debounce | browser dropdown/chip/free entry; remote callback API |
 | Committed choice change events | Có native, typed snapshots; cascade differs | Chromium actual desktop/touch selection, typing, chip/clear/bulk, 100k bounded ranges; silent setters/metadata |
+| Shared native model access | Verified local/remote ordinary view and UID | One handle across DataSource collection, page/group leaves, Grid DOM/selection and local indexed/append insert; no unverified remote writes |
 | Shared safe HTML choice/adornment templates | Có native subset, explicit opt-in; arbitrary expressions remain partial | 10 choice presentation slots, prefix/suffix, desktop/touch, 100k HTTP far window, escaped values, invalid markup rejected; existing literal defaults retained |
 | Themes xom, shadcn-inspired, HeroUI-inspired, Ant-inspired, Material-inspired, Fluent-inspired, Bootstrap-inspired, daisyUI-inspired | Có, độc lập palette, mode/density/tokens | Chromium screenshots light/dark; chưa audit toàn color combinations & accessibility |
 | Mobile responsive & horizontal grid scroll | Có | 390×844 Chromium emulation; không claim thiết bị thật |

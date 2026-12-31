@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.166",
+  "version": "0.3.0-alpha.167",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 453,
-    "partial": 141,
+    "native": 455,
+    "partial": 139,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 309,
-    "componentSuiteOnly": 285
+    "namedTest": 310,
+    "componentSuiteOnly": 284
   },
   "rows": [
     {
@@ -2135,12 +2135,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/data",
       "component": "datasource",
       "status": "partial",
-      "native": "data() / data(rows)",
-      "why": "Local source clone/replacement; remote loaded page or verified bounded server-selected complete collection, read-only.",
+      "native": "data({model:true}) / data() / data(rows)",
+      "why": "Actual source-owned model array for complete local and verified loaded remote/complete bounded collection; missing or duplicate identity rejects, local replacement retained. Remote data replacement and proprietary collection mutation remain partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "data().length12, view three, filtered query does not drop local full cache; mixed test data subset3, server-paged length3.",
-      "limits": "Read-only remote; local replacement only, no ObservableArray."
+      "evidence": "tests/record-handle.test.mjs :: one native model handle across DataSource collection, grouped view, indexes, UID and insert/add with strict stale identity",
+      "assertion": "All source records return same typed model handles as at/get; snapshot arrays and group metadata detached; duplicate or missing IDs reject. HTTP companion verifies current page without extra read.",
+      "limits": "Remote replacement not supported; model option explicit; no mutable ObservableArray."
     },
     {
       "name": "fetch",
@@ -2184,13 +2184,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/getbyuid",
       "component": "datasource",
-      "status": "partial",
-      "native": "getByUid / uidFor",
-      "why": "Opaque native record UID from typed stable IDs, actual data-uid on Grid, detached lookup from local/verified remote page and scoped currently rendered flat/grouped remote virtual leases with no fetch or stale lookup. No UID for missing/duplicate IDs or legacy observable models.",
+      "status": "native",
+      "native": "getByUid(uid,{model:true}) / getByUid(uid)",
+      "why": "Native opaque typed identity returns stable source-owned model for ordinary loaded records; exact cross-lookup identity and retirement. Remote virtual UID remains read-only detached lease; no mutation handle for virtual-only rows or implicit fetch.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-virtual-uid.test.mjs :: Remote virtual UID resolves actual scoped rendered records across shared Grid leases without fetching",
-      "assertion": "Real Chromium desktop/mobile, two independently cached Grids sharing the same 100k HTTP source: actual DOM UID click, detached copy, true repaint stability, tamper rejection, far bounded window, old UID retired while other lease stays valid, binding veto/source replacement/destroy, ignored-abort stale query, actual grouped records only, header/footer/placeholder excluded. No lookup request or implicit mutation handle; existing local typed ID and ordinary paging regression retained.",
-      "limits": "Opaque runtime UID from unique stable typed IDs; no model UID without unique business ID or legacy ObservableObject identity; remote virtual only currently rendered verified records, not independent unloaded cache pages."
+      "evidence": "tests/record-handle.test.mjs :: verified model collections across real HTTP, typed Grid DOM, selected rows and stale source fences on desktop and touch",
+      "assertion": "Actual DOM UID, DataSource get and Grid dataItem share exact stable ordinary model. Old same-ID or off-page UID returns undefined; remote virtual lease returns detached read-only record only, no extra request.",
+      "limits": "Native source-owned model handle for ordinary verified records. Virtual lease never grants write handle; no proprietary model internals."
     },
     {
       "name": "group",
@@ -2235,10 +2235,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/insert",
       "component": "datasource",
       "status": "partial",
-      "native": "insert(row) / insert(index,row)",
-      "why": "Local indexed/append, remote append stage; không observable model.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "add(row,{model:true}) / insert(index,row,{model:true})",
+      "why": "Local append/indexed insertion returns exact source-owned new model handle captured before change callbacks; schema validation/defaults and stale UID retirement. Reentrant replacement never returns wrong model; remote ordinary/batch legacy snapshot return retained.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/record-handle.test.mjs :: one native model handle across DataSource collection, grouped view, indexes, UID and insert/add with strict stale identity",
+      "assertion": "Append and indexed insertion return exact typed native handle, schema numeric normalization, batch dirty/cancel and reentrant replacement invalidation.",
+      "limits": "Model-returning path local only; remote append retains existing snapshot APIs. No unverified remote handle."
     },
     {
       "name": "online",
@@ -2460,13 +2462,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/view",
       "component": "datasource",
-      "status": "partial",
-      "native": "view()",
-      "why": "Snapshot page or group tree, complete mixed groups full count/subtotal and page leaves; not arbitrary Kendo observable collection.",
+      "status": "native",
+      "native": "view({model:true}) / view()",
+      "why": "Actual local or verified remote page, filter/sort and group tree; native model handles at real record leaves with detached group count and aggregate metadata. Existing detached default, no automatic reads or proprietary ObservableArray.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/server-operations.test.mjs :: Explicit five server operation flags and bounded complete collection, local projections and stable off-page identity",
-      "assertion": "Exact sorted page IDs12,11,10 and 9,8,7; group three leaves, full group count4 and subtotal32.",
-      "limits": "Native detached projection, group scope differs from proprietary ObservableArray."
+      "evidence": "tests/record-handle.test.mjs :: verified model collections across real HTTP, typed Grid DOM, selected rows and stale source fences on desktop and touch",
+      "assertion": "Actual HTTP ordinary page and grouped record leaves share exact typed handle with get/UID; independent raw group count/aggregate metadata and no extra read. Companion local test detaches group metadata and validates local aggregate changes.",
+      "limits": "Explicit native model mode; verified page and source-owned record identities, no ObservableArray or unverified remote virtual model."
     },
     {
       "name": "change",

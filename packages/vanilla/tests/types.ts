@@ -898,3 +898,19 @@ void [composedMotion,forcedMobileOptions,invalidMotion];
 const nativeScrolling: import('../dist/index.js').GridScrollableOptions={virtual:'rows'};void nativeScrolling;
 // @ts-expect-error column virtualization is not supported
 const invalidScroll: import('../dist/index.js').GridScrollableOptions={virtual:'columns'};void invalidScroll;
+
+// Alpha.167: the exact same native handle type from all verified sources.
+import type {RecordHandleGroup} from '../dist/index.js';
+const liveOrders:RecordHandle<Order>[] = source.data(lookupOptions);
+const liveView:RecordHandle<Order>[]|RecordHandleGroup<Order>[] = source.view(lookupOptions);
+const byUidModel:RecordHandle<Order>|undefined=source.getByUid('opaque',lookupOptions);
+const modelInsert:Promise<RecordHandle<Order>|undefined>=source.insert(0,{id:43,name:'A',amount:12,created:new Date(),status:'Mới'},lookupOptions);
+const modelAdd:Promise<RecordHandle<Order>|undefined>=source.add({id:45},lookupOptions);
+const gridModel:RecordHandle<Order>|undefined=grid.dataItem(1,lookupOptions);
+const selectedModels:RecordHandle<Order>[] = grid.selectedDataItems(lookupOptions);
+const selectedSnapshots:Order[] = grid.selectedDataItems();
+void [liveOrders,liveView,byUidModel,modelInsert,modelAdd,gridModel,selectedModels,selectedSnapshots];
+// @ts-expect-error no false implicit model mode
+source.view({model:false});
+// @ts-expect-error default data remains detached
+const badModelCollection:RecordHandle<Order>[] = source.data();

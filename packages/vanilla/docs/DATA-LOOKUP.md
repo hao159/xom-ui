@@ -53,3 +53,36 @@ Run `npm run test:datasource-lookup` after `npm run build`. Demo: `npm run demo`
 ## Migration limits
 
 Compare official Telerik references: [get](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/get), [at](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/at), [indexOf](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/indexof), [data](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/data). Xóm UI preserves existing detached defaults and adds explicit native model lookup, so get/at remain **partial**, not claiming proprietary Kendo ObservableObject/Model or MVVM compatibility. See [lifecycle](DATASOURCE-LIFECYCLE.md), [schema](DATA-SCHEMA.md), [server operations](SERVER-OPERATIONS.md), and [offline](OFFLINE.md).
+
+### Share an actual editable model across DataSource and Grid
+
+The explicit `{ model: true }` lookup option works on `get`, `at`,
+`getByUid`, `data` and `view`. Every ordinary verified record resolves
+to the same source-owned handle; the original detached getters remain
+unchanged. A grouped view preserves detached group field, value, count and
+aggregate metadata and places live handles only at actual page record leaves.
+
+```ts
+const model = { model: true } as const;
+const h = source.get(42, model);
+const byUid = h && source.getByUid(h.uid, model);
+const allModels = source.data(model);
+const pageOrGroupTree = source.view(model);
+const inserted = await source.insert(0, { id: 43, amount: 100 }, model);
+// Local append: await source.add({ id: 44, amount: 200 }, model)
+if (inserted) await inserted.set('amount', 125);
+// Grid: grid.dataItem(rowElement, model), grid.dataItem(43, model),
+// grid.selectedDataItems(model) -- selected verified records only.
+```
+
+Model collections reject missing or duplicate stable row identity instead of
+dropping it silently. Remote ordinary pages expose only verified loaded
+records; changing pages retires unavailable UIDs. Virtual-only row leases
+remain detached read-only snapshots; requesting a model returns undefined
+rather than permitting an unverified write. No model lookup fetches data.
+For a model-returning `add` or `insert`, only local sources are supported;
+the exact created UID is captured before publishing change events. If a
+reentrant subscriber removes/replaces the record, the successful operation
+returns undefined rather than the replacement. Legacy mutation return values
+remain unchanged. Group metadata and collection order are detached; model
+writes run through the existing DataSource validation and transaction path.

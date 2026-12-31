@@ -18,7 +18,7 @@ import {collectDistinct,distinctFilter,distinctKey,distinctLabel,distinctType,va
 import {parseTsv,spreadsheetCell} from './clipboard.js';
 import {parseNumber,createNumericTextBox,type NumericTextBoxOptions} from './numeric.js';
 import {GroupedWindowStore,groupPathKey,groupScalar,type GroupPath,type GroupedRead,type GroupedWindowOptions} from "./grouped-window.js";
-import {boundedGroupEventItems,DataSource,WindowStore,getField,makeGroups,queryLocal,validateIndependentQuery,type DataSourceOptions,type DataSnapshot,type Filter,type FilterOperator,type Group,type GroupResult,type Aggregate,type Path,type Query,type RowId,type AggregateValues,type Primitive} from './data.js';
+import {boundedGroupEventItems,DataSource,WindowStore,getField,makeGroups,queryLocal,validateIndependentQuery,recordModelRequested,type DataSourceOptions,type DataSnapshot,type Filter,type FilterOperator,type Group,type GroupResult,type Aggregate,type Path,type Query,type RowId,type AggregateValues,type Primitive,type RecordHandle,type DataRecordLookupOptions} from './data.js';
 import {button,debounce,el,emptyState,icon,iconButton,Popup,resolveHost,uid,type Host,type AdaptiveMode} from './dom.js';
 import {createDatePicker,createDateTimePicker,createDropDownList,createAutoComplete,formatDate,parseDate,type Choice,type ChoicePresentationOptions,type DateTimeOptions,type DateFooterActions,type DateChangeEvent} from './widgets.js';
 export type ColumnPin='left'|'right'|false;
@@ -1183,9 +1183,28 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   return bound.record
  }
  /** A detached snapshot of a rendered row, or lookup by stable typed ID. */
- dataItem(target:RowId|HTMLTableRowElement):T|undefined{
+ dataItem(target:RowId|HTMLTableRowElement):T|undefined;
+ dataItem(target:RowId|HTMLTableRowElement,options:DataRecordLookupOptions):RecordHandle<T>|undefined;
+ dataItem(target:RowId|HTMLTableRowElement,options?:DataRecordLookupOptions):T|RecordHandle<T>|undefined{
+  if(options!==undefined){
+   recordModelRequested(options);
+   if(this.destroyed||this.bindingDeferred||this.bindingPaused||this.activeRemoteVirtual()||this.activeRemoteGroupedVirtual())return undefined;
+   if(target instanceof HTMLTableRowElement){const row=this.boundRecord(target),id=row&&this.dataSource.id(row),uid=target.dataset.uid;if(id===undefined||!uid)return undefined;const model=this.dataSource.getByUid(uid,options);return model?.id===id?model:undefined}
+   return this.dataSource.get(target,options)
+  }
   if(target instanceof HTMLTableRowElement){const record=this.boundRecord(target);return record===undefined?undefined:structuredClone(record)}
   const id=target;const rendered=this.keyedItems().find(r=>r.dataset.rowKey===JSON.stringify([typeof id,id]));if(rendered&&this.activeRemoteGroupedVirtual()){const entry=this.groupWindow?.get(Number(rendered.dataset.index));return entry?.kind==='record'?structuredClone(entry.data):undefined}if(rendered&&this.activeRemoteVirtual()){const row=this.window?.get(Number(rendered.dataset.index));return row?structuredClone(row):undefined}return this.dataSource.get(id)}
+ /** Only verified selected source records; never fetch an unvisited remote page. */
+ selectedDataItems():T[];
+ selectedDataItems(options:DataRecordLookupOptions):RecordHandle<T>[];
+ selectedDataItems(options?:DataRecordLookupOptions):T[]|RecordHandle<T>[]{
+  if(options!==undefined){
+   recordModelRequested(options);
+   return this.selectedKeyNames().flatMap(id=>{const model=this.dataItem(id,options);return model?[model]:[]})
+  }
+  if(this.destroyed||this.bindingDeferred||this.bindingPaused)return [];
+  return this.selectedKeyNames().flatMap(id=>{const row=this.dataItem(id);return row?[row]:[]})
+ }
  setSelection(ids:readonly RowId[]):void{if(this.bindingDeferred||this.bindingPaused||this.editEventActive)throw Error('Grid selection is suspended');if(!this.opts.selectable)throw Error('Selection disabled');if(!Array.isArray(ids)||ids.some(id=>typeof id!=='string'&&!(typeof id==='number'&&Number.isFinite(id)))||new Set(ids).size!==ids.length||this.opts.selectable==='single'&&ids.length>1)throw Error('Invalid selection');this.selected=new Set(ids);this.opts.onSelectionChange?.(this.getSelection());this.schedule()}
 
  pinColumn(field:Path<T>,side:ColumnPin='left'){if(this.dataLayoutMode==='stacked'&&side!==false)throw Error('Stacked layout does not support pinned columns');if(this.blockDraft())return;const c=this.columnModel.find(c=>c.field===field);if(!c)throw Error('Unknown column');if(![false,'left','right'].includes(side))throw Error('Invalid pin side');if(c.pinned===side)return;c.pinned=side;c.locked=side==='left';if(side)c.sticky=false;this.buildHeader()}

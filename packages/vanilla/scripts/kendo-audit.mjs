@@ -159,6 +159,14 @@ for(const component of ['dropdownlist','multiselect','autocomplete','combobox','
  const keys=component==='numerictextbox'?['prefixOptions','suffixOptions']:['template','itemTemplate','tagTemplate','headerTemplate','footerTemplate','groupTemplate','fixedGroupTemplate','noDataTemplate','optionLabelTemplate','valueTemplate','prefixOptions','suffixOptions'];
  for(const k of keys){const r=rules[component+'.configuration.'+k];if(r&&r.status==='partial'){r.why+=' Additive explicit bounded safeHtmlTemplate and '+(k==='prefixOptions'||k==='suffixOptions'?'htmlTemplate adornment markup':'htmlTemplates presentation slot')+'; both simple field interpolations escape text, no executable expressions or unrestricted HTML. Actual desktop/touch and bounded HTTP test in choice-header.test.mjs.'}}
 }
+// Model collection migration: same source-owned native handle across lookups,
+ // verified page/group leaves and direct local model insertion; no jQuery wrappers.
+map('datasource','methods',{
+ view:C('view({model:true}) / view()','Actual local or verified remote page, filter/sort and group tree; native model handles at real record leaves with detached group count and aggregate metadata. Existing detached default, no automatic reads or proprietary ObservableArray.'),
+ getByUid:C('getByUid(uid,{model:true}) / getByUid(uid)','Native opaque typed identity returns stable source-owned model for ordinary loaded records; exact cross-lookup identity and retirement. Remote virtual UID remains read-only detached lease; no mutation handle for virtual-only rows or implicit fetch.'),
+ data:P('data({model:true}) / data() / data(rows)','Actual source-owned model array for complete local and verified loaded remote/complete bounded collection; missing or duplicate identity rejects, local replacement retained. Remote data replacement and proprietary collection mutation remain partial.'),
+ insert:P('add(row,{model:true}) / insert(index,row,{model:true})','Local append/indexed insertion returns exact source-owned new model handle captured before change callbacks; schema validation/defaults and stale UID retirement. Reentrant replacement never returns wrong model; remote ordinary/batch legacy snapshot return retained.')
+});
 // Frozen Alpha.26 status baseline ensures future promotions have named evidence.
 const packageInfo=JSON.parse(await readFile(root+'package.json','utf8'));
 const baselineRaw=await readFile(root+'docs/KENDO-API-EVIDENCE-BASELINE.json','utf8');

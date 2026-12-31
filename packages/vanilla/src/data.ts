@@ -71,6 +71,18 @@ export interface RecordHandle<T extends object>{
 export type DataRecordRef<T extends object>=RowId|T|RecordHandle<T>;
 /** Explicit typed native model lookup; the legacy default remains a detached snapshot. */
 export interface DataRecordLookupOptions {model:true}
+export function recordModelRequested(options:DataRecordLookupOptions|undefined):boolean{
+ if(options===undefined)return false;
+ if(!options||typeof options!=='object'||Array.isArray(options)||![Object.prototype,null].includes(Object.getPrototypeOf(options))||Reflect.ownKeys(options).length!==1)throw TypeError('Invalid record lookup options');
+ const d=Object.getOwnPropertyDescriptor(options,'model');if(!d||!('value'in d)||d.value!==true)throw TypeError('Record lookup requires model:true');return true
+}
+
+/** Group metadata is detached; only the verified page's actual record leaves are live handles. */
+export interface RecordHandleGroup<T extends object>{
+ field:Path<T>;value:Primitive;count:number;aggregates?:AggregateValues;
+ items:RecordHandle<T>[]|RecordHandleGroup<T>[];hasSubgroups:boolean
+}
+
 type LookupEntry<T extends object>={row:T;index:number;stamp:number};
 const recordHandleOwners=new WeakMap<object,{owner:object;id:RowId;uid:string}>();
 const indexSnapshots=new WeakMap<object,{owner:object;record:object;id:RowId|undefined;stamp:number|undefined}>();
@@ -1064,8 +1076,22 @@ export class DataSource<T extends object>{
  skip():number{this.check();return this.q.offset}
  aggregates():AggregateValues{this.check();if(!this.state.settled)throw Error('Data page not settled');return clone(this.state.aggregates??{})}
  data():T[];
+ data(options:DataRecordLookupOptions):RecordHandle<T>[];
  data(rows:readonly T[]):Promise<DataSnapshot<T>>;
- data(rows?:readonly T[]){this.check();if(arguments.length)return this.replace(rows!);if(this.remote&&!this.state.settled)throw Error('Data page not settled');return (this.remote?(this.completeRows??this.state.data):this.source).map(row=>this.indexSnapshot(row))}
+ data(rows?:readonly T[]|DataRecordLookupOptions){this.check();
+  if(Array.isArray(rows))return this.replace(rows);
+  if(arguments.length&&rows===undefined)throw TypeError('Invalid data replacement');
+  const model=this.useModelLookup(rows as DataRecordLookupOptions|undefined);
+  if(this.remote&&!this.state.settled)throw Error('Data page not settled');
+  const source=this.remote?(this.completeRows??this.state.data):this.source;
+  return model?this.modelRows(source):source.map(row=>this.indexSnapshot(row))
+ }
+ /** Do not silently omit an ambiguous/missing identity from a model collection. */
+ private modelRows(rows:readonly T[]):RecordHandle<T>[]{
+  const ids=rows.map(row=>{const id=this.id(row);if(id===undefined||!this.lookupEntry(id,true))throw Error('Model collection requires verified unique row identities');return id});
+  if(new Set(ids).size!==ids.length)throw Error('Duplicate model collection identity');
+  return ids.map(id=>this.record(id)!)
+ }
  async fetch(callback?:(snapshot:DataSnapshot<T>)=>void):Promise<DataSnapshot<T>>{this.check();const result=this.state.settled?this.snapshot:await (this.pendingRead?.revision===this.revision?this.pendingRead.promise:this.read());if(result.settled&&!this.disposed)callback?.(clone(result));return result}
 
  /** Local/bounded complete: source index; remote server page: loaded record index.
@@ -1078,11 +1104,7 @@ export class DataSource<T extends object>{
   const row=this.currentLookupRows()?.[index];if(row===undefined)return undefined;
   const id=this.id(row);return model?id===undefined?undefined:this.record(id):this.indexSnapshot(row)
  }
- private useModelLookup(options:DataRecordLookupOptions|undefined){
-  if(options===undefined)return false;
-  if(!options||typeof options!=='object'||Array.isArray(options)||![Object.prototype,null].includes(Object.getPrototypeOf(options))||Reflect.ownKeys(options).length!==1)throw TypeError('Invalid record lookup options');
-  const d=Object.getOwnPropertyDescriptor(options,'model');if(!d||!('value'in d)||d.value!==true)throw TypeError('Record lookup requires model:true');return true
- }
+ private useModelLookup(options:DataRecordLookupOptions|undefined){return recordModelRequested(options)}
  private currentLookupRows():readonly T[]|undefined{return this.remote?(this.state.settled?(this.completeRows??this.state.data):undefined):this.source}
  private lookupEntry(id:RowId,strict=false):LookupEntry<T>|undefined{
   if(!this.currentLookupRows()||typeof id!=='string'&&!(typeof id==='number'&&Number.isFinite(id)))return undefined;
@@ -1102,9 +1124,13 @@ export class DataSource<T extends object>{
   this.refreshLookupIndex();const id=this.idByUid.get(uid);return id===undefined?undefined:this.lookupEntries!.get(id)?.row
  }
  /** Detached record for an issued UID; verified source page or currently rendered remote virtual row, never a server request. */
- getByUid(uid:string):T|undefined{
-  this.check();if(typeof uid!=='string')return undefined;if(this.remote&&uid.startsWith('xvv-'))return lookupVirtualRecordUid<T>(this,uid);
-  const row=this.lookupUidRow(uid);return row===undefined?undefined:this.indexSnapshot(row)
+ getByUid(uid:string):T|undefined;
+ getByUid(uid:string,options:DataRecordLookupOptions):RecordHandle<T>|undefined;
+ getByUid(uid:string,options?:DataRecordLookupOptions):T|RecordHandle<T>|undefined{
+  this.check();const model=this.useModelLookup(options);if(typeof uid!=='string')return undefined;
+  if(this.remote&&uid.startsWith('xvv-'))return model?undefined:lookupVirtualRecordUid<T>(this,uid);
+  const row=this.lookupUidRow(uid);if(row===undefined)return undefined;
+  if(!model)return this.indexSnapshot(row);const id=this.id(row);return id===undefined?undefined:this.record(id)
  }
  /** Explicit native record handle; existing detached getters are unchanged.
   * The issued UID prevents a stale handle from targeting a replacement row.
@@ -1179,7 +1205,15 @@ export class DataSource<T extends object>{
   return this.lookupEntry(id,true)?.index??-1
  }
  private mutationRefId(ref:DataRecordRef<T>):RowId{this.check();const id=this.referenceId(ref);if(id===undefined)throw Error('Invalid or unavailable record reference');return id}
- view():T[]|GroupResult<T>[]{this.check();if(!this.state.settled)throw Error('Data page not settled');return this.state.groups?clone([...this.state.groups]):this.state.data.map(row=>this.indexSnapshot(row))}
+ view():T[]|GroupResult<T>[];
+ view(options:DataRecordLookupOptions):RecordHandle<T>[]|RecordHandleGroup<T>[];
+ view(options?:DataRecordLookupOptions):T[]|GroupResult<T>[]|RecordHandle<T>[]|RecordHandleGroup<T>[]{
+  this.check();const model=this.useModelLookup(options);if(!this.state.settled)throw Error('Data page not settled');
+  const groups=this.state.groups;if(!model)return groups?clone([...groups]):this.state.data.map(row=>this.indexSnapshot(row));
+  if(!groups)return this.modelRows(this.state.data);
+  const visit=(nodes:readonly GroupResult<T>[]):RecordHandleGroup<T>[]=>nodes.map(g=>({field:g.field,value:clone(g.value),count:g.count,...(g.aggregates!==undefined?{aggregates:clone(g.aggregates)}:{}),hasSubgroups:g.hasSubgroups,items:g.hasSubgroups?visit(g.items as GroupResult<T>[]):this.modelRows(g.items as T[])}));
+  return visit(groups)
+ }
  replace(rows:readonly T[]){this.check();if(this.automaticTask)throw Error('Automatic sync in progress');if(this.remote)throw new Error('replace is local-only');if(this.hasChanges())throw Error('Sync or cancel pending changes before replacing rows');if(!Array.isArray(rows))throw Error('Invalid replacement rows');const target=this.inPlaceSort?writableSortArray(rows):undefined;if(!target&&rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw Error('Invalid replacement rows');const refs=target&&this.model?[...target]:undefined,priorSource=this.source,priorRevision=this.revision,priorQuery=this.q;const next=this.model?this.model.rows(refs?clone(refs):rows):clone([...rows]);if(target){const projected=refs?schemaSortProjection(target,refs,next):undefined;if(this.disposed||this.source!==priorSource||this.revision!==priorRevision||this.q!==priorQuery)throw Error('DataSource changed during schema binding');if(effectiveSort(this.q).length)this.commitSortWriteback(this.q,target,next,projected);else{this.source=next;this.pendingSortWriteback=false;this.sortProjection=projected}this.sortTarget=target}else this.source=next;this.clearUidIndex();this.groupExpansion.clear();return this.performRead('replace')}
  id(row:T):RowId|undefined{const value=getField(row,this.idField);return typeof value==='string'||typeof value==='number'&&Number.isFinite(value)?value:undefined}
  hasTransportMutation(kind:TransportMutationKind){return !!this.transportMutators[kind]}
@@ -1239,11 +1273,29 @@ export class DataSource<T extends object>{
    if(track&&this.batchEnabled){this.batchBaseline??=[...this.source];this.batchLog.push(...ops)}
    for(const op of ops)if(op.kind==='delete')this.retireUid(op.id);this.source=next.filter((row):row is T=>row!==undefined);return this.performRead(action);
  }
- add(row:Partial<T>){return this.insert(row)}
+ add(row:Partial<T>):Promise<DataSnapshot<T>>;
+ add(row:Partial<T>,options:DataRecordLookupOptions):Promise<RecordHandle<T>|undefined>;
+ add(row:Partial<T>,options?:DataRecordLookupOptions){return options===undefined?this.insert(row):this.insert(row,options)}
  insert(row:Partial<T>):Promise<DataSnapshot<T>>;
+ insert(row:Partial<T>,options:DataRecordLookupOptions):Promise<RecordHandle<T>|undefined>;
  insert(index:number,row:T):Promise<DataSnapshot<T>>;
- insert(rowOrIndex:Partial<T>|number,row?:T):Promise<DataSnapshot<T>>{if(typeof rowOrIndex!=='number')return this.transportMutationEnabled?this.remoteMutation('create',rowOrIndex):this.applyBatch([{kind:'create',row:rowOrIndex as T}]);this.check();if(this.remote)throw Error('Indexed insert is local-only');if(this.autoSync){const copy=clone(row!);return this.autoMutation(()=>this.insertLocal(rowOrIndex,copy,true,'mutation'))}return this.insertLocal(rowOrIndex,row!,true,'mutation')}
- private insertLocal(index:number,row:T,track:boolean,action:DataSourceChangeAction){if(!Number.isSafeInteger(index)||index<0||index>this.source.length||!row||typeof row!=='object'||Array.isArray(row))throw Error('Invalid indexed insert');const copy=this.model?this.model.create(row):clone(row),id=this.id(copy);if(!track&&id!==this.id(row))throw Error('Push identity must already be normalized');if(id===undefined||this.source.some(r=>this.id(r)===id))throw Error('Duplicate or missing row identity');if(track&&this.batchEnabled){if(this.batchLog.length>=10000)throw Error('Too many batch operations');this.batchBaseline??=[...this.source];this.batchLog.push({kind:'create',row:copy})}const next=[...this.source];next.splice(index,0,copy);this.source=next;return this.performRead(action)}
+ insert(index:number,row:T,options:DataRecordLookupOptions):Promise<RecordHandle<T>|undefined>;
+ insert(rowOrIndex:Partial<T>|number,rowOrOptions?:T|DataRecordLookupOptions,options?:DataRecordLookupOptions):Promise<DataSnapshot<T>|RecordHandle<T>|undefined>{
+  const model=this.useModelLookup(typeof rowOrIndex==='number'?options:rowOrOptions as DataRecordLookupOptions|undefined);
+  if(model){
+   this.check();if(this.remote)throw Error('Model-returning insert requires local source');
+   if(this.isPushRefreshing()||!this.onlineState||this.journal)throw Error('Model insert requires an online settled local source');
+   // Capture the exact created UID before publishing change events. If a
+   // subscriber removes/recreates the same ID, never return its replacement.
+   let created:RecordHandle<T>|undefined;
+   const input=clone((typeof rowOrIndex==='number'?rowOrOptions:rowOrIndex) as T);
+   const stage=()=>this.insertLocal(typeof rowOrIndex==='number'?rowOrIndex:this.source.length,input,true,'mutation',id=>{created=this.record(id)});
+   return (this.autoSync?this.autoMutation(stage):stage()).then(snapshot=>!this.disposed&&snapshot.settled&&created?.available?created:undefined)
+  }
+  if(typeof rowOrIndex!=='number')return this.transportMutationEnabled?this.remoteMutation('create',rowOrIndex):this.applyBatch([{kind:'create',row:rowOrIndex as T}]);
+  this.check();if(this.remote)throw Error('Indexed insert is local-only');if(this.autoSync){const copy=clone(rowOrOptions as T);return this.autoMutation(()=>this.insertLocal(rowOrIndex,copy,true,'mutation'))}return this.insertLocal(rowOrIndex,rowOrOptions as T,true,'mutation')
+ }
+ private insertLocal(index:number,row:T,track:boolean,action:DataSourceChangeAction,onInserted?:(id:RowId)=>void){if(!Number.isSafeInteger(index)||index<0||index>this.source.length||!row||typeof row!=='object'||Array.isArray(row))throw Error('Invalid indexed insert');const copy=this.model?this.model.create(row):clone(row),id=this.id(copy);if(!track&&id!==this.id(row))throw Error('Push identity must already be normalized');if(id===undefined||this.source.some(r=>this.id(r)===id))throw Error('Duplicate or missing row identity');if(track&&this.batchEnabled){if(this.batchLog.length>=10000)throw Error('Too many batch operations');this.batchBaseline??=[...this.source];this.batchLog.push({kind:'create',row:copy})}const next=[...this.source];next.splice(index,0,copy);this.source=next;onInserted?.(id);return this.performRead(action)}
 
  update(id:RowId,patch:Partial<T>){return this.transportMutationEnabled?this.remoteMutation('update',id,patch):this.applyBatch([{kind:'update',id,patch}])}
  remove(ref:DataRecordRef<T>){const id=this.mutationRefId(ref);return this.transportMutationEnabled?this.remoteMutation('destroy',id):this.applyBatch([{kind:'delete',id}])}
