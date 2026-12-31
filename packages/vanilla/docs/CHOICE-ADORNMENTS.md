@@ -78,3 +78,46 @@ columns: [
 ```
 
 Demo: `demo/choice-adornments.html?mapped=1`. Public behavior reference: [optionLabel](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/optionlabel), [optionLabelTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/optionlabeltemplate), [valueTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/valuetemplate). Mapped record and template contexts are implemented independently; those Kendo umbrella members remain partial because Kendo's string/HTML template syntax, raw model and empty/index conventions are not interchangeable with the native safety contract.
+
+### Safe HTML presentation migration (preview)
+
+For applications migrating markup templates, use the opt-in `htmlTemplates` choice
+option or the reusable `safeHtmlTemplate(markup)` factory. Existing string
+templates remain literal (and existing DOM factories retain their behavior).
+
+```ts
+import { createDropDownList, safeHtmlTemplate } from '@hao159/xom-ui-vanilla';
+
+createDropDownList('#customer', {
+  items: [{ value: 1, label: 'Hảo', group: 'Khách VIP' }],
+  htmlTemplates: {
+    headerTemplate: '<strong>Khách hàng</strong>',
+    template: '<b class="customer-name" title="#: label #">#: label #</b>',
+    groupTemplate: '<small>#: group #</small>',
+    fixedGroupTemplate: '<strong>#: group #</strong>',
+    footerTemplate: '<small>#: total # kết quả</small>',
+    noDataTemplate: '<em>Không có kết quả</em>'
+  },
+  prefixOptions: { htmlTemplate: '<strong>KH</strong>' },
+  suffixOptions: { htmlTemplate: '<small>VIP</small>' }
+});
+// Equivalently: template: safeHtmlTemplate('<b>#: label #</b>')
+```
+
+The ten accepted choice slots are `template`, `itemTemplate` (alternatives),
+`tagTemplate` (MultiSelect), `headerTemplate`, `footerTemplate`,
+`groupTemplate`, `fixedGroupTemplate`, `noDataTemplate`,
+`optionLabelTemplate` and `valueTemplate` (DropDownList). Do not configure
+the same slot both ways. The shared prefix/suffix `htmlTemplate` option is
+also usable with NumericTextBox and choice inputs.
+
+Markup is bounded to 16 KiB, 256 nodes and depth 16, and only basic
+presentation tags and class/title/aria-label/aria-hidden attributes are
+accepted. No images, links, inline CSS, custom elements, script, handlers,
+forms or expressions. `#: path #` and `#= path #` both emit text, never raw
+HTML. Own scalar fields can be referenced directly; `item`/`data`,
+`record` (explicitly retained original data), `context`, and `group`
+are available according to the slot. The factory returns fresh DOM each
+time; no getter is invoked. Unsupported paths/markup fail closed; unknown
+data fields render empty. Use an existing native DOM factory for interactive
+content; arbitrary Kendo template expressions and general HTML remain partial.

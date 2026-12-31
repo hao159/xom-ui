@@ -153,6 +153,12 @@ put('numerictextbox','methods',C,'destroy enable readonly focus max min step');
 map('numerictextbox','methods',{value:C('value() / value(number|string|null) / setValue','Native committed number/null getter, typed number or strict localized raw numeric string setter, exact parse/precision/bounds, silent default.')});
 map('numerictextbox','fields',{options:C('options / getOptions()','Actual native options field returns effective detached active configuration, raw current value, defaults, bounds, precision/factor/culture and state with cloned affixes. Safe atomic live numeric+shared setOptions; no mutable private object or arbitrary constructor replacement.')});
 map('numerictextbox','events',{change:C('onChange(value,event)','Actual changed committed native number, sender and callback context; prior/new value and input/spin/programmatic source. Default silent setters; invalid, no-op, IME and disabled/readOnly user edits do not emit.'),spin:C('onSpin','Actual changed user value on button/keyboard; typed direction and previous value.'),kendoKeydown:C('onKeyDown','Native cancellable key before internal handlers, skips IME.')});
+// Explicit static safe HTML support is additive. Keep all existing primary
+// classifications: executable Kendo expressions / unrestricted markup differ.
+for(const component of ['dropdownlist','multiselect','autocomplete','combobox','numerictextbox']){
+ const keys=component==='numerictextbox'?['prefixOptions','suffixOptions']:['template','itemTemplate','tagTemplate','headerTemplate','footerTemplate','groupTemplate','fixedGroupTemplate','noDataTemplate','optionLabelTemplate','valueTemplate','prefixOptions','suffixOptions'];
+ for(const k of keys){const r=rules[component+'.configuration.'+k];if(r&&r.status==='partial'){r.why+=' Additive explicit bounded safeHtmlTemplate and '+(k==='prefixOptions'||k==='suffixOptions'?'htmlTemplate adornment markup':'htmlTemplates presentation slot')+'; both simple field interpolations escape text, no executable expressions or unrestricted HTML. Actual desktop/touch and bounded HTTP test in choice-header.test.mjs.'}}
+}
 // Frozen Alpha.26 status baseline ensures future promotions have named evidence.
 const packageInfo=JSON.parse(await readFile(root+'package.json','utf8'));
 const baselineRaw=await readFile(root+'docs/KENDO-API-EVIDENCE-BASELINE.json','utf8');

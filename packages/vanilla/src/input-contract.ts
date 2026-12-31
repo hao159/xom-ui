@@ -1,3 +1,4 @@
+import {safeHtmlTemplate} from './safe-template.js';
 /** Shared vocabulary for independently composed native inputs. */
 export type InputSize='small'|'medium'|'large';
 export type InputRounded='none'|'small'|'medium'|'large'|'full';
@@ -107,6 +108,8 @@ export interface InputAdornment{
  text?:string;
  icon?:InputAdornmentIcon;
  template?:string|Node|(()=>string|Node);
+ /** Explicit bounded presentation markup; cannot be combined with template/text/render. */
+ htmlTemplate?:string;
  separator?:boolean;
  /** Explicit native DOM factory. Strings remain literal text. Cannot be
   * combined with template/text. Interactive controls have no form owner. */
@@ -159,10 +162,11 @@ export function snapshotAdornment(value:InputAdornment|undefined):InputAdornment
  if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw TypeError('Invalid input adornment');
  const copy:InputAdornment={};
  for(const k of Reflect.ownKeys(value)){
-  const d=Object.getOwnPropertyDescriptor(value,k);if(typeof k!=='string'||!['text','icon','template','separator','render'].includes(k)||!d||!('value'in d))throw TypeError('Invalid adornment option');
+  const d=Object.getOwnPropertyDescriptor(value,k);if(typeof k!=='string'||!['text','icon','template','htmlTemplate','separator','render'].includes(k)||!d||!('value'in d))throw TypeError('Invalid adornment option');
   Object.defineProperty(copy,k,{value:d.value,enumerable:true,writable:true,configurable:true})
  }
  if(copy.text!==undefined&&typeof copy.text!=='string'||copy.separator!==undefined&&typeof copy.separator!=='boolean'||copy.template!==undefined&&typeof copy.template!=='function'&&typeof copy.template!=='string'&&!(copy.template instanceof Node)||copy.render!==undefined&&(typeof copy.render!=='function'||copy.template!==undefined||copy.text!==undefined))throw TypeError('Invalid input adornment');
+ if(copy.htmlTemplate!==undefined){if(typeof copy.htmlTemplate!=='string'||copy.template!==undefined||copy.text!==undefined||copy.render!==undefined)throw TypeError('Invalid or conflicting adornment HTML template');copy.template=safeHtmlTemplate(copy.htmlTemplate);delete copy.htmlTemplate}
  if(copy.template instanceof Node){nativeAdornmentNode(copy.template,false);copy.template=copy.template.cloneNode(true)}
  if(copy.icon!==undefined)copy.icon=iconSnapshot(copy.icon);
  return copy

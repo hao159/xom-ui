@@ -65,3 +65,63 @@ test('native static and interactive choice headers survive bounded reads, portal
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+test('shared explicit safe HTML templates cover all ten Choice slots and native adornments, preserve literal defaults and block unsafe markup',{timeout:180000},async()=>{
+ const {server,url}=await startServer();let browser;
+ try{
+  browser=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+  for(const mobile of [false,true]){
+   const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1200,height:850},isMobile:mobile,hasTouch:mobile});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/choices.html');
+   for(const kind of ['dropdown','multi','combo','auto']){
+    await p.evaluate(async({kind,mobile})=>{
+     const x=await import('/dist/index.js');document.body.replaceChildren();const host=document.createElement('div');host.style.cssText='max-width:350px;margin:24px auto';document.body.append(host);
+     const create={dropdown:x.createDropDownList,multi:x.createMultiSelect,combo:x.createComboBox,auto:x.createAutoComplete}[kind];
+     const config={items:[{value:1,label:'<img src=x onerror=alert(1)>',group:'Một'},{value:2,label:'Bình thường',group:'Hai'}],adaptiveMode:mobile?'auto':'none',prefixOptions:{htmlTemplate:'<strong class="prefix-proof">PRE</strong>'},suffixOptions:{htmlTemplate:'<em class="suffix-proof">SUF</em>'},htmlTemplates:{
+       [kind==='multi'?'itemTemplate':'template']:'<b class="item-proof" title="#: label #">#: label #</b>',
+       headerTemplate:'<strong class="header-proof">Tiêu đề</strong>',footerTemplate:'<small class="footer-proof">#: status # / #: total #</small>',
+       groupTemplate:'<em class="group-proof">#: group #</em>',fixedGroupTemplate:'<strong class="fixed-proof">#: group #</strong>',
+       noDataTemplate:'<small class="empty-proof">Không thấy</small>',...(kind==='multi'?{tagTemplate:'<b class="tag-proof">#: label #</b>'}:{}),
+       ...(kind==='dropdown'?{optionLabelTemplate:'<small class="null-proof">#: label #</small>',valueTemplate:'<b class="value-proof">#: label #</b>'}:{})},
+       ...(kind==='dropdown'?{optionLabel:'Chọn món',value:null}:kind==='multi'?{value:[1]}:{value:''})};
+     window.templateCase={widget:create(host,config),config};templateCase.widget.open();
+    },{kind,mobile});
+    const header=p.locator('.header-proof');await header.waitFor({state:'visible'});assert.equal(await header.innerText(),'Tiêu đề');
+    assert.equal(await p.locator('.prefix-proof').innerText(),'PRE');assert.equal(await p.locator('.suffix-proof').innerText(),'SUF');
+    assert.deepEqual(await p.locator('.item-proof').allTextContents(),['<img src=x onerror=alert(1)>','Bình thường']);
+    assert.equal(await p.locator('.item-proof').first().getAttribute('title'),'<img src=x onerror=alert(1)>');assert.equal(await p.locator('.item-proof img').count(),0);
+    assert.deepEqual(await p.locator('.group-proof').allTextContents(),['Một','Hai']);assert.equal(await p.locator('.fixed-proof').innerText(),'Một');assert.equal(await p.locator('.footer-proof').innerText(),'ready / 2');
+    if(kind==='multi')assert.equal(await p.locator('.tag-proof').innerText(),'<img src=x onerror=alert(1)>');
+    if(kind==='dropdown'){
+     assert.equal(await p.locator('.null-proof').first().innerText(),'Chọn món');
+     await p.evaluate(()=>templateCase.widget.setValue(2));assert.equal(await p.locator('.value-proof').innerText(),'Bình thường');
+    }
+    await p.evaluate(()=>templateCase.widget.search('unavailable'));
+    assert.equal(await p.locator('.empty-proof').innerText(),'Không thấy');
+    await p.evaluate(()=>templateCase.widget.destroy());
+   }
+   await p.evaluate(async()=>{
+    const x=await import('/dist/index.js'),host=document.createElement('div');document.body.replaceChildren(host);const reads=[];
+    const widget=x.createDropDownList(host,{paged:{pageSize:40,scroll:{itemHeight:40,maxHeight:240,maxPages:4},read:async(q,signal)=>{reads.push(q);const params=new URLSearchParams({term:q.term,offset:q.offset,take:q.take,filter:q.filter,ignoreCase:q.ignoreCase});const page=await (await fetch('/api/choices?'+params,{signal})).json();return {...page,items:page.items.map(item=>({...item,group:'Số '+Math.floor((item.value-1)/1000)}))}}},htmlTemplates:{template:'<b class="remote-proof">#: label #</b>',fixedGroupTemplate:'<em class="remote-fixed">#: group #</em>',headerTemplate:'<b class="remote-head">Danh sách</b>',footerTemplate:'<small class="remote-foot">#: total #</small>'}});window.remoteTemplate={widget,reads};widget.open();
+   });
+   await p.waitForFunction(()=>remoteTemplate.widget.getRangeState().settled);assert.equal(await p.locator('.remote-foot').innerText(),'100000');assert.equal(await p.locator('.remote-head').innerText(),'Danh sách');
+   await p.evaluate(()=>remoteTemplate.widget.scrollToIndex(90000));await p.waitForFunction(()=>remoteTemplate.widget.getRangeState().settled&&remoteTemplate.widget.dataItem(90000)?.value===90001);assert.equal(await p.locator('[aria-posinset="90001"] .remote-proof').innerText(),'Mặt hàng 090001');
+   assert.equal(await p.locator('.remote-fixed').innerText(),'Số 90');assert.ok(await p.evaluate(()=>remoteTemplate.reads.every(q=>q.take===40)&&remoteTemplate.reads.length<20));
+   await p.evaluate(()=>remoteTemplate.widget.destroy());
+   const security=await p.evaluate(async()=>{
+    const x=await import('/dist/index.js');let executed=0;
+    const malicious=['<script>alert(1)</script>','<img src="https://invalid.invalid/a">','<span onclick="alert(1)">bad</span>','<span style="background:url(https://invalid.invalid/a)">bad</span>','<a href="javascript:alert(1)">bad</a>','<input name="evil">','<svg><script/></svg>','<span>#: constructor.constructor #</span>','<span>#: a + b #</span>','<span>#: broken</span>','<span class="#: label #">bad</span>'];
+    const rejected=malicious.map(markup=>{try{x.safeHtmlTemplate(markup);return false}catch{return true}});
+    const render=x.safeHtmlTemplate('<span class="detached">#: label # / #: record.name # / #: bad #</span>');
+    const model={label:'<script>alert(1)</script>',get bad(){executed++;return 'wrong'}},ctx={record:{name:'Tên thật'}};
+    const a=render(model,ctx),b=render(model,ctx),fresh=a.firstChild!==b.firstChild;
+    const h=document.createElement('div');document.body.append(h);h.append(a);const text=h.textContent;
+    const local=x.createDropDownList(document.createElement('div'),{items:[{value:1,label:'A'}],headerTemplate:'<b>legacy</b>'});document.body.append(local.element);local.open();const literal=local.element.querySelector('.xv-choice-header').textContent;local.destroy();
+    const number=x.createNumericTextBox(h,{value:42,prefixOptions:{htmlTemplate:'<b class="num-prefix">VNĐ</b>'},suffixOptions:{htmlTemplate:'<em class="num-suffix">/kg</em>'}});
+    const num=[number.value(),h.querySelector('.num-prefix').textContent,h.querySelector('.num-suffix').textContent];number.destroy();
+    const conflicts=[{template:'legacy',htmlTemplates:{template:'<b>A</b>'}},{htmlTemplates:{tagTemplate:'<b>A</b>'}},{htmlTemplates:{headerTemplate:'<script>alert(1)</script>'}},{htmlTemplates:{unknown:'<b>A</b>'}},{prefixOptions:{text:'legacy',htmlTemplate:'<b>A</b>'}}].map(options=>{const target=document.createElement('div');try{x.createDropDownList(target,{items:[],...options});return false}catch{return !target.children.length}});
+    return {rejected,conflicts,executed,fresh,text,literal,num}
+   });
+   assert.ok(security.rejected.every(Boolean));assert.ok(security.conflicts.every(Boolean));assert.equal(security.executed,0);assert.equal(security.fresh,true);assert.equal(security.text,'<script>alert(1)</script> / Tên thật / ');assert.equal(security.literal,'<b>legacy</b>');assert.deepEqual(security.num,[42,'VNĐ','/kg']);assert.deepEqual(errors,[]);await p.close();
+  }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});
