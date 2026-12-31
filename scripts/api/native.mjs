@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.151'){
+export function nativeCatalog(files,version='0.3.0-alpha.152'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -2280,3 +2280,10 @@ setFieldValue¦For mapped ComboBox only; silent exact known ID or one bounded ex
 // Alpha.151 per-instance two-digit Gregorian year window.
 add('DateOptions',`twoDigitYearMax¦Inclusive end of a 100-year Gregorian input window, integer 100–9999. Visible yy retains actual full existing year on user date edits; explicit yyyy/canonical Date changes century.¦2029¦twoDigitYearMax:2099`);
 add('GridDateInputOptions',`twoDigitYearMax¦Independent dateEditor/dateFilter year window; valid typed Date only, no silent century conversion for unchanged input.¦2029¦twoDigitYearMax:2099`);
+
+// Alpha.152 explicit own-path schema aliases, caller-owned transport mappers.
+add('DataField',`from¦Explicit top-level model field alias from a safe own enumerable wire path (max256 chars/8 levels); normalize before validation, reject canonical conflicts and preserve other fields. No automatic transport rewrite.¦undefined¦from:'profile.name'`);
+add('RecordSchema',`toWireRecord¦Return detached explicit wire DTO from supplied canonical partial record only. Reject raw alias conflicts, unsafe/cyclic own data, and do not generate defaults or perform network I/O.¦¦schema.toWireRecord({customer:'An'});
+toWireQuery¦Map canonical sort/filter/group/aggregate descriptor field names to wire paths; detached typed values, unchanged offset/take, no request.¦¦schema.toWireQuery(ds.query);`);
+add('DataSource',`toWireRecord¦Explicit caller-owned transport DTO helper, map only supplied canonical fields through configured schema, never alter stored rows/request IDs/receipts or perform writes.¦¦ds.toWireRecord({customer:'An'});
+toWireQuery¦Map typed named query descriptors using configured schema; current canonical query is default. No data source mutation/read.¦ds.query¦ds.toWireQuery();`);

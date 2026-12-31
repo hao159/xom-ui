@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.151",
+  "version": "0.3.0-alpha.152",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 287,
-    "componentSuiteOnly": 307
+    "namedTest": 288,
+    "componentSuiteOnly": 306
   },
   "rows": [
     {
@@ -1958,9 +1958,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "DataSchema + RecordSchema",
-      "why": "Response parse/selectors, typed scalar model, defaults/required/nullable/readonly/validation/ID; native explicit record(id) handle with validated set/patch, detached snapshots and dirty/touched fields; not legacy Observable Model or logical groups schema.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/unit.test.mjs, tests/parity.test.mjs, tests/browser.test.mjs, tests/remote-batch.test.mjs, tests/datasource.test.mjs, tests/http-crud.test.mjs, tests/schema.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Response parse/selectors, typed scalar model, defaults/required/nullable/readonly/validation/ID; explicit safe field from own wire path, typed conflicts, read group/aggregate aliases and detached optional toWireRecord/toWireQuery caller mapping, no implicit transport/receipt rewrite; native explicit record(id) handle with validated set/patch, detached snapshots and dirty/touched fields; not legacy Observable Model or logical groups schema.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/schema-alias.test.mjs :: actual desktop and mobile Grid alias filter/edit, exact loopback query/group/aggregate and verified typed mutation receipt",
+      "assertion": "Actual desktop and mobile touch Grid filters map canonical customer to profile.name and groups/aggregates to explicit wire fields; independent server oracle checks exact narrow patch, numeric0 vs string0 identity, untouched siblings, incorrect typed receipt uncertain, exact idempotency retry once, alias-conflict load rejected/recovered. Companion pure tests cover typed fields, safe own paths, disjoint aliases, no getter/cycle/prototype evaluation and detached DTO/query. Prior schema tests retained.",
+      "limits": "Top-level canonical fields with bounded wire own paths; explicit caller-owned helpers, no implicit transport/receipt serialization or Kendo ObservableModel, arbitrary expressions, logical grouped schema mapping or proprietary nested options. No physical device verification."
     },
     {
       "name": "serverAggregates",

@@ -2009,6 +2009,13 @@
       "test": "Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
       "assertion": "Actual 100k-row HTTP offset/take <=40, revision-checked mapper locates 98765 exact selected typed ID; no fetch-all.",
       "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices. Native mapper signature differs."
+    },
+    "datasource.configuration.schema": {
+      "status": "partial",
+      "file": "tests/schema-alias.test.mjs",
+      "test": "actual desktop and mobile Grid alias filter/edit, exact loopback query/group/aggregate and verified typed mutation receipt",
+      "assertion": "Actual desktop and mobile touch Grid filters map canonical customer to profile.name and groups/aggregates to explicit wire fields; independent server oracle checks exact narrow patch, numeric0 vs string0 identity, untouched siblings, incorrect typed receipt uncertain, exact idempotency retry once, alias-conflict load rejected/recovered. Companion pure tests cover typed fields, safe own paths, disjoint aliases, no getter/cycle/prototype evaluation and detached DTO/query. Prior schema tests retained.",
+      "limits": "Top-level canonical fields with bounded wire own paths; explicit caller-owned helpers, no implicit transport/receipt serialization or Kendo ObservableModel, arbitrary expressions, logical grouped schema mapping or proprietary nested options. No physical device verification."
     }
   }
 }

@@ -81,7 +81,7 @@ export function getField(row:unknown,path:string):unknown {
  let x=row; for(const part of path.split('.')){if(forbidden.has(part)||x===null||typeof x!=='object'||!Object.prototype.hasOwnProperty.call(x,part))return undefined;x=(x as Record<string,unknown>)[part]};return x;
 }
 /** Optional schema for native records. Field definitions describe top-level own fields. */
-export interface DataField<T extends object=object>{type?:'string'|'number'|'boolean'|'date';required?:boolean;nullable?:boolean;readOnly?:boolean;defaultValue?:unknown;parse?:(value:unknown)=>unknown;validate?:(value:unknown,row:Readonly<T>)=>boolean|string}
+export interface DataField<T extends object=object>{/** Exact own server field path mapped into this canonical top-level model field. */from?:string;type?:'string'|'number'|'boolean'|'date';required?:boolean;nullable?:boolean;readOnly?:boolean;defaultValue?:unknown;parse?:(value:unknown)=>unknown;validate?:(value:unknown,row:Readonly<T>)=>boolean|string}
 export interface DataModel<T extends object>{id?:Path<T>;fields?:Record<string,DataField<T>>}
 export type SchemaSelector=(string|((response:unknown)=>unknown));
 export interface DataSchema<T extends object>{parse?:(response:unknown)=>unknown;data?:SchemaSelector;total?:SchemaSelector;aggregates?:SchemaSelector;groups?:SchemaSelector;revision?:SchemaSelector;errors?:SchemaSelector;model?:DataModel<T>}
@@ -111,6 +111,67 @@ const own=(o:object,k:string)=>Object.prototype.hasOwnProperty.call(o,k);
 const recordObject=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
 const validObject=(v:unknown):boolean=>recordObject(v);
 function safeKey(path:string){if(typeof path!=='string'||!path||path.split('.').some(p=>!p||forbidden.has(p)))throw Error('Unsafe schema path');return path}
+type FieldAlias={field:string;path:string;parts:readonly string[]};
+type OwnPathValue={present:false}|{present:true;value:unknown};
+function safeAliasPath(path:unknown):string{
+ if(typeof path!=='string'||path.length>256||path.split('.').length>8||/[\x00-\x1f\x7f]/.test(path))throw Error('Invalid schema field alias');
+ return safeKey(path)
+}
+function ownPathValue(root:unknown,parts:readonly string[]):OwnPathValue{
+ let node=root;
+ for(let i=0;i<parts.length;i++){
+  if(node==null)return {present:false};
+  if(!recordObject(node))throw Error('Schema field alias requires a plain own object path');
+  const d=Object.getOwnPropertyDescriptor(node,parts[i]);
+  if(!d)return {present:false};if(!('value' in d)||!d.enumerable)throw Error('Schema field alias requires enumerable own data properties');
+  node=d.value;
+ }
+ return {present:true,value:node}
+}
+function eraseAliasPath(root:Record<string,unknown>,parts:readonly string[]){
+ let node=root;const parents:Array<{node:Record<string,unknown>;key:string}>=[];
+ for(const part of parts.slice(0,-1)){const child=node[part];if(!recordObject(child))return;parents.push({node,key:part});node=child}
+ delete node[parts[parts.length-1]];
+ for(let i=parents.length-1;i>=0;i--){const parent=parents[i],child=parent.node[parent.key];if(recordObject(child)&&Reflect.ownKeys(child).length===0)delete parent.node[parent.key];else break}
+}
+function writeAliasPath(root:Record<string,unknown>,parts:readonly string[],value:unknown){
+ let node=root;
+ for(const part of parts.slice(0,-1)){
+  if(!own(node,part))Object.defineProperty(node,part,{value:{},enumerable:true,writable:true,configurable:true});
+  const child=node[part];if(!recordObject(child))throw Error('Schema field alias destination is not a plain object');node=child
+ }
+ const leaf=parts[parts.length-1];if(own(node,leaf))throw Error('Schema field alias conflicts with supplied wire property');
+ Object.defineProperty(node,leaf,{value:clone(value),enumerable:true,writable:true,configurable:true})
+}
+/** Bounded JSON-like own-data snapshot for explicit field mapping; Date stays Date.
+ * No accessor, function, inherited object, prototype key or cyclic wire value is evaluated. */
+function snapshotWireValue<V>(input:V):V{
+ let count=0;const active=new WeakSet<object>();
+ const visit=(value:unknown,depth:number):unknown=>{
+  if(++count>65536||depth>32)throw RangeError('Mapped schema record exceeds structural bounds');
+  if(value===null||value===undefined||typeof value==='string'||typeof value==='boolean')return value;
+  if(typeof value==='number'){if(!Number.isFinite(value))throw Error('Invalid mapped numeric value');return value}
+  if(typeof value!=='object')throw Error('Mapped schema requires JSON-like own data');
+  if(value instanceof Date){const time=Date.prototype.getTime.call(value);if(!Number.isFinite(time))throw Error('Invalid mapped Date');return new Date(time)}
+  if(active.has(value))throw Error('Cyclic mapped schema record');active.add(value);
+  try{
+   if(Array.isArray(value)){
+    if(!Number.isSafeInteger(value.length)||value.length>65536||Reflect.ownKeys(value).length!==value.length+1)throw Error('Invalid mapped array');
+    return Array.from({length:value.length},(_,i)=>{const d=Object.getOwnPropertyDescriptor(value,String(i));if(!d||!d.enumerable||!('value'in d))throw Error('Mapped array requires own data elements');return visit(d.value,depth+1)})
+   }
+   if(!recordObject(value))throw Error('Mapped schema requires plain own records');
+   const out:Record<string,unknown>={};
+   for(const key of Reflect.ownKeys(value)){
+    const desc=Object.getOwnPropertyDescriptor(value,key);
+    if(typeof key!=='string'||forbidden.has(key)||!desc||!desc.enumerable||!('value'in desc))throw Error('Mapped schema requires safe enumerable own data');
+    Object.defineProperty(out,key,{value:visit(desc.value,depth+1),enumerable:true,writable:true,configurable:true})
+   }
+   return out
+  }finally{active.delete(value)}
+ };
+ return visit(input,0) as V
+}
+function assertMappedRecord(row:unknown):asserts row is Record<string,unknown>{if(!recordObject(row))throw Error('Invalid schema record');for(const d of Object.values(Object.getOwnPropertyDescriptors(row)))if(!('value'in d))throw Error('Schema record accessors are unsupported')}
 function selectSchema(response:unknown,selector:SchemaSelector|undefined,fallback:string){return typeof selector==='function'?selector(response):getField(response,safeKey(selector??fallback))}
 function normalizeDecimal(value:string){const [head,tail='']=value.replace(/^\+/,'').split('.'),negative=head.startsWith('-'),whole=head.replace(/^-/, '').replace(/^0+(?=\d)/,''),fraction=tail.replace(/0+$/,'');return (negative&&(whole!=='0'||fraction)?'-':'')+whole+(fraction?'.'+fraction:'')}
 function numberFromSchema(value:unknown){if(typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<=Number.MAX_SAFE_INTEGER)return value;
@@ -132,20 +193,58 @@ function schemaValue(value:unknown,field:DataField<any>){
 function equalField(a:unknown,b:unknown){if(a instanceof Date&&b instanceof Date)return a.getTime()===b.getTime();return Object.is(a,b)}
 /** Validated schema adapter, independent of widget instances and untrusted response paths. */
 export class RecordSchema<T extends object>{
- private readonly definition:DataSchema<T>;readonly idField:Path<T>;readonly hasModel:boolean;
+ private readonly definition:DataSchema<T>;readonly idField:Path<T>;readonly hasModel:boolean;private readonly aliases:FieldAlias[]=[];private readonly canonicalAliases=new Map<string,FieldAlias>();private readonly wireAliases=new Map<string,FieldAlias>();
  constructor(schema:DataSchema<T>={},idField?:Path<T>){if(!validObject(schema))throw Error('Invalid schema');this.hasModel=!!schema.model;if(schema.model&&!validObject(schema.model))throw Error('Invalid model');const id=schema.model?.id;if(id&&idField&&id!==idField)throw Error('Conflicting model ID');this.idField=safeKey(id??idField??'id') as Path<T>;const fields=Object.create(null) as Record<string,DataField<T>>;if(schema.model?.fields!==undefined&&!validObject(schema.model.fields))throw Error('Invalid model fields');
- for(const [name,f] of Object.entries(schema.model?.fields??{})){safeKey(name);if(name.includes('.')||!validObject(f))throw Error('Schema fields must be top-level records');if(f.type!==undefined&&!['string','number','boolean','date'].includes(f.type))throw Error('Invalid field type');for(const flag of ['required','nullable','readOnly'] as const)if(f[flag]!==undefined&&typeof f[flag]!=='boolean')throw Error('Invalid field flag');for(const fn of ['parse','validate'] as const)if(f[fn]!==undefined&&typeof f[fn]!=='function')throw Error('Invalid field callback');if(f.readOnly&&f.type===undefined)throw Error('Read-only field requires scalar type');fields[name]={...f,...(own(f,'defaultValue')?{defaultValue:clone(f.defaultValue)}:{})}}
+ for(const [name,d] of Object.entries(Object.getOwnPropertyDescriptors(schema.model?.fields??{}))){if(!('value'in d)||!d.enumerable)throw Error('Schema fields require enumerable own options');const f=d.value as DataField<T>;safeKey(name);if(name.includes('.')||!validObject(f)||Object.values(Object.getOwnPropertyDescriptors(f)).some(x=>!('value'in x)))throw Error('Schema fields must be top-level own records');if(f.type!==undefined&&!['string','number','boolean','date'].includes(f.type))throw Error('Invalid field type');for(const flag of ['required','nullable','readOnly'] as const)if(f[flag]!==undefined&&typeof f[flag]!=='boolean')throw Error('Invalid field flag');for(const fn of ['parse','validate'] as const)if(f[fn]!==undefined&&typeof f[fn]!=='function')throw Error('Invalid field callback');if(f.readOnly&&f.type===undefined)throw Error('Read-only field requires scalar type');if(f.from!==undefined){const path=safeAliasPath(f.from);if(path!==name){const alias={field:name,path,parts:path.split('.')};this.aliases.push(alias);this.canonicalAliases.set(name,alias)}}fields[name]={...f,...(own(f,'defaultValue')?{defaultValue:clone(f.defaultValue)}:{})}}
+ for(const alias of this.aliases){const {path,parts}=alias;if(own(fields,parts[0])||parts[0]===this.idField.split('.')[0])throw Error('Schema field alias conflicts with canonical field: '+path);for(const prior of this.wireAliases.keys())if(prior===path||prior.startsWith(path+'.')||path.startsWith(prior+'.'))throw Error('Conflicting schema field aliases: '+path);this.wireAliases.set(path,alias)}
  for(const key of ['data','total','aggregates','groups','revision','errors'] as const){const selector=schema[key];if(selector!==undefined&&typeof selector!=='function')safeKey(selector)}
  if(schema.parse!==undefined&&typeof schema.parse!=='function')throw Error('Invalid schema parser');this.definition={...schema,model:schema.model?{id:this.idField,fields}:undefined}
  }
  private fields():Record<string,DataField<T>>{return this.definition.model?.fields??Object.create(null)}
+ private canonicalName(field:string):string{return this.wireAliases.get(safeKey(field))?.field??field}
+ private wireName(field:string):string{safeKey(field);if(this.wireAliases.has(field))throw Error('Wire alias already used; supply canonical model field');return this.canonicalAliases.get(field)?.path??field}
+ /** Normalize only explicitly mapped own properties; never mutate the provider record. */
+ private canonicalRecord(input:unknown):Record<string,unknown>{
+  if(!recordObject(input))throw Error('Invalid schema record');
+  if(!this.aliases.length)return clone(input);
+  assertMappedRecord(input);
+  const mapped=this.aliases.map(alias=>({alias,wire:ownPathValue(input,alias.parts),model:ownPathValue(input,[alias.field])}));
+  const row=snapshotWireValue(input);
+  for(const {alias,wire,model} of mapped)if(wire.present){
+   if(model.present&&!equalField(model.value,wire.value))throw Error('Conflicting model and wire field: '+alias.field);
+   if(!model.present)Object.defineProperty(row,alias.field,{value:clone(wire.value),enumerable:true,writable:true,configurable:true});
+   eraseAliasPath(row,alias.parts)
+  }
+  return row
+ }
+ /** Explicit detached outgoing DTO. Only fields supplied by the caller are mapped;
+  * no defaults, hidden data, network request or transport mutation is introduced. */
+ toWireRecord(row:Readonly<Partial<T>>):Record<string,unknown>{
+  assertMappedRecord(row);
+  const plan=this.aliases.map(alias=>({alias,model:ownPathValue(row,[alias.field]),wire:ownPathValue(row,alias.parts)}));
+  if(plan.some(p=>p.wire.present))throw Error('Conflicting outbound schema field; supply canonical model fields');
+  const out=snapshotWireValue(row) as Record<string,unknown>;
+  for(const {alias,model} of plan)if(model.present){
+   delete out[alias.field];writeAliasPath(out,alias.parts,model.value)
+  }
+  return out
+ }
+ /** Explicit detached server query; descriptor values and scope are unchanged. */
+ toWireQuery(query:Query<T>):Query<Record<string,unknown>>{
+  const q=snapshotWireValue(query);validateIndependentQuery(q);
+  const field=(name:string)=>this.wireName(name);
+  const leaf=<K extends {field:Path<T>}>(d:K)=>({...d,field:field(d.field)});
+  const filter=(input:Filter<T>):Filter<Record<string,unknown>>=>'filters' in input?{...input,filters:input.filters.map(filter)}:leaf(input);
+  return {offset:q.offset,take:q.take,sort:q.sort.map(leaf),filter:q.filter?filter(q.filter):null,group:q.group.map(g=>({...leaf(g),...(g.aggregates?{aggregates:g.aggregates.map(leaf)}:{})})),aggregate:q.aggregate.map(leaf)}
+ }
+
  /** Create validates defaults and all declared fields without mutating input. */
  create(input:Partial<T>):T{return this.normalize(input,true)}
  load(input:unknown):T{return this.normalize(input,false)}
  /** Validate non-ID fields while omitting a server-assigned identity. */
  createDraft(input:Partial<T>):Partial<T>{return this.normalize(input,true,true)}
  private normalize(input:unknown,defaults:boolean,generated=false):T{
- if(!recordObject(input))throw Error('Invalid schema record');const row=clone(input);
+ const row=this.canonicalRecord(input);
  if(generated){if(this.idField.includes('.')||getField(row,this.idField)!=null)throw Error('Generated identity requires absent or null top-level ID');delete row[this.idField]}
  for(const [key,f] of Object.entries(this.fields())){if(generated&&key===this.idField)continue;const value=own(row,key)?row[key]:undefined;try{const raw=value===undefined&&defaults&&own(f,'defaultValue')?clone(f.defaultValue):value;const normalized=schemaValue(raw,f);if(normalized!==undefined||own(row,key))row[key]=normalized}catch(e){throw Error('Field '+key+': '+(e instanceof Error?e.message:String(e)))}}
  for(const [key,f] of Object.entries(this.fields()))if(f.validate&&(!generated||key!==this.idField)){const valid=f.validate(clone(row[key]),clone(row) as T);if(valid!==true)throw Error('Field '+key+': '+(typeof valid==='string'?valid:'Validation failed'))}
@@ -154,7 +253,7 @@ export class RecordSchema<T extends object>{
  }
  /** Normalize only changed fields; preserve already parsed existing values. */
  update(previous:T,patch:Partial<T>,external=false):{row:T;patch:Partial<T>}{
- if(!recordObject(patch))throw Error('Invalid schema patch');const normalized=clone(patch) as Record<string,unknown>,fields=this.fields();
+ if(!recordObject(patch))throw Error('Invalid schema patch');const normalized=this.canonicalRecord(patch),fields=this.fields();
  for(const [key,f] of Object.entries(fields))if(own(normalized,key)){try{const value=schemaValue(normalized[key],f);if(f.readOnly&&!external&&!equalField(getField(previous,key),value))throw Error('Read-only field');normalized[key]=value}catch(e){throw Error('Field '+key+': '+(e instanceof Error?e.message:String(e)))}}
  const row={...previous,...normalized} as T;
  for(const [key,f] of Object.entries(fields)){const value=getField(row,key);if(value===undefined&&f.required)throw Error('Field '+key+': Required value missing');if(f.validate){const valid=f.validate(clone(value),clone(row));if(valid!==true)throw Error('Field '+key+': '+(typeof valid==='string'?valid:'Validation failed'))}}
@@ -165,8 +264,8 @@ export class RecordSchema<T extends object>{
  const errors=s.errors===undefined?undefined:selectSchema(response,s.errors,'errors');if(errors!==undefined&&errors!==null&&errors!==false&&errors!==''&&!(Array.isArray(errors)&&errors.length===0)&&!(recordObject(errors)&&Object.keys(errors).length===0))throw Error('Server reported schema errors');
  const data=this.rows(selectSchema(response,s.data,'data')),total=selectSchema(response,s.total,'total'),aggregates=selectSchema(response,s.aggregates,'aggregates'),groups=selectSchema(response,s.groups,'groups'),revision=selectSchema(response,s.revision,'revision');
  if(typeof total!=='number'||!Number.isSafeInteger(total)||total<0)throw Error('Invalid schema total');if(revision!==undefined&&(typeof revision!=='string'||!revision||revision.length>256))throw Error('Invalid schema revision');
- const parseAggregates=(input:unknown):AggregateValues|undefined=>{if(input===undefined)return undefined;if(!recordObject(input))throw Error('Invalid schema aggregates');const out=Object.create(null) as AggregateValues;for(const [field,values] of Object.entries(input)){safeKey(field);if(!recordObject(values))throw Error('Invalid aggregate values');const v:Record<string,Primitive>=Object.create(null);for(const [key,value] of Object.entries(values)){if(!['count','sum','average','min','max'].includes(key))throw Error('Invalid aggregate operation');let normalized:unknown=value;if(value!==null){if(key==='count'){if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0)throw Error('Invalid aggregate count')}else if(key==='sum'||key==='average')normalized=numberFromSchema(value);else if(own(this.fields(),field))normalized=schemaValue(value,this.fields()[field]);}if(normalized!==null&&!(normalized instanceof Date&&Number.isFinite(normalized.getTime()))&&!(typeof normalized==='number'&&Number.isFinite(normalized))&&typeof normalized!=='string'&&typeof normalized!=='boolean')throw Error('Invalid aggregate scalar');v[key]=normalized as Primitive}out[field]=v}return out};
- const visit=(input:unknown,depth:number):GroupResult<T>[]=>{if(!Array.isArray(input)||depth>=q.group.length||input.length>q.take)throw Error('Invalid schema groups');return input.map(g=>{if(!recordObject(g)||g.field!==q.group[depth].field||g.hasSubgroups!==(depth<q.group.length-1)||typeof g.count!=='number'||!Number.isSafeInteger(g.count)||g.count<0||!Array.isArray(g.items))throw Error('Invalid schema group');const f=this.fields()[g.field as string];const value=f&&g.value!=null?schemaValue(g.value,f):g.value;if(value!=null&&!(value instanceof Date&&Number.isFinite(value.getTime()))&&!(typeof value==='number'&&Number.isFinite(value))&&typeof value!=='string'&&typeof value!=='boolean')throw Error('Invalid group value');return{field:g.field as Path<T>,value:value as Primitive,count:g.count,hasSubgroups:g.hasSubgroups as boolean,aggregates:parseAggregates(g.aggregates),items:g.hasSubgroups?visit(g.items,depth+1):this.rows(g.items)}})};
+ const parseAggregates=(input:unknown):AggregateValues|undefined=>{if(input===undefined)return undefined;if(!recordObject(input))throw Error('Invalid schema aggregates');const out=Object.create(null) as AggregateValues;for(const [wireField,values] of Object.entries(input)){const field=this.canonicalName(wireField);if(own(out,field))throw Error('Conflicting aggregate field aliases: '+field);if(!recordObject(values))throw Error('Invalid aggregate values');const v:Record<string,Primitive>=Object.create(null);for(const [key,value] of Object.entries(values)){if(!['count','sum','average','min','max'].includes(key))throw Error('Invalid aggregate operation');let normalized:unknown=value;if(value!==null){if(key==='count'){if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0)throw Error('Invalid aggregate count')}else if(key==='sum'||key==='average')normalized=numberFromSchema(value);else if(own(this.fields(),field))normalized=schemaValue(value,this.fields()[field]);}if(normalized!==null&&!(normalized instanceof Date&&Number.isFinite(normalized.getTime()))&&!(typeof normalized==='number'&&Number.isFinite(normalized))&&typeof normalized!=='string'&&typeof normalized!=='boolean')throw Error('Invalid aggregate scalar');v[key]=normalized as Primitive}out[field]=v}return out};
+ const visit=(input:unknown,depth:number):GroupResult<T>[]=>{if(!Array.isArray(input)||depth>=q.group.length||input.length>q.take)throw Error('Invalid schema groups');return input.map(g=>{if(!recordObject(g)||typeof g.field!=='string'||this.canonicalName(g.field)!==q.group[depth].field||g.hasSubgroups!==(depth<q.group.length-1)||typeof g.count!=='number'||!Number.isSafeInteger(g.count)||g.count<0||!Array.isArray(g.items))throw Error('Invalid schema group');const field=this.canonicalName(g.field as string);const f=this.fields()[field];const value=f&&g.value!=null?schemaValue(g.value,f):g.value;if(value!=null&&!(value instanceof Date&&Number.isFinite(value.getTime()))&&!(typeof value==='number'&&Number.isFinite(value))&&typeof value!=='string'&&typeof value!=='boolean')throw Error('Invalid group value');return{field:field as Path<T>,value:value as Primitive,count:g.count,hasSubgroups:g.hasSubgroups as boolean,aggregates:parseAggregates(g.aggregates),items:g.hasSubgroups?visit(g.items,depth+1):this.rows(g.items)}})};
  const parsedGroups=groups===undefined?undefined:q.group.length===0&&Array.isArray(groups)&&groups.length===0?undefined:visit(groups,0);
  if(q.group.length&&parsedGroups===undefined)throw Error('Schema group response required');
  if(q.aggregate.length&&aggregates===undefined)throw Error('Schema aggregates required');
@@ -616,6 +715,11 @@ export class DataSource<T extends object>{
  static create<T extends object>(input:DataSource<T>|DataSourceOptions<T>|readonly T[]={}):DataSource<T>{return input instanceof DataSource?input:new DataSource<T>(Array.isArray(input)?{data:input}:input as DataSourceOptions<T>)}
  get snapshot():DataSnapshot<T>{return clone(this.state)}
  get query():Query<T>{return clone(this.q)}
+ /** Explicit partial DTO mapping; transport is application-owned and remains canonical by default. */
+ toWireRecord(row:Readonly<Partial<T>>):Record<string,unknown>{this.check();if(this.model)return this.model.toWireRecord(row);assertMappedRecord(row);return snapshotWireValue(row) as Record<string,unknown>}
+ /** Explicit query projection; never changes the DataSource's canonical descriptors. */
+ toWireQuery(query:Query<T>=this.query):Query<Record<string,unknown>>{this.check();if(this.model)return this.model.toWireQuery(query);const snapshot=snapshotWireValue(query);validateIndependentQuery(snapshot);return snapshot as Query<Record<string,unknown>>}
+
  get rows():T[]{this.check();if(this.remote){if(this.clientReadLimit===undefined||!this.state.settled||!this.completeRows)throw new Error('All rows are unavailable until a complete remote collection is verified');return clone(this.completeRows)}return clone(this.source)}
  subscribe(fn:(state:DataSnapshot<T>)=>void){this.check();this.listeners.add(fn);try{fn(this.snapshot)}catch(error){this.listenerFailure(error)}return()=>{this.listeners.delete(fn)}}
  on<K extends keyof DataSourceEventMap<T>>(kind:K,handler:DataSourceEventHandler<T,K>):()=>void{this.check();if(!['change','error','requestStart','requestEnd','sync','push'].includes(kind)||typeof handler!=='function')throw Error('Invalid event listener');const set=this.eventListeners.get(kind)??new Set();set.add(handler);this.eventListeners.set(kind,set);return()=>this.off(kind,handler)}

@@ -1,6 +1,6 @@
 {
   "name": "@hao159/xom-ui-vanilla",
-  "version": "0.3.0-alpha.151",
+  "version": "0.3.0-alpha.152",
   "description": "Xóm UI Vanilla — standalone TypeScript data grid and original form widgets",
   "license": "Apache-2.0",
   "type": "module",
@@ -73,7 +73,7 @@
     "test:datasource-query": "node --test --test-concurrency=1 tests/datasource-query.test.mjs",
     "test:datasource": "node --test --test-concurrency=1 tests/datasource.test.mjs",
     "test:push-batch": "node --test --test-concurrency=1 tests/push-batch.test.mjs",
-    "test:schema": "node --test --test-concurrency=1 tests/schema.test.mjs",
+    "test:schema": "node --test --test-concurrency=1 tests/schema.test.mjs tests/schema-alias.test.mjs",
     "test:choice-refresh": "node --test --test-concurrency=1 tests/choice-refresh.test.mjs",
     "test:date-messages": "node --test --test-concurrency=1 tests/date-messages.test.mjs",
     "test:choice-messages": "node --test --test-concurrency=1 tests/choice-messages.test.mjs",

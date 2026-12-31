@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.151
+# Feature matrix — 0.3.0-alpha.152
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -349,3 +349,5 @@ Alpha.148 — native groupHeaderTemplate / groupHeaderColumnTemplate with whole 
 Alpha.149 — opt-in ComboBox typed ID and independent text, strict 0/'0'/''/null, native form and shared DataSource/cascade, bounded explicit one-ID resolver with pending state; existing text default preserved. Matrix 439 native / 155 partial / 22 N/A (Kendo default/implicit prefetch and raw MVVM still partial). [Guide](CHOICE-BINDING.md#combobox-id-thật-alpha149).
 
 Alpha.151 — strict yy two-digit year, independent 100-year pivot (default 2029), scalar/dateInput numeric and localized date grammars, same displayed historical identity and actual DateTime/DST, Grid editor/filter. Matrix 439 native / 155 partial / 22 N/A, no expanded arbitrary Kendo pattern claim. [Guide](DATE-LOCALIZED.md).
+
+- Alpha.152 — safe explicit `DataField.from`, nested own-property wire paths, typed record/ID normalization, canonical read group/aggregate names and detached `toWireRecord`/`toWireQuery` helpers for caller-owned mapping; exact desktop/touch loopback Grid edit/filter and immutable typed idempotent receipt regression. Overall schema/transport remain partial (no automatic mutation serializer or observable nested model). [Guide](DATA-SCHEMA.md#alpha152--ánh-xạ-tên-trường-api-rõ-ràng-from).

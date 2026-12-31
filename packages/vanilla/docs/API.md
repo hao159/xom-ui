@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.151
+# Xóm UI Vanilla · API 0.3.0-alpha.152
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1398,3 +1398,7 @@ Alpha.147: `ChoiceOptionLabelContext`, `ChoiceOptionLabelTemplateContext`, `Choi
 ### Two-digit Gregorian year (Alpha.151)
 
 `format:'dd/MM/yy'`, optional `twoDigitYearMax:2099` on DatePicker/DateTimePicker and scoped Grid dateEditor/dateFilter. Default pivot 2029; public `parseDate(raw,format,withTime,timeFormat,culture,twoDigitYearMax)`. Actual historical user edits keep full year when yy unchanged, explicit full-year parse format or calendar changes it. See [date grammar](DATE-LOCALIZED.md).
+
+### Schema wire aliases (Alpha.152)
+
+`DataField.from?: string` maps a top-level model field from an own-property wire path; typed normalization, validation and identity remain canonical. `RecordSchema.toWireRecord(partial)` and `DataSource.toWireRecord(partial)` return only the supplied fields as detached wire DTOs. `RecordSchema.toWireQuery(query)` and `DataSource.toWireQuery(query?)` map named descriptors without mutating or reading the source. Use explicit `transport.parameterMap`/per-operation mapper and a narrow allowlist for writes; no automatic ID/receipt/transport mapping. Read groups and aggregates normalize their explicit wire field names. [Full path/DTO limitations and HTTP example](DATA-SCHEMA.md#alpha152--ánh-xạ-tên-trường-api-rõ-ràng-from).

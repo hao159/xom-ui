@@ -847,3 +847,13 @@ bindingCombo.value(0);
 createComboBox('#legacy',{value:0});
 // @ts-expect-error typed form-name must be a string
 createComboBox('#bad',{valueMode:'field',name:7});
+
+// Alpha.152 explicit schema wire alias, typed independent DTO/query.
+const aliasModel:DataModel<TypedInvoice>={id:'id',fields:{id:{from:'record_id',type:'number'},amount:{from:'totals.amount',type:'number'}}};
+const aliasSchema=new RecordSchema<TypedInvoice>({model:aliasModel});
+const aliasData=new DataSource<TypedInvoice>({schema:{model:aliasModel},data:[{id:1,amount:2,paid:false,date:new Date()}]});
+const explicitDto:Record<string,unknown>=aliasData.toWireRecord({amount:2});
+const explicitQ:import('../dist/index.js').Query<Record<string,unknown>>=aliasData.toWireQuery();
+void aliasSchema.toWireRecord({amount:2});void aliasSchema.toWireQuery(aliasData.query);void explicitDto;void explicitQ;
+// @ts-expect-error alias path is a string
+const badAlias:DataModel<TypedInvoice>={fields:{id:{from:5}}};void badAlias;

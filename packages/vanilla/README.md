@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.151 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.152 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.151.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.152.tgz
 ```
 
 ```ts
@@ -223,3 +223,5 @@ Khi có commit mới trên cùng PR, lần kiểm tra cũ của PR bị thay th�
 Đề xuất gom khoảng ba nhóm API liên quan trong **các commit trung gian chưa push**: mỗi nhóm phải qua build, typecheck, test tập trung và kiểm tra browser theo phạm vi, lưu SHA và evidence riêng; khi tất cả sẵn sàng, chỉ push SHA cuối vào draft PR để chạy đầy đủ Vanilla, docs và legacy một lần. Nếu một kiểm tra cuối thất bại, sửa nguyên nhân, kiểm tra lại rồi mới đưa bản mới vào PR. Không merge hoặc release khi chưa có kết quả CI xanh đúng SHA cuối. Như vậy ba lần push riêng kèm hai trigger cũ có thể tạo sáu lượt Vanilla, trong khi gom ba nhóm và trigger PR mới chỉ tạo một lượt; thời gian của lượt đầy đủ không bị rút ngắn bằng cách giảm kiểm thử.
 
 Alpha.151: DatePicker/DateTimePicker and Grid date presets support strict `yy` and per-instance `twoDigitYearMax`, preserve historical full-year identity while editing, and keep exact Date transport. [Date grammar](docs/DATE-LOCALIZED.md).
+
+Alpha.152: [safe explicit schema field aliases](docs/DATA-SCHEMA.md#alpha152--ánh-xạ-tên-trường-api-rõ-ràng-from) for typed model, narrow request DTOs and named query descriptors; no implicit transport writes. Demo `/demo/schema.html?alias=1`.

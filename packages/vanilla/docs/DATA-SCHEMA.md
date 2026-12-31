@@ -28,7 +28,7 @@ if(ds.snapshot.settled) console.log(ds.data(),ds.total());
 ## Model
 
 - `schema.model.id` dùng stable ID (chuỗi không rỗng hoặc safe integer); nếu `idField` cũng cấu hình phải giống nhau. Model source không nhận ID trùng, thiếu, NaN, số ngoài khoảng an toàn. Schema không model không áp đặt ID mới ngoài quy tắc DataSource hiện có.
-- `fields` là các thuộc tính cấp đầu; không phải expression hoặc mapping nested model. ID và response selector có thể là dotted own-property path, không cho __proto__/prototype/constructor. Thuộc tính ngoài schema được giữ.
+- `fields` là các thuộc tính model cấp đầu; từ Alpha.152 có thể đổi tên từ trường wire cấp đầu hoặc own-property path lồng nhau qua `from`. Không phải expression hoặc nested model. ID và response selector có thể là dotted own-property path, không cho __proto__/prototype/constructor. Thuộc tính ngoài schema được giữ.
 - `type`: string nhận string; boolean nhận boolean hoặc 'true'/'false'; number nhận Number hữu hạn hoặc decimal ASCII không phân cách nhóm/exponent, từ chối roundtrip mất chữ số và vượt MAX_SAFE_INTEGER. Number không thay thế decimal arbitrary precision. Wire date nhận ISO YYYY-MM-DD (UTC midnight) hoặc UTC timestamp ISO có Z (tới 3 phần nghìn giây), từ chối ngày rollover; Date hợp lệ giữ mili giây. Dùng parse callback nếu backend dùng định dạng khác.
 - `required` không cho undefined; null nếu nullable:true; string rỗng cần custom validate nếu không muốn chấp nhận. `defaultValue` chỉ áp dụng khi create, không tạo dữ liệu giả khi tải trang; giá trị mặc định được clone.
 - `readOnly` chỉ áp dụng scalar đã có type, không cho sửa giá trị của record đang tồn tại; dữ liệu load/replace/push authoritative vẫn có thể đổi. ID luôn bất biến trong update. Native Grid popup/inline remote callback cũng validate model trước khi gọi save. Metadata chưa tự sinh mọi loại editor/field template, column editable/type vẫn do Grid config.
@@ -46,3 +46,35 @@ if(ds.snapshot.settled) console.log(ds.data(),ds.total());
 Đối chiếu migration: schema/transport đã tiệm cận cấu hình Kendo nhưng còn partial ở ma trận tổng vì chưa Observable Model, full CRUD transport, offline autosync, logical grouped schema và toàn bộ nested options.
 
 - Alpha.140: [tra cứu ID/index và native RecordHandle](DATA-LOOKUP.md), detached/same-scope lifecycle and O(1) warm lookup.
+
+## Alpha.152 — ánh xạ tên trường API rõ ràng (`from`)
+
+Xem [demo schema alias](../demo/schema.html?alias=1). Đọc tên thuộc tính API không trùng model, nhưng giữ ID, trạng thái Grid và descriptor nội bộ theo model. Ví dụ API trả `{"record_id":0,"profile":{"name":"An","region":"Đông"}}`; model là `{"id":0,"customer":"An","profile":{"region":"Đông"}}`.
+
+```js
+let ds;
+ds = new DataSource({
+  schema: {model:{id:'id',fields:{
+    id:{from:'record_id',required:true},
+    customer:{from:'profile.name',type:'string',required:true},
+    amount:{from:'total_amount',type:'number'}
+  }}},
+  transport: {
+    read:{url:'/orders',method:'POST',parameterMap:q=>ds.toWireQuery(q)},
+    update:{url:'/orders/update',method:'PATCH',parameterMap:req=>({
+      requestId:req.requestId,kind:req.kind,id:req.id,
+      row:ds.toWireRecord({customer:req.row.customer}),
+      previous:ds.toWireRecord({customer:req.previous.customer})
+    })}
+  }
+});
+// Grid columns use 'customer', not 'profile.name'.
+// Explicit read mapper maps filter/sort/group/aggregate field names.
+// Outgoing patch: {profile:{name:'An mới'}} only; no unrelated region write.
+```
+
+- Inbound wire alias is removed after extraction; unrelated siblings and fields remain. Aliases are applied on load/create/update before typed field parse/validation. A canonical and raw key may coexist only for exactly equal values (before normalization); type-sensitive conflict fails closed. ID 0 and string '0' remain distinct. Generated identity, batch/remote receipt and validation rules remain authoritative. Missing wire value follows existing required/default rules. Existing shallow patch semantics for explicitly supplied unmapped nested fields do not change.
+- A `from` path is at most 256 chars/8 levels, own enumerable plain data only, no unsafe prototype keys, array traversal, overlapping wire paths or canonical-field/ID collisions. Mapped records/explicit DTOs use JSON-like values and Date, with a 32-level/65,536-node structural bound; functions, accessors, symbols, sparse/custom arrays, nonplain objects, cycles and invalid numeric/date values are rejected. Provider data and caller records are not mutated.
+- `RecordSchema.toWireRecord(partial)` / `DataSource.toWireRecord(partial)` are explicit detached DTO helpers. Map only fields provided, no defaults or implicit whole-record update. Supplying raw mapped keys alongside canonical fields is rejected; keep returned wire DTO outside model. `toWireQuery(query)` maps named sort, nested filter, group and global/group aggregate descriptors; `DataSource.toWireQuery()` defaults to its current query, without changing it or making a request. Wire aggregate/group response field names normalize before verification; duplicate aliases and canonical keys reject.
+- Transport, idempotency request/receipt IDs, raw/canonical mutation behavior, OData mapping and logical grouped APIs are **not** implicitly rewritten. Use explicit caller-owned mapping and validate/authorize each server field/operation; app must choose allowed write fields. The field-map helper does not grant database authorization or rename arbitrary Response envelopes. No implicit nested observable model, Kendo serialization/reverse aliases, arbitrary expressions, or auto-sync. Overall `schema`/`transport` audit remains partial.
+- Tests: actual Chromium desktop/mobile (touch viewport), independent HTTP authority exact filter/aggregate/group descriptors, edit of numeric ID 0 leaves string ID '0' and region untouched, wrong typed HTTP receipt rejected → retry identical idempotency body commits only once, alias-conflict page rejected and explicit reread recovers. Additional pure typed/path/collision/own accessor/cycle tests. No physical phone/backend deployment claimed. Official migration reference: [Kendo DataSource schema/model fields](https://www.telerik.com/kendo-jquery-ui/documentation/api/javascript/data/datasource/configuration/schema#schemamodel).
