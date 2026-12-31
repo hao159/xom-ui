@@ -39,7 +39,7 @@ test('selected row resize actual desktop and touch shares one bounded height and
   // Both selected rows fit their own content; long wrapped content must exceed short.
   await handles.first().dblclick();values=await heights();assert(values[0]>values[1]);assert.equal(values[2],38);
   // Atomic capacity check: neither row changes on a selection that would exceed maxRowSizes.
-  await p.evaluate(()=>resizeDemo.grid.setSelection([1,3]));await handles.first().press('ArrowDown');assert.deepEqual(await heights(),values);
+  await p.evaluate(()=>resizeDemo.grid.setSelection([1,3]));await p.waitForFunction(()=>JSON.stringify(resizeDemo.grid.items().filter(row=>row.getAttribute('aria-selected')==='true').map(row=>JSON.parse(row.dataset.rowKey)))===JSON.stringify([['number',1],['number',3]]));await handles.first().press('ArrowDown');assert.deepEqual(await heights(),values);
   await p.screenshot({path:'artifacts/alpha160-row-resize-'+(touch?'mobile':'desktop')+'.png'});
   // Genuine binding updates must still replace stale rendered row nodes.
   await p.evaluate(()=>{resizeDemo.oldGrip=resizeDemo.grid.element.querySelector('.xv-row-resizer');resizeDemo.grid.dataSource.pushUpdate({id:1,name:'Dữ liệu mới'})});
@@ -47,7 +47,7 @@ test('selected row resize actual desktop and touch shares one bounded height and
   assert(await p.evaluate(()=>!resizeDemo.oldGrip.isConnected));assert.deepEqual(await heights(),values);
   // Real HTTP page: loaded selections only; no data API calls during layout changes.
   await p.evaluate(async()=>{const {DataSource,createGrid}=await import('/dist/index.js');resizeDemo.grid.destroy();const host=document.createElement('div');document.body.append(host);let reads=0;const ds=new DataSource({pageSize:5,read:async(q,signal)=>{reads++;const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal});return r.json()}});const grid=createGrid(host,{dataSource:ds,columns:[{field:'id',width:90},{field:'customer',width:220}],selectable:'multiple',persistSelection:true,resizable:{rows:true,columns:false}});window.remoteResize={ds,grid,reads:()=>reads}});
-  await p.waitForFunction(()=>remoteResize.ds.snapshot.settled&&remoteResize.grid.items().length===5);await p.evaluate(()=>remoteResize.grid.setSelection([1,2,6]));const before=await p.evaluate(()=>remoteResize.reads());await p.locator('.xv-row-resizer').first().press('ArrowDown');assert.deepEqual(await p.evaluate(()=>[1,2,6].map(id=>remoteResize.grid.getRowHeight(id))),[46,46,38]);assert.equal(await p.evaluate(()=>remoteResize.reads()),before);assert.deepEqual(errors,[]);await p.close()
+  await p.waitForFunction(()=>remoteResize.ds.snapshot.settled&&remoteResize.grid.items().length===5);await p.evaluate(()=>remoteResize.grid.setSelection([1,2,6]));await p.waitForFunction(()=>JSON.stringify(remoteResize.grid.items().filter(row=>row.getAttribute('aria-selected')==='true').map(row=>JSON.parse(row.dataset.rowKey)))===JSON.stringify([['number',1],['number',2]]));const before=await p.evaluate(()=>remoteResize.reads());await p.locator('.xv-row-resizer').first().press('ArrowDown');assert.deepEqual(await p.evaluate(()=>[1,2,6].map(id=>remoteResize.grid.getRowHeight(id))),[46,46,38]);assert.equal(await p.evaluate(()=>remoteResize.reads()),before);assert.deepEqual(errors,[]);await p.close()
  }
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}
 });
