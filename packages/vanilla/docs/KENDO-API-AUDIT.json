@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.152",
+  "version": "0.3.0-alpha.153",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -253,11 +253,11 @@
       "component": "grid",
       "status": "partial",
       "native": "Menu native",
-      "why": "Nested sortable/filterable/columns/adaptiveMode/messages; visibility group/title-sort, per-leaf columnMenu/menu flags, standalone filter when hidden. No Kendo modern/tabbed, global toolbar/clear-all/autosize-all.",
+      "why": "Nested sortable/filterable/columns/adaptiveMode/messages, native classic/modern/tabbed accessible views, global toolbar columns visibility and loaded-only fit, owned-filter clear preserving exact external base; per-leaf columnMenu/menu flags, standalone filter when hidden. Partial: no proprietary menu/TabStrip, complete modern customization, or broad clearing of external model filters.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-column-menu.test.mjs :: column menu scopes sort and filter, grouped visibility, labels and standalone real HTTP filtering",
-      "assertion": "Scoped sort/filter flags leave title sort and inline filtering functional over exactly one HTTP request each; grouped visibility order and exclusion, checkbox changes layout without read, direct filter emits only filter lifecycle.",
-      "limits": "Additional real mobile test checks nested sheet, safe literal labels, focus restore, touch target size. No modern/tabbed, toolbar-wide clearAllFilters/autosize or full Kendo nested parity."
+      "evidence": "tests/grid-column-global.test.mjs :: native tabbed + persistent global visibility / loaded autosize / atomic base-preserving clear desktop",
+      "assertion": "Actual native tab keyboard/mouse/mobile touch, grouped persistent multi-column visibility, fixed/hidden and last visible guards, independent rendered-text width and HTTP count/sum oracles; zero layout requests, veto atomic, exact external base preserved in one changed read, pending search canceled, stale/destroy no changes. Prior classic, standalone and nested adaptive tests retained.",
+      "limits": "Native classic/modern/tabbed views and toolbar columns; bulk fit verified rendered page, no fetch-all, stacked/unsettled remote excluded. clearAllFilters clears Grid-owned filters only and preserves external DataSource base. No proprietary TabStrip/HTML/menu parity; browser emulation not real phone."
     },
     {
       "name": "csv",

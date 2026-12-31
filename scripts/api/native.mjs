@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.152'){
+export function nativeCatalog(files,version='0.3.0-alpha.153'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -1981,7 +1981,7 @@ setOptions¦Validated atomic native numeric+shared field patch. Current raw valu
 
 specs.find(c=>c.id==='grid').types.push('GridColumnMenuOptions','GridColumnMenuVisibilityOptions','GridColumnMenuGroup','GridColumnMenuMessages');
 Object.assign(typeDesc,{
- GridColumnMenuOptions:'Native nested Grid column-menu options; independent from header sorting/row filtering and layout. Not Kendo modern/tabbed component type.',
+ GridColumnMenuOptions:'Native nested Grid column-menu options; independent from header sorting/row filtering and layout. Classic/modern/tabbed native views, optional global tools; no proprietary menu runtime.',
  GridColumnMenuVisibilityOptions:'Sort the visibility list by title and organize displayed leaf titles in labeled groups; never reorder canonical Grid columns.',
  GridColumnMenuGroup:'One labeled visibility section, referring to exact unique displayed leaf titles. Missing, excluded, repeated or ambiguous title rejected.',
  GridColumnMenuMessages:'Literal text overrides for supported native actions. No HTML interpolation; buttonTitle supports {0} for displayed leaf title.'
@@ -2020,7 +2020,7 @@ stick¦Sticky action when native sticky mode enabled.¦Dính cột khi cuộn¦s
 unstick¦Unstick action in native sticky mode.¦Bỏ dính cột¦unstick:'Bỏ dính'
 moveNext¦Move right within same native pin section.¦Chuyển sang phải¦moveNext:'Sang phải'
 movePrev¦Move left within same native pin section.¦Chuyển sang trái¦movePrev:'Sang trái'
-autoSizeColumn¦Native individual auto-fit action, not Kendo tabbed/global autosize.¦Tự vừa độ rộng¦autoSizeColumn:'Vừa nội dung'
+autoSizeColumn¦Native individual fit action text; width based on actual loaded rendered cells.¦Tự vừa độ rộng¦autoSizeColumn:'Vừa nội dung'
 settings¦Adaptive header title; leaf title becomes subtitle.¦Leaf title¦settings:'Tùy chỉnh cột'
 `);
 
@@ -2028,7 +2028,7 @@ specs.find(c=>c.id==='grid').types.push('GridToolbarOptions','GridToolbarItem','
 Object.assign(typeDesc,{
  GridToolbarOptions:'Explicit native command list; omitted or boolean keeps legacy behavior. Contextual batch and required recovery remain accessible.',
  GridToolbarItem:'Native built-in name, command descriptor, typed custom callback, separator or spacer. No arbitrary ToolBar/jQuery template.',
- GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters only. Commands reuse actual Grid operations and guards.',
+ GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters/columns. Commands reuse actual Grid operations and guards.',
  GridToolbarCommandItem:'Built-in command label configuration; does not override native capability or retry status.',
  GridToolbarActionItem:'Typed Grid specialization of the common ToolbarActionItem<TSender>, with actual Grid sender and source-scoped cancellation.',
  GridToolbarActionEvent:'Typed Grid specialization of ToolbarActionEvent<TSender>, actual sender, command name and AbortSignal.',
@@ -2287,3 +2287,11 @@ add('RecordSchema',`toWireRecord¦Return detached explicit wire DTO from supplie
 toWireQuery¦Map canonical sort/filter/group/aggregate descriptor field names to wire paths; detached typed values, unchanged offset/take, no request.¦¦schema.toWireQuery(ds.query);`);
 add('DataSource',`toWireRecord¦Explicit caller-owned transport DTO helper, map only supplied canonical fields through configured schema, never alter stored rows/request IDs/receipts or perform writes.¦¦ds.toWireRecord({customer:'An'});
 toWireQuery¦Map typed named query descriptors using configured schema; current canonical query is default. No data source mutation/read.¦ds.query¦ds.toWireQuery();`);
+
+// Alpha.153 native tabbed/modern column views, global toolbar actions.
+add('GridColumnMenuOptions',`componentType¦Classic keeps prior menu, modern refines compact actions, tabbed splits available actions/filter/columns with keyboard and adaptive touch views.¦classic¦componentType:'tabbed'
+autoSize¦Opt-in bulk and individual menu fit using actual verified rendered columns. Hidden/nonresizable excluded; no fetch-all. Legacy classic individual remains on when omitted, tabbed defaults off.¦false for bulk¦autoSize:true
+clearAllFilters¦Opt-in global toolbar clear of this Grid's owned column filters/distinct/search only; keeps external DataSource base exactly, honors per-field veto, cancels debounce.¦false¦clearAllFilters:true`);
+add('GridColumnMenuMessages',`autoSizeAllColumns¦Literal label for bulk loaded column fit.¦Tự vừa tất cả cột¦autoSizeAllColumns:'Vừa tất cả'
+clearAllFilters¦Literal global owned filter clear label; app base filter retained.¦Xóa bộ lọc bảng¦clearAllFilters:'Xóa lọc'
+actions¦Tab label for column actions.¦Thao tác¦actions:'Tùy chọn'`);

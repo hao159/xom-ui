@@ -556,8 +556,8 @@ w.options.value=5;
 const groupedMenu:import('../dist/index.js').GridColumnMenuOptions={sortable:false,filterable:true,adaptiveMode:'auto',columns:{sort:'asc',groups:[{title:'Đơn hàng',columns:['Số tiền']}]},messages:{buttonTitle:'Tùy chọn {0}',settings:'Cấu hình'}};
 createGrid<Order>('#menu',{dataSource:source,columns:[{field:'amount',title:'Số tiền',menu:true},{field:'name',columnMenu:false}],columnMenu:groupedMenu});
 createGrid<Order>('#noMenu',{dataSource:source,columns:['id'],columnMenu:false});
-// @ts-expect-error proprietary component type is not supported
-const unsupportedMenu:import('../dist/index.js').GridColumnMenuOptions={componentType:'tabbed'};void unsupportedMenu;
+// @ts-expect-error unknown component type is not supported
+const unsupportedMenu:import('../dist/index.js').GridColumnMenuOptions={componentType:'unknown'};void unsupportedMenu;
 // @ts-expect-error invalid visibility-list sort
 const invalidMenuSort:import('../dist/index.js').GridColumnMenuVisibilityOptions={sort:'up'};void invalidMenuSort;
 
@@ -857,3 +857,9 @@ const explicitQ:import('../dist/index.js').Query<Record<string,unknown>>=aliasDa
 void aliasSchema.toWireRecord({amount:2});void aliasSchema.toWireQuery(aliasData.query);void explicitDto;void explicitQ;
 // @ts-expect-error alias path is a string
 const badAlias:DataModel<TypedInvoice>={fields:{id:{from:5}}};void badAlias;
+
+// Alpha.153 native column menu view and toolbar command.
+const tabbedOptions:import('../dist/index.js').GridColumnMenuOptions={componentType:'tabbed',autoSize:true,clearAllFilters:true,adaptiveMode:'auto',messages:{actions:'Actions',autoSizeAllColumns:'Fit all',clearAllFilters:'Clear'}};
+createGrid<Order>('#tabbed-columns',{dataSource:source,columns:['id','name'],toolbar:['columns','refresh'],columnMenu:tabbedOptions});
+// @ts-expect-error unsupported arbitrary menu presentation
+const invalidMenu:import('../dist/index.js').GridColumnMenuOptions={componentType:'compact'};void invalidMenu;

@@ -1,6 +1,6 @@
 import type {Grid} from './grid.js';
 
-const nativeNames=['create','save','cancel','search','refresh','clearFilters','csv'] as const;
+const nativeNames=['create','save','cancel','search','refresh','clearFilters','csv','columns'] as const;
 export type GridToolbarCommand=typeof nativeNames[number];
 /** Built-ins are rendered and enabled by Grid; labels never alter their operation. */
 export interface GridToolbarCommandItem {type?:'button';name:GridToolbarCommand;text?:string;title?:string}
@@ -17,7 +17,7 @@ function record(value:unknown):value is Record<string,unknown>{
  return !!value&&typeof value==='object'&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)&&Object.values(Object.getOwnPropertyDescriptors(value)).every(d=>'value' in d);
 }
 function text(value:unknown):value is string{return typeof value==='string'&&value.trim().length>0&&value.length<=200}
-const reserved=new Set(['constructor','prototype','__proto__','separator','spacer','excel','pdf','smartBox','aiAssistant','filter','sort','group','columns','selectAll','paste','searchPanel']);
+const reserved=new Set(['constructor','prototype','__proto__','separator','spacer','excel','pdf','smartBox','aiAssistant','filter','sort','group','selectAll','paste','searchPanel']);
 export function normalizeToolbar<T extends object>(input:boolean|readonly GridToolbarItem<T>[]|GridToolbarOptions<T>|undefined):readonly NormalizedToolbarItem<T>[]|undefined{
  if(input===undefined||typeof input==='boolean')return undefined;
  let values:readonly unknown[];

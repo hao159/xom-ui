@@ -1802,10 +1802,10 @@
     },
     "grid.configuration.columnMenu": {
       "status": "partial",
-      "file": "tests/grid-column-menu.test.mjs",
-      "test": "column menu scopes sort and filter, grouped visibility, labels and standalone real HTTP filtering",
-      "assertion": "Scoped sort/filter flags leave title sort and inline filtering functional over exactly one HTTP request each; grouped visibility order and exclusion, checkbox changes layout without read, direct filter emits only filter lifecycle.",
-      "limits": "Additional real mobile test checks nested sheet, safe literal labels, focus restore, touch target size. No modern/tabbed, toolbar-wide clearAllFilters/autosize or full Kendo nested parity."
+      "file": "tests/grid-column-global.test.mjs",
+      "test": "native tabbed + persistent global visibility / loaded autosize / atomic base-preserving clear desktop",
+      "assertion": "Actual native tab keyboard/mouse/mobile touch, grouped persistent multi-column visibility, fixed/hidden and last visible guards, independent rendered-text width and HTTP count/sum oracles; zero layout requests, veto atomic, exact external base preserved in one changed read, pending search canceled, stale/destroy no changes. Prior classic, standalone and nested adaptive tests retained.",
+      "limits": "Native classic/modern/tabbed views and toolbar columns; bulk fit verified rendered page, no fetch-all, stacked/unsettled remote excluded. clearAllFilters clears Grid-owned filters only and preserves external DataSource base. No proprietary TabStrip/HTML/menu parity; browser emulation not real phone."
     },
     "grid.configuration.toolbar": {
       "status": "partial",

@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.152
+# Xóm UI Vanilla · API 0.3.0-alpha.153
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1402,3 +1402,7 @@ Alpha.147: `ChoiceOptionLabelContext`, `ChoiceOptionLabelTemplateContext`, `Choi
 ### Schema wire aliases (Alpha.152)
 
 `DataField.from?: string` maps a top-level model field from an own-property wire path; typed normalization, validation and identity remain canonical. `RecordSchema.toWireRecord(partial)` and `DataSource.toWireRecord(partial)` return only the supplied fields as detached wire DTOs. `RecordSchema.toWireQuery(query)` and `DataSource.toWireQuery(query?)` map named descriptors without mutating or reading the source. Use explicit `transport.parameterMap`/per-operation mapper and a narrow allowlist for writes; no automatic ID/receipt/transport mapping. Read groups and aggregates normalize their explicit wire field names. [Full path/DTO limitations and HTTP example](DATA-SCHEMA.md#alpha152--ánh-xạ-tên-trường-api-rõ-ràng-from).
+
+### Grid global column menu and tabs (Alpha.153)
+
+`GridColumnMenuOptions.componentType` supports classic, modern and tabbed native layouts; `autoSize` and `clearAllFilters` give opt-in bulk fit and Grid-owned filter/search clear. `toolbar:['columns']` opens grouped global visibility. Only verified rendered widths are fitted; hidden/fixed columns excluded; external DataSource base remains exact during global clear; veto and stale source protected. [Guide](GRID-COLUMN-MENU.md#alpha153--menu-theo-tab-và-công-cụ-toàn-bảng).

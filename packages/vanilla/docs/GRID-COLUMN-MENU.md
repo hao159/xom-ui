@@ -31,6 +31,27 @@ createGrid('#orders', {
 - Thành viên dùng title hiển thị duy nhất (fallback field); cấu hình sai, nhóm trùng, cột bị loại hoặc title mơ hồ đều bị từ chối. Cấu hình snapshot, không bị đột biến bởi code gọi.
 - `adaptiveMode:'auto'` mở sheet mobile và popup con bộ lọc; `none` ép popup thường. Bỏ qua kế thừa Grid adaptiveMode. Labels text-only; mỗi action vẫn dùng lifecycle hiện có.
 
-Giới hạn: không sao chép Grid thương mại; không hỗ trợ componentType modern/tabbed, toolbar columns menu, clearAllFilters toàn Grid, autosize-all hoặc messages riêng các chế độ đó. Không tuyên bố tương thích toàn bộ columnMenu. jQuery legacy không thay đổi.
+Giới hạn Alpha.126: classic giữ nguyên hành vi cũ; xem Alpha.153 bên dưới để bật giao diện modern/tabbed, global toolbar và fit/clear theo phạm vi rõ ràng. Không sao chép Grid thương mại, không tuyên bố tương thích toàn bộ columnMenu. jQuery legacy không thay đổi.
 
 Đối chiếu tài liệu Telerik: [columnMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu), [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu/columns), [groups](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu/columns/groups), [messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu/messages), [columns.columnMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns.columnmenu), [columns.menu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns.menu).
+
+## Alpha.153 — menu theo tab và công cụ toàn bảng
+
+[Demo theo tab](../native-preview/grid-column-menu.html?tabs=1).
+
+```ts
+createGrid('#orders',{
+  dataSource: ds,
+  columns:[{field:'id',title:'Mã đơn',resizable:false,menu:false},{field:'name',title:'Khách hàng'},{field:'amount',title:'Số tiền',type:'number'}],
+  toolbar:['columns','search','refresh'],search:true,filterMode:'both',
+  columnMenu:{componentType:'tabbed',autoSize:true,clearAllFilters:true,adaptiveMode:'auto',
+    columns:{sort:'asc',groups:[{title:'Thông tin đơn',columns:['Khách hàng','Số tiền']}]},
+    messages:{columns:'Chọn cột',actions:'Thao tác',filter:'Bộ lọc',autoSizeAllColumns:'Vừa tất cả',clearAllFilters:'Xóa lọc bảng'}}
+});
+```
+
+- `componentType:'classic'|'modern'|'tabbed'`: classic/omitted keeps existing behavior; modern uses the same guarded actions with refined compact styling; tabbed groups actions, filters and the visibility list into accessible tabs. Only applicable tabs appear; keyboard left/right (including RTL), Home/End, Tab/Enter, Escape, and touch all operate real controls. Filter subviews reuse native editors and back navigation. `adaptiveMode:'auto'` uses an owned mobile sheet for all three native modes.
+- Native built-in `toolbar:['columns']` opens one global visibility popup/sheet. Multiple columns can be changed before closing. `columns[i].menu:false` is omitted, `columnMenu:false` removes per-leaf header menus, global `columns:false` removes its visibility list; never hide the last visible column. Existing per-column visibility submenu retains its close-after-toggle behavior. Global `columnMenu:false` disables the toolbar command; unavailable commands are disabled, not fake actions. Source changes, rebind, editing, scroll/resize and destroy close or fence stale actions.
+- `autoSize:true` displays both individual and bulk fit in tabbed mode; native extension also permits bulk action for other modes via explicit config. `false` suppresses individual/bulk menu actions, never disables public sizing methods. Omitted preserves legacy individual action in classic/modern, no bulk; tabbed defaults off. Bulk fits visible resizable columns to title and actual rendered cell text (verified current page/window only; no implicit remote fetch or full-data scan), respecting existing width limits, pinned positions and header bands. Hidden and fixed-width leaves never change. Fit is disabled when no verified rendered data; stacked layout not supported.
+- `clearAllFilters:true` adds a global clear button. **Only the current Grid's owned column filters, distinct choices, and search are cleared**. An externally supplied/base `DataSource` filter is retained exactly: the toolbar will not silently broaden application scope. `Grid.clearFilters()` retains its pre-existing explicit API behavior. Each affected owned field's `onFilter` may veto the entire clear; stale source/query aborts. Pending search debounces are cancelled; one changed query at most, zero request for no committed change. Sort/group/aggregate descriptors unchanged. App still must enforce permissions server-side.
+- Messages are literal safe text. No native Kendo TabStrip, arbitrary menu HTML/templates or proprietary menus. Overall `columnMenu` and `toolbar` audit remain partial, especially modern customization and different all-filter/base behavior. Legacy jQuery unchanged. Official reference: [columnMenu](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columnmenu).

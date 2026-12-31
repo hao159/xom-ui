@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.152 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.153 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.152.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.153.tgz
 ```
 
 ```ts
@@ -225,3 +225,5 @@ Khi có commit mới trên cùng PR, lần kiểm tra cũ của PR bị thay th�
 Alpha.151: DatePicker/DateTimePicker and Grid date presets support strict `yy` and per-instance `twoDigitYearMax`, preserve historical full-year identity while editing, and keep exact Date transport. [Date grammar](docs/DATE-LOCALIZED.md).
 
 Alpha.152: [safe explicit schema field aliases](docs/DATA-SCHEMA.md#alpha152--ánh-xạ-tên-trường-api-rõ-ràng-from) for typed model, narrow request DTOs and named query descriptors; no implicit transport writes. Demo `/demo/schema.html?alias=1`.
+
+Alpha.153: [tabbed column menu and global columns toolbar](docs/GRID-COLUMN-MENU.md#alpha153--menu-theo-tab-và-công-cụ-toàn-bảng), multiple visibility changes, bulk loaded auto-fit, base-preserving user-filter clear. Demo `/demo/grid-column-menu.html?tabs=1`.

@@ -34,3 +34,5 @@ createGrid('#orders',{dataSource:orders,columns:['id','name'],toolbar});
 Giới hạn: không hỗ trợ template HTML/jQuery, toolbar overflow drawer, tất cả ToolBar.items, global sort/group/filter/columns, checkbox selectAll hoặc Excel/PDF dưới dạng built-in core. Không tuyên bố toàn bộ `toolbar` tương thích Kendo. Không thay đổi jQuery legacy.
 
 Đối chiếu tài liệu API công khai Telerik: [toolbar](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/toolbar), [toolbar.items](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/toolbar/items), [toolbar.overflow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/toolbar/overflow).
+
+Alpha.153 adds native `columns` to `GridToolbarCommand` (string or labeled descriptor), a global menu for visibility, explicit loaded-column auto-size and base-preserving owned-filter clear. Use `columnMenu:{componentType:'tabbed',autoSize:true,clearAllFilters:true}`. [Full menu scope](GRID-COLUMN-MENU.md#alpha153--menu-theo-tab-và-công-cụ-toàn-bảng).
