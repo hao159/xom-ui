@@ -1,4 +1,4 @@
-# Xóm UI Vanilla · API 0.3.0-alpha.161
+# Xóm UI Vanilla · API 0.3.0-alpha.162
 
 Tài liệu chỉ mô tả API có thật trong `dist/*.d.ts` và mã nguồn `src/*`. Tất cả factory dùng DOM sau khi host tồn tại. `Host = HTMLElement | string` (selector CSS). Factory trả instance đồng bộ; riêng đọc dữ liệu server bất đồng bộ. Gói ESM/TypeScript không yêu cầu cài jQuery, không import Kendo. Classic global là `XomUIVanilla`.
 
@@ -1437,3 +1437,5 @@ Khác Kendo, native policy áp dụng cả API Grid như editRow/editCell/remove
 With selectable: 'multiple' and resizable: { rows: true, columns: true }, drag a selected row handle or press its arrow keys: all selected rendered rows use the same bounded height. Double-click fits each selected row individually. A resize on an unselected row affects only it. Capacity validation is atomic, and no server read or write is needed. Persisted selections outside the current page are untouched. Virtual/stacked rows remain fixed.
 
 Grid legacy mobile accepts false, true or 'phone'. true enables viewport-based adaptive rendering, phone forces native bottom sheets regardless of viewport; explicit adaptiveMode overrides this migration shorthand. Shared widgets, pager and column menu also support adaptiveMode: 'always'.
+
+Shared Popup animation: independently specify open/close false or duration plus composable fadeIn/fadeOut, zoom:in/zoom:out, and slideIn/slideOut directions. Only supported phase-appropriate distinct effects accepted. Reduced motion disables animation and adaptive sheet dismissal is immediate.

@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.161",
+  "version": "0.3.0-alpha.162",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 441,
-    "partial": 153,
+    "native": 447,
+    "partial": 147,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 297,
-    "componentSuiteOnly": 297
+    "namedTest": 303,
+    "componentSuiteOnly": 291
   },
   "rows": [
     {
@@ -2596,11 +2596,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/animation",
       "component": "datepicker",
-      "status": "partial",
+      "status": "native",
       "native": "animation",
-      "why": "Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Independent open/close disabled or bounded duration; native composable fade, zoom and four directional slide effects, reduced motion, anchored geometry and stale close cancellation. No arbitrary effect names or proprietary effect engine.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
     },
     {
       "name": "ARIATemplate",
@@ -3127,11 +3129,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/animation",
       "component": "datetimepicker",
-      "status": "partial",
+      "status": "native",
       "native": "animation",
-      "why": "Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Independent open/close disabled or bounded duration; native composable fade, zoom and four directional slide effects, reduced motion, anchored geometry and stale close cancellation. No arbitrary effect names or proprietary effect engine.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
     },
     {
       "name": "ARIATemplate",
@@ -3756,11 +3760,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/animation",
       "component": "dropdownlist",
-      "status": "partial",
+      "status": "native",
       "native": "animation",
-      "why": "Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Independent open/close disabled or bounded duration; native composable fade, zoom and four directional slide effects, reduced motion, anchored geometry and stale close cancellation. No arbitrary effect names or proprietary effect engine.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
     },
     {
       "name": "autoBind",
@@ -4588,11 +4594,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/animation",
       "component": "multiselect",
-      "status": "partial",
+      "status": "native",
       "native": "animation",
-      "why": "Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Independent open/close disabled or bounded duration; native composable fade, zoom and four directional slide effects, reduced motion, anchored geometry and stale close cancellation. No arbitrary effect names or proprietary effect engine.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
     },
     {
       "name": "autoBind",
@@ -5444,11 +5452,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/animation",
       "component": "autocomplete",
-      "status": "partial",
+      "status": "native",
       "native": "animation",
-      "why": "Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Independent open/close disabled or bounded duration; native composable fade, zoom and four directional slide effects, reduced motion, anchored geometry and stale close cancellation. No arbitrary effect names or proprietary effect engine.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
     },
     {
       "name": "autoWidth",
@@ -6184,11 +6194,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/animation",
       "component": "combobox",
-      "status": "partial",
+      "status": "native",
       "native": "animation",
-      "why": "Native fade in/out and disabled/reduced motion; not arbitrary Kendo effects.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Independent open/close disabled or bounded duration; native composable fade, zoom and four directional slide effects, reduced motion, anchored geometry and stale close cancellation. No arbitrary effect names or proprietary effect engine.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/popup-options.test.mjs :: native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
     },
     {
       "name": "autoBind",

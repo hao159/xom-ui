@@ -888,3 +888,9 @@ const policy159:import('../dist/index.js').GridOptions<Order>={dataSource:[] as 
 policy159.editable='inline';
 // @ts-expect-error allowed modes are explicit
 policy159.editable='unknown';
+
+const composedMotion:import('../dist/index.js').PopupAnimation={open:{duration:200,effects:'fadeIn zoom:in slideIn:down'},close:{effects:'slideOut:left fadeOut',duration:100}};
+const forcedMobileOptions:import('../dist/index.js').GridOptions<Order>={dataSource:[],columns:['id'],mobile:'phone',adaptiveMode:'always'};
+// @ts-expect-error phase-specific effects
+const invalidMotion:import('../dist/index.js').PopupAnimation={open:{effects:'zoom:out'}};
+void [composedMotion,forcedMobileOptions,invalidMotion];

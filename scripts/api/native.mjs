@@ -322,7 +322,7 @@ function optionEx(c,scope,fragment,name){
  if(scope==='Choice')return `const item={${fragment}};`;
  return `create${c.name}('#picker',{${c.name.includes('Date')||name==='items'?'':"items:[{value:1,label:'An'},{value:2,label:'Bình'}],"}${fragment}});`;
 }
-export function nativeCatalog(files,version='0.3.0-alpha.161'){
+export function nativeCatalog(files,version='0.3.0-alpha.162'){
  const nativeDeclarations=files.map(normalize).join('\n');
  const {declarations,functions}=parseDeclarations(nativeDeclarations);
  const comboOverloads=[...nativeDeclarations.matchAll(/^export function createComboBox[^;]+;/gm)].map(match=>match[0].slice(0,-1));
@@ -1381,19 +1381,19 @@ direction¦1 or -1.
 source¦button or keyboard.`);
 
 // Alpha.22 native popup geometry and animation.
-for(const spec of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))spec.types.push('PopupOptions','PopupPoint','PopupAnimation');
-Object.assign(typeDesc,{PopupOptions:'Viewport-bounded dimensions and anchor/overlay point alignment.',PopupPoint:'Vertical top/center/bottom and horizontal left/center/right.',PopupAnimation:'Optional independent native open/close fade, respects reduced motion.'});
+for(const spec of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))spec.types.push('PopupOptions','PopupPoint','PopupAnimation','PopupOpenEffects','PopupCloseEffects','PopupSlideDirection');
+Object.assign(typeDesc,{PopupOptions:'Viewport-bounded dimensions and anchor/overlay point alignment.',PopupPoint:'Vertical top/center/bottom and horizontal left/center/right.',PopupAnimation:'Independent native open/close fade, zoom and directional slide, respects reduced motion.'});
 for(const name of ['DateOptions','ChoiceOptions'])add(name,`
 popup¦Viewport-bounded width and maxHeight, origin and position.¦automatic¦popup:{width:300,maxHeight:260,origin:'bottom right',position:'top right'}¦No arbitrary appendTo or configurable collision.
-animation¦Independent optional fade in/out or false.¦false¦animation:{open:{duration:120,effects:'fadeIn'},close:{duration:80,effects:'fadeOut'}}¦Reduced motion disables effects.
+animation¦Independent optional fade, zoom, directional slide or false.¦false¦animation:{open:{duration:120,effects:'fadeIn zoom:in'},close:{duration:80,effects:'fadeOut zoom:out'}}¦Reduced motion disables effects.
 `);
 add('ChoiceOptions',`autoWidth¦Fit loaded nonvirtual label content, no fetch-all; bounded by viewport.¦false¦autoWidth:true`);
 add('PopupOptions',`width¦Optional CSS pixel width.
 maxHeight¦Optional CSS pixel height cap.
 origin¦Attachment point on anchor.
 position¦Attachment point on popup.`);
-add('PopupAnimation',`open¦false or fadeIn configuration, duration 0–1000ms.
-close¦false or fadeOut configuration, duration 0–1000ms.`);
+add('PopupAnimation',`open¦false or phase-appropriate fadeIn, zoom:in and slideIn effect list, duration 0–1000ms.
+close¦false or phase-appropriate fadeOut, zoom:out and slideOut effect list, duration 0–1000ms.`);
 
 // Alpha.23 adaptive native dialogs.
 for(const c of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('AdaptiveMode');

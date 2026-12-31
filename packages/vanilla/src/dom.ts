@@ -40,7 +40,20 @@ let seq=0;export const uid=(prefix='xv')=>`${prefix}-${++seq}`;
 export type PopupPoint = `${'top'|'center'|'bottom'} ${'left'|'center'|'right'}`;
 export type PopupCollision='fit'|'flip'|'fit fit'|'fit flip'|'flip fit'|'flip flip';
 export interface PopupOptions {width?:number;maxHeight?:number;origin?:PopupPoint;position?:PopupPoint;appendTo?:string|HTMLElement;collision?:PopupCollision}
-export interface PopupAnimation {open?:false|{duration?:number;effects?:'fadeIn'};close?:false|{duration?:number;effects?:'fadeOut'}}
+export type PopupSlideDirection='up'|'down'|'left'|'right';
+type PopupEffectList<E extends string>=E|`${E} ${E}`|`${E} ${E} ${E}`;
+export type PopupOpenEffects=PopupEffectList<'fadeIn'|'zoom:in'|`slideIn:${PopupSlideDirection}`>;
+export type PopupCloseEffects=PopupEffectList<'fadeOut'|'zoom:out'|`slideOut:${PopupSlideDirection}`>;
+export interface PopupAnimation {open?:false|{duration?:number;effects?:PopupOpenEffects};close?:false|{duration?:number;effects?:PopupCloseEffects}}
+function popupEffects(raw:unknown,phase:'open'|'close'){
+ const opening=phase==='open',fallback=opening?'fadeIn':'fadeOut';
+ if(raw===undefined)raw=fallback;
+ if(typeof raw!=='string'||raw.length>80||!raw.trim())throw new RangeError('Invalid popup animation effect');
+ let fade=false,zoom=false,slide:PopupSlideDirection|undefined;
+ for(const token of raw.trim().split(/ +/)){if(token===fallback&&!fade){fade=true;continue}if(token===(opening?'zoom:in':'zoom:out')&&!zoom){zoom=true;continue}const match=token.match(opening?/^slideIn:(up|down|left|right)$/:/^slideOut:(up|down|left|right)$/);if(match&&!slide){slide=match[1] as PopupSlideDirection;continue}throw new RangeError('Invalid popup animation effect')}
+ return {fade,zoom,slide}
+}
+
 export type AdaptiveMode='none'|'auto'|'always';
 export interface PopupWidgetOptions {popup?:PopupOptions;animation?:false|PopupAnimation;adaptiveMode?:AdaptiveMode;adaptiveTitle?:string;adaptiveSubtitle?:string}
 const pointPattern=/^(top|center|bottom) (left|center|right)$/;
@@ -60,7 +73,7 @@ export function validatePopupOptions(opts:PopupWidgetOptions & {autoWidth?:boole
  if(p!==undefined&&(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!['width','maxHeight','origin','position','appendTo','collision'].includes(k))||[p.width,p.maxHeight].some(v=>v!==undefined&&(!Number.isFinite(v)||v<32||v>10000))||[p.origin,p.position].some(v=>v!==undefined&&(typeof v!=='string'||!pointPattern.test(v)))))throw new RangeError('Invalid popup options');
  if(p?.collision!==undefined&&(typeof p.collision!=='string'||!collisionPattern.test(p.collision)))throw new RangeError('Invalid popup collision');
  if(p?.appendTo!==undefined)resolvePopupTarget(p.appendTo);
- if(a!==undefined&&a!==false){if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!['open','close'].includes(k)))throw new RangeError('Invalid popup animation');for(const [name,v] of Object.entries(a)){if(v===false||v===undefined)continue;if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!['duration','effects'].includes(k))||v.duration!==undefined&&(!Number.isFinite(v.duration)||v.duration<0||v.duration>1000)||v.effects!==undefined&&v.effects!==(name==='open'?'fadeIn':'fadeOut'))throw new RangeError('Invalid popup animation effect')}}
+ if(a!==undefined&&a!==false){if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!['open','close'].includes(k)))throw new RangeError('Invalid popup animation');for(const [name,v] of Object.entries(a)){if(v===false||v===undefined)continue;if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!['duration','effects'].includes(k))||v.duration!==undefined&&(!Number.isFinite(v.duration)||v.duration<0||v.duration>1000) )throw new RangeError('Invalid popup animation effect');popupEffects(v.effects,name==='open'?'open':'close')}}
  if(opts.autoWidth!==undefined&&typeof opts.autoWidth!=='boolean')throw new RangeError('Invalid autoWidth');
 }
 /** Default overlays keep their existing placement. Opt-in point positioning fits within the viewport. */
@@ -126,14 +139,29 @@ export class Popup{
  /** Convert fixed-position CSS coordinates to viewport pixels in a translated/scaled containing block. */
  private portalFrame(){
   if(!this.portalTarget)return null;
-  const node=this.node;node.style.left='0px';node.style.top='0px';const origin=node.getBoundingClientRect();
-  node.style.left='64px';const x=node.getBoundingClientRect();node.style.left='0px';node.style.top='64px';const y=node.getBoundingClientRect();node.style.top='0px';
+  const node=this.node,oldTransform=node.style.getPropertyValue('transform'),priority=node.style.getPropertyPriority('transform'),moving=this.motion?.playState==='running'||this.motion?.playState==='paused';
+  // Measure the portal coordinate frame, not its animated translation/zoom.
+  // An important local override only lasts for synchronous geometry reads.
+  if(moving)node.style.setProperty('transform','none','important');
+  let origin:DOMRect,x:DOMRect,y:DOMRect;
+  try{node.style.left='0px';node.style.top='0px';origin=node.getBoundingClientRect();node.style.left='64px';x=node.getBoundingClientRect();node.style.left='0px';node.style.top='64px';y=node.getBoundingClientRect();node.style.top='0px'}
+  finally{if(moving){if(oldTransform)node.style.setProperty('transform',oldTransform,priority);else node.style.removeProperty('transform')}}
   const sx=(x.left-origin.left)/64,sy=(y.top-origin.top)/64;
   if(!Number.isFinite(sx)||!Number.isFinite(sy)||sx<=.01||sy<=.01||Math.abs(x.top-origin.top)>.1||Math.abs(y.left-origin.left)>.1){this.restorePortal();return null}
   return {left:origin.left,top:origin.top,sx,sy}
  }
  get open(){return !this.node.hidden&&!this.closing}
- private animate(which:'open'|'close'){const cfg=this.animation&&this.animation[which];if(!cfg||matchMedia('(prefers-reduced-motion: reduce)').matches||!this.node.animate)return;const duration=cfg.duration??120;if(!duration)return;return this.node.animate(which==='open'?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration,easing:'ease-out'})}
+ private animate(which:'open'|'close'){
+  const cfg=this.animation&&this.animation[which];if(!cfg||matchMedia('(prefers-reduced-motion: reduce)').matches||!this.node.animate)return;const duration=cfg.duration??120;if(!duration)return;
+  const {fade,zoom,slide}=popupEffects(cfg.effects,which),opening=which==='open',rest:Keyframe={},edge:Keyframe={};
+  if(fade){rest.opacity=1;edge.opacity=0}
+  if(zoom||slide){
+   const distance=Math.min(32,Math.max(8,(slide==='left'||slide==='right'?this.node.offsetWidth:this.node.offsetHeight)*.12));
+   const sign=opening?-1:1,dx=slide==='left'?-distance*sign:slide==='right'?distance*sign:0,dy=slide==='up'?-distance*sign:slide==='down'?distance*sign:0;
+   rest.transform='translate(0px, 0px) scale(1)';edge.transform=`translate(${dx}px, ${dy}px) scale(${zoom ? .94 : 1})`;rest.transformOrigin=edge.transformOrigin='center center';
+  }
+  return this.node.animate(opening?[edge,rest]:[rest,edge],{duration,easing:'ease-out'})
+ }
  private ownsAdornedTarget(target:EventTarget|null,anchorToo=false){
   if(!(target instanceof Node)||!this.dismissExempt)return false;
   for(const [node,anchor] of activePopupAnchors){
@@ -184,7 +212,7 @@ export class Popup{
   const heightLimit=p?.collision?Math.max(1,vh-16):Math.min(Math.max(1,vh-16),Math.max(100,Math.max(p?.origin||p?.position?above:fitAbove,p?.origin||p?.position?below:fitBelow)));
   this.node.style.maxHeight=`${Math.min(p?.maxHeight??Infinity,heightLimit)/sy}px`;
   if(p||this.autoWidth){this.node.style.boxSizing='border-box';this.node.style.width=p?.width!==undefined?`${Math.min(p.width,limit)/sx}px`:this.autoWidth?'max-content':''}
-  const rect=this.node.getBoundingClientRect();let top=fitBelow>=rect.height||fitAbove<rect.height&&fitBelow>=fitAbove?r.bottom+gap:r.top-rect.height-gap,left=r.left;
+  const measured=this.node.getBoundingClientRect();let rect={width:measured.width,height:measured.height};if(this.motion?.playState==='running'||this.motion?.playState==='paused'){const transform=getComputedStyle(this.node).transform;if(transform!=='none')rect={width:this.node.offsetWidth*sx,height:this.node.offsetHeight*sy}}let top=fitBelow>=rect.height||fitAbove<rect.height&&fitBelow>=fitAbove?r.bottom+gap:r.top-rect.height-gap,left=r.left;
   const [oy,ox]=(p?.origin??'bottom left').split(' '),[py,px]=(p?.position??'top left').split(' '),v=(x:string)=>x==='top'?0:x==='bottom'?1:.5,h=(x:string)=>x==='left'?0:x==='right'?1:.5;
   if(p?.collision){
    const [vertical,horizontal=vertical]=p.collision.split(' ') as ['fit'|'flip',('fit'|'flip')?];

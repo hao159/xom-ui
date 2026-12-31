@@ -2079,6 +2079,48 @@
       "test": "Grid legacy mobile phone forces native adaptive menu, nested controls, pager and editor at desktop widths",
       "assertion": "Real desktop/touch Grid phone mode opens actual bottom sheets for column filter, nested choice, page size and single-column popup editor; resize stays forced; true adapts at narrow viewport, explicit none wins. Shared six-widget force mode real control and focus cleanup in adaptive.test.mjs.",
       "limits": "Native viewport breakpoint 768 CSS px; no proprietary mobile skin or physical device verification."
+    },
+    "datepicker.configuration.animation": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
+    },
+    "datetimepicker.configuration.animation": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
+    },
+    "dropdownlist.configuration.animation": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
+    },
+    "multiselect.configuration.animation": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
+    },
+    "autocomplete.configuration.animation": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
+    },
+    "combobox.configuration.animation": {
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "native composed popup zoom fade and directional slide effects in all six widgets, timing, portal geometry and reduced motion",
+      "assertion": "Actual Chromium desktop and touch, every six widget open/close WAAPI keyframe and exact duration, interpolated opacity/scale/translation, scoped portal and four directional positioning during animation, old close cancellation and reduced motion. Invalid direction, duplicate and unknown effect reject before mounting.",
+      "limits": "Native bounded fadeIn/fadeOut, zoom:in/out and slideIn/slideOut up/down/left/right, duration 0–1000ms, combinations of distinct families. Adaptive modal closes immediately to preserve focus; no arbitrary proprietary effect engine, physical phone unverified."
     }
   }
 }

@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.161
+# Feature matrix — 0.3.0-alpha.162
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -369,3 +369,5 @@ Alpha.151 — strict yy two-digit year, independent 100-year pivot (default 2029
 Alpha.160 — selected rendered rows resize together via native pointer/touch/keyboard, per-row fit on double-click, typed identities, atomic row-size cap and remote page layout without HTTP. Grid resizable primary capabilities native; legacy defaults and virtual constraints remain explicit.
 
 Alpha.161 — legacy Grid mobile boolean/phone and shared forced adaptive bottom-sheet mode on desktop/mobile. Actual nested menu, filter, pager and editor, real six-widget controls, sibling focus cleanup. Mobile primary API native; modern adaptiveMode umbrella remains partial.
+
+Alpha.162 — six shared native popup animation configurations support composable fade/zoom/directional slide, bounded timing, verified geometry/reopen, reduced motion and safe rejection. Matrix 447 native / 147 partial / 22 N/A. Adaptive closing remains synchronous, no arbitrary proprietary effect engine.

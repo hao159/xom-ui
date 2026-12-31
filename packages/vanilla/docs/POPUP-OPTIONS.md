@@ -21,3 +21,6 @@ const picker = createDropDownList('#country', {
 Adaptive mode là tùy chọn riêng (ADAPTIVE.md), dùng native modal thay popup neo ở màn nhỏ.
 
 Alpha.141: implicit anchored placement checks the complete measured popup height, including 4px anchor gap and 8px viewport margins. On a lower host header a tall dynamic filter opens above if it fits, otherwise uses the roomier side with bounded internal scroll and viewport clamp; explicit per-axis fit/flip and modal adaptive semantics are unchanged. Actual shifted Grid distinct filter desktop 1280×800 and touch 390×844 / 320×740 regression.
+
+### Composed effects (Alpha.162)
+All six native calendar and choice widgets accept independent open/close effect lists such as fadeIn zoom:in slideIn:down or fadeOut zoom:out slideOut:up. Directions up/down/left/right; one effect per family, phase-appropriate names only. Duration 0–1000 ms, no arbitrary CSS or effect code. Anchored geometry uses unscaled layout bounds during zoom, stale close animation canceled on reopening; adaptive dismissal remains immediate for focus safety.
