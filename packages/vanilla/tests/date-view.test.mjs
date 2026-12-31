@@ -8,8 +8,9 @@ test('independent DateTime date and time lifecycle, atomic view veto, keyboard a
  const {server,url}=await startServer();let browser;
  try{
   browser=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
-  for(const mobile of [false,true]){
-   const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/date-modern.html');
+  for(const mobileWidth of [null,700,390]){
+   const mobile=mobileWidth!==null;
+   const p=await browser.newPage({viewport:mobile?{width:mobileWidth,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/date-modern.html');
    for(const mode of ['classic','modern']){
     await p.evaluate(async mode=>{
      window.views?.widget?.destroy();document.querySelector('#view-case')?.remove();const x=await import('/dist/index.js');const host=document.createElement('section');host.id='view-case';host.style.cssText='max-width:400px;margin:24px auto';(document.querySelector('main')??document.body).replaceChildren(host);
@@ -38,7 +39,9 @@ test('independent DateTime date and time lifecycle, atomic view veto, keyboard a
      await tap(calendar);await pull();await p.evaluate(()=>views.vetoOpen='time');await tap(pop.locator('[data-date="2028-02-17"]'));assert.equal((await state()).view,'date');assert.deepEqual(await pull(),[['closing','date','toggle','date'],['opening','time',null,'date']]);assert.deepEqual(await p.evaluate(()=>views.changes.at(-1)),[17,11,0,'calendar']);
      await p.evaluate(()=>views.vetoOpen=null);await tap(pop.locator('[data-date="2028-02-15"]'));assert.equal((await state()).view,'time');assert.deepEqual(await pull(),[['closing','date','toggle','date'],['opening','time',null,'date'],['closed','date',null,'time'],['opened','time',null,'time']]);
     }else{await p.evaluate(()=>views.widget.open('time'));assert.deepEqual(await pull(),openEvent('time'))}
-    await p.evaluate(()=>views.vetoClose='time');if(mobile){await p.touchscreen.tap(8,8);assert.deepEqual(await pull(),[['closing','time','backdrop','time']])}else{await p.mouse.click(8,8);assert.deepEqual(await pull(),[['closing','time','outside','time']])}
+    // At tablet width the docked sheet has a real backdrop; the phone sheet
+    // occupies the full viewport, so the same coordinate is inside the dialog.
+    await p.evaluate(()=>views.vetoClose='time');if(mobileWidth===700){await p.touchscreen.tap(8,8);assert.deepEqual(await pull(),[['closing','time','backdrop','time']])}else if(mobileWidth===390){const bounds=await h.locator('dialog[open]').boundingBox();assert(bounds&&Math.abs(bounds.width-390)<3&&Math.abs(bounds.height-844)<3);await p.touchscreen.tap(8,8);assert.deepEqual(await pull(),[])}else{await p.mouse.click(8,8);assert.deepEqual(await pull(),[['closing','time','outside','time']])}
     assert.equal((await state()).view,'time');await p.evaluate(()=>views.widget.setReadonly(true));assert(await pop.isHidden());assert.deepEqual(await pull(),[['closed','time',null,null]]);assert(await clock.isDisabled());await p.evaluate(()=>{views.widget.setReadonly(false);views.widget.enable();views.widget.open('time');views.force=true;views.widget.close('time')});assert(await pop.isHidden());assert.deepEqual(await pull(),[...openEvent('time'),['closing','time','api','time'],['closed','time',null,null]]);assert(await clock.isDisabled());
     await p.evaluate(()=>{views.force=false;views.widget.enable();views.widget.open('time')});assert.deepEqual(await pull(),openEvent('time'));await p.evaluate(()=>views.widget.destroy());assert.deepEqual(await pull(),[['closed','time',null,null]]);assert.equal(await h.locator('.xv-popup').count(),0);
     assert.deepEqual(await p.evaluate(()=>views.bad),[]);
