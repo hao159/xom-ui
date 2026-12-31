@@ -1,4 +1,4 @@
-# Feature matrix — 0.3.0-alpha.159
+# Feature matrix — 0.3.0-alpha.160
 
 | Hạng mục | Trạng thái alpha | Nghiệm thu |
 |---|---|---|
@@ -365,3 +365,5 @@ Alpha.151 — strict yy two-digit year, independent 100-year pivot (default 2029
 - Alpha.158: raw record retrieval using explicit dataItem(indexOrNode, {record:true}) and dataItems({record:true}) across native choices with retained records; no extra HTTP, detached selected records, bounded cache/scope, legacy projected getters unchanged.
 
 - Alpha.159: Grid editable mode shorthand, initial readonly and explicit update/destroy policy across native user and imperative Grid operations, including paste/fill and actual zero HTTP writes. Native lock semantics stronger than Kendo UI-only readonly. Other editing configuration remains partial.
+
+Alpha.160 — selected rendered rows resize together via native pointer/touch/keyboard, per-row fit on double-click, typed identities, atomic row-size cap and remote page layout without HTTP. Grid resizable primary capabilities native; legacy defaults and virtual constraints remain explicit.

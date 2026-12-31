@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.159",
+  "version": "0.3.0-alpha.160",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 439,
-    "partial": 155,
+    "native": 440,
+    "partial": 154,
     "gap": 0,
     "not-applicable": 22
   },
@@ -529,13 +529,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/resizable",
       "component": "grid",
-      "status": "partial",
+      "status": "native",
       "native": "resizable",
-      "why": "Leaf/row and nested group edge resize, pointer/touch/keyboard, bounded per-leaf constraints; not all nested Kendo options.",
+      "why": "Native column/row edge resize and auto-fit; row selection applies one height to selected rendered rows, double-click fits each selected row, atomic cap and typed identity. Legacy omitted configuration retains column resizing; explicit false disables it. Fixed-height virtual rows remain excluded.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/group-resize.test.mjs :: group resize pointer and keyboard, fixed leaves and bounds, split pin segment, atomic hide/show and layout state",
-      "assertion": "Actual pointer/keyboard adjusts group width with fixed id, leaf min/max; split pinned segment leaves city unchanged.",
-      "limits": "Native group resize and leaf callbacks; not every proprietary nested resize option."
+      "evidence": "tests/phase3.browser.mjs :: selected row resize actual desktop and touch shares one bounded height and leaves other rows alone",
+      "assertion": "Actual pointer and touch drag apply one height to selected numeric/string IDs, keyboard adjusts both, double-click fits each, atomic capacity refusal and loaded-only remote selection with zero layout HTTP reads. Existing phase3 and group-resize prove column resize, fit, group edges, fixed columns and row bounds.",
+      "limits": "Native rendered rows only; fixed virtual and stacked rows excluded. Legacy implicit column resizing and bounded row-size cache remain. No physical device verification."
     },
     {
       "name": "rowTemplate",

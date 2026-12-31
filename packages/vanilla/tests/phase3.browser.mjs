@@ -17,3 +17,24 @@ test('phase3 Excel row resizing, sticky pins, local inline/incell, remote incell
  // Small viewport automatically suspends pins when they would consume the entire body.
  const m=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});await m.goto(url);await m.click('[data-mode=excel]');await m.waitForSelector('tbody tr[data-row-id="1"]');await m.evaluate(()=>{demo.grid.resizeColumn('id',220);demo.grid.pinColumn('customer','left')});await m.waitForFunction(()=>demo.grid.getPinnedColumns().some(c=>c.requested&&!c.effective));assert(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await m.screenshot({path:'artifacts/mobile-pinned-responsive.png',fullPage:true});await m.close();
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}});
+test('selected row resize actual desktop and touch shares one bounded height and leaves other rows alone', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let browser;
+ try{browser=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const touch of [false,true]){
+  const p=await browser.newPage({viewport:{width:touch?390:1200,height:850},isMobile:touch,hasTouch:touch}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+  await p.evaluate(async()=>{const {createGrid}=await import('/dist/index.js');document.body.replaceChildren();const host=document.createElement('div');document.body.append(host);const events=[];const grid=createGrid(host,{dataSource:[{id:1,name:'Đơn hàng dài '.repeat(20)},{id:'1',name:'Tỉnh khác'},{id:3,name:'Không chọn'}],columns:[{field:'id',width:90},{field:'name',width:250,wrap:true}],selectable:'multiple',resizable:{columns:true,rows:true,minRowHeight:28,maxRowHeight:200,maxRowSizes:2},onRowResize:e=>events.push(e)});window.resizeDemo={grid,events};grid.setSelection([1,'1'])});
+  const handles=p.locator('.xv-grid tbody .xv-row-resizer');await handles.first().waitFor();assert.equal(await handles.count(),3);
+  const h=await handles.first().boundingBox();assert(h);if(touch){const c=await p.context().newCDPSession(p);const x=Math.round(h.x+h.width/2),y=Math.round(h.y+h.height/2);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+40}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach()}else{await p.mouse.move(h.x+h.width/2,h.y+h.height/2);await p.mouse.down();await p.mouse.move(h.x+h.width/2,h.y+h.height/2+40,{steps:5});await p.mouse.up()}
+  const heights=()=>p.evaluate(()=>[1,'1',3].map(id=>resizeDemo.grid.getRowHeight(id)));let values=await heights();assert(values[0]>38);assert.equal(values[0],values[1]);assert.equal(values[2],38);assert.deepEqual(await p.evaluate(()=>resizeDemo.events.at(-1).ids),[1,'1']);
+  await handles.first().press('ArrowDown');assert.deepEqual(await heights(),[values[0]+8,values[1]+8,38]);
+  // Both selected rows fit their own content; long wrapped content must exceed short.
+  await handles.first().dblclick();values=await heights();assert(values[0]>values[1]);assert.equal(values[2],38);
+  // Atomic capacity check: neither row changes on a selection that would exceed maxRowSizes.
+  await p.evaluate(()=>resizeDemo.grid.setSelection([1,3]));await handles.first().press('ArrowDown');assert.deepEqual(await heights(),values);
+  await p.screenshot({path:'artifacts/alpha160-row-resize-'+(touch?'mobile':'desktop')+'.png'});
+  // Real HTTP page: loaded selections only; no data API calls during layout changes.
+  await p.evaluate(async()=>{const {DataSource,createGrid}=await import('/dist/index.js');resizeDemo.grid.destroy();const host=document.createElement('div');document.body.append(host);let reads=0;const ds=new DataSource({pageSize:5,read:async(q,signal)=>{reads++;const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal});return r.json()}});const grid=createGrid(host,{dataSource:ds,columns:[{field:'id',width:90},{field:'customer',width:220}],selectable:'multiple',persistSelection:true,resizable:{rows:true,columns:false}});window.remoteResize={ds,grid,reads:()=>reads}});
+  await p.waitForFunction(()=>remoteResize.ds.snapshot.settled&&remoteResize.grid.items().length===5);await p.evaluate(()=>remoteResize.grid.setSelection([1,2,6]));const before=await p.evaluate(()=>remoteResize.reads());await p.locator('.xv-row-resizer').first().press('ArrowDown');assert.deepEqual(await p.evaluate(()=>[1,2,6].map(id=>remoteResize.grid.getRowHeight(id))),[46,46,38]);assert.equal(await p.evaluate(()=>remoteResize.reads()),before);assert.deepEqual(errors,[]);await p.close()
+ }
+ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}
+});

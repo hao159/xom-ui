@@ -821,11 +821,11 @@
       "limits": "Conventional footer/sticky layout only: max four pinned depths, 4,096 page groups, viewport space budget; no custom comparator, arbitrary Kendo template markup or added logical/virtual/stacked rows. Boolean grouping behavior retained."
     },
     "grid.configuration.resizable": {
-      "status": "partial",
-      "file": "tests/group-resize.test.mjs",
-      "test": "group resize pointer and keyboard, fixed leaves and bounds, split pin segment, atomic hide/show and layout state",
-      "assertion": "Actual pointer/keyboard adjusts group width with fixed id, leaf min/max; split pinned segment leaves city unchanged.",
-      "limits": "Native group resize and leaf callbacks; not every proprietary nested resize option."
+      "status": "native",
+      "file": "tests/phase3.browser.mjs",
+      "test": "selected row resize actual desktop and touch shares one bounded height and leaves other rows alone",
+      "assertion": "Actual pointer and touch drag apply one height to selected numeric/string IDs, keyboard adjusts both, double-click fits each, atomic capacity refusal and loaded-only remote selection with zero layout HTTP reads. Existing phase3 and group-resize prove column resize, fit, group edges, fixed columns and row bounds.",
+      "limits": "Native rendered rows only; fixed virtual and stacked rows excluded. Legacy implicit column resizing and bounded row-size cache remain. No physical device verification."
     },
     "grid.configuration.excel": {
       "status": "partial",
