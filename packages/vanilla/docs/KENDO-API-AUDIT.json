@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.221",
+  "version": "0.3.0-alpha.222",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 538,
-    "partial": 56,
+    "native": 540,
+    "partial": 54,
     "gap": 0,
     "not-applicable": 22
   },
@@ -2680,11 +2680,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "culture",
-      "why": "Intl Gregorian calendar plus strict case-insensitive localized month/weekday text in bounded custom date patterns; weekday verified and no timezone conversion. Non-Gregorian/full Kendo cultures remain partial. Gregorian Intl short/long aliases d/D, combined datetime aliases g/G/f/F and explicit clock suffixes, t/T locale hour convention, fixed numeric short-date mask on supported separators; no non-Gregorian calendar, timezone conversion or proprietary culture script.",
+      "why": "Native Intl Gregorian calendar plus strict localized month/weekday names and short/long date/clock aliases, including actual named-month segmented input and live locale updates. Latin canonical digits and ASCII clock period; no non-Gregorian, timezone conversion or proprietary culture script.",
       "evidenceLevel": "named-test",
       "evidence": "tests/date-localized.test.mjs :: desktop and touch date widgets use named calendars, strict typed input, alternate formats, exact timestamps and numeric mask",
       "assertion": "Actual Vietnamese, English and French in desktop/touch UI; locale month/weekday calendar/input names, accents and weekday validation.",
-      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
+      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices."
     },
     {
       "name": "dateInput",
@@ -2763,11 +2763,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "format",
-      "why": "Six legacy numeric patterns plus bounded d/dd, M/MM/MMM/MMMM, yyyy or yy (per-widget 100-year pivot), optional ddd/dddd, separated/quoted literals, exact Gregorian DateTime with existing 12h/24h timeFormat. No arbitrary timezone patterns or named segmented mask. Gregorian Intl short/long aliases d/D, combined datetime aliases g/G/f/F and explicit clock suffixes, t/T locale hour convention, fixed numeric short-date mask on supported separators; no non-Gregorian calendar, timezone conversion or proprietary culture script.",
+      "why": "Six legacy numeric and bounded Gregorian d/dd, M/MM/MMM/MMMM, yyyy/yy pivot, optional ddd/dddd, separated/quoted/escaped literals and Intl date presets, all supported in native segment masks. DateTime combined presets and custom hour/minute/optional-second clock grammar with independent popup format; exact typed Date, strict parsing, live reconfiguration. No arbitrary timezone/era/fractional patterns or non-Gregorian calendars.",
       "evidenceLevel": "named-test",
       "evidence": "tests/date-localized.test.mjs :: two-digit Gregorian year window: exhaustive independent oracle, named dates, leap rules and strict parsing",
       "assertion": "700 independent two-digit year results across seven 100-year pivot windows plus named month/weekday/leap/invalid culture/date and exact time. Companion actual desktop/touch historical dateInput, century change and independent loopback Grid ISO filter/edit tests; original 1080 Gregorian/Intl oracle remains.",
-      "limits": "Bounded Gregorian yyyy or yy patterns, Latin digits, named labels from supported browser Intl locales; 12 numeric masks only, not timezone/era/non-Gregorian or all standard patterns; Chromium viewport not physical devices."
+      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices."
     },
     {
       "name": "inputMode",
@@ -3004,13 +3004,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/methods/setoptions",
       "component": "datepicker",
-      "status": "partial",
-      "native": "setOptions / setFieldOptions / setBounds / enable / setReadonly",
-      "why": "Atomic live shared field and calendar options patch: min/max, firstDayOfWeek, weekNumber, month templates, messages, footer, special dates and disabled date arrays. Full structural validation before state publication; current date cannot become invalid; open calendar rerenders without input remount or open/close/change events. Format, initial value, disable callback and lifecycle changes remain partial.",
+      "status": "native",
+      "native": "setOptions(patch,{valueMode:initial}) / setFieldOptions",
+      "why": "Validated live native constructor option configuration including culture, formats, segmented input, explicit value, initial-value migration priority, views, intervals, daily bounds, templates, callbacks, overlay configuration and shared fields. Default preserves current value; explicit initial reset matches documented priority. Dirty-format guard; stable widget/input, overlay-only recreation closes active overlay exactly once; no synthetic value event.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-options.test.mjs :: live date setOptions validates entire patch and updates the open calendar without remounting",
-      "assertion": "Actual desktop/touch DateTimePicker shared DatePicker class, preserves exact original epoch ms and input identity; invalid bounds, disable selected day, unsafe template, accessor and invalid first day fail atomically; new calendar markup, messages, disabled/special dates and bounds apply while open without fake events; explicit null clears and actual new selection preserves milliseconds.",
-      "limits": "No dynamic format or value/callback replacement; caller presentation callback exceptions not transactional. Desktop/touch emulation, not physical phone."
+      "evidence": "tests/date-localized.test.mjs :: transactional native DatePicker setOptions value precedence, locale and popup options retain draft guards and actual HTTP on desktop touch",
+      "assertion": "Actual desktop and emulated touch native atomic option update including locale/format/segmented flags, explicit Date and optional construction-value reset priority, absent construction value preserves current, detached arrays and callback validation, mix rejection preserves label/Date/caret/draft, message reflow preserves selected segment, open calendar re-render retains DOM, popup configuration retires old overlay with one close and no synthetic change; old calendar/time button and retiring target cannot mutate. Exact DateTime milliseconds, modern second cadence and replacement callbacks verified. Actual HTTP Grid external filter sends zero reads for reconfiguration or invalid date, one exact query on user commit. Prior A170 open calendar tests remain.",
+      "limits": "Native setOptions supports all exposed native DateOptions/DateTimeOptions; option valueMode:initial explicitly selects documented construction-value reset (default preserve retained). Dirty draft must be committed before changing format unless explicit value/reset replaces it. Overlay placement changes close/recreate popup only, preserving widget/input; non-proprietary native configuration, no legacy jQuery identity or callbacks rollback of external side effects."
     },
     {
       "name": "value",
@@ -3204,11 +3204,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "culture",
-      "why": "Intl Gregorian calendar plus strict case-insensitive localized month/weekday text in bounded custom date patterns; weekday verified and no timezone conversion. Non-Gregorian/full Kendo cultures remain partial. Gregorian Intl short/long aliases d/D, combined datetime aliases g/G/f/F and explicit clock suffixes, t/T locale hour convention, fixed numeric short-date mask on supported separators; no non-Gregorian calendar, timezone conversion or proprietary culture script.",
+      "why": "Native Intl Gregorian calendar plus strict localized month/weekday names and short/long date/clock aliases, including actual named-month segmented input and live locale updates. Latin canonical digits and ASCII clock period; no non-Gregorian, timezone conversion or proprietary culture script.",
       "evidenceLevel": "named-test",
       "evidence": "tests/date-localized.test.mjs :: actual Grid row/menu dateFilter and popup dateEditor transmit one exact authorized Date, invalid zero reads or writes",
       "assertion": "Actual French DateTime filter and English DateTime popup editor independently configured in Grid, desktop/touch. Wrong weekday no request, valid Date wire exact ISO and previous .789 ms preserved.",
-      "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
+      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices."
     },
     {
       "name": "dateInput",
@@ -3298,11 +3298,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "format",
-      "why": "Six legacy numeric patterns plus bounded d/dd, M/MM/MMM/MMMM, yyyy or yy (per-widget 100-year pivot), optional ddd/dddd, separated/quoted literals, exact Gregorian DateTime with existing 12h/24h timeFormat. No arbitrary timezone patterns or named segmented mask. Gregorian Intl short/long aliases d/D, combined datetime aliases g/G/f/F and explicit clock suffixes, t/T locale hour convention, fixed numeric short-date mask on supported separators; no non-Gregorian calendar, timezone conversion or proprietary culture script.",
+      "why": "Six legacy numeric and bounded Gregorian d/dd, M/MM/MMM/MMMM, yyyy/yy pivot, optional ddd/dddd, separated/quoted/escaped literals and Intl date presets, all supported in native segment masks. DateTime combined presets and custom hour/minute/optional-second clock grammar with independent popup format; exact typed Date, strict parsing, live reconfiguration. No arbitrary timezone/era/fractional patterns or non-Gregorian calendars.",
       "evidenceLevel": "named-test",
       "evidence": "tests/date-localized.test.mjs :: two-digit Gregorian year window: exhaustive independent oracle, named dates, leap rules and strict parsing",
       "assertion": "700 independent two-digit year results across seven 100-year pivot windows plus named month/weekday/leap/invalid culture/date and exact time. Companion actual desktop/touch historical dateInput, century change and independent loopback Grid ISO filter/edit tests; original 1080 Gregorian/Intl oracle remains.",
-      "limits": "Bounded Gregorian yyyy or yy patterns, Latin digits, named labels from supported browser Intl locales; 12 numeric masks only, not timezone/era/non-Gregorian or all standard patterns; Chromium viewport not physical devices."
+      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices."
     },
     {
       "name": "inputMode",
@@ -3580,13 +3580,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/methods/setoptions",
       "component": "datetimepicker",
-      "status": "partial",
-      "native": "setOptions / setFieldOptions / setBounds / enable / setReadonly",
-      "why": "Atomic live shared field and calendar options patch: min/max, firstDayOfWeek, weekNumber, month templates, messages, footer, special dates and disabled date arrays. Full structural validation before state publication; current date cannot become invalid; open calendar rerenders without input remount or open/close/change events. Format, initial value, disable callback and lifecycle changes remain partial.",
+      "status": "native",
+      "native": "setOptions(patch,{valueMode:initial}) / setFieldOptions",
+      "why": "Validated live native constructor option configuration including culture, formats, segmented input, explicit value, initial-value migration priority, views, intervals, daily bounds, templates, callbacks, overlay configuration and shared fields. Default preserves current value; explicit initial reset matches documented priority. Dirty-format guard; stable widget/input, overlay-only recreation closes active overlay exactly once; no synthetic value event.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-options.test.mjs :: live date setOptions validates entire patch and updates the open calendar without remounting",
-      "assertion": "Actual desktop/touch DateTimePicker shared DatePicker class, preserves exact original epoch ms and input identity; invalid bounds, disable selected day, unsafe template, accessor and invalid first day fail atomically; new calendar markup, messages, disabled/special dates and bounds apply while open without fake events; explicit null clears and actual new selection preserves milliseconds.",
-      "limits": "No dynamic format or value/callback replacement; caller presentation callback exceptions not transactional. Desktop/touch emulation, not physical phone."
+      "evidence": "tests/date-localized.test.mjs :: transactional native DatePicker setOptions value precedence, locale and popup options retain draft guards and actual HTTP on desktop touch",
+      "assertion": "Actual desktop and emulated touch native atomic option update including locale/format/segmented flags, explicit Date and optional construction-value reset priority, absent construction value preserves current, detached arrays and callback validation, mix rejection preserves label/Date/caret/draft, message reflow preserves selected segment, open calendar re-render retains DOM, popup configuration retires old overlay with one close and no synthetic change; old calendar/time button and retiring target cannot mutate. Exact DateTime milliseconds, modern second cadence and replacement callbacks verified. Actual HTTP Grid external filter sends zero reads for reconfiguration or invalid date, one exact query on user commit. Prior A170 open calendar tests remain.",
+      "limits": "Native setOptions supports all exposed native DateOptions/DateTimeOptions; option valueMode:initial explicitly selects documented construction-value reset (default preserve retained). Dirty draft must be committed before changing format unless explicit value/reset replaces it. Overlay placement changes close/recreate popup only, preserving widget/input; non-proprietary native configuration, no legacy jQuery identity or callbacks rollback of external side effects."
     },
     {
       "name": "toggle",

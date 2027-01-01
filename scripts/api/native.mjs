@@ -1326,7 +1326,7 @@ Object.assign(typeDesc,{
  CalendarView:'month (ngày), year (tháng), decade (năm), century (thập kỷ).',
  CalendarCell:'Typed day context, cloned date, selected/disabled/special and inMonth.',
  CalendarWeek:'ISO week number and start of displayed row.',
- DateMessages:'Literal native calendar, error, time and week-column accessibility labels, plus detached dateInput segment messages. Weekday format token is not yet supported.',
+ DateMessages:'Literal native calendar, error, time and week-column accessibility labels, plus detached dateInput segment messages including derived weekday and named month.',
  DateInputMessages:'Display-only empty segment labels and derived local weekday in supported fixed numeric masks; strict Date parser and committed value unchanged.',
  CalendarTemplates:'Calendar callbacks return plain text or cloned DOM Node.'
 });
@@ -1347,7 +1347,7 @@ ARIATemplate¦Return accessible label for day cells.¦formatted date¦ARIATempla
 onKeyDown¦Native date/time text input KeyboardEvent; false/preventDefault cancels internal key handling; IME ignored.¦¦onKeyDown:e=>{if(e.shiftKey&&e.key==='Enter')return false}
 `);
 add('DateTimeOptions',`
-timeFormat¦Bounded native custom local clock H/HH/h/hh/m/mm/s/ss/t/tt with quoted and escaped literals. Explicit combined format permits independent popup timeFormat; date-only format retains legacy coupling. Default minute display unchanged; precise Date hidden milliseconds preserved on no-op; minute list <=1440.¦HH:mm¦timeFormat:'HH:mm:ss'
+timeFormat¦Legacy HH:mm, hh:mm tt, h:mm tt and corresponding :ss variants remain. Bounded native custom local clock H/HH/h/hh/m/mm/s/ss/t/tt with quoted and escaped literals. Explicit combined format permits independent popup timeFormat; date-only format retains legacy coupling. Default minute display unchanged; precise Date hidden milliseconds preserved on no-op; minute list <=1440.¦HH:mm¦timeFormat:'HH:mm:ss'
 startTime¦Inclusive lower daily local minute, ignores date portion; no overnight range.¦00:00¦startTime:new Date(2001,0,1,8,30)
 endTime¦Inclusive upper daily local minute, ignores date portion; absolute min/max still apply.¦23:59¦endTime:new Date(2001,0,1,17)
 `);
@@ -2010,7 +2010,11 @@ for(const scope of ['DatePicker','ChoiceWidget','NumericTextBox'])add(scope,`
 getFieldOptions¦Detached requested field appearance/text and interaction flags (choice cascade may still block). No data source or value.¦¦console.log(widget.getFieldOptions())
 setFieldOptions¦Atomic validated live shared field patch. Existing widget/input retained, appearance/text updates preserve draft, caret and open popup. Disable/readonly forces native close and cancels choice interaction; null resets component default. No configuration-induced change or value/source mutation.¦¦widget.setFieldOptions({size:'large',rounded:'full',readonly:true})
 `);
-add('DatePicker',`setOptions¦Native alias for supported shared field-only live patch. Retains current value/draft; no arbitrary calendar/range/format change or initial-value reset; still partial versus Kendo setOptions.¦¦widget.setOptions({label:'Ngày giao',size:'large'})`);
+for(const c of specs.filter(c=>['datepicker','datetimepicker'].includes(c.id)))c.types.push('DateOptionsPatch','DateSetOptionsConfig');
+typeDesc.DateOptionsPatch='Validated live update for all exposed native DateOptions and DateTimeOptions; null clears optional config; explicit value is Date/null.';
+typeDesc.DateSetOptionsConfig='Explicit migration value precedence. Default preserve retains current; initial resets to the original construction value if supplied. Explicit patch.value wins.';
+add('DateSetOptionsConfig',`valueMode¦Default preserve; initial selects documented construction-value priority if a value was supplied, otherwise current is retained. Explicit patch.value wins.¦preserve¦{valueMode:'initial'}`);
+add('DatePicker',`setOptions¦Native transactional option update including culture, format, masks, value/bounds, view, cadence, callbacks and popup placement. The shared field-only live patch remains supported; dirty grammar changes reject without altering draft. Explicit valueMode:initial preserves migration value priority; popup replacement closes active overlay once, keeps input and blocks retired controls.¦¦widget.setOptions({format:'D',culture:'fr-FR'},{valueMode:'initial'})`);
 
 specs.find(c=>c.id==='grid').types.push('GridDateInputOptions','DateMessages','DateInputMessages');
 typeDesc.GridDateInputOptions='Safe detached plain-data subset of native DatePicker/DateTimePicker options for date/datetime Grid fields. Independent editor/filter presets; time-specific options rejected on date-only columns. No callback/value/source injection.';

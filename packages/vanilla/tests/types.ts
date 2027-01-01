@@ -525,8 +525,12 @@ const liveFields:FieldConfigurable[]=[liveDate,createNumericTextBox('#numeric'),
 liveFields.forEach(w=>w.setFieldOptions(livePatch));
 const liveChoices:ConfigurableValueWidget<import('../dist/index.js').ChoiceValue[]>=createMultiSelect('#multi');
 liveChoices.setFieldOptions({inputMode:'search'});liveChoices.setValue([1]);liveDate.setOptions({label:'Ngày giao'});
-// @ts-expect-error live patch cannot inject source or value
-liveDate.setOptions({value:new Date()});
+const datePatch:import('../dist/index.js').DateOptionsPatch={format:'D',culture:'fr-FR',dateInput:true,value:new Date(),messages:{dateInput:{month:'Mois'}}};
+const dateReset:import('../dist/index.js').DateSetOptionsConfig={valueMode:'initial'};liveDate.setOptions(datePatch,dateReset);
+// @ts-expect-error date live patch cannot inject a data source
+liveDate.setOptions({dataSource:[]});
+// @ts-expect-error explicit Date/null value required for configuration patch
+liveDate.setOptions({value:17});
 // @ts-expect-error live patch cannot inject incompatible component options
 liveChoices.setFieldOptions({format:'dd/MM/yyyy'});
 // A121 ValueWidget remains structurally valid without implementing live patch methods.
