@@ -163,18 +163,18 @@
       "limits": "Native chips; Chromium desktop and emulated mobile, not physical phone."
     },
     "combobox.configuration.prefixOptions": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/input-adornments.test.mjs",
-      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
-      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
-      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+      "test": "native prefix and suffix HTML migration renders both string forms with SVG icons, separator policy and bounded actual HTTP selection",
+      "assertion": "Actual Chromium desktop and touch: both sides in all four widgets render validated SVG markup or named duotone icon and structural static or callback HTML, default separator versus explicit false. Invalid markup and conflicts rejected before mounted output; bounded 100k HTTP exact ComboBox selection does not mutate adornment. Prior interactive ownership, lifecycle, descriptor and literal string tests retained.",
+      "limits": "Explicit templateMode:html or {html} migration; bounded allowlisted presentation, not executable proprietary expressions or commercial icon registry. Native DOM factory for trusted interactive controls; emulated mobile."
     },
     "combobox.configuration.suffixOptions": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/input-adornments.test.mjs",
-      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
-      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
-      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+      "test": "native prefix and suffix HTML migration renders both string forms with SVG icons, separator policy and bounded actual HTTP selection",
+      "assertion": "Actual Chromium desktop and touch: both sides in all four widgets render validated SVG markup or named duotone icon and structural static or callback HTML, default separator versus explicit false. Invalid markup and conflicts rejected before mounted output; bounded 100k HTTP exact ComboBox selection does not mutate adornment. Prior interactive ownership, lifecycle, descriptor and literal string tests retained.",
+      "limits": "Explicit templateMode:html or {html} migration; bounded allowlisted presentation, not executable proprietary expressions or commercial icon registry. Native DOM factory for trusted interactive controls; emulated mobile."
     },
     "dropdownlist.configuration.filterTitle": {
       "status": "native",
@@ -1913,46 +1913,46 @@
       "limits": "Native syntax max128 single-line chars, <=100 display digits, exponent width <=6, <=3 sign sections; no phone/interleaved masks, trailing comma scaling or executable Telerik template grammar. Intl culture (not proprietary Windows culture scripts); explicit ISO currency, existing raw Number precision 0–12/safe range. Section selected by exact committed raw sign; presentation-only rounding. Browser emulation, not physical devices."
     },
     "numerictextbox.configuration.prefixOptions": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/input-adornments.test.mjs",
-      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
-      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
-      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+      "test": "native prefix and suffix HTML migration renders both string forms with SVG icons, separator policy and bounded actual HTTP selection",
+      "assertion": "Actual Chromium desktop and touch: both sides in all four widgets render validated SVG markup or named duotone icon and structural static or callback HTML, default separator versus explicit false. Invalid markup and conflicts rejected before mounted output; bounded 100k HTTP exact ComboBox selection does not mutate adornment. Prior interactive ownership, lifecycle, descriptor and literal string tests retained.",
+      "limits": "Explicit templateMode:html or {html} migration; bounded allowlisted presentation, not executable proprietary expressions or commercial icon registry. Native DOM factory for trusted interactive controls; emulated mobile."
     },
     "numerictextbox.configuration.suffixOptions": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/input-adornments.test.mjs",
-      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
-      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
-      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+      "test": "native prefix and suffix HTML migration renders both string forms with SVG icons, separator policy and bounded actual HTTP selection",
+      "assertion": "Actual Chromium desktop and touch: both sides in all four widgets render validated SVG markup or named duotone icon and structural static or callback HTML, default separator versus explicit false. Invalid markup and conflicts rejected before mounted output; bounded 100k HTTP exact ComboBox selection does not mutate adornment. Prior interactive ownership, lifecycle, descriptor and literal string tests retained.",
+      "limits": "Explicit templateMode:html or {html} migration; bounded allowlisted presentation, not executable proprietary expressions or commercial icon registry. Native DOM factory for trusted interactive controls; emulated mobile."
     },
     "multiselect.configuration.prefixOptions": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/input-adornments.test.mjs",
-      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
-      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
-      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+      "test": "native prefix and suffix HTML migration renders both string forms with SVG icons, separator policy and bounded actual HTTP selection",
+      "assertion": "Actual Chromium desktop and touch: both sides in all four widgets render validated SVG markup or named duotone icon and structural static or callback HTML, default separator versus explicit false. Invalid markup and conflicts rejected before mounted output; bounded 100k HTTP exact ComboBox selection does not mutate adornment. Prior interactive ownership, lifecycle, descriptor and literal string tests retained.",
+      "limits": "Explicit templateMode:html or {html} migration; bounded allowlisted presentation, not executable proprietary expressions or commercial icon registry. Native DOM factory for trusted interactive controls; emulated mobile."
     },
     "multiselect.configuration.suffixOptions": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/input-adornments.test.mjs",
-      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
-      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
-      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+      "test": "native prefix and suffix HTML migration renders both string forms with SVG icons, separator policy and bounded actual HTTP selection",
+      "assertion": "Actual Chromium desktop and touch: both sides in all four widgets render validated SVG markup or named duotone icon and structural static or callback HTML, default separator versus explicit false. Invalid markup and conflicts rejected before mounted output; bounded 100k HTTP exact ComboBox selection does not mutate adornment. Prior interactive ownership, lifecycle, descriptor and literal string tests retained.",
+      "limits": "Explicit templateMode:html or {html} migration; bounded allowlisted presentation, not executable proprietary expressions or commercial icon registry. Native DOM factory for trusted interactive controls; emulated mobile."
     },
     "autocomplete.configuration.prefixOptions": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/input-adornments.test.mjs",
-      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
-      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
-      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+      "test": "native prefix and suffix HTML migration renders both string forms with SVG icons, separator policy and bounded actual HTTP selection",
+      "assertion": "Actual Chromium desktop and touch: both sides in all four widgets render validated SVG markup or named duotone icon and structural static or callback HTML, default separator versus explicit false. Invalid markup and conflicts rejected before mounted output; bounded 100k HTTP exact ComboBox selection does not mutate adornment. Prior interactive ownership, lifecycle, descriptor and literal string tests retained.",
+      "limits": "Explicit templateMode:html or {html} migration; bounded allowlisted presentation, not executable proprietary expressions or commercial icon registry. Native DOM factory for trusted interactive controls; emulated mobile."
     },
     "autocomplete.configuration.suffixOptions": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/input-adornments.test.mjs",
-      "test": "shared native interactive adornments: actual desktop/touch actions, nested unit popup, no implicit value or form mutation",
-      "assertion": "Actual native icon variants, real nested unit selection and independent action clicks/taps/keyboard, raw numeric value and selected typed IDs unchanged by actions, owner disabled/readonly blocks activation and form submission remains explicit. Additional tests exercise same-document factory ownership, nested popup/portal/320px dialogs, abort and cleanup.",
-      "limits": "Native DOM factory and validated SVG; literal strings, no proprietary HTML template or arbitrary Kendo icon registry. App owns trusted factory code."
+      "test": "native prefix and suffix HTML migration renders both string forms with SVG icons, separator policy and bounded actual HTTP selection",
+      "assertion": "Actual Chromium desktop and touch: both sides in all four widgets render validated SVG markup or named duotone icon and structural static or callback HTML, default separator versus explicit false. Invalid markup and conflicts rejected before mounted output; bounded 100k HTTP exact ComboBox selection does not mutate adornment. Prior interactive ownership, lifecycle, descriptor and literal string tests retained.",
+      "limits": "Explicit templateMode:html or {html} migration; bounded allowlisted presentation, not executable proprietary expressions or commercial icon registry. Native DOM factory for trusted interactive controls; emulated mobile."
     },
     "datepicker.configuration.format": {
       "status": "partial",

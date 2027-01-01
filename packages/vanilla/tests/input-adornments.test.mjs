@@ -135,3 +135,52 @@ test('explicit adornment HTML descriptors and callback results render safe struc
  }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('native prefix and suffix HTML migration renders both string forms with SVG icons, separator policy and bounded actual HTTP selection',async()=>{
+ const {server,url}=await startServer();let b;try{b=await launch();
+ for(const mobile of [false,true]){
+  const p=await b.newPage({baseURL:url,viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile});await fixtures(p,mobile);const errors=watch(p);const requests=[];p.on('request',r=>{const u=new URL(r.url());if(u.pathname==='/api/choices')requests.push(Object.fromEntries(u.searchParams))});
+  const setup=await p.evaluate(async()=>{
+   const x=await import('/dist/index.js'),main=document.querySelector('main'),mk=id=>{const h=document.createElement('div');h.id=id;main.append(h);return h};let calls=0;
+   const opts={prefixOptions:{icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>',templateMode:'html',template:'<strong class="unit">kg</strong>',separator:false},suffixOptions:{icon:{name:'gear',variant:'duotone'},templateMode:'html',template:()=>{calls++;return '<span class="currency">VNĐ</span>'}}};
+   const items=[{value:1,label:'One'}],ws=[x.createNumericTextBox(mk('native-number'),{...opts,value:12}),x.createAutoComplete(mk('native-auto'),{...opts,items}),x.createComboBox(mk('native-combo'),{...opts,valueMode:'field',paged:{pageSize:20,read:async(q,signal)=>{const r=await fetch('/api/choices?'+new URLSearchParams(q),{signal});return r.json()}}}),x.createMultiSelect(mk('native-multi'),{...opts,items})];
+   window.nativeAdornments=ws;
+   const actual=ws.map(w=>{const prefix=w.element.querySelector('.xv-number-prefix,.xv-choice-prefix'),suffix=w.element.querySelector('.xv-number-suffix,.xv-choice-suffix');return prefix?.querySelector('strong.unit')?.textContent==='kg'&&prefix.querySelector('circle')?.getAttribute('r')==='8'&&!prefix.className.includes('separator')&&suffix?.className.includes('separator')&&suffix.querySelector('.currency')?.textContent==='VNĐ'&&suffix.querySelector('svg')?.dataset.xvIconVariant==='duotone'});
+   const invalid=[{templateMode:'html',template:'<b onclick="bad()">X</b>'},{templateMode:'html',template:()=>'<img src="https://invalid.invalid"/>'},{templateMode:'html'},{templateMode:'bad',template:'x'},{templateMode:'html',template:{html:'<b>x</b>'}},{templateMode:'html',template:'<b>x</b>',htmlTemplate:'<b>x</b>'},{templateMode:'html',template:'<b>x</b>',text:'x'}];
+   const rejected=invalid.map((prefixOptions,i)=>{const h=mk('reject-'+i);try{x.createNumericTextBox(h,{prefixOptions});return false}catch{return h.childElementCount===0}});
+   return {actual,rejected,calls}
+  });
+  assert.deepEqual(setup,{actual:Array(4).fill(true),rejected:Array(7).fill(true),calls:4});
+  const combo=p.locator('#native-combo'),input=combo.getByRole('combobox');await input.scrollIntoViewIfNeeded();if(mobile)await input.tap();else await input.click();
+  await input.fill('Mặt hàng 099999');await p.waitForFunction(()=>nativeAdornments[2].getPageState().settled&&nativeAdornments[2].getItems().some(x=>x.label==='Mặt hàng 099999'));
+  const option=combo.getByRole('option',{name:'Mặt hàng 099999',exact:true});if(mobile)await option.tap();else await option.click();
+  assert.equal(await p.evaluate(()=>nativeAdornments[2].value()),99999);assert(requests.length>=1&&requests.every(q=>+q.take<=20));assert.equal(await combo.locator('.unit').textContent(),'kg');
+  assert.deepEqual(errors,[]);if(process.env.XOM_INPUT_ADORNMENT_SHOTS){await mkdir(process.env.XOM_INPUT_ADORNMENT_SHOTS,{recursive:true});await p.screenshot({path:process.env.XOM_INPUT_ADORNMENT_SHOTS+(mobile?'/native-adornment-mobile.png':'/native-adornment-desktop.png'),fullPage:true})}await p.close()
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
+
+test('adornment template modes reject conflicting aliases before mounting or executing callback',async()=>{
+ const {server,url}=await startServer();let b;try{b=await launch();
+ for(const mobile of [false,true]){
+  const p=await b.newPage({baseURL:url,viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile});await fixtures(p,mobile);const errors=watch(p);
+  const result=await p.evaluate(async()=>{
+   const x=await import('/dist/index.js'),main=document.querySelector('main');let calls=0;const invalid=[];
+   for(const templateMode of ['text','html']){
+    invalid.push({templateMode,htmlTemplate:'<b>Alias conflict</b>'},
+     {templateMode,template:()=>{calls++;return '<b>Callback</b>'},htmlTemplate:'<b>Alias conflict</b>'},
+     {templateMode,template:()=>{calls++;return 'Text'},render:()=>{calls++;return document.createElement('span')}},
+     {templateMode,template:()=>{calls++;return 'Text'},text:'Conflict'});
+   }
+   const rejected=[];
+   for(const make of [x.createNumericTextBox,x.createAutoComplete,x.createComboBox,x.createMultiSelect])for(const side of ['prefixOptions','suffixOptions'])for(const adornment of invalid){
+    const h=document.createElement('div');const sentinel=document.createElement('span');sentinel.textContent='Existing content';h.append(sentinel);main.append(h);
+    try{const w=make(h,{[side]:adornment});w.destroy();rejected.push(false)}catch{rejected.push(h.childElementCount===1&&h.firstChild===sentinel&&sentinel.textContent==='Existing content')}
+    h.remove()
+   }
+   return {rejected,calls}
+  });
+  assert.deepEqual(result,{rejected:Array(64).fill(true),calls:0});assert.deepEqual(errors,[]);await p.close()
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

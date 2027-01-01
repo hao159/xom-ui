@@ -110,6 +110,8 @@ export interface InputAdornment{
  text?:string;
  icon?:InputAdornmentIcon;
  template?:string|Node|InputAdornmentHtml|(()=>string|Node|InputAdornmentHtml);
+ /** Explicit migration of a literal string or callback string to bounded structural HTML. */
+ templateMode?:'text'|'html';
  /** Explicit bounded presentation markup; cannot be combined with template/text/render. */
  htmlTemplate?:string;
  separator?:boolean;
@@ -184,11 +186,21 @@ export function snapshotAdornment(value:InputAdornment|undefined):InputAdornment
  if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw TypeError('Invalid input adornment');
  const copy:InputAdornment={};
  for(const k of Reflect.ownKeys(value)){
-  const d=Object.getOwnPropertyDescriptor(value,k);if(typeof k!=='string'||!['text','icon','template','htmlTemplate','separator','render'].includes(k)||!d||!('value'in d))throw TypeError('Invalid adornment option');
+  const d=Object.getOwnPropertyDescriptor(value,k);if(typeof k!=='string'||!['text','icon','template','templateMode','htmlTemplate','separator','render'].includes(k)||!d||!('value'in d))throw TypeError('Invalid adornment option');
   Object.defineProperty(copy,k,{value:d.value,enumerable:true,writable:true,configurable:true})
  }
  if(copy.text!==undefined&&typeof copy.text!=='string'||copy.separator!==undefined&&typeof copy.separator!=='boolean'||copy.template!==undefined&&typeof copy.template!=='function'&&typeof copy.template!=='string'&&!(copy.template instanceof Node)&&typeof copy.template!=='object'||copy.render!==undefined&&(typeof copy.render!=='function'||copy.template!==undefined||copy.text!==undefined))throw TypeError('Invalid input adornment');
- if(copy.htmlTemplate!==undefined){if(typeof copy.htmlTemplate!=='string'||copy.template!==undefined||copy.text!==undefined||copy.render!==undefined)throw TypeError('Invalid or conflicting adornment HTML template');copy.template=safeHtmlTemplate(copy.htmlTemplate);delete copy.htmlTemplate}
+ if(copy.htmlTemplate!==undefined){if(typeof copy.htmlTemplate!=='string'||copy.templateMode!==undefined||copy.template!==undefined||copy.text!==undefined||copy.render!==undefined)throw TypeError('Invalid or conflicting adornment HTML template');copy.template=safeHtmlTemplate(copy.htmlTemplate);delete copy.htmlTemplate}
+ if(copy.templateMode!==undefined){
+  if(!['text','html'].includes(copy.templateMode)||copy.template===undefined||copy.render!==undefined||copy.htmlTemplate!==undefined||copy.text!==undefined)throw TypeError('Invalid adornment templateMode');
+  if(copy.templateMode==='html'){
+   const source=copy.template;
+   if(typeof source==='string')copy.template=safeHtmlTemplate(source);
+   else if(typeof source==='function')copy.template=()=>{const returned=source();return typeof returned==='string'?safeHtmlTemplate(returned)():returned};
+   else throw TypeError('HTML templateMode requires string or callback');
+  }
+  delete copy.templateMode;
+ }
  const html=htmlAdornment(copy.template);if(html)copy.template=html;
  if(copy.template===null)throw TypeError('Invalid adornment template');
  if(copy.template instanceof Node){nativeAdornmentNode(copy.template,false);copy.template=copy.template.cloneNode(true)}

@@ -1465,3 +1465,7 @@ NumericTextBox, AutoComplete, ComboBox and MultiSelect accept a bounded literal 
 ### Alpha.191: structural adornment template descriptors
 
 Set prefixOptions.template or suffixOptions.template to an explicit object with a single html string field, or return that descriptor from the existing template callback. The detached structural template is validated before insertion, clones inert presentation nodes, and rejects accessor properties, markup with external assets, executable expressions, or conflicting render factories. Bare strings and bare callback-string results still display literally.
+
+### Alpha.192: explicit HTML migration for prefix and suffix
+
+For NumericTextBox, AutoComplete, ComboBox and MultiSelect, a literal structural HTML string (or a callback returning a string) can be passed with templateMode: 'html'. Icon accepts original names, outline/solid/duotone descriptors, validated SVG DOM, or bounded SVG snippets. Separator defaults to true; false removes it. The default string mode is still literal text. templateMode cannot be mixed with htmlTemplate, text or render. Use render(ctx) with a fresh detached native DOM node for interactive actions and owned native child widgets. HTML is bounded and allowlisted, not a proprietary expression interpreter. No commercial icon registry.

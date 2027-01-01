@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.191 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.192 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.191.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.192.tgz
 ```
 
 ```ts
@@ -284,3 +284,5 @@ Alpha.184: `bindingValue({record:true})` and `subscribeBinding(listener,{record:
 Alpha.185: the explicit raw binding path also supports AutoComplete and ComboBox: AutoComplete primitive value is its text, ComboBox primitive retains selected typed ID and custom-text policy. Whole verified model is detached, preserves typed selection and active draft/caret on same retained local DataSource updates, clears after removal, and remote failure/recovery invalidates/restores object subscription. Legacy no-options binding retains its prior behavior.
 
 Alpha.186: AutoComplete/ComboBox `suggest:true, suggestMode:"commit"` immediately commits the first enabled verified matching prefix (mapped ComboBox exact typed selected ID), while selecting the completion suffix for continued typing. Active token preserves following tokens; stale reads and nonprefix matches never commit. Automatic commit is silent for change callbacks; native binding observes the committed value. Default `suggestMode:"preview"` preserves old uncommitted suggestion behavior. Matrix 482 native / 112 partial / 22 N/A.
+
+Alpha.190–192: NumericTextBox, AutoComplete, ComboBox and MultiSelect support explicit native prefix/suffix SVG snippets and native structural HTML migration via templateMode: 'html', including static/callback strings. Existing literal and trusted interactive DOM defaults are unchanged. See API.md.

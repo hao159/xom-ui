@@ -8,7 +8,7 @@ import sp from '@sparticuz/chromium';
 test('Vanilla alpha: separately labeled API pages and static browser fixture preview from released candidate', {timeout:180000},async()=>{
  const root=resolve('_site'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.json':'application/json'};
  const catalog=JSON.parse(await readFile(resolve(root,'api/catalog.json'),'utf8'));
- const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.191');assert.equal(native.components,11);assert(native.members>500);
+ const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.192');assert.equal(native.components,11);assert(native.members>500);
  for(const f of ['options/valueMode.html','options/name.html','methods/getFieldValueState.html','methods/setFieldValue.html','types/ComboBoxFieldState.html','configuration/ComboBoxFieldState.pendingValue.html','events/change.html','functions/createComboBox.html'])assert((await stat(resolve(root,'api/native-alpha/combobox',f))).isFile(),f);
  for(const c of ['dropdownlist','combobox'])for(const f of ['options/verifyInitialValue.html','methods/setVerifiedValue.html'])assert((await stat(resolve(root,'api/native-alpha',c,f))).isFile(),c+'/'+f);
  const positionDoc=await readFile(resolve(root,'api/native-alpha/dropdownlist/options/indexMode.html'),'utf8');assert.match(positionDoc,/dropdown position including optionLabel and default first selection/);
@@ -67,6 +67,7 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
  for(const f of ['types/GridNumericFilterOptions.html','configuration/GridColumn.numericFilter.html'])assert((await stat(resolve(root,'api/native-alpha/grid',f))).isFile(),f);
  assert((await stat(resolve(root,'native-preview/numeric-format.html'))).isFile());
  for(const component of ['numerictextbox','dropdownlist','multiselect','autocomplete','combobox'])for(const f of ['types/InputAdornment.html','types/InputAdornmentContext.html','types/InputAdornmentIcon.html','configuration/InputAdornment.render.html','configuration/InputAdornment.icon.html','configuration/InputAdornmentContext.own.html','configuration/InputAdornmentContext.getState.html'])assert((await stat(resolve(root,'api/native-alpha',component,f))).isFile(),component+'/'+f);
+ for(const c of ['numerictextbox','multiselect','autocomplete','combobox']){const doc=await readFile(resolve(root,'api/native-alpha',c,'configuration/InputAdornment.templateMode.html'),'utf8');assert.match(doc,/Explicit bounded HTML migration/);assert((await stat(resolve(root,'api/native-alpha',c,'types/InputAdornmentHtml.html'))).isFile());const icon=await readFile(resolve(root,'api/native-alpha',c,'configuration/InputAdornment.icon.html'),'utf8');assert.match(icon,/bounded literal SVG snippet/)}
  for(const f of ['configuration/NumericAdornment.template.html','configuration/NumericAdornment.render.html'])assert((await stat(resolve(root,'api/native-alpha/numerictextbox',f))).isFile(),f);
  assert((await stat(resolve(root,'native-preview/input-adornments.html'))).isFile());
 
