@@ -934,3 +934,5 @@ const stopRawBinding=bindingCombo.subscribeBinding(v=>void v,{record:true});void
 const autoCommittedSuggestion=createAutoComplete("#auto-commit",{suggest:true,suggestMode:"commit"});void autoCommittedSuggestion;
 
 createGrid<Order>('#selection-migration',{dataSource:source,columns:['id','name'],selectable:{mode:'multiple, cell',dragToSelect:false,cellAggregates:['count']}});
+
+createGrid<Order>('#html-rows',{dataSource:source,columns:['id','name'],rowTemplate:{htmlCells:{name:'<strong>#: name #</strong>'}},altRowTemplate:{htmlCells:{name:'<em>#: name #</em>'}},pinnedRowTemplate:{htmlCells:{name:'<mark>#: context.pinned #</mark>'}}});

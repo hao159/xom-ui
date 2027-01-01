@@ -33,3 +33,7 @@ createGrid('#orders', {
 - Phạm vi partial: không nhận Kendo template string, HTML TR tùy ý, colspans, sửa DOM cấu trúc hoặc Kendo pinned HTML input. Callback độc lập, không sao chép mã thương mại.
 
 Tham chiếu công khai: [rowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/rowtemplate), [altRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate), [pinnedRowTemplate](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnedrowtemplate).
+
+## Alpha.194 — Explicit HTML cells
+
+Use `rowTemplate: {className:'my-row', htmlCells:{customer:'<strong>#: customer #</strong>'}}` (also supported for `altRowTemplate` and `pinnedRowTemplate`). The bounded native safe template compiler emits literal scalar text for both interpolation spellings. `context.pinned` and the other plain scalar context fields are available. No expressions, table structure, reserved xv- classes, images, events, URLs or scripts. Template maps are validated and compiled before mounting or reading the source. Reorder/hide keeps canonical field association, while native UID/pin/selection/edit and raw exports are unchanged. Callback mode still works without any behavioral change.

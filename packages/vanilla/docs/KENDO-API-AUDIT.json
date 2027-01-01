@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.193",
+  "version": "0.3.0-alpha.194",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -202,12 +202,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate",
       "component": "grid",
       "status": "partial",
-      "native": "altRowTemplate",
-      "why": "Alternate logical display index callback, actual page/virtual rows, native keyed cells rather than complete HTML.",
+      "native": "altRowTemplate / htmlCells",
+      "why": "Alternate logical display index callback, actual page/virtual rows, native keyed cells rather than complete HTML. Explicit safe keyed HTML cell template, static row class and scalar data/context interpolation with pre-mount structural validation; not arbitrary TR or executable Kendo templates.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-row-templates.test.mjs :: Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
-      "assertion": "Actual alternate class/content on index 1, page 2 starting logical index 5, far remote virtual rows 700/701; pin overrides then reverts.",
-      "limits": "Zero-based logical display index; includes group headers and follows pinned order, not Kendo HTML templates."
+      "evidence": "tests/grid-row-templates.test.mjs :: safe keyed HTML row alternate and pinned templates preserve owned state on desktop touch and HTTP",
+      "assertion": "Actual regular, odd and pinned keyed HTML cells, literal malicious data, UID/selection/reorder preservation, two HTTP pages, seven pre-mount rejects.",
+      "limits": "Explicit safe structural markup and scalar interpolation only; no arbitrary TR, executable template or nested table."
     },
     {
       "name": "autoBind",
@@ -495,12 +495,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnedrowtemplate",
       "component": "grid",
       "status": "partial",
-      "native": "pinnedRowTemplate",
-      "why": "Top/bottom requested pin callback overrides alternate/regular with native keyed cells; keeps identity and native pin UI, no default HTML string.",
+      "native": "pinnedRowTemplate / htmlCells",
+      "why": "Top/bottom requested pin callback overrides alternate/regular with native keyed cells; keeps identity and native pin UI, no default HTML string. Explicit safe keyed HTML cell template, static row class and scalar data/context interpolation with pre-mount structural validation; not arbitrary TR or executable Kendo templates.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-row-templates.test.mjs :: Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
-      "assertion": "Actual native pin buttons move row to top/bottom and render pin-specific badge; unchanged UID/selection, unpin restores alternate template.",
-      "limits": "Requested pin in loaded flat nonvirtual page, may suspend sticky positioning in short viewport. No arbitrary HTML row replacement."
+      "evidence": "tests/grid-row-templates.test.mjs :: safe keyed HTML row alternate and pinned templates preserve owned state on desktop touch and HTTP",
+      "assertion": "Actual regular, odd and pinned keyed HTML cells, literal malicious data, UID/selection/reorder preservation, two HTTP pages, seven pre-mount rejects.",
+      "limits": "Explicit safe structural markup and scalar interpolation only; no arbitrary TR, executable template or nested table."
     },
     {
       "name": "persistSelection",
@@ -545,12 +545,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/rowtemplate",
       "component": "grid",
       "status": "partial",
-      "native": "rowTemplate",
-      "why": "Native row callback with keyed text/Node cells and validated class; Grid owns row structure, ID, editors, data/exports, disposal.",
+      "native": "rowTemplate / htmlCells",
+      "why": "Native row callback with keyed text/Node cells and validated class; Grid owns row structure, ID, editors, data/exports, disposal. Explicit safe keyed HTML cell template, static row class and scalar data/context interpolation with pre-mount structural validation; not arbitrary TR or executable Kendo templates.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-row-templates.test.mjs :: Grid rowTemplate altRowTemplate pinnedRowTemplate actual local editing, pinned rows, paging and virtual HTTP",
-      "assertion": "Actual custom Node/text cells, retained ID and UID, row selection, inline edit and export raw numeric data, hidden/reordered columns, lifecycle disposal.",
-      "limits": "Native keyed cell content + class callback, no complete TR HTML or arbitrary colspans."
+      "evidence": "tests/grid-row-templates.test.mjs :: safe keyed HTML row alternate and pinned templates preserve owned state on desktop touch and HTTP",
+      "assertion": "Actual regular, odd and pinned keyed HTML cells, literal malicious data, UID/selection/reorder preservation, two HTTP pages, seven pre-mount rejects.",
+      "limits": "Explicit safe structural markup and scalar interpolation only; no arbitrary TR, executable template or nested table."
     },
     {
       "name": "scrollable",
