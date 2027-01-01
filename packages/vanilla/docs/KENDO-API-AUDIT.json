@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.173",
+  "version": "0.3.0-alpha.174",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 461,
-    "partial": 133,
+    "native": 462,
+    "partial": 132,
     "gap": 0,
     "not-applicable": 22
   },
@@ -5269,13 +5269,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/value",
       "component": "multiselect",
-      "status": "partial",
-      "native": "value() / value(typed) / setValue",
-      "why": "Native typed getter/setter, silent default; remote unresolved IDs and existing typed/text contract, not Kendo prefetch/reset-filter or ComboBox ID binding.",
+      "status": "native",
+      "native": "value() / value(string|ChoiceValue[])",
+      "why": "Scalar string is one exact typed ID, arrays set ordered IDs and [] clears, silent setter. Resets widget-owned active filter and prefetches one bounded initial page if unbound; shared DataSource filter untouched. Legacy explicit setValue stays unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
-      "assertion": "Typed numeric and string IDs simultaneously, cloned getter, duplicate rejection and silent empty array clear.",
-      "limits": "Native array setter; string scalar/remote reset-filter not Kendo compatible."
+      "evidence": "tests/choice-binding.test.mjs :: MultiSelect value scalar and array reset filter and prefetch bounded data without change events",
+      "assertion": "Actual HTTP initial setter loads one 20-row page from 100k provider; setting two IDs after filter resets only widget search in exactly one first-page request; clearing with [] and all setters emit zero change events. Desktop and emulated touch.",
+      "limits": "Bounded provider prefetch and label resolver, no unbounded fetch-all or numeric/string coercion; no proprietary MVVM or physical phone."
     },
     {
       "name": "change",

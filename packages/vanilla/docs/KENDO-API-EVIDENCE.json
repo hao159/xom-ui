@@ -1157,11 +1157,11 @@
       "limits": "Remote resolver semantics retained; does not replicate prefetch/reset-filter behavior."
     },
     "multiselect.methods.value": {
-      "status": "partial",
-      "file": "tests/date-options.test.mjs",
-      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
-      "assertion": "Typed numeric and string IDs simultaneously, cloned getter, duplicate rejection and silent empty array clear.",
-      "limits": "Native array setter; string scalar/remote reset-filter not Kendo compatible."
+      "status": "native",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "MultiSelect value scalar and array reset filter and prefetch bounded data without change events",
+      "assertion": "Actual HTTP initial setter loads one 20-row page from 100k provider; setting two IDs after filter resets only widget search in exactly one first-page request; clearing with [] and all setters emit zero change events. Desktop and emulated touch.",
+      "limits": "Bounded provider prefetch and label resolver, no unbounded fetch-all or numeric/string coercion; no proprietary MVVM or physical phone."
     },
     "combobox.methods.value": {
       "status": "partial",

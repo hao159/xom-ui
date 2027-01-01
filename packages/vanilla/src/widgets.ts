@@ -828,7 +828,19 @@ this.input.addEventListener('focus',()=>{if(this.pop.adaptiveAvailable&&!this.po
   }}}catch(error){this.adornments?.destroy();this.events.abort();ownedPopup?.destroy();mounted?.remove();throw error}}
  value():V;
  value(value:V):void;
- value(value?:V):V|void{if(arguments.length===0)return Array.isArray(this.state)?[...this.state] as V:this.state;if(this.destroyed)throw Error('Choice disposed');this.setValue(value as V)}
+ value(this:ChoiceWidget<ChoiceValue[]>,value:string):void;
+ value(value?:V|string):V|void{
+  if(arguments.length===0)return Array.isArray(this.state)?[...this.state] as V:this.state;
+  if(this.destroyed)throw Error('Choice disposed');
+  if(this.mode!=='multi'){this.setValue(value as V);return}
+  // MultiSelect's value setter accepts a scalar string as one ID, never a
+  // delimiter-separated list. Reset only this widget's own query and prefetch
+  // a bounded initial page when unbound. The underlying DataSource is untouched.
+  const values=(typeof value==='string'?[value]:value) as V;this.validateState(values);
+  const request=this.requestId,needsRead=this.acceptedTerm!==''||this.pageOffset!==0||!this.boundOnce&&!this.loading;
+  this.setValue(values);if(this.destroyed||this.requestId!==request||JSON.stringify(this.value())!==JSON.stringify(values))return;
+  if(needsRead){this.delay.cancel();this.input.value='';this.acceptedInput='';this.acceptedCaret=0;void this.requestChoices('',0)}
+ }
  private fieldMode(){return this.mode==='combo'&&this.opts.valueMode==='field'}
  /** Actual committed typed view; a provisional label never becomes a value. */
  getFieldValueState():ComboBoxFieldState{

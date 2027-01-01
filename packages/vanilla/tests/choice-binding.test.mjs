@@ -48,3 +48,14 @@ test('native initial Choice values support text and primitive or record arrays w
   await p.locator('#localInitial .xv-chip button').first()[touch?'tap':'click']();assert.deepEqual(await p.evaluate(()=>initialProof.local.value()),['0']);assert.deepEqual(await p.evaluate(()=>initialProof.counts()),[0,1]);assert.deepEqual(errors,[]);await p.close();
  }}finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('MultiSelect value scalar and array reset filter and prefetch bounded data without change events', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;try{b=await launch();for(const touch of [false,true]){
+  const p=await b.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:900},isMobile:touch,hasTouch:touch});await p.goto(url);
+  await p.evaluate(async()=>{const x=await import('/dist/index.js');document.body.replaceChildren();const h=document.createElement('div');h.id='valueMulti';document.body.append(h);let changes=0;const requests=[];const w=x.createMultiSelect(h,{autoBind:false,filter:'contains',debounceMs:0,adaptiveMode:'auto',paged:{pageSize:20,read:async(q,signal)=>{requests.push([q.term,q.offset,q.take]);const data=await(await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:q.offset,take:q.take,filter:q.filter}),{signal})).json();return {...data,items:data.items.map(row=>({...row,value:(typeof row.value==='number'?'n:':'s:')+String(row.value)}))}}},onChange:()=>changes++});window.valueProof={w,requests,changes:()=>changes}});
+  await p.evaluate(()=>valueProof.w.value('n:1'));await p.waitForFunction(()=>valueProof.w.getPageState().settled);assert.deepEqual(await p.evaluate(()=>[valueProof.w.value(),valueProof.requests,valueProof.changes()]),[['n:1'],[['',0,20]],0]);
+  await p.locator('#valueMulti').getByRole('button',{name:'Mở danh sách',exact:true})[touch?'tap':'click']();await p.waitForFunction(()=>valueProof.w.getPageState().settled);await p.evaluate(()=>valueProof.w.search('000123'));await p.waitForFunction(()=>valueProof.w.getPageState().settled&&valueProof.w.getPageState().term==='000123');const before=await p.evaluate(()=>valueProof.requests.length);
+  await p.evaluate(()=>valueProof.w.value(['n:2','n:3']));await p.waitForFunction(()=>valueProof.w.getPageState().settled&&valueProof.w.getPageState().term==='');assert.deepEqual(await p.evaluate(()=>[valueProof.w.value(),valueProof.requests.slice(-1)[0],valueProof.requests.length,valueProof.changes()]),[['n:2','n:3'],['',0,20],before+1,0]);
+  await p.evaluate(()=>valueProof.w.value([]));assert.deepEqual(await p.evaluate(()=>[valueProof.w.value(),valueProof.changes()]),[[],0]);await p.close();
+ }}finally{await b?.close();await new Promise(r=>server.close(r))}
+});
