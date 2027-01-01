@@ -392,3 +392,5 @@ Alpha.201: native source-wide MultiSelect selectAll with opt-in explicit source 
 Alpha.202–204: Grid native inline DataSource ownership, strict plain own config preflight, constructor failure cleanup; Choice all four initial and atomic replacement config object, canonical source field, caller/owned lifecycle fences and gated pending HTTP abort. Source-wide bulk retains verified first-binding reuse without implicit network.
 
 Alpha.205–207: all six widget popup configuration rows native (510 native /84 partial /22 N/A). Exact alternate anchor identity, explicit viewport and fit-only adjustment, original nested open/close animation configuration, real DateTime both views, bounded HTTP, adaptive/reduced-motion, modal and owner lifecycle.
+
+Alpha.208–210: DropDownList and ComboBox `filter` native (512 native /82 partial /22 N/A). Explicit all documented string operators and none with native prefix migration, bounded complete callback, verified exact HTTP page/range target and revision, typed DataSource cascade, trailing debounce and abort guards; unchanged existing defaults and no fetch-all.

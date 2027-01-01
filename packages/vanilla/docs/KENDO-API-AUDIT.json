@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.209",
+  "version": "0.3.0-alpha.210",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 510,
-    "partial": 84,
+    "native": 512,
+    "partial": 82,
     "gap": 0,
     "not-applicable": 22
   },
@@ -3931,13 +3931,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/filter",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "filter + ignoreCase",
-      "why": "Explicit contains/startswith/endswith/eq and none; native select-only or unfiltered text entry, blank bounded remote query, loaded prefix navigation; native contains default preserved, no unloaded remote typeahead. DropDownList opt-in independent popup/adaptive filter retains committed selection.",
+      "status": "native",
+      "native": "filter / unfilteredSearch:prefix / locatePrefix",
+      "why": "All documented string filters contains/startswith/endswith and explicit none in native controls; legacy contains default preserved. Opt-in no-filter prefix selects first available DropDownList match or highlights ComboBox without filtering, complete local/callback and revision-verified ordinary/virtual HTTP through caller-owned locator, exact typed cascade/source scope, debounced input and cancellation. No fetch-all or fabricated records.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-search.test.mjs :: Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
-      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
-      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
+      "evidence": "tests/choice-search.test.mjs :: complete native DropDownList and ComboBox filter modes including verified unfiltered 100k logical range and scoped DataSource on desktop touch HTTP",
+      "assertion": "All three documented string operators on both actual widgets, local and bounded HTTP, exact term/operator/take; explicit none prefix migration preserves unfiltered 100k logical range and proves exact revision/row before focus or silent commit, typed cascade and retained record through real native DataSource, trailing debounce, real server-held abort and malformed proof rejection. Companion tests prove local disabled skip/veto and complete callback/ordinary paging, stale ignored abort.",
+      "limits": "Explicit filter:none + unfilteredSearch:prefix for migration; legacy contains and loaded-none defaults preserved. Incomplete remote sources require caller-owned first-prefix locator with exact revision/order/scope; complete callback max 10000, no unbounded scan, proprietary model, or physical-phone certification."
     },
     {
       "name": "filterTitle",
@@ -6419,13 +6419,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/filter",
       "component": "combobox",
-      "status": "partial",
-      "native": "filter + ignoreCase",
-      "why": "Explicit contains/startswith/endswith/eq and none; native select-only or unfiltered text entry, blank bounded remote query, loaded prefix navigation; native contains default preserved, no unloaded remote typeahead. DropDownList opt-in independent popup/adaptive filter retains committed selection.",
+      "status": "native",
+      "native": "filter / unfilteredSearch:prefix / locatePrefix",
+      "why": "All documented string filters contains/startswith/endswith and explicit none in native controls; legacy contains default preserved. Opt-in no-filter prefix selects first available DropDownList match or highlights ComboBox without filtering, complete local/callback and revision-verified ordinary/virtual HTTP through caller-owned locator, exact typed cascade/source scope, debounced input and cancellation. No fetch-all or fabricated records.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-search.test.mjs :: Explicit unfiltered choices and native filtering operators over bounded local and HTTP results",
-      "assertion": "Actual desktop and touch controls, each contains/startswith/endswith local and bounded HTTP with exact term/operator and 20-item page. Explicit none uses blank term, one request and no filter callback; select-only loaded prefix and disabled-item skip, free text no extra lookup. Delayed response preserves draft, ignored abort cannot reopen closed popup.",
-      "limits": "Native contains default deliberately preserved; specify startswith for Kendo migration. Explicit none opt-in, no search of unloaded remote records. Actual Chromium desktop/mobile emulation."
+      "evidence": "tests/choice-search.test.mjs :: complete native DropDownList and ComboBox filter modes including verified unfiltered 100k logical range and scoped DataSource on desktop touch HTTP",
+      "assertion": "All three documented string operators on both actual widgets, local and bounded HTTP, exact term/operator/take; explicit none prefix migration preserves unfiltered 100k logical range and proves exact revision/row before focus or silent commit, typed cascade and retained record through real native DataSource, trailing debounce, real server-held abort and malformed proof rejection. Companion tests prove local disabled skip/veto and complete callback/ordinary paging, stale ignored abort.",
+      "limits": "Explicit filter:none + unfilteredSearch:prefix for migration; legacy contains and loaded-none defaults preserved. Incomplete remote sources require caller-owned first-prefix locator with exact revision/order/scope; complete callback max 10000, no unbounded scan, proprietary model, or physical-phone certification."
     },
     {
       "name": "fixedGroupTemplate",

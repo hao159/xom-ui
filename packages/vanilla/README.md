@@ -1,8 +1,10 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.209 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.210 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
+
+Alpha.208–210: `filter:'none', unfilteredSearch:'prefix'` cho DropDownList/ComboBox tìm tiền tố không lọc danh sách; `paged.locatePrefix` hỗ trợ trang/range HTTP có revision, không đọc toàn bộ dữ liệu. Giữ nguyên mặc định cũ; xem [API](docs/API.md#alpha210-complete-native-dropdownlistcombobox-filter-migration).
 
 ## Chạy thử
 
@@ -19,7 +21,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.209.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.210.tgz
 ```
 
 ```ts
