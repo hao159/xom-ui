@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.224",
+  "version": "0.3.0-alpha.225",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 540,
-    "partial": 54,
+    "native": 542,
+    "partial": 52,
     "gap": 0,
     "not-applicable": 22
   },
@@ -5893,13 +5893,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/virtual",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "virtual / paged.scroll",
-      "why": "Local and remote logical scroll; text modes use labels rather than typed Kendo value mapping. Alpha.223 direct virtual:{range:true,itemHeight,...} routes to exact bounded revisioned logical remote range, native remote DataSource or paged provider; rebind preserves geometry, legacy virtual:true remains loaded-only. Alpha.224 direct native valueMapper index result proves unfiltered revision and exact target page; initial/programmatic single text and typed field identity, no stale selection or change event. DataItem mode pending.",
+      "status": "native",
+      "native": "virtual / paged.scroll / virtual.valueMapper / mapValueTo",
+      "why": "Native fixed-height loaded or explicit revisioned logical remote virtualization; direct range config and native index/dataItem mapper for initial or programmatic exact text or opt-in typed ComboBox field value. Index verified by bounded exact target page; detached app-authoritative dataItem validates revision/typed value/native captured scope, no target page/index or fabricated source model. Actual 100k desktop/touch HTTP, rebind/revision/draft/readonly fences; legacy loaded-page virtual and separator active-token semantics retained.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-mapper.test.mjs :: direct virtual index mapper resolves exact initial and programmatic text/typed field values on real 100k HTTP desktop touch",
-      "assertion": "Actual 100k HTTP desktop/touch initial AutoComplete string and ComboBox typed field/text selection; baseline then revision-attested index and exact page, far active logical index, no repeat mapper at same revision, cache <=4, typed numeric/string identity, disabled/absent/malformed result and target revision mismatch rejected, getter not invoked, ignored-abort source rebind cannot commit. Existing direct geometry and legacy page/range regression retained.",
-      "limits": "Native direct valueMapper(value,query,signal) index result with revision, one text or typed ID. Direct dataItem mode remains partial; free text stays free text and separator multi-token values have no single selected item."
+      "evidence": "tests/choice-mapper.test.mjs :: complete direct virtual dataItem mapper preserves authoritative raw text and typed model scope without guessed index on desktop touch HTTP",
+      "assertion": "Actual desktop/touch 100k HTTP AutoComplete exact single text and ComboBox typed field; dataItem mapping returns app-authoritative raw record/primitive plus current revision, baseline only (offset0/take20), no guessed selected index or target page fetch, exact detached Date/nested data and raw subscription, no fabricated source model, no base query mutation. New revision held mapping suppresses stale raw and republishes verified raw without scroll/change. Wrong source scope/typed ID/revision/accessor and readonly held result fail closed. Companion direct index mapper test verifies actual far page, typed/string text, page revision, no duplicate map, disabled/missing/stale and source rebind; direct range geometry/rebind and old loaded-only behavior retained.",
+      "limits": "Native direct virtual.range:true or mapper configuration; revisioned bounded paged/remote DataSource. Mapper(value,query,signal) returns {index,revision} verified by actual page, or app-authoritative {item,revision} detached record/primitive, no logical index or fabricated mutable remote model. Native migration signatures and explicit field mode differ from Kendo; existing multi-token active search does not identify a single dataItem; no proprietary MVVM or physical-device certification."
     },
     {
       "name": "close",
@@ -6754,13 +6754,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/virtual",
       "component": "combobox",
-      "status": "partial",
-      "native": "virtual / paged.scroll / locateValue / valueMode:'field'",
-      "why": "Opt-in remote typed identity mapper with revision/row proof, bounded pages, explicit resolver; legacy text default and proprietary Kendo valueMapper/config semantics differ. Alpha.223 direct virtual:{range:true,itemHeight,...} routes to exact bounded revisioned logical remote range, native remote DataSource or paged provider; rebind preserves geometry, legacy virtual:true remains loaded-only. Alpha.224 direct native valueMapper index result proves unfiltered revision and exact target page; initial/programmatic single text and typed field identity, no stale selection or change event. DataItem mode pending.",
+      "status": "native",
+      "native": "virtual / paged.scroll / virtual.valueMapper / mapValueTo",
+      "why": "Native fixed-height loaded or explicit revisioned logical remote virtualization; direct range config and native index/dataItem mapper for initial or programmatic exact text or opt-in typed ComboBox field value. Index verified by bounded exact target page; detached app-authoritative dataItem validates revision/typed value/native captured scope, no target page/index or fabricated source model. Actual 100k desktop/touch HTTP, rebind/revision/draft/readonly fences; legacy loaded-page virtual and separator active-token semantics retained.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-mapper.test.mjs :: direct virtual index mapper resolves exact initial and programmatic text/typed field values on real 100k HTTP desktop touch",
-      "assertion": "Actual 100k HTTP desktop/touch initial AutoComplete string and ComboBox typed field/text selection; baseline then revision-attested index and exact page, far active logical index, no repeat mapper at same revision, cache <=4, typed numeric/string identity, disabled/absent/malformed result and target revision mismatch rejected, getter not invoked, ignored-abort source rebind cannot commit. Existing direct geometry and legacy page/range regression retained.",
-      "limits": "Native direct valueMapper(value,query,signal) index result with revision, one text or typed ID. Direct dataItem mode remains partial; free text stays free text and separator multi-token values have no single selected item."
+      "evidence": "tests/choice-mapper.test.mjs :: complete direct virtual dataItem mapper preserves authoritative raw text and typed model scope without guessed index on desktop touch HTTP",
+      "assertion": "Actual desktop/touch 100k HTTP AutoComplete exact single text and ComboBox typed field; dataItem mapping returns app-authoritative raw record/primitive plus current revision, baseline only (offset0/take20), no guessed selected index or target page fetch, exact detached Date/nested data and raw subscription, no fabricated source model, no base query mutation. New revision held mapping suppresses stale raw and republishes verified raw without scroll/change. Wrong source scope/typed ID/revision/accessor and readonly held result fail closed. Companion direct index mapper test verifies actual far page, typed/string text, page revision, no duplicate map, disabled/missing/stale and source rebind; direct range geometry/rebind and old loaded-only behavior retained.",
+      "limits": "Native direct virtual.range:true or mapper configuration; revisioned bounded paged/remote DataSource. Mapper(value,query,signal) returns {index,revision} verified by actual page, or app-authoritative {item,revision} detached record/primitive, no logical index or fabricated mutable remote model. Native migration signatures and explicit field mode differ from Kendo; existing multi-token active search does not identify a single dataItem; no proprietary MVVM or physical-device certification."
     },
     {
       "name": "close",

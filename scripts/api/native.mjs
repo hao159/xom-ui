@@ -512,9 +512,13 @@ for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','com
 typeDesc.ChoiceVirtualConfiguration='Direct detached native virtual geometry; range:true uses bounded revisioned logical server pages and retains configuration across rebind. Legacy boolean/loaded-only geometry remains unchanged.';
 add('ChoiceVirtualConfiguration',`range¦Explicit revisioned logical remote range, paged.read or native remote DataSource; compatible geometry merged, conflicts rejected.¦false¦virtual:{range:true,itemHeight:36,maxHeight:216,maxPages:4}`);
 for(const c of specs.filter(c=>['autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceVirtualValueMapper');
-typeDesc.ChoiceVirtualValueMapper='Native bounded index mapper for exact committed text or typed ComboBox field value; receives detached query with verified revision and AbortSignal, returns index/null and matching revision.';
-add('ChoiceVirtualConfiguration',`mapValueTo¦Direct native mapper result form; index verifies zero-based target page at exact revision.¦index¦mapValueTo:'index'
-valueMapper¦AutoComplete/ComboBox native callback for unloaded exact single text or typed field ID, revision-attested index and independent bounded page proof. Implicit range:true.¦undefined¦valueMapper:async(value,query,signal)=>({index:null,revision:query.revision})`);
+typeDesc.ChoiceVirtualValueMapper='Native bounded mapper for exact committed text or typed ComboBox field value; receives detached query with verified revision and AbortSignal, returns index/null or app-authoritative dataItem/null and matching revision.';
+for(const c of specs.filter(c=>['autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceVirtualDataItemResult');
+typeDesc.ChoiceVirtualDataItemResult='Detached app-authoritative dataItem projection at exact unfiltered revision; no guessed index or source-owned mutable model.';
+add('ChoiceVirtualDataItemResult',`item¦Exact raw record or primitive, null means absent. Validated own data and native scope, bounded shape.¦¦item:{value:7,label:'Seven'}
+revision¦Exact verified logical baseline revision.¦¦revision:query.revision`);
+add('ChoiceVirtualConfiguration',`mapValueTo¦Direct native mapper result form: index verifies zero-based target page at exact revision; dataItem returns detached app-authoritative record/primitive with no guessed index.¦index¦mapValueTo:'index'
+valueMapper¦AutoComplete/ComboBox native callback for unloaded exact single text or typed field ID, revision-attested index with actual page proof or detached dataItem scope verification. Implicit range:true.¦undefined¦valueMapper:async(value,query,signal)=>({index:null,revision:query.revision})`);
 add('ChoiceWidget',`resolveVirtualValue¦Explicit retry of current single text or typed field virtual mapping, no fabricated selection or change event.¦¦await widget.resolveVirtualValue()`);
 specs.find(c=>c.id==='theme').funcs.push('getTheme','resetTheme');
 specs.find(c=>c.id==='theme').types.push('ThemeState');
@@ -522,7 +526,7 @@ specs.find(c=>c.id==='theme').summary='Theme theo host: 8 palette, light/dark/sy
 specs.find(c=>c.id==='grid').types.push('GridResizeOptions','ColumnPin');
 specs.find(c=>c.id==='grid').summary='Grid DOM native: filter row/menu, grouped server virtual, pin trái/phải có fallback responsive, co giãn hàng thường, popup/inline/incell CRUD, CSV và toolbar report opt-in.';
 Object.assign(typeDesc,{
- ChoiceVirtualOptions:'Windowing fixed-height cho danh sách item đã tải (local/remote lookup result). Không phải server range/remote value mapper.',
+ ChoiceVirtualOptions:'Legacy fixed-height loaded-window geometry; direct ChoiceVirtualConfiguration can also opt into revisioned remote range and mapper.',
  ThemeState:'Snapshot theo host; mode có thể system, resolvedMode thực tế light/dark. Tokens là inline --xv-* trên host.',
  GridResizeOptions:'Điều khiển resize cột và hàng thường. Virtual rows giữ chiều cao cố định; manual sizes trong instance, không tự persist JSON.',
  ColumnPin:'left, right hoặc false; requested pin có thể bị hạ xuống false khi viewport hẹp.',

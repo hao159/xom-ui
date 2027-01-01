@@ -1012,3 +1012,7 @@ const badSingleTag:ChoiceTagPresentation={single:(value:string)=>value};void bad
 const directVirtual:import('../dist/index.js').ChoiceVirtualConfiguration={range:true,itemHeight:36,maxPages:4};createAutoComplete('#auto',{virtual:directVirtual,paged:{pageSize:20,read:async()=>({items:[],total:0,revision:'r'})}});
 
 const directIndexMapper:import('../dist/index.js').ChoiceVirtualValueMapper=async(value,query,signal)=>({index:null,revision:query.revision!});const autoMapped=createAutoComplete('#auto',{virtual:{valueMapper:directIndexMapper,mapValueTo:'index'},paged:{read:async()=>({items:[],total:0,revision:'r'})},value:'text'});void autoMapped.resolveVirtualValue();
+
+const directItemMapper:import('../dist/index.js').ChoiceVirtualValueMapper=async(value,query)=>({item:{value,label:String(value)},revision:query.revision!});createComboBox('#combo',{valueMode:'field',value:7,virtual:{mapValueTo:'dataItem',valueMapper:directItemMapper},paged:{read:async()=>({items:[],total:0,revision:'r'})}});
+// @ts-expect-error invalid native mapper mode
+const invalidVirtualMode:import('../dist/index.js').ChoiceVirtualConfiguration={mapValueTo:'row'};void invalidVirtualMode;
