@@ -548,11 +548,11 @@
       "limits": "Nonvirtual loaded selection; partial page warning tested separately. No proprietary HTML templates."
     },
     "grid.configuration.contextMenu": {
-      "status": "partial",
-      "file": "tests/grid-context-tools.test.mjs",
-      "test": "named context tools desktop: exact clipboard headers, scoped registry/icon snapshot, real Excel/PDF bytes and provider guard",
-      "assertion": "Actual browser scoped named registry callbacks/alias and shared icon descriptors, exact clipboard bytes with/without headers including safe formula and typed IDs, stale selection and disabled alias fail closed, registered actual Excel/PDF independently parsed, provider unregister no action. Separate touch selected-block local reorder arm/keyboard/veto, legacy default clipboard, 100k remote all limit rejects without additional read, actual page report, invalid registry/icon and no cross-grid move even opt-in dropGroup. A144 nested group/submenu and old flat fixtures retained.",
-      "limits": "Native capability guards: local flat row reorder only, optional explicitly registered report module, legacy copySelection no-header default (copySelectionHeaders:true for migration), per-Grid native callback registry instead of proprietary command/template runtime, no long press or physical devices."
+      "status": "native",
+      "file": "tests/grid-context.test.mjs",
+      "test": "native adaptive context sheet and real touch hold honor gesture scope nested actions and exact HTTP row",
+      "assertion": "Actual desktop right-click anchored menu and touch CDP real contact hold opens native modal drill/back, 44px actions, exact typed record, no release click selecting row or dismissing, ordinary tap selection retained, movement/veto/query/viewport cancel, opt-out, keyboard and close veto/focus. No extra HTTP read on action. Companion named context tools verify byte-exact clipboard, per-Grid registry/alias/icons, native Excel/PDF, provider unregister, selected-block client reorder and guards; nested group/menu lifecycle and original tests retained.",
+      "limits": "Native applicable menu configuration, own per-Grid callback registry and explicit copySelectionHeaders:true for Kendo default. Reports separately registered; client row reorder uses supported complete local flat scope, no remote persistence or arbitrary executable proprietary templates. Chromium desktop/touch emulation, not physical-device certification."
     },
     "datasource.configuration.accentFoldingFiltering": {
       "status": "native",
@@ -664,7 +664,7 @@
       "file": "tests/grid-adaptive.test.mjs",
       "test": "Grid adaptive column menu nested filter, grouping, popup editing, pagination and resize on Chromium mobile",
       "assertion": "Real mobile sheet retains header cells, nested filter condition, apply/reset, columns, sort/group, popup editor and nested status, page-size modal, actual HTTP sort and resize to anchored desktop menu.",
-      "limits": "Mobile Chromium emulation; native column menus, editor/pager and standalone staged sort/group and per-field typed filter sheets; standalone adaptive column chooser/editing tools and context-menu sheet incomplete."
+      "limits": "Mobile Chromium emulation; native column menus, editor/pager, standalone staged sort/group and per-field typed filter sheets, native context menu modal drill. Standalone adaptive column chooser and toolbar editing tools incomplete."
     },
     "grid.configuration.dataLayoutMode": {
       "status": "partial",

@@ -1607,7 +1607,7 @@ unloadedRows¦Number of selected IDs not present in verified current page.¦¦`)
 
 // Alpha.36 native context menu.
 specs.find(c=>c.id==='grid').types.push('GridContextCommand','GridContextTarget','GridContextItemBase','GridContextCommandHandler','GridContextCustomItem','GridContextNamedItem','GridContextSubmenu','GridContextMenuItem','GridContextMenuEvent','GridContextMenuSelectEvent','GridContextMenuOptions');
-typeDesc.GridContextMenuOptions='Native head/body/group chips, recursive submenus, named scoped commands and cancellable per-panel lifecycle. Explicit copy headers, optional report and local reorder guards.';
+typeDesc.GridContextMenuOptions='Native head/body/group chips, recursive submenus, named scoped commands and cancellable per-panel lifecycle; actual touch hold and adaptive modal drill. Explicit copy headers, optional report and local reorder guards.';
 typeDesc.GridContextItemBase='Common name, literal text, safe native SVG icon and optional synchronous disabled policy.';
 typeDesc.GridContextNamedItem='Alias to a built-in or an explicitly registered per-Grid command; text, icon and disabled policy; no action or items on alias.';
 typeDesc.GridContextCommandHandler='Per-Grid callback receives detached current target and actual native Grid as this. No global executable registry.';
@@ -1618,7 +1618,8 @@ typeDesc.GridContextCustomItem='Literal text, callback and optional disabled pre
 add('Grid',`openContextMenu¦Open configured native context menu on owned header/row/cell or opt-in group chip, optional viewport point.¦¦grid.openContextMenu(grid.items()[0]);
 closeContextMenu¦Request dismissal, return false on close veto.¦¦grid.closeContextMenu();`);
 add('GridOptions',`contextMenu¦Opt-in native head/body and group-chip menus; true defaults; object group menu explicit, nested items and lifecycle.¦false¦contextMenu:{head:[{name:'sorting',text:'Sort',items:['sortAsc','sortDesc']}],groups:true}`);
-add('GridContextMenuOptions',`head¦Column header commands, false disables area.¦Default header actions¦head:['sortAsc','sortDesc']
+add('GridContextMenuOptions',`touch¦Actual primary touch hold for eligible owned targets; false retains explicit trigger behavior.¦true¦touch:false
+head¦Column header commands, false disables area.¦Default header actions¦head:['sortAsc','sortDesc']
 body¦Record row/cell actions, false disables area.¦Default body actions¦body:['select','highlight']
 groups¦Opt-in group-chip actions; true defaults previous/next, false disables, arrays allow recursive submenus. Requires group panel.¦false in object form¦groups:[{name:'order',text:'Đổi vị trí',items:['moveGroupPrevious','moveGroupNext']}]
 commands¦Bounded per-Grid named native callbacks; aliases use command by name, built-in names cannot be overridden. Callback this is Grid; context detached.¦¦commands:{inspect(c){console.log(c.id)}}

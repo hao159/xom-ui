@@ -574,3 +574,12 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 .xv-toolbar-filter-field{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 6px;border-bottom:1px solid var(--xv-border)}
 .xv-toolbar-filter-field>.xv-toolbar-query-field{flex:1 1 100%;font-weight:600}
 .xv-toolbar-filter-field>.xv-menu-action{flex:1 1 120px}
+
+/* Top-layer adaptive context menu retains one native menu tree and drill navigation. */
+.xv-context-sheet{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:100%;max-height:min(80dvh,720px);box-sizing:border-box;border:1px solid var(--xv-border);border-radius:var(--xv-radius) var(--xv-radius) 0 0;background:var(--xv-surface);color:var(--xv-text);padding:8px 12px max(12px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+.xv-context-sheet::backdrop{background:#0007}
+.xv-context-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 10px;position:sticky;top:0;background:var(--xv-surface);z-index:1}
+.xv-context-sheet :is(.xv-context-menu,.xv-context-submenu){position:static;width:100%;min-width:0;max-width:100%;max-height:none;border:0;box-shadow:none;background:transparent;padding:0;overflow:visible}
+.xv-context-sheet .xv-context-action,.xv-context-sheet-head .xv-icon-btn{min-height:44px}
+
+.xv-context-sheet .xv-context-action{scroll-margin-top:60px}
