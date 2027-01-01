@@ -1534,7 +1534,7 @@ totalPages¦Page count, minimum 1 for empty state.¦¦console.log(grid.pager?.to
 refresh¦Reload the settled page without changing query.¦¦await grid.pager?.refresh();`);
 
 // Alpha.30 optional date segment input, correction and autofill.
-add('DateOptions',`dateInput¦Optional fixed segment mask for native date/time input; default strict plain input.¦false¦dateInput:true
+add('DateOptions',`dateInput¦Optional native segment mask for all supported Gregorian date patterns including named months and quoted literals; default strict plain input.¦false¦dateInput:true
 autoCorrectParts¦When dateInput enabled, correct numeric calendar segments to valid range; false rejects.¦true with dateInput¦autoCorrectParts:false
 autoAdjust¦When dateInput enabled, clamp valid date to absolute min/max; disabled dates and daily time bounds still apply.¦true with dateInput¦autoAdjust:false
 autoFill¦DatePicker only: fill wholly missing date portions from local today on blur.¦false¦autoFill:true`);

@@ -49,3 +49,8 @@ const field = createDatePicker('#day', {
 [Demo tương tác](../native-preview/date-messages.html). Kiểm tra Chromium desktop 1280×900 và mobile giả lập 390×844; native-date regressions, paste clipboard, touch adaptive, selection/IME/DST, Grid row/menu filter và popup save. Kendo messages umbrella vẫn partial vì không có token weekday và format/DateInput standalone chưa đầy đủ.
 
 Đối chiếu tài liệu chính thức: [DatePicker messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/messages), [DateTimePicker messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/messages), [DateInput placeholder keys](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/messages/dateinput).
+
+
+## Alpha.220 — Localized native dateInput
+
+With `dateInput:true`, all bounded Gregorian date patterns including named months (`MMM`/`MMMM`), variable numeric dates, quoted/escaped literals and long `D` aliases now edit in the same native input. Focus shows fixed-width canonical numeric segments; a named month displays its locale label when valid. Select it with keyboard/touch; type its two-digit month number, use Up/Down, or cycle locale names by initial letter. Whole-date paste still requires a strict matching pattern; a manually typed numeric substitution is not accepted for a named month. The committed display uses the exact original format; immutable DateTime precision and DST behavior remain unchanged. Explicit inputMode wins. Native Grid dateFilter/dateEditor use this same behavior; standalone proprietary DateInput and non-Gregorian/timezone formats are separate.

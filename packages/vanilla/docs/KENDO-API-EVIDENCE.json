@@ -387,11 +387,11 @@
       "limits": "Native ComboBox value is text with separate typed selected dataValue; legacy onChange remains silent on cascade. Event is not Kendo MVVM/ObservableObject, and physical phone/browser cross-engine not claimed."
     },
     "datepicker.configuration.dateInput": {
-      "status": "partial",
-      "file": "tests/date-segments.test.mjs",
-      "test": "segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out",
-      "assertion": "Actual month segment typed 02, ArrowRight selects month, Delete clears only selected segment, typing restores and Enter commits.",
-      "limits": "Fixed numeric native masks and separated derived weekday prefix/suffix. No standalone DateInput, arbitrary named month or locale masks; companion date-messages test verifies derived weekday."
+      "status": "native",
+      "file": "tests/date-localized.test.mjs",
+      "test": "named month segments retain canonical numeric state with localized labels, keyboard cycling, strict paste and exact DateTime desktop and touch",
+      "assertion": "Desktop and emulated touch actual integrated native segmented editor for named month and weekday, literal separators, variable date order and long alias; month selection, numeric editing, letter cycling, arrows, clear, invalid numeric substitute rejected, full strict date paste, time input retains exact epoch-ms. Companion actual Grid HTTP row/menu filter and popup edit verifies exact valid Date and zero invalid reads/writes for both segmented and plain modes; prior numeric, 12h, correction, DST and weekday cases retained.",
+      "limits": "Integrated native segmented dateInput, not standalone proprietary DateInput; all supported bounded Gregorian date formats, Latin numeric canonical state, existing time grammar. No non-Gregorian/timezone or unsupported format tokens; no physical device certification."
     },
     "datepicker.configuration.autoCorrectParts": {
       "status": "native",
@@ -415,11 +415,11 @@
       "limits": "Only wholly missing parts on blur; partial year cannot be guessed."
     },
     "datetimepicker.configuration.dateInput": {
-      "status": "partial",
-      "file": "tests/date-segments.test.mjs",
-      "test": "mobile adaptive 12h segments, min/max clamp and daily time rejection",
-      "assertion": "Actual 12h local mask in mobile adaptive dialog; hour segment edited to 04, period P commits 16:30; padded focus display valid.",
-      "limits": "Fixed numeric native masks and separated derived weekday prefix/suffix. No standalone DateInput, arbitrary named month or locale masks; companion date-messages test verifies derived weekday."
+      "status": "native",
+      "file": "tests/date-localized.test.mjs",
+      "test": "named month segments retain canonical numeric state with localized labels, keyboard cycling, strict paste and exact DateTime desktop and touch",
+      "assertion": "Desktop and emulated touch actual integrated native segmented editor for named month and weekday, literal separators, variable date order and long alias; month selection, numeric editing, letter cycling, arrows, clear, invalid numeric substitute rejected, full strict date paste, time input retains exact epoch-ms. Companion actual Grid HTTP row/menu filter and popup edit verifies exact valid Date and zero invalid reads/writes for both segmented and plain modes; prior numeric, 12h, correction, DST and weekday cases retained.",
+      "limits": "Integrated native segmented dateInput, not standalone proprietary DateInput; all supported bounded Gregorian date formats, Latin numeric canonical state, existing time grammar. No non-Gregorian/timezone or unsupported format tokens; no physical device certification."
     },
     "datetimepicker.configuration.autoCorrectParts": {
       "status": "native",

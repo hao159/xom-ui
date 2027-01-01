@@ -47,6 +47,12 @@ function compile(format:string,culture:string):Pattern{
  const result={parts,labels,locale};cache.set(key,result);if(cache.size>MAX_PATTERNS)cache.delete(cache.keys().next().value!);return result
 }
 export function validateDatePattern(format:string,culture:string):void{compile(format,culture)}
+/** Shared validated civil-date token/literal structure for the input mask.
+ * Detached arrays prevent a consumer from mutating the cached parser. */
+export function dateMaskParts(format:string,culture:string):readonly ({token:DateToken;names?:Names}|{literal:string})[]{
+ const p=compile(format,culture);return p.parts.map(part=>'literal'in part?{literal:part.literal}:{token:part.token,names:p.labels[part.token]?[...p.labels[part.token]!]:undefined})
+}
+
 export const DEFAULT_TWO_DIGIT_YEAR_MAX=2029;
 /** Inclusive upper bound of a complete 100-year Gregorian window. */
 export function validateTwoDigitYearMax(value:unknown):number{

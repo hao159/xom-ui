@@ -148,3 +148,8 @@ picker.setOptions({
 ```
 
 All own data properties are validated before state changes. Invalid/contradictory bounds or excluding the committed date rejects the patch, including simultaneous appearance changes. Dates are cloned; null removes an applicable setting. Existing value, input, draft and popup lifecycle are retained. Format, initial value, changing callbacks and dynamic disableDates functions are outside this partial method; use a new instance for those. Application callback failures during rendering are not contractual rollback points.
+
+
+## Alpha.220 — Localized native dateInput
+
+With `dateInput:true`, all bounded Gregorian date patterns including named months (`MMM`/`MMMM`), variable numeric dates, quoted/escaped literals and long `D` aliases now edit in the same native input. Focus shows fixed-width canonical numeric segments; a named month displays its locale label when valid. Select it with keyboard/touch; type its two-digit month number, use Up/Down, or cycle locale names by initial letter. Whole-date paste still requires a strict matching pattern; a manually typed numeric substitution is not accepted for a named month. The committed display uses the exact original format; immutable DateTime precision and DST behavior remain unchanged. Explicit inputMode wins. Native Grid dateFilter/dateEditor use this same behavior; standalone proprietary DateInput and non-Gregorian/timezone formats are separate.

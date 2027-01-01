@@ -412,3 +412,8 @@ Alpha.217: native groupTemplate across DropDownList/MultiSelect/AutoComplete/Com
 Alpha.218: native item/template across all four Choice widgets (532 native/62 partial/22 N/A), direct literal/inert Node/safe HTML and explicit raw descriptor/callback with verified detached data and primitive type, actual bounded HTTP and safe source rebind, existing projected callback unchanged.
 
 Alpha.219: native MultiSelect tagTemplate and DropDownList optionLabelTemplate/valueTemplate (535 native/59 partial/22 N/A), exact direct raw/HTML presentation, lazy detached single summary dataItems/values/currentTotal/maxTotal, actual 100k bounded summary, safe scope and caret, Grid direct presets and real HTTP typed filter. No fabricated raw records or executable proprietary grammar.
+
+
+## Alpha.220 — Localized native dateInput
+
+With `dateInput:true`, all bounded Gregorian date patterns including named months (`MMM`/`MMMM`), variable numeric dates, quoted/escaped literals and long `D` aliases now edit in the same native input. Focus shows fixed-width canonical numeric segments; a named month displays its locale label when valid. Select it with keyboard/touch; type its two-digit month number, use Up/Down, or cycle locale names by initial letter. Whole-date paste still requires a strict matching pattern; a manually typed numeric substitution is not accepted for a named month. The committed display uses the exact original format; immutable DateTime precision and DST behavior remain unchanged. Explicit inputMode wins. Native Grid dateFilter/dateEditor use this same behavior; standalone proprietary DateInput and non-Gregorian/timezone formats are separate.
