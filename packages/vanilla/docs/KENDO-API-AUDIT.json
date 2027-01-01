@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.215",
+  "version": "0.3.0-alpha.216",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 523,
-    "partial": 71,
+    "native": 524,
+    "partial": 70,
     "gap": 0,
     "not-applicable": 22
   },
@@ -2051,11 +2051,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "transport.read | read callback",
-      "why": "App-owned transport.push invalidates an ordinary remote page with bounded coalesced authoritative reread, never guesses rows/totals or sends writes. GET/POST read and per-operation HTTP create/update/destroy JSON config, shared/operation parameterMap and synchronous URL factories; frozen idempotency request, verified typed receipt, explicit retry; atomic batch/callback retained. Opt-in server-generated ID with typed receipt, schema and loaded collision validation; last verified receipt. Callback read/create/update/destroy with detached input, explicit success/error, timeout, abort and immutable mutation retry; custom callbacks own mapping. Partial: no legacy observable Model, jqXHR or all nested config.",
+      "why": "App-owned transport.push default invalidates an ordinary remote page; explicit revision mode accepts complete all-client committed create/update/destroy/insert/move delta or coalesces authoritative bounded reread on gap/hold/stale, never guesses page rows/totals or sends writes. GET/POST read and per-operation HTTP create/update/destroy JSON config, shared/operation parameterMap and synchronous URL factories; frozen idempotency request, verified typed receipt, explicit retry; atomic batch/callback retained. Opt-in server-generated ID with typed receipt, schema and loaded collision validation; last verified receipt. Callback read/create/update/destroy with detached input, explicit success/error, timeout, abort and immutable mutation retry; custom callbacks own mapping. Partial: no legacy observable Model, jqXHR or all nested config.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/datasource-push.test.mjs :: real SSE and HTTP coalesce burst, retain filter/sort/group totals, defer actual inline editor and dispose across desktop and touch",
-      "assertion": "Real app-owned SSE 20 invalidations -> one verified HTTP page read; same filter/group/sort and authoritative global/group total, untouched inline draft, exact cleanup. Independent loopback failure/veto/stale/page shrink + batch/offline/uncertain receipt cases; prior callback/HTTP CRUD tests retained.",
-      "limits": "Ordinary nonvirtual server record pages; push is invalidation only, not pushed model data or SignalR. No runtime dependencies, no automatic retry after read failure; provider owns reconnect/auth. Unbounded/complete/logical/virtual push and proprietary Model/jqXHR remain partial."
+      "evidence": "tests/datasource-push.test.mjs :: revision-mode actual SSE commits verified delta events and safely coalesces gaps holds and stale reads on desktop touch",
+      "assertion": "Actual SSE on complete all-client scope applies five exact revision-attested delta kinds without hidden read/write; held edit, stale/gap 20-burst, actual HTTP gate, failure latch, retry and disposal. Companion prior ordinary page SSE coalesces invalidations, preserves draft/filter/sort/group/aggregate and uncertain receipt; callback/CRUD tests retained.",
+      "limits": "Default ordinary page invalidation only; explicit complete all-client bounded revision mode. Mixed/server-shaped or partial page delta refused, virtual unsupported; no jqXHR, proprietary transport options, Observable Model or SignalR. App owns auth/reconnect, no automatic retry after read failure."
     },
     {
       "name": "type",
@@ -2499,13 +2499,13 @@
       "kind": "events",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/events/push",
       "component": "datasource",
-      "status": "partial",
+      "status": "native",
       "native": "on(push)",
-      "why": "Actual sender and callback this; detached affected items/typed IDs; legacy kind plus canonical type, ordered once per committed local batch; remote refresh not push event.",
+      "why": "Actual sender and callback this, detached affected items and typed IDs plus exact base/new revision on complete remote delta. Ordered once per committed local or revision-attested direct/actual app-owned SSE transport operation; insert maps create, native move. Invalidation rereads never fabricate affected rows or event.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/push-batch.test.mjs :: authoritative push batches preserve typed identity, atomicity and detached event order",
-      "assertion": "Actual sender and callback this; detached per listener ids/items, pre-delete/post-update, create/insert type and native move, no-op/invalid no event, nested source change preserves committed event order.",
-      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport. Native move extension; no remote push subscription."
+      "evidence": "tests/datasource-push.test.mjs :: revision-mode actual SSE commits verified delta events and safely coalesces gaps holds and stale reads on desktop touch",
+      "assertion": "Actual SSE/HTTP desktop and touch: one initial complete bounded read, five exact committed operation events, sender/this, independent detached listeners, typed IDs, before-delete/after-update items, insert type create, exact revision pair, no extra HTTP/dirty/write. Held, gap burst, actual pending HTTP stale read, failed refresh and disposed callback return false and never invent events; exact authoritative read counts and explicit retry. Companion local push batches verify nested ordered event and no-op.",
+      "limits": "Caller-owned auth/order/reconnect, complete all-client bounded revision scope; default ordinary page invalidation produces only change action push, no speculative affected rows. No proprietary observable Model/SignalR. Emulated touch."
     },
     {
       "name": "requestEnd",

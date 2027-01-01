@@ -983,7 +983,7 @@ pushUpdate¦Atomic authoritative local or revision-proven complete all-client HT
 pushDestroy¦Remove local or revision-proven complete all-client HTTP records/handles/IDs atomically without dirty sync. Partial server pages must refresh.¦¦await ds.pushDestroy([ds.at(0),2]);
 pushInsert¦Atomic indexed authoritative local or revision-attested complete all-client HTTP insertion of one record or array, whole original source not page.¦¦await ds.pushInsert(0,[{id:8,name:'Hà'},{id:9,name:'An'}]);
 pushMove¦Move one or more typed record references to final complete source index, local or revision-attested all-client HTTP. Legacy numeric/numeric is ID,index; index-first ID uses array or pushMoveAt.¦¦await ds.pushMove(2,[8,9]);
-pushMoveAt¦Explicit index-first authoritative local or revision-attested complete all-client HTTP move, final zero-based insertion position after removal; IDs/records/handles or array.¦¦await ds.pushMoveAt(2,8);`);
+pushMoveAt¦Explicit index-first authoritative local move; also revision-attested complete all-client HTTP move. Final zero-based insertion position after removal; IDs/records/handles or array.¦¦await ds.pushMoveAt(2,8);`);
 add('DataSourceRequestStart',`requestId¦Monotonic local request ID.
 kind¦read/window/sync.
 query¦Cloned query for the logical request.
@@ -998,17 +998,18 @@ error¦Request error with kind/ID.
 requestStart¦Cancellable remote request.
 requestEnd¦Exactly one event per started logical request.
 sync¦Verified commit.
-push¦Committed authoritative local push event; detached item snapshots, actual sender and this, native kind plus canonical type.`);
+push¦Committed authoritative local or complete revision-attested remote push event; detached item snapshots, actual sender and this, native kind plus canonical type.`);
 add('DataSourcePushEvent',`sender¦Actual DataSource instance.
 kind¦Legacy operation including insert and move.
 type¦Create/update/destroy or native move, insert maps to create.
 ids¦Detached typed affected IDs in input order.
-items¦Detached affected records, pre-delete and post-create/update/move.`);
+items¦Detached affected records, pre-delete and post-create/update/move.
+revision¦Exact detached base/new revision only for committed complete remote delta.`);
 add('PushUpdateOptions',`upsert¦Explicit opt-in append unknown IDs; default false rejects unknown rows atomically.
 revision¦Exact caller-attested base/new revision for complete all-client HTTP only.`);
 add('PushRevision',`baseRevision¦Exact current loaded complete collection token.
 revision¦Distinct caller-attested next authoritative nonrepeating token; latest 256 accepted push revisions reject reuse.`);
-typeDesc.DataSourcePushEvent='Committed authoritative local push event with actual sender, detached affected rows and typed IDs; insert maps to create, move is native extension.';
+typeDesc.DataSourcePushEvent='Committed authoritative local or complete remote delta event with actual sender, detached affected rows/typed IDs and exact remote revision; insert maps create, native move.';
 typeDesc.PushUpdateOptions='Explicit opt-in upsert and optional complete remote revision proof; strict existing-ID update remains default.';
 typeDesc.PushRevision='Exact caller-attested authoritative revision pair for fully verified bounded all-client HTTP source; server-paged/mixed sources must refresh.';
 typeDesc.DataSourceEventHandler='Typed event handler context; push callback this is the DataSource, other native events retain their existing callback contract.';
@@ -2267,13 +2268,15 @@ excelExport¦Canonical native XLSX event, sender and this Grid; mutable detached
 pdfExport¦Canonical native PDF event, sender and this Grid, exact completion Promise and detached payload; veto download. Alias onPdfExport; choose one.¦¦pdfExport(e){e.promise?.then(bytes=>console.log(bytes.length),error=>console.error(error))}`);
 
 // Alpha.137 application-owned event stream, authoritative ordinary server-page invalidation.
-specs.find(c=>c.id==='datasource').types.push('DataPushSubscription','DataPushSubscribe','DataPushOptions','DataPushState');
-Object.assign(typeDesc,{DataPushSubscription:'App-owned connection lifecycle; invalidation carries no rows, credentials or target URL. Use signal to cancel asynchronous connection setup.',DataPushSubscribe:'Synchronous subscription factory returning void or one cleanup function. Connection/auth/reconnect belong to the app.',DataPushOptions:'Bounded debounce/max wait and detached push state callback for standard server record pages.',DataPushState:'Detached status, pending indication and attempted refresh count; no record mutation receipt.'});
-add('DataTransport',`push¦Optional application-owned SSE/WebSocket invalidation subscription. Start after first verified read, coalesce notices into ordinary current-query authoritative reads. No mutation or new implicit endpoint.¦undefined¦push:{subscribe:ctx=>{const s=new EventSource('/api/changes');s.onmessage=ctx.invalidate;return ()=>s.close()},debounceMs:250}`);
+specs.find(c=>c.id==='datasource').types.push('DataPushSubscription','DataPushSubscribe','DataPushOptions','DataPushState','DataPushDelta');
+Object.assign(typeDesc,{DataPushSubscription:'App-owned connection lifecycle; default invalidate only or explicit revision-mode apply of authenticated committed complete deltas. Use signal to cancel setup.',DataPushSubscribe:'Synchronous subscription factory returning void or one cleanup function. Connection/auth/reconnect belong to the app.',DataPushOptions:'Default ordinary page invalidation or explicit complete all-client revision mode; bounded debounce/max wait and detached push state callback.',DataPushDelta:'Typed authoritative create/update/destroy/insert/move event with exact complete revision pair; false from apply means only coalesced invalidation, never guessed records.',DataPushState:'Detached status, pending indication and attempted refresh count; no record mutation receipt.'});
+add('DataTransport',`push¦Optional application-owned SSE/WebSocket subscription. Default ordinary page invalidation or explicit complete all-client revision mode; exact delta or coalesced authoritative read. Start after first verified read. No mutation or new implicit endpoint.¦undefined¦push:{subscribe:ctx=>{const s=new EventSource('/api/changes');s.onmessage=ctx.invalidate;return ()=>s.close()},debounceMs:250}`);
 add('DataPushSubscription',`signal¦Aborted at source disposal or failed subscription initialization. App must stop background connection setup.¦¦ctx.signal
 invalidate¦Schedule a coalesced authoritative read after committed server change or reconnection. No payload; never change records directly.¦¦ctx.invalidate()
-error¦Report connection failure; app owns recovery.¦¦ctx.error(new Error('Disconnected'))`);
+error¦Report connection failure; app owns recovery.¦¦ctx.error(new Error('Disconnected'))
+apply¦Try exact complete revision delta; true only when committed, otherwise coalesced invalidation (disposed no action). Default ordinary page mode never guesses affected records.¦¦await ctx.apply({kind:'update',rows:{id:1,amount:50},revision:{baseRevision:'r1',revision:'r2'}})`);
 add('DataPushOptions',`subscribe¦One synchronous subscription factory after first verified read; return cleanup or void.¦¦subscribe:ctx=>{const s=new EventSource('/api/changes');s.onmessage=ctx.invalidate;return ()=>s.close()}
+mode¦Default invalidate for ordinary pages; revision only for fully verified bounded all-client scope.¦invalidate¦mode:'revision'
 debounceMs¦Quiet time and minimum spacing between automatic refresh starts, 100–5000ms.¦250¦debounceMs:250
 maxWaitMs¦Maximum coalescing delay while eligible, between debounceMs and 30000ms.¦max(1200,debounceMs)¦maxWaitMs:1200
 onStateChange¦Detached state callback; not a data or provider mutation event.¦undefined¦onStateChange:s=>console.log(s.phase)`);

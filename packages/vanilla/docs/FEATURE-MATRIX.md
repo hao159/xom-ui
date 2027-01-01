@@ -404,3 +404,5 @@ Alpha.213: DatePicker/DateTimePicker messages native (518 native/76 partial/22 N
 Alpha.214: native complete remote revision-attested push create/update/destroy (521 native/73 partial/22 N/A), bounded all-client scope with exact current token and zero hidden read/write, typed IDs/UID, whole projection and page clamp. Server-shaped/paged notification uses authoritative invalidation/read, not unsafe guessed rows.
 
 Alpha.215: native complete remote indexed push insert/move (523 native/71 partial/22 N/A), exact typed original-source order, logical group paging expansion/prune/clamp and independent totals, 256 recent revision replay guard, no hidden read/write; partial server/mixed sources require refresh.
+
+Alpha.216: native committed push event (524 native/70 partial/22 N/A); explicit complete all-client revision-mode transport applies all five typed operations with actual detached revision/event payload, otherwise coalesced authoritative reread, exact hold/error/retry/abort/dispose. Default ordinary server-page invalidation, legacy strict direct update and existing drafts unchanged. Transport umbrella remains partial.

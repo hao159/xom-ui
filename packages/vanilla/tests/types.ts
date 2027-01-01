@@ -459,7 +459,7 @@ void pushSource.pushInsert(0,[{id:3,name:'Three'},{id:4,name:'Four'}]);
 void pushSource.pushMove(0,[pushSource.record(1)!]);void pushSource.pushMove(1,0);void pushSource.pushMoveAt(0,2);
 const pushOptions:PushUpdateOptions={upsert:true};void pushSource.pushUpdate({id:9,name:'Nine'},pushOptions);
 pushSource.on('push',function(e){const sender:typeof pushSource=this;const event:DataSourcePushEvent<{id:number;name:string}>=e;const name:string=event.items[0].name;void sender;void name;});
-const proof:PushRevision={baseRevision:'r1',revision:'r2'};void pushSource.pushCreate({id:5,name:'Five'},proof);void pushSource.pushUpdate({id:5,name:'Updated'},{revision:proof});void pushSource.pushDestroy([5],proof);void pushSource.pushInsert(0,{id:5,name:'Five'},proof);void pushSource.pushMove(0,[5],proof);void pushSource.pushMoveAt(0,5,proof);
+const proof:PushRevision={baseRevision:'r1',revision:'r2'};void pushSource.pushCreate({id:5,name:'Five'},proof);void pushSource.pushUpdate({id:5},{revision:proof});void pushSource.pushDestroy([5],proof);void pushSource.pushInsert(0,{id:5,name:'Five'},proof);void pushSource.pushMove(0,[5],proof);void pushSource.pushMoveAt(0,5,proof);
 // @ts-expect-error incomplete revision proof
 void pushSource.pushCreate({id:5,name:'Five'},{baseRevision:'r1'});
 // @ts-expect-error invalid upsert flag
@@ -666,7 +666,10 @@ reportGrid.saveAsExcel({scope:'unbounded'});
 reportGrid.saveAsPDF({allPages:'yes'});
 
 // Application-owned server invalidation subscription, typed lifecycle and compatibility.
-import type {DataPushOptions,DataPushState,DataPushSubscription,DataPushSubscribe} from '../dist/index.js';
+import type {DataPushOptions,DataPushState,DataPushSubscription,DataPushSubscribe,DataPushDelta} from '../dist/index.js';
+const typedRevisionPush:DataPushOptions<{id:number;name:string}>={mode:'revision',subscribe(ctx){const delta:DataPushDelta<{id:number;name:string}>={kind:'update',rows:{id:1},revision:{baseRevision:'r1',revision:'r2'}};const applied:Promise<boolean>=ctx.apply(delta);void applied;
+// @ts-expect-error invalid revision token
+void ctx.apply({kind:'create',rows:{id:1,name:'One'},revision:{baseRevision:'r1',revision:2}});}};void typedRevisionPush;
 const subscribePush:DataPushSubscribe=(ctx:DataPushSubscription)=>{const socket=new EventSource('/api/changes');socket.onmessage=()=>ctx.invalidate();ctx.signal.addEventListener('abort',()=>socket.close(),{once:true});return ()=>socket.close()};
 const remotePushOptions:DataPushOptions={subscribe:subscribePush,debounceMs:250,maxWaitMs:1200,onStateChange:(s:DataPushState)=>{const pending:boolean=s.pending;void pending;}};
 const pushed=new DataSource<Order>({transport:{read:{url:'/api/orders',method:'POST'},push:remotePushOptions},pageSize:25});

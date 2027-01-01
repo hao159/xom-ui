@@ -53,7 +53,7 @@ Grid native tự giữ khóa hoãn trong editor popup, inline, incell và xác n
 
 ## Phạm vi và tương thích
 
-Hỗ trợ ordinary server record paging (all server flags), gồm lọc/sắp xếp/nhóm/tổng hợp, read-only hoặc atomic remote batch hoặc HTTP CRUD đã cấu hình, offline exact-page cache. Không dùng với Grid virtual, logical groupPaging hoặc bounded clientReadLimit; cấu hình không tương thích bị từ chối. Khi nhiều Grid chia sẻ cùng nguồn, mỗi editor giữ một hold, chỉ đọc khi tất cả nhả. Local pushCreate/Update/Destroy/Insert/Move giữ nguyên và phát event push theo hành vi cũ; đọc lại trang từ server sử dụng change action push chứ không phát event với danh sách bản ghi bị thay đổi suy đoán.
+Hỗ trợ ordinary server record paging (all server flags), gồm lọc/sắp xếp/nhóm/tổng hợp, read-only hoặc atomic remote batch hoặc HTTP CRUD đã cấu hình, offline exact-page cache. Mặc định invalidation mode không dùng với Grid virtual, logical groupPaging hoặc bounded clientReadLimit; cấu hình không tương thích bị từ chối. Alpha.216 cung cấp mode revision riêng cho complete all-client bounded collection. Khi nhiều Grid chia sẻ cùng nguồn, mỗi editor giữ một hold, chỉ đọc khi tất cả nhả. Local pushCreate/Update/Destroy/Insert/Move giữ nguyên và phát event push theo hành vi cũ; đọc lại trang từ server sử dụng change action push chứ không phát event với danh sách bản ghi bị thay đổi suy đoán.
 
 Đối chiếu [Kendo DataSource transport](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/transport): native này dùng invalidation, không áp dụng trực tiếp model được đẩy tới client như Kendo. Không có SignalR riêng, jqXHR hoặc Kendo ObservableObject; transport và push APIs vẫn ghi partial trong bảng đối chiếu.
 
@@ -64,3 +64,21 @@ Demo **Đơn hàng trực tiếp** chạy bằng dữ liệu mẫu độc lập 
 The three native methods `pushCreate(rows, proof)`, `pushUpdate(rows,{revision:proof,upsert:true})`, `pushDestroy(refs,proof)` accept a caller-attested revision pair only with a settled, fully verified bounded all-client HTTP collection (`serverPaging:false`, `clientReadLimit:1..9999`, no server operations). Proof has exactly own `baseRevision` matching the current complete collection and distinct `revision`, nonrepeating provider tokens. Caller must authenticate and sequence server events; this is not server authorization or cryptographic proof. No outbound read/write, no draft, exact projected totals and page clamp, stale/no proof fails closed. On missing event/gap/read error or mixed/server-paged collection, refresh authoritative data instead. Local default unchanged.
 
 Alpha.215 adds complete source `pushInsert(index,rows,proof)`, `pushMove(index,refs,proof)`, `pushMoveAt(index,refs,proof)`. Source index uses original collection, not current visible page; final move position excludes removed items. Numeric/numeric legacy form unchanged; use array or explicit `pushMoveAt` for numeric ID. Expanded logical groups and exact aggregates recompute without transport, stable surviving UID and page clamp. Recent 256 accepted push tokens reject replay reuse; provider must issue nonrepeating tokens and handle gaps. No-op does not advance revision; refresh if provider advanced.
+
+## Alpha.216: app-owned revision transport
+
+```ts
+const source = new DataSource<Order>({
+  serverPaging:false, clientReadLimit:999,
+  transport:{read:{url:'/api/entire-authorized-collection',method:'GET'},
+    push:{mode:'revision',subscribe(ctx){
+      const stream=new EventSource('/api/authorized-collection-events');
+      stream.onmessage=e=>{void ctx.apply(JSON.parse(e.data));};
+      stream.onerror=()=>ctx.error('Disconnected');
+      ctx.signal.addEventListener('abort',()=>stream.close(),{once:true});
+      return ()=>stream.close();
+    }}}
+});
+```
+
+App must authenticate payload and ensure revision sequence; example assumes server scopes and validates messages. Typed `DataPushDelta<Order>` kinds create/update/destroy/insert/move, with exact `revision:{baseRevision,revision}`. `ctx.apply` true only if committed; false on stale/gap/malformed/held/in-flight/unsupported mode triggers coalesced read, not guessed rows. Updates default append-on-missing for this new stream path; pass `upsert:false` for strict, and complete record data when creating unknown IDs. Direct update retains strict default. Never write through the event stream. The push event includes detached before-delete/after-change records, typed IDs, real sender/this, exact optional revision metadata, canonical create/update/destroy plus native move. Invalidation does not emit guessed items. Default ordinary server-page invalidation unchanged; explicit mode revision requires verified complete bounded all-client collection; no virtual/mixed/server-paged delta. App owns auth/reconnect; on reconnect invalidate to close gaps. Dispose aborts and cleans once. Transport umbrella remains partial because proprietary jqXHR/Observable Model/SignalR and other options aren't copied.

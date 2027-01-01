@@ -1668,11 +1668,11 @@
       "limits": "Caller-attested authoritative complete all-client bounded source, exact current revision and nonrepeating provider tokens; latest 256 observed push revisions blocked from reuse. No partial or server-shaped page guesses, provider owns event auth and sequencing. Legacy numeric/numeric remains ID,index; explicit pushMoveAt for numeric index-first. No-op does not advance revision or emit."
     },
     "datasource.events.push": {
-      "status": "partial",
-      "file": "tests/push-batch.test.mjs",
-      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
-      "assertion": "Actual sender and callback this; detached per listener ids/items, pre-delete/post-update, create/insert type and native move, no-op/invalid no event, nested source change preserves committed event order.",
-      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport. Native move extension; no remote push subscription."
+      "status": "native",
+      "file": "tests/datasource-push.test.mjs",
+      "test": "revision-mode actual SSE commits verified delta events and safely coalesces gaps holds and stale reads on desktop touch",
+      "assertion": "Actual SSE/HTTP desktop and touch: one initial complete bounded read, five exact committed operation events, sender/this, independent detached listeners, typed IDs, before-delete/after-update items, insert type create, exact revision pair, no extra HTTP/dirty/write. Held, gap burst, actual pending HTTP stale read, failed refresh and disposed callback return false and never invent events; exact authoritative read counts and explicit retry. Companion local push batches verify nested ordered event and no-op.",
+      "limits": "Caller-owned auth/order/reconnect, complete all-client bounded revision scope; default ordinary page invalidation produces only change action push, no speculative affected rows. No proprietary observable Model/SignalR. Emulated touch."
     },
     "datepicker.configuration.value": {
       "status": "native",
@@ -1901,9 +1901,9 @@
     "datasource.configuration.transport": {
       "status": "partial",
       "file": "tests/datasource-push.test.mjs",
-      "test": "real SSE and HTTP coalesce burst, retain filter/sort/group totals, defer actual inline editor and dispose across desktop and touch",
-      "assertion": "Real app-owned SSE 20 invalidations -> one verified HTTP page read; same filter/group/sort and authoritative global/group total, untouched inline draft, exact cleanup. Independent loopback failure/veto/stale/page shrink + batch/offline/uncertain receipt cases; prior callback/HTTP CRUD tests retained.",
-      "limits": "Ordinary nonvirtual server record pages; push is invalidation only, not pushed model data or SignalR. No runtime dependencies, no automatic retry after read failure; provider owns reconnect/auth. Unbounded/complete/logical/virtual push and proprietary Model/jqXHR remain partial."
+      "test": "revision-mode actual SSE commits verified delta events and safely coalesces gaps holds and stale reads on desktop touch",
+      "assertion": "Actual SSE on complete all-client scope applies five exact revision-attested delta kinds without hidden read/write; held edit, stale/gap 20-burst, actual HTTP gate, failure latch, retry and disposal. Companion prior ordinary page SSE coalesces invalidations, preserves draft/filter/sort/group/aggregate and uncertain receipt; callback/CRUD tests retained.",
+      "limits": "Default ordinary page invalidation only; explicit complete all-client bounded revision mode. Mixed/server-shaped or partial page delta refused, virtual unsupported; no jqXHR, proprietary transport options, Observable Model or SignalR. App owns auth/reconnect, no automatic retry after read failure."
     },
     "numerictextbox.configuration.format": {
       "status": "native",
