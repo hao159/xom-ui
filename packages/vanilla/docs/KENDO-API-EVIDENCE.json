@@ -2005,10 +2005,10 @@
     },
     "combobox.configuration.virtual": {
       "status": "partial",
-      "file": "tests/choice-field-value.test.mjs",
-      "test": "Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
-      "assertion": "Actual 100k-row HTTP offset/take <=40, revision-checked mapper locates 98765 exact selected typed ID; no fetch-all.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices. Native mapper signature differs."
+      "file": "tests/choice-range.test.mjs",
+      "test": "direct native virtual range configuration preserves legacy page mode and rebinds exact 100k HTTP geometry desktop touch",
+      "assertion": "Actual desktop/touch explicit virtual.range true AutoComplete paged and ComboBox shared native DataSource render exact 3.6M/4.4M logical heights, 36/44px rows, far100k selection, cache <=4 and exact bounded HTTP take20. Original virtual:true retains page-only mode; source query unchanged; direct config detached, rebind local/remote and five preflight conflicts/accessors rejected before mount.",
+      "limits": "Native explicit range true requires revisioned paged provider or remote DataSource; old loaded-only virtual preserved. Existing typed ComboBox locateValue and resolver contract remains; direct initial value mapper index/dataItem and text AutoComplete mapping not yet complete."
     },
     "datasource.configuration.schema": {
       "status": "partial",
@@ -2317,6 +2317,13 @@
       "test": "Choice native config rebind preserves source on invalid preflight, retires owned source and fences real gated HTTP on desktop and touch",
       "assertion": "All four real widgets reject bad/accessor/conflicting replacement before changing source, create native owned config preserving mapping, retire former owned source. Exact gated real HTTP request aborts once and late response cannot resurrect old options; bare legacy callback and caller-owned instance remain supported.",
       "limits": "Native configuration or external instance only; bare legacy read callback is not reinterpreted as a DataSource callback."
+    },
+    "autocomplete.configuration.virtual": {
+      "status": "partial",
+      "file": "tests/choice-range.test.mjs",
+      "test": "direct native virtual range configuration preserves legacy page mode and rebinds exact 100k HTTP geometry desktop touch",
+      "assertion": "Actual desktop/touch explicit virtual.range true AutoComplete paged and ComboBox shared native DataSource render exact 3.6M/4.4M logical heights, 36/44px rows, far100k selection, cache <=4 and exact bounded HTTP take20. Original virtual:true retains page-only mode; source query unchanged; direct config detached, rebind local/remote and five preflight conflicts/accessors rejected before mount.",
+      "limits": "Native explicit range true requires revisioned paged provider or remote DataSource; old loaded-only virtual preserved. Existing typed ComboBox locateValue and resolver contract remains; direct initial value mapper index/dataItem and text AutoComplete mapping not yet complete."
     }
   }
 }

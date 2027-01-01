@@ -49,3 +49,8 @@ Mỗi query giữ cache LRU hữu hạn (2–12 pages, mặc định 6) và tố
 - Page mode từ Alpha.12 vẫn hoạt động: getPageState/goToPage; scroll mode dùng getRangeState/scrollToIndex. `virtual:true` không có paged.scroll vẫn DOM virtualization của list đã tải. `refresh()` remote scroll tái lập baseline từ đầu.
 
 Nghiệm thu local: 3 suites Chromium với loopback HTTP 100k, kích thước scroll 4.000.000 px, nhảy xa và chọn dòng cuối, cache/in-flight bound, keyboard qua biên, multi typed IDs, auto/combo; invalid revision/count/duplicate/short/HTTP, retry, abort search/window, selected labels, timeout provider không tuân signal, source replacement, mobile touch. Backend production, Firefox/WebKit và thiết bị thật chưa kiểm thử.
+
+
+## Alpha.223 — Direct virtual configuration
+
+All four native Choice widgets accept `virtual:{range:true,itemHeight:36,maxHeight:216,maxPages:4}` with a revisioned `paged.read` or remote native DataSource. Geometry/cache limits are detached; the direct configuration merges with explicitly supplied compatible paging geometry, rejecting conflicts or accessors before mount. Local rebind renders the loaded list; a new remote source restores the same range configuration. Existing `virtual:true` and object geometry without `range:true` retain loaded-page windowing, including existing paged/scroll settings. Exact 100k logical scroll is not a fetch-all; server revisions and page count must be verified. Direct value mapper remains a separate migration path.

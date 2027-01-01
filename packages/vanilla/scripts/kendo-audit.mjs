@@ -208,6 +208,7 @@ for(const component of ['datepicker','datetimepicker']){
  rules[component+'.configuration.culture'].why='Native Intl Gregorian calendar plus strict localized month/weekday names and short/long date/clock aliases, including actual named-month segmented input and live locale updates. Latin canonical digits and ASCII clock period; no non-Gregorian, timezone conversion or proprietary culture script.';
  rules[component+'.configuration.format'].why='Six legacy numeric and bounded Gregorian d/dd, M/MM/MMM/MMMM, yyyy/yy pivot, optional ddd/dddd, separated/quoted/escaped literals and Intl date presets, all supported in native segment masks. DateTime combined presets and custom hour/minute/optional-second clock grammar with independent popup format; exact typed Date, strict parsing, live reconfiguration. No arbitrary timezone/era/fractional patterns or non-Gregorian calendars.';
 }
+for(const n of ['autocomplete','combobox'])rules[n+'.configuration.virtual'].why+=' Alpha.223 direct virtual:{range:true,itemHeight,...} routes to exact bounded revisioned logical remote range, native remote DataSource or paged provider; rebind preserves geometry, legacy virtual:true remains loaded-only.';
 // Frozen Alpha.26 status baseline ensures future promotions have named evidence.
 const packageInfo=JSON.parse(await readFile(root+'package.json','utf8'));
 const baselineRaw=await readFile(root+'docs/KENDO-API-EVIDENCE-BASELINE.json','utf8');

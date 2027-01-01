@@ -1008,3 +1008,5 @@ const rawValue:ChoiceDataPresentation<ChoiceValueTemplateContext>={record:true,r
 createDropDownList("#label-template",{optionLabel:"None",optionLabelTemplate:{html:"<b>#: data #</b>"},valueTemplate:rawValue});
 // @ts-expect-error single summary callback has typed context, not string
 const badSingleTag:ChoiceTagPresentation={single:(value:string)=>value};void badSingleTag;
+
+const directVirtual:import('../dist/index.js').ChoiceVirtualConfiguration={range:true,itemHeight:36,maxPages:4};createAutoComplete('#auto',{virtual:directVirtual,paged:{pageSize:20,read:async()=>({items:[],total:0,revision:'r'})}});

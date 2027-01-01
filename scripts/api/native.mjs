@@ -508,6 +508,9 @@ const numericSpec={id:'numerictextbox',name:'NumericTextBox',family:'Biểu mẫ
 const firstDate=specs.findIndex(c=>c.id==='datepicker');specs.splice(firstDate,0,numericSpec);
 specs.find(c=>c.id==='datetimepicker').option.unshift('DateTimeOptions');
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceVirtualOptions');
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceVirtualConfiguration');
+typeDesc.ChoiceVirtualConfiguration='Direct detached native virtual geometry; range:true uses bounded revisioned logical server pages and retains configuration across rebind. Legacy boolean/loaded-only geometry remains unchanged.';
+add('ChoiceVirtualConfiguration',`range¦Explicit revisioned logical remote range, paged.read or native remote DataSource; compatible geometry merged, conflicts rejected.¦false¦virtual:{range:true,itemHeight:36,maxHeight:216,maxPages:4}`);
 specs.find(c=>c.id==='theme').funcs.push('getTheme','resetTheme');
 specs.find(c=>c.id==='theme').types.push('ThemeState');
 specs.find(c=>c.id==='theme').summary='Theme theo host: 8 palette, light/dark/system, CSS token, getTheme/resetTheme.';
@@ -559,7 +562,7 @@ firstDayOfWeek¦Ngày bắt đầu tuần 0 (Chủ nhật) đến 6 (Thứ bảy
 disableDates¦Callback hoặc mảng Date để chặn chọn/commit ngày đó.¦Không có¦disableDates:date=>date.getDay()===0
 `);
 add('DateTimeOptions',`timeInterval¦Bước phút mỗi lần tăng/giảm bằng nút hoặc phím mũi tên, 1–1440. Không ép nhập tay theo bội số.¦30¦timeInterval:15`);
-add('ChoiceOptions',`virtual¦Windowing danh sách item đã tải, chỉ render viewport và overscan. true dùng defaults; object cấu hình.¦false¦virtual:{itemHeight:40,maxHeight:280,overscan:4}¦Không có server range/valueMapper; read vẫn chỉ trả danh sách kết quả ứng dụng.`);
+add('ChoiceOptions',`virtual¦Windowing danh sách item đã tải, chỉ render viewport và overscan. true giữ legacy; direct range:true activates revisioned logical server pages with explicit compatible geometry.¦false¦virtual:{itemHeight:40,maxHeight:280,overscan:4}¦Direct range requires revisioned paged or remote DataSource; a simple read remains loaded-only.`);
 add('ChoiceVirtualOptions',`
 itemHeight¦Chiều cao cố định item, 24–120 px.¦40¦itemHeight:40
 maxHeight¦Chiều cao vùng cuộn danh sách, 80–640 px.¦280¦maxHeight:280

@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.222",
+  "version": "0.3.0-alpha.223",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 331,
-    "componentSuiteOnly": 263
+    "namedTest": 332,
+    "componentSuiteOnly": 262
   },
   "rows": [
     {
@@ -5895,9 +5895,11 @@
       "component": "autocomplete",
       "status": "partial",
       "native": "virtual / paged.scroll",
-      "why": "Local and remote logical scroll; text modes use labels rather than typed Kendo value mapping.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Local and remote logical scroll; text modes use labels rather than typed Kendo value mapping. Alpha.223 direct virtual:{range:true,itemHeight,...} routes to exact bounded revisioned logical remote range, native remote DataSource or paged provider; rebind preserves geometry, legacy virtual:true remains loaded-only.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-range.test.mjs :: direct native virtual range configuration preserves legacy page mode and rebinds exact 100k HTTP geometry desktop touch",
+      "assertion": "Actual desktop/touch explicit virtual.range true AutoComplete paged and ComboBox shared native DataSource render exact 3.6M/4.4M logical heights, 36/44px rows, far100k selection, cache <=4 and exact bounded HTTP take20. Original virtual:true retains page-only mode; source query unchanged; direct config detached, rebind local/remote and five preflight conflicts/accessors rejected before mount.",
+      "limits": "Native explicit range true requires revisioned paged provider or remote DataSource; old loaded-only virtual preserved. Existing typed ComboBox locateValue and resolver contract remains; direct initial value mapper index/dataItem and text AutoComplete mapping not yet complete."
     },
     {
       "name": "close",
@@ -6754,11 +6756,11 @@
       "component": "combobox",
       "status": "partial",
       "native": "virtual / paged.scroll / locateValue / valueMode:'field'",
-      "why": "Opt-in remote typed identity mapper with revision/row proof, bounded pages, explicit resolver; legacy text default and proprietary Kendo valueMapper/config semantics differ.",
+      "why": "Opt-in remote typed identity mapper with revision/row proof, bounded pages, explicit resolver; legacy text default and proprietary Kendo valueMapper/config semantics differ. Alpha.223 direct virtual:{range:true,itemHeight,...} routes to exact bounded revisioned logical remote range, native remote DataSource or paged provider; rebind preserves geometry, legacy virtual:true remains loaded-only.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-field-value.test.mjs :: Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
-      "assertion": "Actual 100k-row HTTP offset/take <=40, revision-checked mapper locates 98765 exact selected typed ID; no fetch-all.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices. Native mapper signature differs."
+      "evidence": "tests/choice-range.test.mjs :: direct native virtual range configuration preserves legacy page mode and rebinds exact 100k HTTP geometry desktop touch",
+      "assertion": "Actual desktop/touch explicit virtual.range true AutoComplete paged and ComboBox shared native DataSource render exact 3.6M/4.4M logical heights, 36/44px rows, far100k selection, cache <=4 and exact bounded HTTP take20. Original virtual:true retains page-only mode; source query unchanged; direct config detached, rebind local/remote and five preflight conflicts/accessors rejected before mount.",
+      "limits": "Native explicit range true requires revisioned paged provider or remote DataSource; old loaded-only virtual preserved. Existing typed ComboBox locateValue and resolver contract remains; direct initial value mapper index/dataItem and text AutoComplete mapping not yet complete."
     },
     {
       "name": "close",
