@@ -37,3 +37,9 @@ await exportGridExcel(grid,{scope:'selection',fileName:'selected.xlsx'});
 ```
 
 Selected export chỉ lấy dữ liệu đã available, reject khi remote row chưa tải hoặc còn draft. Cell chọn một rectangle liên tục. getSelectedCellData lấy đúng typed cell values, getSelectedData lấy full cloned records và metadata cột chọn; CSV/XLSX/PDF chỉ ghi cột được chọn, cấm override cột ngoài vùng. `onPaste` nhận danh sách ID/field sau validation, có thể trả false. `disableEditing()`/ `enableEditing()` chỉ thay đổi UI editor đã cấu hình, không mất batch, không tự mở quyền backend; `addRow()` mở editor và `removeRow(id)` mở xác nhận.
+
+## Alpha.193 — Selectable migration
+
+The native API also accepts `selectable:true` or `'row'` for one row, `'multiple, row'`, `'cell'` and `'multiple, cell'`. The object form accepts `mode` and `cellAggregates`, and `dragToSelect:false` disables mouse range drag while preserving keyboard range and touch scrolling. Explicit true drag is supported only for multiple cells. The existing `'single'`, `'multiple'`, and `cellSelection` options remain supported. Do not supply contradictory modes or duplicate aggregate declarations. Native checkbox-column selection, row drag and grouped/virtual cell ranges are not implemented.
+
+Reference: [public selectable API](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/selectable).

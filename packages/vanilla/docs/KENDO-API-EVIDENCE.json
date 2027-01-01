@@ -2226,6 +2226,13 @@
       "test": "committed suggestion sets text and selects all without emitting change while legacy preview remains",
       "assertion": "Actual committed Cam text, full DOM selection, no change event and old one-argument preview still silent/uncommitted; mapped exact record and custom text tested. Separate gated HTTP test verifies stale search cannot overwrite.",
       "limits": "Native explicit commit argument for migration, legacy preview default. No unbounded lookup or arbitrary mutable provider model; Chromium emulated touch."
+    },
+    "grid.configuration.selectable": {
+      "status": "partial",
+      "file": "tests/grid-events.test.mjs",
+      "test": "documented selectable modes and nested native aggregate and cell drag options on desktop and touch HTTP",
+      "assertion": "Actual HTTP page with boolean, multi-row, single-cell and multi-cell modes on desktop/touch; disabled mouse drag and keyboard range; six invalid configurations rejected before mount.",
+      "limits": "Checkbox columns and row drag unsupported; verified ordinary page only for cell range."
     }
   }
 }

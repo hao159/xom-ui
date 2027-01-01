@@ -932,3 +932,5 @@ const rawBinding:import("../dist/index.js").ChoiceRecordBindingValue=bindingComb
 const stopRawBinding=bindingCombo.subscribeBinding(v=>void v,{record:true});void rawBinding;stopRawBinding();
 
 const autoCommittedSuggestion=createAutoComplete("#auto-commit",{suggest:true,suggestMode:"commit"});void autoCommittedSuggestion;
+
+createGrid<Order>('#selection-migration',{dataSource:source,columns:['id','name'],selectable:{mode:'multiple, cell',dragToSelect:false,cellAggregates:['count']}});
