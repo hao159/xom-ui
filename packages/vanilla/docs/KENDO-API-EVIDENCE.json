@@ -1642,9 +1642,9 @@
     "grid.configuration.pinnable": {
       "status": "partial",
       "file": "tests/grid-persistent-pins.test.mjs",
-      "test": "persistent local row pins across query and state with exact typed identities, policy and real desktop/touch geometry",
-      "assertion": "Actual Chromium desktop and touch-emulated local 61 rows including typed numeric/string ID distinction, top/bottom sticky geometry, initial off-page pins, pagination/sort/filter/empty query, exact aggregate/page export and no duplicate row, predicate deny/atomic invalid batches, real selection/edit, restore including missing/revoked rows, deletion/scope reset. Second test checks single-edge toggle, validation, initial atomic rejection, group cleanup and original boolean behavior. Compact off-page marker with tooltip and accessible description; actual remote 100k page-only object retains bounded requests and refuses unknown off-page IDs.",
-      "limits": "Persistent object enabled only complete local flat nonvirtual source with row selection or no selection. Remote off-page, grouped/virtual rows, dedicated pin column/context-menu and persistent cell-range or row reorder remain unsupported."
+      "test": "explicit pin action menu and body context commands respect typed identity policy and current HTTP page desktop touch",
+      "assertion": "Actual desktop/touch native explicit both-edge menu offers eligible top/bottom/unpin alternatives, escape/focus/ARIA, distinct typed IDs, lifecycle veto and reevaluated eligibility, stale detached menu action cannot pin new page. Explicit body context commands disabled on policy-denied records. Real HTTP page pin no read, paging clears and only one new request. Existing companion tests verify persistent local 61 rows, off-page sticky geometry, query/aggregate/export/state restoration/deletion, bounded 20, legacy single-edge and page-scope behavior.",
+      "limits": "Native optional menu in existing owned first data cell and context commands; original cycle remains default. Persistent complete local flat nonvirtual source; remote exact current page only. Dedicated unbound pin column, remote off-page, grouped/virtual and persistent cell-range/row reorder remain unsupported."
     },
     "datasource.methods.pushCreate": {
       "status": "native",

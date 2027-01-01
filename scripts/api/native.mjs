@@ -870,7 +870,8 @@ specs.find(c=>c.id==='grid').types.push('RowPin','GridColumnChange','GridColumnR
 typeDesc.GridPinnableOptions='Typed persistent local row pin initialization, edge policy and detached row eligibility; page scope optional.';
 add('GridPinnableOptions',`top¦Initial unique typed top pin IDs (maximum 20 total).¦[]¦top:[1]
 bottom¦Initial unique typed bottom pin IDs, disjoint from top.¦[]¦bottom:[3]
-pinRowLocation¦Single-edge toggle or both-edge cycle; limits new pins and initial configuration.¦both¦pinRowLocation:'bottom'
+pinRowLocation¦Single-edge toggle or both-edge cycle/menu; limits new pins and initial configuration.¦both¦pinRowLocation:'bottom'
+menu¦Opt-in explicit accessible top/bottom/unpin action menu in the owned first data cell; both-edge only, legacy cycle default.¦false¦menu:true
 isRowPinnable¦Exact true permits pinning detached record; exceptions or stale source fail closed.¦¦isRowPinnable:({dataItem})=>dataItem.amount>0
 persist¦Object mode defaults true for complete local flat nonvirtual source; false preserves page scope.¦true¦persist:true
 `);
@@ -1612,7 +1613,7 @@ typeDesc.GridContextNamedItem='Alias to a built-in or an explicitly registered p
 typeDesc.GridContextCommandHandler='Per-Grid callback receives detached current target and actual native Grid as this. No global executable registry.';
 typeDesc.GridContextSubmenu='Bounded named literal-text submenu branch with items and optional disabled policy; mutually exclusive with action. Unique command names, max depth four and 100 items per area.';
 typeDesc.GridContextTarget='Detached row and typed ID/field or group index/descriptor, owned DOM target and optional detached parent menuPath.';
-typeDesc.GridContextCommand='Supported native built-in identifiers including copySelectionNoHeaders/copySelectionWithHeaders, local reorderRow, registered exportExcel/exportPDF, group move and prior tools.';
+typeDesc.GridContextCommand='Supported native built-in identifiers including copySelectionNoHeaders/copySelectionWithHeaders, local reorderRow, registered exportExcel/exportPDF, group move, pinRowTop/pinRowBottom/unpinRow and prior tools.';
 typeDesc.GridContextCustomItem='Literal text, callback and optional disabled predicate.';
 add('Grid',`openContextMenu¦Open configured native context menu on owned header/row/cell or opt-in group chip, optional viewport point.¦¦grid.openContextMenu(grid.items()[0]);
 closeContextMenu¦Request dismissal, return false on close veto.¦¦grid.closeContextMenu();`);
