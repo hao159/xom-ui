@@ -1475,8 +1475,8 @@ add('Choice',`group¦Optional typed string, finite number, or null; undefined ha
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceBindingValue','ChoiceRecordBindingValue');
 specs.find(c=>c.id==='combobox').option.push('ComboBoxOptions');
 typeDesc.ChoiceBindingValue='Typed primitive(s), verified projected Choice(s), null, or undefined until verified; not Kendo MVVM.';
-typeDesc.ChoiceRecordBindingValue='Explicit native primitive or detached full retained raw records; ordered all-or-none multi-selection, null or undefined until verified.';
-add('ChoiceOptions',`valuePrimitive¦Explicit native model projection via bindingValue: primitive IDs or verified Choice records.¦true¦valuePrimitive:false`);
+typeDesc.ChoiceRecordBindingValue='Explicit native primitive or detached full retained raw records; AutoComplete primitive is text, ComboBox and Dropdown typed ID; ordered all-or-none multi-selection, null or undefined until verified.';
+add('ChoiceOptions',`valuePrimitive¦Native model projection via bindingValue: primitive IDs or projected Choice. Explicit {record:true} uses actual AutoComplete text and verified whole retained raw records.¦true¦valuePrimitive:false`);
 add('DropDownListOptions',`
 indexMode¦Native data index default or dropdown position including optionLabel and default first selection.¦data¦indexMode:"dropdown"
 verifyInitialValue¦Enable authoritative typed initial value; await whenInitialSelection.¦false¦verifyInitialValue:true

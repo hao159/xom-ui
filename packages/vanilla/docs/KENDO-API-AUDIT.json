@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.184",
+  "version": "0.3.0-alpha.185",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 478,
-    "partial": 116,
+    "native": 480,
+    "partial": 114,
     "gap": 0,
     "not-applicable": 22
   },
@@ -5862,13 +5862,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/valueprimitive",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "valuePrimitive / bindingValue / subscribeBinding",
-      "why": "Native explicit typed primitive or verified projected Choice; unresolved object undefined, no Kendo MVVM.",
+      "status": "native",
+      "native": "valuePrimitive / bindingValue({record:true}) / subscribeBinding(listener,{record:true})",
+      "why": "Explicit native model projects selected text field (not ID) in primitive mode; retained verified raw model in object mode, custom text not a fake record.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-binding.test.mjs :: initial local index and object/primitive binding preserve duplicate labels and typed identity",
-      "assertion": "Object binding for actual choice returns verified typed ID; clones cannot mutate stored label.",
-      "limits": "Explicit native binding projection, not Kendo MVVM; custom text has no object."
+      "evidence": "tests/choice-adapter.test.mjs :: raw text choice binding distinguishes AutoComplete text and ComboBox ID, custom value and source identity",
+      "assertion": "Desktop/touch actual duplicate label selection retains exact string ID and nested source snapshot; AutoComplete primitive raw projection is text while legacy ID remains; mapped ComboBox typed primitive ID, custom text has no object; non-label and label updates preserve ID, removed model clears; actual HTTP resolver no extra getter request, forced read failure revokes raw projection and retry restores.",
+      "limits": "Explicit {record:true} native model binding and retainRecords for object mode, not Kendo MVVM, legacy projection preserved; multi-token input retains text contract."
     },
     {
       "name": "virtual",
@@ -6715,13 +6715,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/valueprimitive",
       "component": "combobox",
-      "status": "partial",
-      "native": "valuePrimitive / bindingValue / subscribeBinding",
-      "why": "Native explicit typed primitive or verified projected Choice; unresolved object undefined, no Kendo MVVM.",
+      "status": "native",
+      "native": "valuePrimitive / bindingValue({record:true}) / subscribeBinding(listener,{record:true})",
+      "why": "Explicit native typed dataValueField scalar or whole retained selected model, custom text policy, remote verification/failure/recovery, detached subscription; original projected binding unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-field-value.test.mjs :: Mapped ComboBox composes shared DataSource, verified text/first-bind, custom cascade, selection veto and detached records",
-      "assertion": "Object projection and optional raw local record are detached; shared source renames update actual label/scope without user change, removed selection null, no Grid query mutation.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "evidence": "tests/choice-adapter.test.mjs :: raw text choice binding distinguishes AutoComplete text and ComboBox ID, custom value and source identity",
+      "assertion": "Desktop/touch actual duplicate label selection retains exact string ID and nested source snapshot; AutoComplete primitive raw projection is text while legacy ID remains; mapped ComboBox typed primitive ID, custom text has no object; non-label and label updates preserve ID, removed model clears; actual HTTP resolver no extra getter request, forced read failure revokes raw projection and retry restores.",
+      "limits": "Explicit {record:true} native model binding and retainRecords for object mode, not Kendo MVVM, legacy projection preserved; multi-token input retains text contract."
     },
     {
       "name": "virtual",

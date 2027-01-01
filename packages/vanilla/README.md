@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.184 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.185 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.184.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.185.tgz
 ```
 
 ```ts
@@ -280,3 +280,5 @@ Alpha.182: mapped ComboBox supports `verifyInitialValue:true` with `value` and `
 Alpha.183: DropDownList `indexMode:"dropdown"` enables zero-based dropdown positions including optionLabel at position zero and default first selection. `select()` and `select(index|ownedNode|predicate)` use the same positions; deferred unbound selects do not fetch; a predicate is confined to the currently verified nonvirtual page. `dataItem(index)` stays a data index. Legacy default `indexMode:"data"` unchanged, option label remains a null sentinel. Matrix 476 native / 118 partial / 22 N/A.
 
 Alpha.184: `bindingValue({record:true})` and `subscribeBinding(listener,{record:true})` give DropDownList/MultiSelect native primitive-vs-whole-record model projection, with `retainRecords:true` on mapped DataSource. Primitive IDs are exact typed values, record arrays preserve selected order and remain unavailable until every requested record verifies. Detached full records update on non-label source changes without emitting a widget change. Existing projected Choice binding unchanged.
+
+Alpha.185: the explicit raw binding path also supports AutoComplete and ComboBox: AutoComplete primitive value is its text, ComboBox primitive retains selected typed ID and custom-text policy. Whole verified model is detached, preserves typed selection on same retained local DataSource updates, clears after removal, and remote failure/recovery invalidates/restores object subscription. Legacy no-options binding retains its prior behavior.

@@ -100,18 +100,18 @@
       "limits": "Explicit native bindingValue/subscribeBinding with {record:true} and retainRecords; no proprietary MVVM, unverified raw values unavailable; no fetch-all or mutable source model."
     },
     "autocomplete.configuration.valuePrimitive": {
-      "status": "partial",
-      "file": "tests/choice-binding.test.mjs",
-      "test": "initial local index and object/primitive binding preserve duplicate labels and typed identity",
-      "assertion": "Object binding for actual choice returns verified typed ID; clones cannot mutate stored label.",
-      "limits": "Explicit native binding projection, not Kendo MVVM; custom text has no object."
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "raw text choice binding distinguishes AutoComplete text and ComboBox ID, custom value and source identity",
+      "assertion": "Desktop/touch actual duplicate label selection retains exact string ID and nested source snapshot; AutoComplete primitive raw projection is text while legacy ID remains; mapped ComboBox typed primitive ID, custom text has no object; non-label and label updates preserve ID, removed model clears; actual HTTP resolver no extra getter request, forced read failure revokes raw projection and retry restores.",
+      "limits": "Explicit {record:true} native model binding and retainRecords for object mode, not Kendo MVVM, legacy projection preserved; multi-token input retains text contract."
     },
     "combobox.configuration.valuePrimitive": {
-      "status": "partial",
-      "file": "tests/choice-field-value.test.mjs",
-      "test": "Mapped ComboBox composes shared DataSource, verified text/first-bind, custom cascade, selection veto and detached records",
-      "assertion": "Object projection and optional raw local record are detached; shared source renames update actual label/scope without user change, removed selection null, no Grid query mutation.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "raw text choice binding distinguishes AutoComplete text and ComboBox ID, custom value and source identity",
+      "assertion": "Desktop/touch actual duplicate label selection retains exact string ID and nested source snapshot; AutoComplete primitive raw projection is text while legacy ID remains; mapped ComboBox typed primitive ID, custom text has no object; non-label and label updates preserve ID, removed model clears; actual HTTP resolver no extra getter request, forced read failure revokes raw projection and retry restores.",
+      "limits": "Explicit {record:true} native model binding and retainRecords for object mode, not Kendo MVVM, legacy projection preserved; multi-token input retains text contract."
     },
     "combobox.configuration.syncValueAndText": {
       "status": "native",
