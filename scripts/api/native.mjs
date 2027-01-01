@@ -1826,7 +1826,7 @@ getLastMutationReceipt¦Last verified final receipt, cloned; uncertainty leaves 
 add('RecordSchema',`createDraft¦Validate and default non-ID fields; omit generated top-level identity (validated at receipt).¦¦const draft=schema.createDraft({name:'Order'});`);
 
 // Alpha.61 explicit native record handle.
-specs.find(c=>c.id==='datasource').types.push('RecordHandle','RecordHandleState','DataRecordRef','DataRecordLookupOptions','DataModelAtOptions','UnidentifiedRecordHandle','UnidentifiedRecordState','NativeModelHandle','DataSourceModelAccess','ProjectedRecordProof');
+specs.find(c=>c.id==='datasource').types.push('RecordHandle','RecordHandleState','DataRecordRef','DataRecordLookupOptions','DataModelAtOptions','UnidentifiedRecordHandle','UnidentifiedRecordState','NativeModelHandle','DataSourceModelAccess','NativeModelGroup','ProjectedRecordProof');
 typeDesc.DataRecordLookupOptions='Explicit opt-in to native stable RecordHandle lookup. Default get(id) / at(index) remain detached.';
 add('DataRecordLookupOptions',`model¦Literal true; selects the source-owned stable handle for a unique typed live identity. No mutable Kendo Model or network lookup.¦¦model:true`);
 add('DataSource',`record¦Create a native handle for a unique typed ID in the verified source. UID retires on replacement, removal or leaving the verified remote page; get(id) remains detached.¦¦const row=ds.record(1);if(row) console.log(row.toJSON());`);
@@ -1835,14 +1835,25 @@ typeDesc.DataModelAtOptions='Explicit model:true and unidentified:true to includ
 typeDesc.UnidentifiedRecordHandle='Native index record with opaque runtime UID and no fabricated business ID; writable only for simple local sources.';
 typeDesc.UnidentifiedRecordState='Detached state of an unidentified record, availability and write policy.';
 typeDesc.NativeModelHandle='Union of stable typed RecordHandle and unique unidentified source-owned record.';
-typeDesc.DataSourceModelAccess='Stable native model-mode view for source-owned get and at.';
+typeDesc.DataSourceModelAccess='Stable native model-mode view for source-owned collections, identity and lookup.';
 typeDesc.ProjectedRecordProof='Exact loaded record membership proof, optional local index or authoritative remote revision.';
 add('DataModelAtOptions',`model¦Literal true.¦¦model:true
 unidentified¦Literal true; include unique unidentified index record.¦¦unidentified:true`);
 add('ProjectedRecordProof',`revision¦Exact verified remote page revision.
 index¦Exact local canonical source index for no-ID record.`);
 add('DataSourceModelAccess',`get¦Typed ID native handle for current source.
-at¦Zero-based native model lookup, including unique no-ID records.`);
+at¦Zero-based native model lookup, including unique no-ID records.
+getByUid¦Exact opaque UID including unique unidentified rows; source scope only.
+indexOf¦Canonical index of exact owned live model, no foreign or retired reference.
+data¦Full local or verified remote loaded native model collection, including server group structure.
+view¦Current page model collection, with grouped page leaves and detached group metadata.`);
+typeDesc.NativeModelGroup='Detached native group metadata with actual page or server collection model leaves.';
+add('NativeModelGroup',`field¦Canonical group field.
+value¦Detached group value.
+count¦Verified full group count.
+aggregates¦Detached group aggregates.
+hasSubgroups¦True for nested group nodes.
+items¦Native model leaves or nested group nodes.`);
 add('UnidentifiedRecordHandle',`id¦Undefined; no fabricated business identity.
 uid¦Opaque runtime record identity.
 available¦True only while exact row remains in source scope.
@@ -1853,7 +1864,7 @@ toJSON¦Detached current row.
 set¦Validated local nonidentity top-level field update; remote/protected is read-only.
 patch¦Validated local partial update.
 subscribe¦Observe initial/source change states; returns unsubscribe.`);
-add('DataSource',`modelAccess¦Stable native model view; get(id) and at(index), no fetch.¦¦const models=ds.modelAccess();
+add('DataSource',`modelAccess¦Stable native model view; get(id), at(index), collections, UID and canonical index, no fetch.¦¦const models=ds.modelAccess();
 projectionModel¦Resolve exact whole detached record to current source native handle. Remote requires same authoritative revision, committed loaded typed ID and no draft; local unidentified requires exact canonical index.¦¦ds.projectionModel(row,{revision:ds.snapshot.revision});`);
 add('RecordHandle',`snapshot¦Detached state of a record with available/dirty/new/touched fields; no remote fetch.
 get¦Read safe own-property path from current row/draft; unavailable handle throws.

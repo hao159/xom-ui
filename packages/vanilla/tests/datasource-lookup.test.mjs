@@ -108,3 +108,28 @@ test('native model access typed get and unidentified at from real desktop touch 
   assert.deepEqual(errors,[]);await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha196-model-'+(mobile?'touch':'desktop')+'.png'});await p.close()
  }}finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('native model access collection and group page retains exact ID-less UID identity on desktop touch and real HTTP', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;try{b=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+  const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1200,height:800},isMobile:mobile,hasTouch:mobile});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/datasource-lookup.html');await p.waitForFunction(()=>window.lookupDemo);
+  await p.evaluate(async()=>{const {DataSource}=await import('/dist/index.js');lookupDemo.grid.destroy();lookupDemo.ds.dispose();const host=document.createElement('div'),button=document.createElement('button'),output=document.createElement('output');host.id='collection226';button.textContent='Edit by opaque UID';host.append(button,output);document.querySelector('main').prepend(host);
+   const ds=new DataSource({data:[{name:'First',category:'A',rank:2},{id:0,name:'Number',category:'A',rank:1},{id:'0',name:'String',category:'B',rank:3},{name:'Last',category:'B',rank:4}],pageSize:2});const access=ds.modelAccess(),first=access.at(0);button.onclick=async()=>{await access.getByUid(first.uid).set('name','Updated by UID');output.textContent=first.get('name')};
+   window.collection226={ds,access,first,reads:0};
+  });
+  const button=p.getByRole('button',{name:'Edit by opaque UID'});await (mobile?button.tap():button.click());await p.locator('#collection226 output').getByText('Updated by UID').waitFor();
+  const local=await p.evaluate(async()=>{const {ds,access,first}=collection226;const all=access.data(),firstPage=access.view(),original=ds.data();let guards=0;const same=all.length===4&&all[0]===first&&all[1]===access.get(0)&&all[2]===access.get('0')&&firstPage.length===2&&firstPage[0]===first&&access.getByUid(first.uid)===first&&access.indexOf(first)===0;
+   all.pop();original[0].name='Detached';let invoked=0;const fake={get uid(){invoked++;return first.uid}};if(access.indexOf(fake)!==-1||invoked)throw Error('fake handle');
+   await ds.group([{field:'category',dir:'asc'}]);await ds.sort([{field:'rank',dir:'asc'}]);const groups=access.view(),page=groups[0];const group=groups.length===1&&page.value==='A'&&page.count===2&&page.items[0]===access.get(0)&&page.items[1]===first;page.value='Changed';page.items.pop();await ds.page(2);const second=access.view()[0];const scope=second.value==='B'&&second.items.length===2&&access.data().length===4&&first.available&&access.indexOf(first)===0&&first.get('name')==='Updated by UID';
+   const {DataSource}=await import('/dist/index.js'),other=new DataSource({data:[{name:'Other'}]});if(access.indexOf(other.modelAccess().at(0))===-1)guards++;other.dispose();const dup=new DataSource({data:[{id:1},{id:1}]});try{dup.modelAccess().data()}catch{guards++}dup.dispose();const row={name:'Repeated'},repeated=new DataSource({data:[row,row]});try{repeated.modelAccess().data()}catch{guards++}repeated.dispose();
+   const uid=first.uid;await ds.replace([{name:'Replacement'}]);const retired=!first.available&&access.getByUid(uid)===undefined&&access.indexOf(first)===-1;return {same,group,scope,guards,retired};
+  });assert.deepEqual(local,{same:true,group:true,scope:true,guards:3,retired:true});
+  const remote=await p.evaluate(async()=>{const {DataSource}=await import('/dist/index.js'),m=collection226;
+   const ds=new DataSource({pageSize:5,read:async(q,signal)=>{m.reads++;const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal});const result=await r.json();return q.group.length?result:{...result,data:result.data.map(({id,...row},i)=>i===0?row:{id,...row})}}});
+   const access=ds.modelAccess();let unsettled=false;try{access.data()}catch{unsettled=true}await ds.read();const all=access.data(),h=all[0],uid=h.uid;const same=all.length===5&&h===access.at(0)&&h===access.view()[0]&&h===access.getByUid(uid)&&access.indexOf(h)===0&&h.id===undefined&&!h.writable&&all[1]===access.get(2);
+   await ds.page(2);await ds.page(1);const retired=!h.available&&access.getByUid(uid)===undefined&&access.indexOf(h)===-1;
+   await ds.group([{field:'status',dir:'asc'}]);const tree=access.data(),view=access.view(),leaves=tree.flatMap(g=>g.items);const grouped=tree.length===view.length&&leaves.length===5&&leaves.every(h=>h===access.get(h.id)&&h===access.getByUid(h.uid));ds.dispose();return {unsettled,same,retired,grouped,reads:m.reads}
+  });assert.deepEqual(remote,{unsettled:true,same:true,retired:true,grouped:true,reads:4});assert.deepEqual(errors,[]);await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha226-collection-'+(mobile?'touch':'desktop')+'.png'});await p.close();
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

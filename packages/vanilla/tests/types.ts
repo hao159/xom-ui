@@ -1016,3 +1016,5 @@ const directIndexMapper:import('../dist/index.js').ChoiceVirtualValueMapper=asyn
 const directItemMapper:import('../dist/index.js').ChoiceVirtualValueMapper=async(value,query)=>({item:{value,label:String(value)},revision:query.revision!});createComboBox('#combo',{valueMode:'field',value:7,virtual:{mapValueTo:'dataItem',valueMapper:directItemMapper},paged:{read:async()=>({items:[],total:0,revision:'r'})}});
 // @ts-expect-error invalid native mapper mode
 const invalidVirtualMode:import('../dist/index.js').ChoiceVirtualConfiguration={mapValueTo:'row'};void invalidVirtualMode;
+
+const collection226=source.modelAccess();collection226.data();collection226.view();if(any196){collection226.getByUid(any196.uid);collection226.indexOf(any196);}

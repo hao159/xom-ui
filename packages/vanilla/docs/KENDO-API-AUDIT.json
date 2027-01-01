@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.225",
+  "version": "0.3.0-alpha.226",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -2138,11 +2138,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "data({model:true}) / data() / data(rows)",
-      "why": "Actual source-owned model array for complete local and verified loaded remote/complete bounded collection; missing or duplicate identity rejects, local replacement retained. Remote data replacement and proprietary collection mutation remain partial.",
+      "why": "Native modelAccess().data() includes unique unidentified and typed models and verified server group tree; modelAccess().view() scopes actual page group leaves; opaque UID and exact index identity; default typed-only and detached modes retained. Remote data replacement and proprietary collection mutation remain partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/record-handle.test.mjs :: one native model handle across DataSource collection, grouped view, indexes, UID and insert/add with strict stale identity",
-      "assertion": "All source records return same typed model handles as at/get; snapshot arrays and group metadata detached; duplicate or missing IDs reject. HTTP companion verifies current page without extra read.",
-      "limits": "Remote replacement not supported; model option explicit; no mutable ObservableArray."
+      "evidence": "tests/datasource-lookup.test.mjs :: native model access collection and group page retains exact ID-less UID identity on desktop touch and real HTTP",
+      "assertion": "Actual desktop/touch native model collection includes unique ID-less records, exact opaque UID and index ownership, stable local grouped page, typed 0 versus string 0 and real HTTP verified grouped data. Foreign/duplicate/retired identities fail closed and arrays/metadata are detached.",
+      "limits": "Remote replacement unsupported; native modelAccess explicit and verified only, not mutable ObservableArray."
     },
     {
       "name": "fetch",
