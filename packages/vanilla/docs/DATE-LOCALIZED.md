@@ -108,3 +108,25 @@ timezone; ordinary/NBSP/narrow-NBSP spacing in date literals is equivalent.
 No arbitrary timezone or executable format expressions, no non-Gregorian
 calendar, and no incomplete time-only inference. Primary format wins and
 conflicting alternate interpretations are rejected.
+
+### Month cell templates — Alpha.169
+
+Both DatePicker and DateTimePicker share `month.cellMode: 'range'`: the content template is applied to dates within absolute min/max even if shown as adjacent-month days. The empty template is applied outside the bounds. Disabled days inside those bounds remain content and cannot be selected. Existing callback-only `month` uses the unchanged adjacent-month behavior unless range mode is requested. The detached callback context now exposes `inRange` independently of `disabled`.
+
+```ts
+createDatePicker('#due', {
+  min: new Date(2028, 0, 31),
+  max: new Date(2028, 1, 15),
+  weekNumber: true,
+  month: {
+    cellMode: 'range',
+    html: {
+      content: '<span class="available">#= data.value #</span>',
+      empty: '<small class="unavailable">#= value #</small>',
+      weekNumber: '<b>#= weekNumber #</b>'
+    }
+  }
+});
+```
+
+`month.html` compiles through the shared native safe structural HTML subset before mounting. Scalar interpolation is text, not executable JavaScript; unknown/unsafe elements and attributes, accessor config and conflicting callback+HTML slots are rejected. Callbacks still return literal text or cloned Nodes. Actual disabled and selected state remains owned by the calendar; arbitrary Kendo expression templates remain partial. See [official month API](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/month).

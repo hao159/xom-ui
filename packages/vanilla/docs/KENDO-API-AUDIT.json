@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.168",
+  "version": "0.3.0-alpha.169",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 310,
-    "componentSuiteOnly": 284
+    "namedTest": 312,
+    "componentSuiteOnly": 282
   },
   "rows": [
     {
@@ -2831,9 +2831,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "month.content / empty / weekNumber",
-      "why": "Native cloned Node or text typed context; not proprietary template strings.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native cloned Node/text callbacks plus explicit safe structural HTML and own scalar interpolation. Opt-in cellMode:range selects content by absolute min/max (including adjacent dates), empty outside bounds, disabled dates remain content but disabled. Legacy adjacent-month preserved. Arbitrary proprietary expressions remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: range calendar templates preserve bounds, disabled dates, safe HTML and real touch selection",
+      "assertion": "Both desktop and emulated touch actual month calendars show adjacent day within min/max as content, out-of-range as empty and disabled dates as in-range disabled; safe HTML, detached callback, actual selection and datetime time precision verified.",
+      "limits": "Legacy adjacent-month policy is default; opt in range. No unrestricted proprietary expressions, asset loading, or unsafe HTML."
     },
     {
       "name": "popup",
@@ -3377,9 +3379,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "month.content / empty / weekNumber",
-      "why": "Native cloned Node or text typed context; not proprietary template strings.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/date-options.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native cloned Node/text callbacks plus explicit safe structural HTML and own scalar interpolation. Opt-in cellMode:range selects content by absolute min/max (including adjacent dates), empty outside bounds, disabled dates remain content but disabled. Legacy adjacent-month preserved. Arbitrary proprietary expressions remain partial.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/date-options.test.mjs :: range calendar templates preserve bounds, disabled dates, safe HTML and real touch selection",
+      "assertion": "Both desktop and emulated touch actual month calendars show adjacent day within min/max as content, out-of-range as empty and disabled dates as in-range disabled; safe HTML, detached callback, actual selection and datetime time precision verified.",
+      "limits": "Legacy adjacent-month policy is default; opt in range. No unrestricted proprietary expressions, asset loading, or unsafe HTML."
     },
     {
       "name": "popup",

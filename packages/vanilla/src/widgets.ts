@@ -13,9 +13,26 @@ export type DateTimeFormat='t'|'T'|'HH:mm'|'hh:mm tt'|'h:mm tt'|'HH:mm:ss'|'hh:m
 export type DateComponentType='classic'|'modern';
 export interface DateInterval {hour?:number;minute?:number;second?:number}
 export type CalendarView='month'|'year'|'decade'|'century';
-export interface CalendarCell {date:Date;value:number;inMonth:boolean;special:boolean;disabled:boolean;selected:boolean}
+export interface CalendarCell {date:Date;value:number;inMonth:boolean;special:boolean;disabled:boolean;selected:boolean;/** Calendar day intersects absolute min/max, independently of disabled dates. */inRange:boolean}
 export interface CalendarWeek {date:Date;weekNumber:number}
-export interface CalendarTemplates {content?:(cell:CalendarCell)=>string|Node;empty?:(cell:CalendarCell)=>string|Node;weekNumber?:(week:CalendarWeek)=>string|Node}
+export interface CalendarTemplates {/** Legacy adjacent-month policy is preserved; range selects content by absolute min/max. */cellMode?:'month'|'range';content?:(cell:CalendarCell)=>string|Node;empty?:(cell:CalendarCell)=>string|Node;weekNumber?:(week:CalendarWeek)=>string|Node;/** Explicit safe structural HTML subset, never executable expressions. */html?:{content?:string;empty?:string;weekNumber?:string}}
+function snapshotCalendarTemplates(input:CalendarTemplates|undefined):CalendarTemplates{
+ if(input===undefined)return {};
+ const plain=(v:unknown)=>!!v&&typeof v==='object'&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
+ if(!plain(input))throw TypeError('Invalid calendar templates');
+ const out:CalendarTemplates={};
+ for(const [key,d] of Object.entries(Object.getOwnPropertyDescriptors(input))){
+  if(!('value' in d)||!['cellMode','content','empty','weekNumber','html'].includes(key))throw TypeError('Invalid calendar template member');
+  if(key==='cellMode'){if(d.value!==undefined&&!['month','range'].includes(d.value))throw TypeError('Invalid calendar cell mode');out.cellMode=d.value}
+  else if(key==='html'){if(d.value!==undefined&&!plain(d.value))throw TypeError('Invalid calendar HTML templates')}
+  else{if(d.value!==undefined&&typeof d.value!=='function')throw TypeError('Invalid calendar callback');Object.assign(out,{[key]:d.value})}
+ }
+ if(input.html)for(const [key,d] of Object.entries(Object.getOwnPropertyDescriptors(input.html))){
+  if(!('value' in d)||!['content','empty','weekNumber'].includes(key)||typeof d.value!=='string'||Object.hasOwn(out,key)&&out[key as 'content']!==undefined)throw TypeError('Invalid or conflicting calendar HTML template');
+  Object.assign(out,{[key]:safeHtmlTemplate(d.value)})
+ }
+ return out
+}
 const DATE_FORMATS:readonly DateFormat[]=['dd/MM/yyyy','yyyy-MM-dd','MM/dd/yyyy','yyyy/MM/dd','dd-MM-yyyy','MM-dd-yyyy'];
 const DATE_MASK_FORMATS:readonly DateFormat[]=[...DATE_FORMATS,'dd.MM.yyyy','MM.dd.yyyy','yyyy.MM.dd',...DATE_FORMATS.map(format=>format.replace('yyyy','yy') as DateFormat)];
 const TIME_FORMATS:readonly DateTimeFormat[]=['HH:mm','hh:mm tt','h:mm tt','HH:mm:ss','hh:mm:ss tt','h:mm:ss tt'];
@@ -172,9 +189,9 @@ export class DatePicker implements ValidatedValueWidget<Date|null>,FieldConfigur
   for(const value of [opts.startTime,opts.endTime,...(opts.dates??[]),...(Array.isArray(opts.disableDates)?opts.disableDates:[])])if(!(value===undefined||value instanceof Date&&Number.isFinite(+value)))throw new RangeError('Invalid calendar date');
   this.minMinute=opts.startTime?timeMinute(opts.startTime):0;this.maxMinute=opts.endTime?timeMinute(opts.endTime):1439;if(this.minMinute>this.maxMinute)throw new RangeError('startTime must not exceed endTime');
   this.special=new Set((opts.dates??[]).map(d=>+day(d)));this.excluded=new Set(Array.isArray(opts.disableDates)?opts.disableDates.map(d=>+day(d)):[]);
-  this.opts.parseFormats=formats;this.opts.footer=dateFooter(opts.footer);this.opts.messages=snapshotDateMessages(opts.messages);this.opts.month={...opts.month};if(opts.dateInput)this.segments=dateMask(this.format,datetime,this.timeFormat);
+  this.opts.parseFormats=formats;this.opts.footer=dateFooter(opts.footer);this.opts.messages=snapshotDateMessages(opts.messages);this.opts.month=snapshotCalendarTemplates(opts.month);if(opts.dateInput)this.segments=dateMask(this.format,datetime,this.timeFormat);
   validateInputAppearance(opts,'date');
-  for(const fn of [opts.ARIATemplate,opts.onKeyDown,opts.onKendoKeydown,opts.onOpening,opts.onClosing,opts.onOpen,opts.onClose,opts.onChange,opts.month?.content,opts.month?.empty,opts.month?.weekNumber])if(fn!==undefined&&typeof fn!=='function')throw new TypeError('Invalid calendar callback');
+  for(const fn of [opts.ARIATemplate,opts.onKeyDown,opts.onKendoKeydown,opts.onOpening,opts.onClosing,opts.onOpen,opts.onClose,opts.onChange])if(fn!==undefined&&typeof fn!=='function')throw new TypeError('Invalid calendar callback');
   if(!Number.isInteger(this.firstDay)||this.firstDay<0||this.firstDay>6)throw new RangeError('firstDayOfWeek must be 0–6');
   if(!Number.isInteger(this.interval)||this.interval<1||this.interval>1440)throw new RangeError('timeInterval must be 1–1440 minutes');
   if((opts.min!=null&&(!(opts.min instanceof Date)||!Number.isFinite(opts.min.getTime())))||(opts.max!=null&&(!(opts.max instanceof Date)||!Number.isFinite(opts.max.getTime())))||(opts.min&&opts.max&&(datetime?opts.min>opts.max:day(opts.min)>day(opts.max))))throw new RangeError('Invalid date bounds');
@@ -368,7 +385,7 @@ export class DatePicker implements ValidatedValueWidget<Date|null>,FieldConfigur
   const first=calendarDate(y,m,1),offset=(first.getDay()-this.firstDay+7)%7;
   for(let i=0;i<42;i++){const d=calendarDate(y,m,i-offset+1),candidate=this.chooseDay(d),inMonth=d.getMonth()===m,special=this.special.has(+day(d)),selected=!!this.current&&+day(d)===+day(this.current);
    if(this.opts.weekNumber&&i%7===0){const week=isoWeek(calendarDate(d.getFullYear(),d.getMonth(),d.getDate()+(1-d.getDay()+7)%7));const cell=el('span','xv-week-number',String(week));if(this.opts.month?.weekNumber)calendarContent(cell,this.opts.month.weekNumber({date:new Date(d),weekNumber:week}));days.append(cell)}
-   const b=button(String(d.getDate()),()=>{if(candidate)this.selectCandidate(candidate)},'xv-day');b.dataset.date=formatDate(d,'yyyy-MM-dd');b.dataset.calendarAnchor=b.dataset.date;b.setAttribute('aria-label',this.opts.ARIATemplate?.(new Date(d))??(d.getFullYear()>=1&&d.getFullYear()<=9999?formatDate(d,this.format,false,'HH:mm',this.locale):formatDate(d,'yyyy-MM-dd')));b.disabled=!candidate;if(!inMonth)b.classList.add('xv-muted');if(special)b.classList.add('xv-special-day');if(selected){b.classList.add('xv-selected');b.setAttribute('aria-pressed','true')}if(+day(d)===+day(new Date()))b.classList.add('xv-today');const template=inMonth?this.opts.month?.content:this.opts.month?.empty;if(template)calendarContent(b,template({date:new Date(d),value:d.getDate(),inMonth,special,disabled:!candidate,selected}));days.append(b)}node.append(days);this.setCalendarRoving();
+   const b=button(String(d.getDate()),()=>{if(candidate)this.selectCandidate(candidate)},'xv-day');b.dataset.date=formatDate(d,'yyyy-MM-dd');b.dataset.calendarAnchor=b.dataset.date;b.setAttribute('aria-label',this.opts.ARIATemplate?.(new Date(d))??(d.getFullYear()>=1&&d.getFullYear()<=9999?formatDate(d,this.format,false,'HH:mm',this.locale):formatDate(d,'yyyy-MM-dd')));b.disabled=!candidate;if(!inMonth)b.classList.add('xv-muted');if(special)b.classList.add('xv-special-day');if(selected){b.classList.add('xv-selected');b.setAttribute('aria-pressed','true')}if(+day(d)===+day(new Date()))b.classList.add('xv-today');const inRange=d.getFullYear()>=1&&d.getFullYear()<=9999&&(!this.opts.min||day(d)>=day(this.opts.min))&&(!this.opts.max||day(d)<=day(this.opts.max));const template=(this.opts.month?.cellMode==='range'?inRange:inMonth)?this.opts.month?.content:this.opts.month?.empty;if(template)calendarContent(b,template({date:new Date(d),value:d.getDate(),inMonth,special,disabled:!candidate,selected,inRange}));days.append(b)}node.append(days);this.setCalendarRoving();
   if(this.datetime&&this.componentType==='classic')this.renderTimeControls(node,false);
   if(typeof this.opts.footer==='object'&&this.opts.footer){this.renderFooterActions(node,this.opts.footer)}else if(this.opts.footer!==false){const today=new Date(),todayCandidate=this.chooseDay(today);const action=button(this.msg('today','Hôm nay'),()=>{if(todayCandidate){this.applyDateValue(todayCandidate,true,'today');if(this.events.signal.aborted)return;this.pop.hide(false,'selection');if(this.pop.open){this.cursor=new Date(todayCandidate);this.render();this.input.focus()}}},'xv-btn xv-today-action');action.disabled=!todayCandidate;if(typeof this.opts.footer==='string')calendarContent(action,this.opts.footer);else if(typeof this.opts.footer==='function')calendarContent(action,this.opts.footer(new Date(today)));node.append(action)}if(this.pop.open)this.pop.position()
  }

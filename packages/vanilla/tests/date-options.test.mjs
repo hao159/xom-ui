@@ -96,3 +96,31 @@ test('Calendar footer shortcuts preserve date constraints, time precision and st
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+test('range calendar templates preserve bounds, disabled dates, safe HTML and real touch selection', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;
+ try{b=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true});
+ for(const touch of [false,true]){
+  const p=await b.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:900},isMobile:touch,hasTouch:touch,timezoneId:'Asia/Ho_Chi_Minh'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+  await p.evaluate(async()=>{
+   const x=await import('/dist/index.js');document.body.replaceChildren();const host=document.createElement('main');host.style.cssText='width:min(330px,100%);padding:8px';document.body.append(host);const add=id=>{const e=document.createElement('div');e.id=id;host.append(e);return e},events=[];
+   const month={cellMode:'range',html:{content:'<span class="range-day">#= data.value #</span>',empty:'<small class="outside-day">#= value #</small>',weekNumber:'<b class="week-label">#= weekNumber #</b>'}};
+   const opts={min:new Date(2028,0,31),max:new Date(2028,1,15),value:new Date(2028,1,10),disableDates:[new Date(2028,1,12)],weekNumber:true,adaptiveMode:'auto',month,onChange:v=>events.push(v)};
+   const date=x.createDatePicker(add('rangeDate'),opts);
+   month.html.content='<b>modified</b>';const observed=[];const time=x.createDateTimePicker(add('rangeTime'),{...opts,min:new Date(2028,0,31,20),max:new Date(2028,1,15,9),value:new Date(2028,1,10,8,30),month:{cellMode:'range',content:c=>{observed.push({date:c.date.getDate(),month:c.date.getMonth(),inRange:c.inRange,disabled:c.disabled});c.date.setYear(1900);return 'OK '+c.value},empty:c=>'Outside '+c.value}});
+   const bad=add('badTemplates');let invalid=0,reads=0;for(const month of [{cellMode:'bad'},{html:{content:'<script>alert(1)</script>'}},{content:()=>'',html:{content:'x'}},{get content(){reads++;return ()=>''}}])try{x.createDatePicker(bad,{month})}catch{invalid++}
+   window.rangeCal={date,time,events,observed,invalid,reads};
+  });
+  assert.deepEqual(await p.evaluate(()=>[rangeCal.invalid,rangeCal.reads,document.querySelector('#badTemplates').childElementCount]),[4,0,0]);
+  const click=l=>touch?l.tap():l.click();await click(p.locator('#rangeDate button').first());
+  const calendar=p.locator('.xv-calendar:visible');await calendar.waitFor();
+  const day=d=>calendar.locator('.xv-day[data-date="'+d+'"]');
+  assert.equal(await day('2028-01-31').locator('.range-day').textContent(),'31');assert.equal(await day('2028-02-16').locator('.outside-day').textContent(),'16');assert(await day('2028-02-16').isDisabled());
+  assert.equal(await day('2028-02-12').locator('.range-day').textContent(),'12');assert(await day('2028-02-12').isDisabled());assert.equal(await day('2028-02-10').getAttribute('aria-pressed'),'true');assert.equal(await calendar.locator('.week-label').count(),6);
+  await p.screenshot({path:'/tmp/xom-a169-range-calendar-'+(touch?'mobile':'desktop')+'.png'});
+  await click(day('2028-02-15'));assert.equal(await p.evaluate(()=>rangeCal.date.value().getDate()),15);assert.equal(await p.evaluate(()=>rangeCal.events.length),1);
+  await click(p.locator('#rangeTime button').first());await calendar.waitFor();assert.equal(await day('2028-01-31').textContent(),'OK 31');assert.equal(await day('2028-02-16').textContent(),'Outside 16');assert(await day('2028-02-16').isDisabled());
+  assert(await p.evaluate(()=>rangeCal.observed.some(c=>c.date===12&&c.month===1&&c.inRange&&c.disabled)));await click(day('2028-02-15'));assert.equal(await p.evaluate(()=>rangeCal.time.value().getDate()),15);assert.equal(await p.evaluate(()=>rangeCal.time.value().getHours()),8);assert.deepEqual(errors,[]);await p.close()
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

@@ -2170,6 +2170,20 @@
       "test": "one native model handle across DataSource collection, grouped view, indexes, UID and insert/add with strict stale identity",
       "assertion": "Append and indexed insertion return exact typed native handle, schema numeric normalization, batch dirty/cancel and reentrant replacement invalidation.",
       "limits": "Model-returning path local only; remote append retains existing snapshot APIs. No unverified remote handle."
+    },
+    "datepicker.configuration.month": {
+      "status": "partial",
+      "file": "tests/date-options.test.mjs",
+      "test": "range calendar templates preserve bounds, disabled dates, safe HTML and real touch selection",
+      "assertion": "Both desktop and emulated touch actual month calendars show adjacent day within min/max as content, out-of-range as empty and disabled dates as in-range disabled; safe HTML, detached callback, actual selection and datetime time precision verified.",
+      "limits": "Legacy adjacent-month policy is default; opt in range. No unrestricted proprietary expressions, asset loading, or unsafe HTML."
+    },
+    "datetimepicker.configuration.month": {
+      "status": "partial",
+      "file": "tests/date-options.test.mjs",
+      "test": "range calendar templates preserve bounds, disabled dates, safe HTML and real touch selection",
+      "assertion": "Both desktop and emulated touch actual month calendars show adjacent day within min/max as content, out-of-range as empty and disabled dates as in-range disabled; safe HTML, detached callback, actual selection and datetime time precision verified.",
+      "limits": "Legacy adjacent-month policy is default; opt in range. No unrestricted proprietary expressions, asset loading, or unsafe HTML."
     }
   }
 }
