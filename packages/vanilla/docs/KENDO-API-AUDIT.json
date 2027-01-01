@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.202",
+  "version": "0.3.0-alpha.203",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 319,
-    "componentSuiteOnly": 275
+    "namedTest": 327,
+    "componentSuiteOnly": 267
   },
   "rows": [
     {
@@ -3672,10 +3672,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/fields/datasource",
       "component": "dropdownlist",
       "status": "native",
-      "native": "getDataSource",
-      "why": "Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "dataSource / getDataSource",
+      "why": "Actual native bound DataSource: widget owns inline configuration, caller owns supplied instance; historical raw arrays/callback provider return undefined.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
     },
     {
       "name": "span",
@@ -3846,9 +3848,11 @@
       "component": "dropdownlist",
       "status": "native",
       "native": "dataSource / dataSourcePaging",
-      "why": "Native array or DataSource instance; live local rows, bounded independent remote query, no shared Grid query mutation; external owner. Kendo observable/config objects not accepted.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native primitive/record arrays, plain own DataSourceOptions configuration or existing DataSource instance. Inline source widget-owned, disposed on replace/destroy and failed construction; explicit remote bounded page size, independent query, caller instance survives. No proprietary object.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
     },
     {
       "name": "dataTextField",
@@ -4512,10 +4516,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/fields/datasource",
       "component": "multiselect",
       "status": "native",
-      "native": "getDataSource",
-      "why": "Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "dataSource / getDataSource",
+      "why": "Actual native bound DataSource: widget owns inline configuration, caller owns supplied instance; historical raw arrays/callback provider return undefined.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
     },
     {
       "name": "input",
@@ -4684,9 +4690,11 @@
       "component": "multiselect",
       "status": "native",
       "native": "dataSource / dataSourcePaging",
-      "why": "Native array or DataSource instance; live local rows, bounded independent remote query, no shared Grid query mutation; external owner. Kendo observable/config objects not accepted.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native primitive/record arrays, plain own DataSourceOptions configuration or existing DataSource instance. Inline source widget-owned, disposed on replace/destroy and failed construction; explicit remote bounded page size, independent query, caller instance survives. No proprietary object.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
     },
     {
       "name": "dataTextField",
@@ -5398,10 +5406,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/fields/datasource",
       "component": "autocomplete",
       "status": "native",
-      "native": "getDataSource",
-      "why": "Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "dataSource / getDataSource",
+      "why": "Actual native bound DataSource: widget owns inline configuration, caller owns supplied instance; historical raw arrays/callback provider return undefined.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
     },
     {
       "name": "options",
@@ -5502,9 +5512,11 @@
       "component": "autocomplete",
       "status": "native",
       "native": "dataSource / dataSourcePaging",
-      "why": "Native array or DataSource instance; live local rows, bounded independent remote query, no shared Grid query mutation; external owner. Kendo observable/config objects not accepted.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native primitive/record arrays, plain own DataSourceOptions configuration or existing DataSource instance. Inline source widget-owned, disposed on replace/destroy and failed construction; explicit remote bounded page size, independent query, caller instance survives. No proprietary object.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
     },
     {
       "name": "clearButton",
@@ -6133,10 +6145,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/fields/datasource",
       "component": "combobox",
       "status": "native",
-      "native": "getDataSource",
-      "why": "Returns actual bound native DataSource instance, caller owns it; array/provider returns undefined.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "native": "dataSource / getDataSource",
+      "why": "Actual native bound DataSource: widget owns inline configuration, caller owns supplied instance; historical raw arrays/callback provider return undefined.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
     },
     {
       "name": "input",
@@ -6316,9 +6330,11 @@
       "component": "combobox",
       "status": "native",
       "native": "dataSource / dataSourcePaging",
-      "why": "Native array or DataSource instance; live local rows, bounded independent remote query, no shared Grid query mutation; external owner. Kendo observable/config objects not accepted.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Native primitive/record arrays, plain own DataSourceOptions configuration or existing DataSource instance. Inline source widget-owned, disposed on replace/destroy and failed construction; explicit remote bounded page size, independent query, caller instance survives. No proprietary object.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
     },
     {
       "name": "dataTextField",

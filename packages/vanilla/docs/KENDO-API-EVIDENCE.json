@@ -2233,6 +2233,62 @@
       "test": "documented selectable modes and nested native aggregate and cell drag options on desktop and touch HTTP",
       "assertion": "Actual HTTP page with boolean, multi-row, single-cell and multi-cell modes on desktop/touch; disabled mouse drag and keyboard range; six invalid configurations rejected before mount.",
       "limits": "Checkbox columns and row drag unsupported; verified ordinary page only for cell range."
+    },
+    "dropdownlist.configuration.dataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
+    },
+    "dropdownlist.fields.dataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
+    },
+    "multiselect.configuration.dataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
+    },
+    "multiselect.fields.dataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
+    },
+    "autocomplete.configuration.dataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
+    },
+    "autocomplete.fields.dataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
+    },
+    "combobox.configuration.dataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
+    },
+    "combobox.fields.dataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
+      "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
+      "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
     }
   }
 }

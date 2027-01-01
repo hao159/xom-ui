@@ -1049,7 +1049,7 @@ for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','com
  c.funcs.push('mapChoices','validateChoicePage');
 }
 add('ChoiceOptions',`paged¦Bounded remote page provider; exclusive with read callback.¦¦paged:{pageSize:20,read:async(q,s)=>({items:[],total:0})}
-dataSource¦Native primitive string/number array, mapped record array or native DataSource.¦¦dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'
+dataSource¦Native primitive array, mapped record array, plain own DataSourceOptions configuration or native DataSource instance. Inline source is widget-owned.¦¦dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'
 dataTextField¦Own-property path for display label.¦label¦dataTextField:'title'
 dataValueField¦Own-property path for stable choice ID.¦value¦dataValueField:'id'
 dataDisabledField¦Optional path for disabled boolean.¦¦dataDisabledField:'inactive'
@@ -1057,7 +1057,7 @@ filter¦contains/startswith/endswith/eq or none. none keeps list unfiltered, sel
 ignoreCase¦Case-insensitive matching and remote flag.¦true¦ignoreCase:false
 onFiltering¦Cancellable query callback before request/debounce.¦¦onFiltering:q=>q.term!=='block'`);
 add('ChoiceSourceOptions',`items¦Native Choice array, optional bounded seed for remote.
-dataSource¦Native primitive array, raw record array or DataSource instance, local live or bounded independent remote.
+dataSource¦Native primitive/record array, plain own native DataSourceOptions or instance, local live or bounded independent remote.
 dataTextField¦Label path.
 dataValueField¦ID path.
 dataDisabledField¦Disabled boolean path.
@@ -1164,7 +1164,8 @@ preventDefault¦Cancel default selection; custom setValue remains available.`);
 add('ChoiceBulkEvent',`selected¦True for select, false for deselect.
 ids¦Changed typed IDs.
 loadedCount¦Eligible loaded options count.`);
-add('ChoiceWidget',`locateSelected¦Locate verified selected ID in open logical empty query, no value change.¦¦await widget.locateSelected();
+add('ChoiceWidget',`dataSource¦Actual bound native source, widget-owned for inline config or caller-owned for supplied instance; undefined for historical raw arrays/callbacks.
+locateSelected¦Locate verified selected ID in open logical empty query, no value change.¦¦await widget.locateSelected();
 clear¦Explicit clear action, respects readonly and multi veto.¦¦widget.clear();
 deselect¦Multi selected ID removal with veto.¦¦widget.deselect(1);
 selectAllLoaded¦Select/deselect eligible currently loaded choices, never whole remote dataset.¦¦widget.selectAllLoaded(true);

@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.202 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.203 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.202.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.203.tgz
 ```
 
 ```ts
@@ -302,3 +302,7 @@ The explicit source scope now includes complete verified virtual range caches (u
 ### Alpha.202 — Native Grid inline DataSource ownership
 
 The documented native Grid binding accepts a plain `DataSourceOptions` configuration object, local record array or existing `DataSource` instance. Inline configuration is checked before source creation: unknown/inherited options and accessors are rejected without execution; arrays require dense own data items. The Grid owns a source it creates, never disposes a supplied instance, preserves explicit source pageSize, and cleans owned resources if construction fails. `autoBind:false` still defers the first HTTP read.
+
+### Alpha.203 — Choice inline native DataSource configurations
+
+DropDownList, MultiSelect, AutoComplete and ComboBox accept `dataSource:{data:[{id:1,label:"One"}]}` or a native HTTP DataSourceOptions object, alongside existing arrays/instances. Each inline source is independently widget-owned and available as `widget.dataSource` or `getDataSource()`. The widget updates live local data, uses bounded independent remote queries (explicit source pageSize capped at 200 unless dataSourcePaging overrides), and disposes only owned sources on failed construction, replacement or destroy. Legacy raw array/callback behavior is unchanged.
