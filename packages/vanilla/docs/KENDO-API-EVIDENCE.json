@@ -1045,11 +1045,11 @@
       "limits": "Caller-owned authoritative already committed delta, complete remote all-client scope only (unique IDs, <=clientReadLimit, nonrepeating opaque revisions), no page-only or server-shaped metadata guesses, no provider authentication in library. Legacy local defaults remain, remote without revision still must refresh."
     },
     "datasource.methods.pushMove": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/push-batch.test.mjs",
-      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
-      "assertion": "Input-order multi-record move, index-first record/array and explicit numeric ID method, legacy numeric pair preserved, no-op no event, exact filtered/grouped totals.",
-      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
+      "test": "revision-attested complete HTTP indexed push preserves logical group paging and typed order on desktop and touch",
+      "assertion": "Actual multi-record move, numeric/numeric legacy and explicit numeric ID, typed source model handle UID stable, duplicate/unknown/bad index/reused revision reject atomically. No-op no push/event/revision; delete expanded group prunes and clamps logical page; actual desktop/touch data rows and exact whole aggregates verified.",
+      "limits": "Caller-attested authoritative complete all-client bounded source, exact current revision and nonrepeating provider tokens; latest 256 observed push revisions blocked from reuse. No partial or server-shaped page guesses, provider owns event auth and sequencing. Legacy numeric/numeric remains ID,index; explicit pushMoveAt for numeric index-first. No-op does not advance revision or emit."
     },
     "dropdownlist.methods.items": {
       "status": "native",
@@ -1661,11 +1661,11 @@
       "limits": "Caller-owned authoritative already committed delta, complete remote all-client scope only (unique IDs, <=clientReadLimit, nonrepeating opaque revisions), no page-only or server-shaped metadata guesses, no provider authentication in library. Legacy local defaults remain, remote without revision still must refresh."
     },
     "datasource.methods.pushInsert": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/push-batch.test.mjs",
-      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
-      "assertion": "Actual atomic multi-record indexed insert, no duplicates, whole source aggregates, new stable typed ID and no dirty. Real separate desktop/touch fixture shows exact displayed rows.",
-      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
+      "test": "revision-attested complete HTTP indexed push preserves logical group paging and typed order on desktop and touch",
+      "assertion": "Actual desktop/touch real HTTP complete collection bootstrap and actual logical Grid group expansion; insert two typed identities at source index, exact displayed records, whole counts/sums and group subtotal, no extra HTTP.",
+      "limits": "Caller-attested authoritative complete all-client bounded source, exact current revision and nonrepeating provider tokens; latest 256 observed push revisions blocked from reuse. No partial or server-shaped page guesses, provider owns event auth and sequencing. Legacy numeric/numeric remains ID,index; explicit pushMoveAt for numeric index-first. No-op does not advance revision or emit."
     },
     "datasource.events.push": {
       "status": "partial",

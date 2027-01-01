@@ -87,3 +87,31 @@ test('revision-attested complete HTTP push create update destroy recomputes whol
   }
  }finally{await b?.close();if(feed)await new Promise(r=>feed.close(r));await new Promise(r=>server.close(r))}
 });
+
+test('revision-attested complete HTTP indexed push preserves logical group paging and typed order on desktop and touch',{timeout:90000},async()=>{
+ const {createServer}=await import('node:http');const {server,url}=await startServer();let b,feed,rows,rev,reads,writes;
+ try{
+  feed=createServer((req,res)=>{res.setHeader('access-control-allow-origin',url);res.setHeader('content-type','application/json');if(req.method!=='GET'){writes++;res.writeHead(405).end();return}reads++;res.end(JSON.stringify({data:rows,total:rows.length,revision:rev}))});await new Promise(r=>feed.listen(0,'127.0.0.1',r));const endpoint='http://127.0.0.1:'+feed.address().port+'/collection';
+  b=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+  for(const mobile of [false,true]){
+   rows=structuredClone(initial);rev='i1';reads=0;writes=0;const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:850},isMobile:mobile,hasTouch:mobile});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/layout.html');
+   await p.evaluate(async endpoint=>{
+    const {DataSource,Grid}=await import('/dist/index.js');const host=document.createElement('main'),bar=document.createElement('div'),gridHost=document.createElement('div');host.append(bar,gridHost);document.body.replaceChildren(host);
+    const sum=[{field:'amount',aggregate:'sum'}],ds=new DataSource({serverPaging:false,clientReadLimit:8,groupPaging:true,pageSize:3,group:[{field:'group',dir:'asc',aggregates:sum}],aggregate:sum,read:async(q,signal)=>{if(q.offset||q.take!==9||q.group.length||q.aggregate.length)throw Error('wrong all-client wire');return (await fetch(endpoint,{signal})).json()}});
+    const grid=new Grid(gridHost,{dataSource:ds,autoBind:false,columns:['id','name',{field:'amount',type:'number'},'group'],height:410,pageable:true});const events=[];ds.on('push',e=>events.push([e.kind,e.type,e.ids,e.items.map(r=>r.amount)]));const proof=(baseRevision,revision)=>({baseRevision,revision});
+    const actions={insert:()=>ds.pushInsert(1,[{id:4,name:'Four',amount:5,group:'A'},{id:'4',name:'Text four',amount:6,group:'B'}],proof('i1','i2')),move:()=>ds.pushMove(0,[ds.record(2),ds.record(4)],proof('i2','i3')),legacy:()=>ds.pushMove(1,0,proof('i3','i4')),numeric:()=>ds.pushMoveAt(0,4,proof('i4','i5')),destroy:()=>ds.pushDestroy([1,2,4],proof('i5','i6'))};for(const [id,fn]of Object.entries(actions)){const button=document.createElement('button');button.id=id;button.textContent=id;button.addEventListener('click',()=>void fn());bar.append(button)}await ds.read();window.pushIndexed={ds,grid,events,uid:ds.record(1).uid,typed:ds.record('1')};
+   },endpoint);
+   const click=id=>mobile?p.locator(id).tap():p.locator(id).click();const ready=(ids,logical,records,sum,revision)=>p.waitForFunction(({ids,logical,records,sum,revision})=>{const {ds,grid}=pushIndexed;return ds.snapshot.settled&&ds.snapshot.revision===revision&&ds.total()===logical&&ds.snapshot.recordTotal===records&&ds.aggregates().amount.sum===sum&&JSON.stringify(grid.items().map(tr=>grid.dataItem(tr)?.id))===JSON.stringify(ids)&&document.querySelector('tr.xv-group-row')},{ids,logical,records,sum,revision});
+   await ready([],2,4,100,'i1');await click('tr.xv-group-row:first-child .xv-group-toggle');await ready([1,2],4,4,100,'i1');
+   rows.splice(1,0,{id:4,name:'Four',amount:5,group:'A'},{id:'4',name:'Text four',amount:6,group:'B'});rev='i2';await click('#insert');await ready([1,4],5,6,111,'i2');assert.equal(await p.evaluate(()=>pushIndexed.ds.getGroupPage()[0].aggregates.amount.sum),45);
+   const moveRows=(ids,index)=>{const items=ids.map(id=>rows.find(r=>r.id===id));rows=rows.filter(r=>!ids.includes(r.id));rows.splice(index,0,...items)};
+   moveRows([2,4],0);rev='i3';await click('#move');await ready([2,4],5,6,111,'i3');
+   moveRows([1],0);rev='i4';await click('#legacy');await ready([1,2],5,6,111,'i4');
+   moveRows([4],0);rev='i5';await click('#numeric');await ready([4,1],5,6,111,'i5');assert.equal(await p.evaluate(()=>pushIndexed.ds.record(1).uid===pushIndexed.uid),true);
+   const invalid=await p.evaluate(async()=>{const {ds,events}=pushIndexed,before=JSON.stringify(ds.snapshot),n=events.length,fail=[];for(const fn of [()=>ds.pushInsert(0,{id:9},{baseRevision:'i5',revision:'i1'}),()=>ds.pushMoveAt(99,1,{baseRevision:'i5',revision:'i6'}),()=>ds.pushMoveAt(0,[1,1],{baseRevision:'i5',revision:'i6'}),()=>ds.pushInsert(0,[{id:9},{id:2}],{baseRevision:'i5',revision:'i6'}),()=>ds.pushUpdate({id:4,amount:9},{revision:null})])try{fn();fail.push(false)}catch{fail.push(true)}await ds.pushMoveAt(0,[4,1],{baseRevision:'i5',revision:'i6'});return {fail,unchanged:before===JSON.stringify(ds.snapshot)&&events.length===n}});assert.deepEqual(invalid,{fail:[true,true,true,true,true],unchanged:true});
+   await p.evaluate(()=>pushIndexed.ds.page(2));await ready([2],5,6,111,'i5');rows=rows.filter(r=>![1,2,4].includes(r.id));rev='i6';await click('#destroy');await ready([],1,3,66,'i6');
+   assert.deepEqual(await p.evaluate(()=>({ids:pushIndexed.ds.rows.map(r=>r.id),page:pushIndexed.ds.page(),expanded:pushIndexed.ds.getGroupPagingExpanded(),events:pushIndexed.events,typed:pushIndexed.typed.available,dirty:pushIndexed.ds.hasChanges()})),{ids:['4','1',3],page:1,expanded:[],events:[['insert','create',[4,'4'],[5,6]],['move','move',[2,4],[30,5]],['move','move',[1],[10]],['move','move',[4],[5]],['destroy','destroy',[1,2,4],[10,30,5]]],typed:true,dirty:false});assert.equal(reads,1);assert.equal(writes,0);assert.deepEqual(errors,[]);
+   if(process.env.PUSH_SHOTS)await p.screenshot({path:process.env.PUSH_SHOTS+'/alpha215-index-push-'+(mobile?'touch':'desktop')+'.png'});await p.close();
+  }
+ }finally{await b?.close();if(feed)await new Promise(r=>feed.close(r));await new Promise(r=>server.close(r))}
+});

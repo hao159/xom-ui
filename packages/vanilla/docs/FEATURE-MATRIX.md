@@ -402,3 +402,5 @@ Alpha.212: DatePicker/DateTimePicker month native (516 native/78 partial/22 N/A)
 Alpha.213: DatePicker/DateTimePicker messages native (518 native/76 partial/22 N/A), all eight actual segment placeholders incl derived weekday, exact keyboard civil/12h/yy/no-op, accessible week header, strict invalid weekday and exact Grid HTTP; dateInput/format/culture still bounded and partial.
 
 Alpha.214: native complete remote revision-attested push create/update/destroy (521 native/73 partial/22 N/A), bounded all-client scope with exact current token and zero hidden read/write, typed IDs/UID, whole projection and page clamp. Server-shaped/paged notification uses authoritative invalidation/read, not unsafe guessed rows.
+
+Alpha.215: native complete remote indexed push insert/move (523 native/71 partial/22 N/A), exact typed original-source order, logical group paging expansion/prune/clamp and independent totals, 256 recent revision replay guard, no hidden read/write; partial server/mixed sources require refresh.

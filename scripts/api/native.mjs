@@ -981,9 +981,9 @@ insert¦Append with row or insert(index,row) local.¦¦await ds.insert(0,{id:4,n
 pushCreate¦Apply authoritative append atomically, local or complete all-client HTTP with exact base/new revision, no dirty or outbound read/write.¦¦await ds.pushCreate({id:7,name:'Giang'});
 pushUpdate¦Atomic authoritative local or revision-proven complete all-client HTTP update; unknown IDs rejected unless explicit upsert:true, no dirty or transport writes.¦¦await ds.pushUpdate([{id:1,name:'An mới'},{id:9,name:'Mới'}],{upsert:true});
 pushDestroy¦Remove local or revision-proven complete all-client HTTP records/handles/IDs atomically without dirty sync. Partial server pages must refresh.¦¦await ds.pushDestroy([ds.at(0),2]);
-pushInsert¦Atomic indexed authoritative local insertion of one record or array, whole original source not page.¦¦await ds.pushInsert(0,[{id:8,name:'Hà'},{id:9,name:'An'}]);
-pushMove¦Move one or more typed record references to final source index. Legacy numeric/numeric is ID,index; index-first ID uses array or pushMoveAt.¦¦await ds.pushMove(2,[8,9]);
-pushMoveAt¦Explicit index-first authoritative local move, final zero-based insertion position after removal; IDs/records/handles or array.¦¦await ds.pushMoveAt(2,8);`);
+pushInsert¦Atomic indexed authoritative local or revision-attested complete all-client HTTP insertion of one record or array, whole original source not page.¦¦await ds.pushInsert(0,[{id:8,name:'Hà'},{id:9,name:'An'}]);
+pushMove¦Move one or more typed record references to final complete source index, local or revision-attested all-client HTTP. Legacy numeric/numeric is ID,index; index-first ID uses array or pushMoveAt.¦¦await ds.pushMove(2,[8,9]);
+pushMoveAt¦Explicit index-first authoritative local or revision-attested complete all-client HTTP move, final zero-based insertion position after removal; IDs/records/handles or array.¦¦await ds.pushMoveAt(2,8);`);
 add('DataSourceRequestStart',`requestId¦Monotonic local request ID.
 kind¦read/window/sync.
 query¦Cloned query for the logical request.
@@ -1007,7 +1007,7 @@ items¦Detached affected records, pre-delete and post-create/update/move.`);
 add('PushUpdateOptions',`upsert¦Explicit opt-in append unknown IDs; default false rejects unknown rows atomically.
 revision¦Exact caller-attested base/new revision for complete all-client HTTP only.`);
 add('PushRevision',`baseRevision¦Exact current loaded complete collection token.
-revision¦Distinct caller-attested next authoritative nonrepeating token.`);
+revision¦Distinct caller-attested next authoritative nonrepeating token; latest 256 accepted push revisions reject reuse.`);
 typeDesc.DataSourcePushEvent='Committed authoritative local push event with actual sender, detached affected rows and typed IDs; insert maps to create, move is native extension.';
 typeDesc.PushUpdateOptions='Explicit opt-in upsert and optional complete remote revision proof; strict existing-ID update remains default.';
 typeDesc.PushRevision='Exact caller-attested authoritative revision pair for fully verified bounded all-client HTTP source; server-paged/mixed sources must refresh.';

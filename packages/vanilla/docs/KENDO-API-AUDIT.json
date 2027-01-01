@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.214",
+  "version": "0.3.0-alpha.215",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 521,
-    "partial": 73,
+    "native": 523,
+    "partial": 71,
     "gap": 0,
     "not-applicable": 22
   },
@@ -2327,26 +2327,26 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushinsert",
       "component": "datasource",
-      "status": "partial",
-      "native": "pushInsert(index,rows)",
-      "why": "Atomic local indexed object/array insert, schema validation and stable typed IDs; no dirty/sync, remote must refresh.",
+      "status": "native",
+      "native": "pushInsert(index,rows,revision?)",
+      "why": "Atomic indexed authoritative object/array insert into complete local or revision-attested all-client HTTP source; exact logical source order, stable typed IDs, whole projection and group paging, no dirty or outbound read/write.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/push-batch.test.mjs :: authoritative push batches preserve typed identity, atomicity and detached event order",
-      "assertion": "Actual atomic multi-record indexed insert, no duplicates, whole source aggregates, new stable typed ID and no dirty. Real separate desktop/touch fixture shows exact displayed rows.",
-      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
+      "evidence": "tests/push-batch.test.mjs :: revision-attested complete HTTP indexed push preserves logical group paging and typed order on desktop and touch",
+      "assertion": "Actual desktop/touch real HTTP complete collection bootstrap and actual logical Grid group expansion; insert two typed identities at source index, exact displayed records, whole counts/sums and group subtotal, no extra HTTP.",
+      "limits": "Caller-attested authoritative complete all-client bounded source, exact current revision and nonrepeating provider tokens; latest 256 observed push revisions blocked from reuse. No partial or server-shaped page guesses, provider owns event auth and sequencing. Legacy numeric/numeric remains ID,index; explicit pushMoveAt for numeric index-first. No-op does not advance revision or emit."
     },
     {
       "name": "pushMove",
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/pushmove",
       "component": "datasource",
-      "status": "partial",
-      "native": "pushMove(refs,index) | pushMove(index,refs) | pushMoveAt",
-      "why": "Atomic local multi-record move in source order space; numeric/numeric stays legacy ID,index; explicit index-first numeric uses array/pushMoveAt; remote must refresh.",
+      "status": "native",
+      "native": "pushMove(refs,index,revision?) | pushMove(index,refs,revision?) | pushMoveAt",
+      "why": "Atomic complete local or revision-attested all-client HTTP source move of record/array in original collection order; exact final insertion index, numeric/numeric legacy preserved, explicit index-first numeric via pushMoveAt, verified logical group paging and no duplicate/dirty/write/read.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/push-batch.test.mjs :: authoritative push batches preserve typed identity, atomicity and detached event order",
-      "assertion": "Input-order multi-record move, index-first record/array and explicit numeric ID method, legacy numeric pair preserved, no-op no event, exact filtered/grouped totals.",
-      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
+      "evidence": "tests/push-batch.test.mjs :: revision-attested complete HTTP indexed push preserves logical group paging and typed order on desktop and touch",
+      "assertion": "Actual multi-record move, numeric/numeric legacy and explicit numeric ID, typed source model handle UID stable, duplicate/unknown/bad index/reused revision reject atomically. No-op no push/event/revision; delete expanded group prunes and clamps logical page; actual desktop/touch data rows and exact whole aggregates verified.",
+      "limits": "Caller-attested authoritative complete all-client bounded source, exact current revision and nonrepeating provider tokens; latest 256 observed push revisions blocked from reuse. No partial or server-shaped page guesses, provider owns event auth and sequencing. Legacy numeric/numeric remains ID,index; explicit pushMoveAt for numeric index-first. No-op does not advance revision or emit."
     },
     {
       "name": "pushUpdate",
