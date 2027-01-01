@@ -30,3 +30,21 @@ test('reuse open mode keeps one verified eager HTTP binding across first open an
   const before=await p.evaluate(()=>reuseChoice.legacyEvents);await click(trigger('reuseLegacy'));assert.equal(await p.evaluate(()=>reuseChoice.legacyEvents),before+1);assert.deepEqual(errors,[]);await p.close();
  }}finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('native initial Choice values support text and primitive or record arrays without fake remote bindings', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;
+ try{b=await launch();for(const touch of [false,true]){
+  const p=await b.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:900},isMobile:touch,hasTouch:touch}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+  await p.evaluate(async()=>{const x=await import('/dist/index.js');document.body.replaceChildren();const add=id=>{const h=document.createElement('div');h.id=id;document.body.append(h);return h};let changes=0,reads=0,release;
+   const raw=[{key:{id:0},name:'Stale label'}, {key:{id:'0'},name:'String'}];const local=x.createMultiSelect(add('localInitial'),{dataSource:[{key:{id:0},name:'Number'},{key:{id:'0'},name:'String'}],dataValueField:'key.id',dataTextField:'name',value:raw,valuePrimitive:false,onChange:()=>changes++});raw[0].name='changed';
+   const remote=x.createMultiSelect(add('remoteInitial'),{autoBind:false,dataValueField:'id',dataTextField:'name',value:[{id:90001,name:'Tên ban đầu'}],valuePrimitive:false,paged:{pageSize:20,read:async(q,signal)=>{reads++;return (await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:q.offset,take:q.take,filter:q.filter}),{signal})).json()},resolveValues:async(ids,signal)=>{await new Promise(r=>release=r);const r=await fetch('/api/choices?'+new URLSearchParams({term:'',offset:90000,take:1,filter:'contains'}),{signal});return (await r.json()).items}},onChange:()=>changes++});
+   const auto=x.createAutoComplete(add('autoInitial'),{dataSource:[{id:1,name:'Táo'},{id:2,name:'Cam'}],dataTextField:'name',dataValueField:'id',value:'Cam',onChange:()=>changes++});
+   const blank=x.createAutoComplete(add('emptyInitial'));const invalid=[];let accessed=0;for(const [factory,opts] of [[x.createMultiSelect,{value:'bad'}],[x.createMultiSelect,{items:[{value:1,label:'A'}],value:[1,{value:1,label:'A'}]}],[x.createMultiSelect,{value:[{get value(){accessed++;return 1},label:'A'}]}],[x.createAutoComplete,{value:4}]]){const h=add('invalid'+invalid.length);try{factory(h,opts);invalid.push(false)}catch{invalid.push(h.childElementCount===0)}}
+   window.initialProof={local,remote,auto,blank,invalid,accessed,counts:()=>[reads,changes],release:()=>release()};
+  });
+  assert.deepEqual(await p.evaluate(()=>[initialProof.local.value(),initialProof.local.bindingValue().map(x=>x.label),initialProof.auto.value(),initialProof.blank.value(),initialProof.invalid,initialProof.accessed]),[[0,'0'],['Number','String'],'Cam','',[true,true,true,true],0]);
+  assert.equal(await p.locator('#autoInitial input').inputValue(),'Cam');assert.equal(await p.locator('#remoteInitial .xv-chip-label').textContent(),'Tên ban đầu');assert.equal(await p.evaluate(()=>initialProof.remote.bindingValue()),undefined);assert.deepEqual(await p.evaluate(()=>initialProof.counts()),[0,0]);
+  await p.evaluate(()=>initialProof.release());await p.waitForFunction(()=>initialProof.remote.bindingValue()?.[0]?.value===90001);assert.equal(await p.locator('#remoteInitial .xv-chip-label').textContent(),'Mặt hàng 090001');assert.deepEqual(await p.evaluate(()=>initialProof.counts()),[0,0]);
+  await p.locator('#localInitial .xv-chip button').first()[touch?'tap':'click']();assert.deepEqual(await p.evaluate(()=>initialProof.local.value()),['0']);assert.deepEqual(await p.evaluate(()=>initialProof.counts()),[0,1]);assert.deepEqual(errors,[]);await p.close();
+ }}finally{await b?.close();await new Promise(r=>server.close(r))}
+});

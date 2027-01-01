@@ -2205,6 +2205,20 @@
       "test": "reuse open mode keeps one verified eager HTTP binding across first open and reopen",
       "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
       "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
+    },
+    "multiselect.configuration.value": {
+      "status": "native",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "native initial Choice values support text and primitive or record arrays without fake remote bindings",
+      "assertion": "Actual typed numeric zero and string zero remain distinct, local mapped records override stale labels, remote initial record hints display with no list read and are replaced after verified HTTP lookup; actual touch/mouse removal emits once.",
+      "limits": "Native projected values, labels are hints until verified. Cascade record hints rejected rather than bypass authorization; physical devices not tested."
+    },
+    "autocomplete.configuration.value": {
+      "status": "native",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "native initial Choice values support text and primitive or record arrays without fake remote bindings",
+      "assertion": "Mapped initial text Cam appears in real input; default empty committed text, invalid non-string rejected before mount, no spurious events.",
+      "limits": "Native string value; browser touch emulation, not physical devices."
     }
   }
 }

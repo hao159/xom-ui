@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.171",
+  "version": "0.3.0-alpha.172",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 457,
-    "partial": 137,
+    "native": 459,
+    "partial": 135,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 315,
-    "componentSuiteOnly": 279
+    "namedTest": 317,
+    "componentSuiteOnly": 277
   },
   "rows": [
     {
@@ -5048,11 +5048,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/value",
       "component": "multiselect",
-      "status": "partial",
-      "native": "value / setValue",
-      "why": "Kiểu khác tùy widget.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "value: typed IDs or initial records",
+      "why": "Initial array of typed IDs or mapped initial record objects; authoritative labels override supplied display hints, unbound remote labels can render before bounded resolution without fabricating a verified item. Default empty array.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-binding.test.mjs :: native initial Choice values support text and primitive or record arrays without fake remote bindings",
+      "assertion": "Actual typed numeric zero and string zero remain distinct, local mapped records override stale labels, remote initial record hints display with no list read and are replaced after verified HTTP lookup; actual touch/mouse removal emits once.",
+      "limits": "Native projected values, labels are hints until verified. Cascade record hints rejected rather than bypass authorization; physical devices not tested."
     },
     {
       "name": "valuePrimitive",
@@ -5847,11 +5849,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/value",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "value / setValue",
-      "why": "Kiểu khác tùy widget.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "value: string",
+      "why": "Initial committed string, including arbitrary custom text, default empty string; mapped text field and strict validation before mount.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-binding.test.mjs :: native initial Choice values support text and primitive or record arrays without fake remote bindings",
+      "assertion": "Mapped initial text Cam appears in real input; default empty committed text, invalid non-string rejected before mount, no spurious events.",
+      "limits": "Native string value; browser touch emulation, not physical devices."
     },
     {
       "name": "valuePrimitive",
