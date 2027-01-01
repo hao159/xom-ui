@@ -31,8 +31,33 @@ test('Chromium Grid OData collection actual header sorting, search and paging de
   await p.locator('thead th[data-field="amount"]').getByRole('button').first().click();await p.waitForFunction(()=>odataDemo.ds.snapshot.settled&&odataDemo.ds.data()[0]?.id===2);
   // Assert actual filter row control, then page through the filtered collection.
   const filter=p.locator('thead input').first();await filter.fill('an');await p.waitForFunction(()=>odataDemo.ds.snapshot.settled&&odataDemo.ds.snapshot.total===2);
-  await filter.fill('');await p.waitForFunction(()=>odataDemo.ds.snapshot.settled&&odataDemo.ds.snapshot.total===5);
-  await p.getByRole('button',{name:'Trang sau',exact:true}).click();await p.waitForFunction(()=>odataDemo.ds.snapshot.settled&&odataDemo.ds.query.offset===2);assert.equal(await p.locator('tbody tr[data-row-id]').count(),2);
+  await filter.fill('');await p.waitForFunction(()=>odataDemo.ds.snapshot.settled&&odataDemo.ds.snapshot.total===5&&JSON.stringify([...document.querySelectorAll('tbody tr[data-row-id]')].map(r=>r.dataset.rowId))===JSON.stringify(['2','4']));
+  // Grid accepts the DataSource snapshot synchronously but paints rows on the next
+  // animation frame. Force the two independently observable phases instead of
+  // assuming that settled + offset implies the new page has already painted.
+  let releaseResponse,acceptResponse,rejectResponse;
+  const responseGate=new Promise(resolve=>releaseResponse=resolve),responseReady=new Promise((resolve,reject)=>{acceptResponse=resolve;rejectResponse=reject});
+  const pageResponse=async route=>{try{const query=new URL(route.request().url());assert.equal(query.searchParams.get('$skip'),'2');assert.equal(query.searchParams.get('$top'),'2');assert.equal(query.searchParams.get('$orderby'),'amount asc');const response=await route.fetch();assert.equal(response.status(),200);acceptResponse();await responseGate;await route.fulfill({response})}catch(error){rejectResponse(error);throw error}};
+  const pageRoute=u=>u.pathname===(type==='odata'?'/api/odata-v2':'/api/odata-v4')&&u.searchParams.get('$skip')==='2';
+  await p.route(pageRoute,pageResponse);
+  let paintHeld=false;
+  try{
+   // An actual OData HTTP page is received but not yet delivered to the browser.
+   await Promise.all([p.waitForRequest(request=>pageRoute(new URL(request.url()))),p.getByRole('button',{name:'Trang sau',exact:true}).click()]);await responseReady;
+   await p.waitForFunction(()=>odataDemo.ds.snapshot.loading&&document.querySelectorAll('tbody tr[data-row-id]').length===0);
+   await p.evaluate(()=>{const raf=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window),pending=new Map();let held=true;window.requestAnimationFrame=callback=>{let id=raf(time=>{if(held)pending.set(id,callback);else callback(time)});return id};window.cancelAnimationFrame=id=>{pending.delete(id);cancel(id)};window.odataPaintGate={get pending(){return pending.size},release(){held=false;window.requestAnimationFrame=raf;window.cancelAnimationFrame=cancel;for(const callback of pending.values())raf(callback);pending.clear()}}});paintHeld=true;
+   releaseResponse();
+   // The original readiness predicate is explicitly true with zero rendered rows.
+   // Poll with an interval while RAF is held; no fixed sleep or enlarged timeout.
+   await p.waitForFunction(()=>odataDemo.ds.snapshot.settled&&odataDemo.ds.query.offset===2&&odataPaintGate.pending>0,undefined,{polling:20});
+   const prePaint=await p.evaluate(()=>({ids:odataDemo.ds.data().map(row=>row.id),rendered:[...document.querySelectorAll('tbody tr[data-row-id]')].map(row=>row.dataset.rowId)}));
+   assert.deepEqual(prePaint,{ids:[3,1],rendered:[]});console.log(type,'verified source settled before Grid paint:',prePaint);
+   await p.evaluate(()=>odataPaintGate.release());paintHeld=false;
+   // Retain the original exact row-count assertion and additionally require the
+   // actual expected sorted page IDs, not merely two stale rows from page one.
+   await p.waitForFunction(()=>odataDemo.ds.snapshot.settled&&odataDemo.ds.query.offset===2&&JSON.stringify([...document.querySelectorAll('tbody tr[data-row-id]')].map(row=>row.dataset.rowId))===JSON.stringify(['3','1']));
+   assert.equal(await p.locator('tbody tr[data-row-id]').count(),2);assert.deepEqual(await p.locator('tbody tr[data-row-id]').evaluateAll(rows=>rows.map(row=>row.dataset.rowId)),['3','1']);console.log(type,'verified rendered page after frame release: [3,1]');
+  }finally{releaseResponse();if(paintHeld)await p.evaluate(()=>odataPaintGate.release()).catch(()=>{});await p.unroute(pageRoute,pageResponse)}
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.deepEqual(errors,[]);await mkdir('artifacts',{recursive:true});await p.screenshot({path:config.isMobile?'artifacts/alpha45-odata-mobile.png':'artifacts/alpha45-odata-desktop.png'});await p.close()
  }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
