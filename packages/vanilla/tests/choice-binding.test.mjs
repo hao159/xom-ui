@@ -73,3 +73,21 @@ test('verified DropDownList setter prefetches and resets a widget filter, keeps 
  await p.evaluate(()=>{window.staleDrop=verifyDrop.w.setVerifiedValue(99998)});await p.waitForFunction(()=>verifyDrop.hasRelease());await p.evaluate(()=>verifyDrop.w.setValue(2));await p.evaluate(()=>verifyDrop.release());assert.equal(await p.evaluate(()=>staleDrop),false);assert.deepEqual(await p.evaluate(()=>[verifyDrop.w.value(),verifyDrop.events]),[2,[]]);assert.deepEqual(errors,[]);await p.close()
  }}finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('verified initial DropDownList value uses exact typed data without provisional selection', {timeout:120000}, async()=>{
+ const {server,url}=await startServer();let b;
+ try{b=await launch();for(const touch of [false,true]){
+ const p=await b.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:900},isMobile:touch,hasTouch:touch});await p.goto(url);
+ const result=await p.evaluate(async()=>{const x=await import('/dist/index.js');document.body.replaceChildren();const host=()=>{const h=document.createElement('div');document.body.append(h);return h};const events=[],reads=[];let release;
+ const gate=new Promise(r=>release=r);const read=async(q,signal)=>{reads.push([q.term,q.offset]);const result=await (await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:String(q.offset),take:String(q.take),filter:q.filter}),{signal})).json();await gate;return result};
+ const remote=x.createDropDownList(host(),{verifyInitialValue:true,value:'1',autoBind:true,paged:{pageSize:20,read},onChange:v=>events.push(v)});
+ const before=[remote.value(),remote.dataItem()];release();const ready=await remote.whenInitialSelection();
+ const choices=[{value:1,label:'number'},{value:'1',label:'string'},{value:'',label:'empty string'},{value:'disabled',label:'Disabled',disabled:true}];
+ const local=x.createDropDownList(host(),{verifyInitialValue:true,value:'',items:choices,optionLabel:'None'});const emptyReady=await local.whenInitialSelection();
+ const missing=x.createDropDownList(host(),{verifyInitialValue:true,value:'missing',items:choices});const missingReady=await missing.whenInitialSelection();
+ const disabled=x.createDropDownList(host(),{verifyInitialValue:true,value:'disabled',items:choices});const disabledReady=await disabled.whenInitialSelection();
+ const legacy=x.createDropDownList(host(),{value:'missing',items:choices});const invalidHost=host();let rejected=false;try{x.createDropDownList(invalidHost,{verifyInitialValue:'bad'})}catch{rejected=invalidHost.childElementCount===0}
+ window.verifiedInitial={remote,local};return {before,ready,remote:remote.value(),reads,events,emptyReady,local:local.value(),localItem:local.dataItem(),missingReady,missing:missing.value(),disabledReady,disabled:disabled.value(),legacy:legacy.value(),rejected}});
+ assert.deepEqual(result,{before:[null,undefined],ready:true,remote:'1',reads:[['',0]],events:[],emptyReady:true,local:'',localItem:{value:'',label:'empty string'},missingReady:false,missing:null,disabledReady:false,disabled:null,legacy:'missing',rejected:true});await p.close()
+ }}finally{await b?.close();await new Promise(r=>server.close(r))}
+});

@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.178",
+  "version": "0.3.0-alpha.179",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 469,
-    "partial": 125,
+    "native": 470,
+    "partial": 124,
     "gap": 0,
     "not-applicable": 22
   },
@@ -4197,13 +4197,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/value",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "value / setValue",
-      "why": "Kiểu khác tùy widget.",
+      "status": "native",
+      "native": "value / verifyInitialValue / whenInitialSelection()",
+      "why": "Native initial typed item ID, including genuine empty string versus null no-selection; explicit verifyInitialValue validates before commit with bounded read, no fake item, silent. Legacy optimistic initial ID retained.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
-      "assertion": "Explicit initial value Pending renders Chờ duyệt and exact filter before first read.",
-      "limits": "Native typed ID instead of all Kendo overloads."
+      "evidence": "tests/choice-binding.test.mjs :: verified initial DropDownList value uses exact typed data without provisional selection",
+      "assertion": "Actual desktop/touch real HTTP pending initial string ID does not become selected; one eager read; valid genuine empty string distinct from null option; missing/disabled never select; invalid policy rejects before mount and legacy unchanged.",
+      "limits": "Explicit verification migration, null native empty sentinel, bounded exact provider; not proprietary MVVM."
     },
     {
       "name": "valuePrimitive",

@@ -373,11 +373,11 @@
       "limits": "Getter and indirect setter, no dedicated all scenarios."
     },
     "dropdownlist.configuration.value": {
-      "status": "partial",
-      "file": "tests/approval-migration.test.mjs",
-      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
-      "assertion": "Explicit initial value Pending renders Chờ duyệt and exact filter before first read.",
-      "limits": "Native typed ID instead of all Kendo overloads."
+      "status": "native",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "verified initial DropDownList value uses exact typed data without provisional selection",
+      "assertion": "Actual desktop/touch real HTTP pending initial string ID does not become selected; one eager read; valid genuine empty string distinct from null option; missing/disabled never select; invalid policy rejects before mount and legacy unchanged.",
+      "limits": "Explicit verification migration, null native empty sentinel, bounded exact provider; not proprietary MVVM."
     },
     "dropdownlist.events.change": {
       "status": "native",
