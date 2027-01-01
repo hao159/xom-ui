@@ -194,6 +194,11 @@ for(const component of ['dropdownlist','combobox','multiselect'])map(component,'
 map('dropdownlist','configuration',{optionLabel:C('optionLabel / optionLabelMode:whenData / getOptionLabel()','Native mapped object or string label, separate header, explicit data-aware visibility, selected detached label dataItem record projection and valueTemplate model; null sentinel distinct from real empty typed ID. Legacy always mode retained.')});
 // Safe row HTML is explicitly bounded and keyed by canonical leaf; retain partial for raw TR grammar.
 for(const key of ['rowTemplate','altRowTemplate','pinnedRowTemplate']){const r=rules['grid.configuration.'+key];r.native+=' / htmlCells';r.why+=' Explicit safe keyed HTML cell template, static row class and scalar data/context interpolation with pre-mount structural validation; not arbitrary TR or executable Kendo templates.'}
+// Exact source-owned native Choice models supplement the existing retained raw record projection.
+for(const component of ['dropdownlist','autocomplete','combobox','multiselect']){
+ const key=component==='multiselect'?'dataItems':'dataItem',rule=rules[component+'.methods.'+key];
+ rule.native+=' / {model:true}';rule.why+=' Native model handoff only when retained record matches canonical source membership; remote requires same verified revision, loaded committed record and no draft, no hidden fetch or fabricated mutable model.';
+}
 // Frozen Alpha.26 status baseline ensures future promotions have named evidence.
 const packageInfo=JSON.parse(await readFile(root+'package.json','utf8'));
 const baselineRaw=await readFile(root+'docs/KENDO-API-EVIDENCE-BASELINE.json','utf8');

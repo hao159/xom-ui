@@ -1089,9 +1089,9 @@
     "combobox.methods.dataItem": {
       "status": "partial",
       "file": "tests/choice-adapter.test.mjs",
-      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
-      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
+      "test": "all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
+      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
+      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
     },
     "autocomplete.methods.select": {
       "status": "native",
@@ -1103,9 +1103,9 @@
     "autocomplete.methods.dataItem": {
       "status": "partial",
       "file": "tests/choice-adapter.test.mjs",
-      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
-      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
+      "test": "all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
+      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
+      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
     },
     "dropdownlist.methods.select": {
       "status": "native",
@@ -1117,9 +1117,9 @@
     "dropdownlist.methods.dataItem": {
       "status": "partial",
       "file": "tests/choice-adapter.test.mjs",
-      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
-      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
+      "test": "all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
+      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
+      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
     },
     "datepicker.methods.value": {
       "status": "native",
@@ -2069,9 +2069,9 @@
     "multiselect.methods.dataItems": {
       "status": "partial",
       "file": "tests/choice-adapter.test.mjs",
-      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Desktop/touch verified native DataSource raw record lookup by owned DOM, loaded index and selected ID; numeric/string identities, detached mutation, selected resolver, cache eviction and no additional HTTP. Old projected method still tested in choice-range suite.",
-      "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
+      "test": "all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
+      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
+      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
     },
     "grid.configuration.mobile": {
       "status": "native",

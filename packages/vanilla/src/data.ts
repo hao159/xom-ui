@@ -96,6 +96,21 @@ export interface RecordHandleGroup<T extends object>{
  items:RecordHandle<T>[]|RecordHandleGroup<T>[];hasSubgroups:boolean
 }
 
+export interface ProjectedRecordProof{readonly revision?:string;readonly index?:number}
+/** Verify bounded plain structured record equality without invoking accessors. */
+function sameProjection(left:unknown,right:unknown):boolean{
+ let budget=4096;const seen=new WeakSet<object>();
+ const visit=(a:unknown,b:unknown,depth:number):boolean=>{
+  if(--budget<0||depth>16)return false;if(Object.is(a,b))return true;
+  if(a instanceof Date||b instanceof Date)return a instanceof Date&&b instanceof Date&&a.getTime()===b.getTime();
+  if(a===null||b===null||typeof a!=='object'||typeof b!=='object'||seen.has(a))return false;
+  const arr=Array.isArray(a);if(arr!==Array.isArray(b)||!arr&&(!recordObject(a)||!recordObject(b)))return false;
+  seen.add(a);try{const ka=Reflect.ownKeys(a),kb=Reflect.ownKeys(b);if(ka.length!==kb.length||ka.length>budget)return false;
+   for(const key of ka){if(typeof key!=='string'||['__proto__','constructor','prototype'].includes(key))return false;const ad=Object.getOwnPropertyDescriptor(a,key),bd=Object.getOwnPropertyDescriptor(b,key);if(!ad||!bd||!('value'in ad)||!('value'in bd)||ad.enumerable!==bd.enumerable||!visit(ad.value,bd.value,depth+1))return false}
+   return true
+  }finally{seen.delete(a)}
+ };return visit(left,right,0)
+}
 type LookupEntry<T extends object>={row:T;index:number;stamp:number};
 const recordHandleOwners=new WeakMap<object,{owner:object;id:RowId;uid:string}>();
 const indexSnapshots=new WeakMap<object,{owner:object;record:object;id:RowId|undefined;stamp:number|undefined}>();
@@ -1175,6 +1190,22 @@ export class DataSource<T extends object>{
   if(this.remote&&uid.startsWith('xvv-'))return model?undefined:lookupVirtualRecordUid<T>(this,uid);
   const row=this.lookupUidRow(uid);if(row===undefined)return undefined;
   if(!model)return this.indexSnapshot(row);const id=this.id(row);return id===undefined?undefined:this.record(id)
+ }
+ /** Resolve a detached projection to a current source-owned model only with exact membership proof.
+  * Remote independent projections require the same authoritative revision and committed page row. */
+ projectionModel(record:T,proof:ProjectedRecordProof={}):NativeModelHandle<T>|undefined{
+  this.check();if(!recordObject(record)||!recordObject(proof)||Reflect.ownKeys(proof).some(k=>typeof k!=='string'||!['revision','index'].includes(k)||!Object.getOwnPropertyDescriptor(proof,k)||!('value'in Object.getOwnPropertyDescriptor(proof,k)!)))return undefined;
+  if(proof.revision!==undefined&&(typeof proof.revision!=='string'||!proof.revision)||proof.index!==undefined&&(typeof proof.index!=='number'||!Number.isSafeInteger(proof.index)||proof.index<0))return undefined;
+  if(this.remote&&(!this.onlineState||!this.state.settled||this.state.loading||this.state.error||!proof.revision||proof.revision!==this.state.revision))return undefined;
+  let id:RowId|undefined;try{const value=ownPathValue(record,String(this.idField).split('.'));id=value.present&&(typeof value.value==='string'||typeof value.value==='number'&&Number.isFinite(value.value))?value.value:undefined}catch{return undefined}
+  if(id!==undefined){
+   const entry=this.lookupEntry(id);if(!entry||this.remote&&this.remoteDrafts.has(id)||!sameProjection(record,entry.row))return undefined;
+   const model=this.record(id);return model?.available?model:undefined
+  }
+  // No remote ID cannot prove identity from an independent projection.
+  if(this.remote||typeof proof.index!=='number')return undefined;
+  const row=this.currentLookupRows()?.[proof.index];if(!row||!sameProjection(record,row))return undefined;
+  const handle=this.at(proof.index,{model:true,unidentified:true});return handle?.available?handle:undefined
  }
  /** Explicit native record handle; existing detached getters are unchanged.
   * The issued UID prevents a stale handle from targeting a replacement row.
