@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.231",
+  "version": "0.3.0-alpha.232",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -633,11 +633,11 @@
       "component": "grid",
       "status": "partial",
       "native": "dataLayoutMode / setDataLayoutMode",
-      "why": "Native cards displayed by the original table DOM; same typed ID, source, sorting/filtering/paging/editor, grouping, detail and templates. Nonvirtual only; no pin, row reorder, cell-range or manual row height in stacked.",
+      "why": "Native cards displayed by the original table DOM; same typed ID, source, sorting/filtering/paging/editor, grouping, detail and templates. Native actual single/multiple cell selection with ARIA, typed rectangle, aggregate/status and clipboard data on verified flat pages; live layout switch preserves selection and UID. Nonvirtual only; no pin, row reorder or manual row height; visual track keyboard still partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-stacked.test.mjs :: Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging",
-      "assertion": "Real stacked card rows preserve UID/selection through layout toggle, keyboard, popup edit, raw export, detail/groups, filter/sort, hide/reorder, ordinary HTTP page without new read on view toggle.",
-      "limits": "Nonvirtual, no pin/row reorder/cell range/manual row height. Native independent mode; mobile Chromium emulation."
+      "evidence": "tests/grid-stacked.test.mjs :: native stacked card cell selection aggregates and typed mapped values survive layout switch desktop touch HTTP",
+      "assertion": "Actual desktop/touch Grid stacked card cells have native grid/gridcell roles and visible selected state; typed numeric/string ID, real mouse drag/touch taps, mapped clipboard data, exact count/sum/average, veto and selected state/UID preserved through columns/stacked with no read. Hiding/paging prune; actual HTTP single selection and page scope. Companion existing tests verify filters/group/details/edit, geometry and row selection.",
+      "limits": "Stacked nonvirtual verified page; no grouped/virtual ranges, row pin/reorder/manual row height or pinned column combinations. Visual track keyboard navigation is not yet implemented."
     },
     {
       "name": "stackedLayoutSettings",

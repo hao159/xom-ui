@@ -1026,3 +1026,5 @@ void collection226.retryCreate().then(model=>model?.get('name'));
 const structural229:GridOptions<Order>['rowTemplate']='<tr><td>#: name #</td></tr>';const structuralCallback229:GridOptions<Order>['altRowTemplate']=ctx=>'<tr data-uid="'+ctx.uid+'"><td>#: name #</td></tr>';void structural229;void structuralCallback229;
 
 const pinned231:GridOptions<Order>['pinnedRowTemplate']=({row,dataItem,uid})=>{dataItem.name;uid?.toUpperCase();return row.replace('<tr','<tr style="background-color:#eee"')};void pinned231;
+
+const stackedCells232:GridOptions<Order>={dataSource:source,columns:['id','name','amount'],dataLayoutMode:'stacked',stackedLayoutSettings:{cols:[120,'1fr']},selectable:{mode:'multiple, cell',cellAggregates:['count','sum']},allowCopy:true};void stackedCells232;

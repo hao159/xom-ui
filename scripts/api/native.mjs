@@ -1750,7 +1750,7 @@ specs.find(c=>c.id==='grid').types.push('GridDataLayoutMode','GridStackedColumnW
 typeDesc.GridDataLayoutMode='Native column table or responsive stacked data cards, same row source.';
 typeDesc.GridStackedColumnWidth='Bounded numeric pixels, px/fr/% string or object with width.';
 typeDesc.GridStackedLayoutSettings='Native stacked track configuration; adapts to container width.';
-add('GridOptions',`dataLayoutMode¦Native columns or stacked row cards; stacked currently paged nonvirtual and without pins/cell ranges/row reorder/manual row height.¦columns¦dataLayoutMode:'stacked'
+add('GridOptions',`dataLayoutMode¦Native columns or stacked row cards; actual native cell selection and aggregates in either layout on verified flat pages, stacked nonvirtual without pins/row reorder/manual row height.¦columns¦dataLayoutMode:'stacked'
 stackedLayoutSettings¦Validated number of tracks or array of widths, responsive to available space.¦{cols:2}¦stackedLayoutSettings:{cols:[120,{width:'2fr'}]}`);
 add('GridStackedLayoutSettings',`cols¦1–8 equal tracks or widths number(px), px/fr/% string, or {width}. Responsive count and proportional reduction when constrained.¦2¦cols:[120,{width:'2fr'}]`);
 add('Grid',`getDataLayoutMode¦Get current native layout mode.¦¦console.log(grid.getDataLayoutMode());

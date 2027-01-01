@@ -669,9 +669,9 @@
     "grid.configuration.dataLayoutMode": {
       "status": "partial",
       "file": "tests/grid-stacked.test.mjs",
-      "test": "Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging",
-      "assertion": "Real stacked card rows preserve UID/selection through layout toggle, keyboard, popup edit, raw export, detail/groups, filter/sort, hide/reorder, ordinary HTTP page without new read on view toggle.",
-      "limits": "Nonvirtual, no pin/row reorder/cell range/manual row height. Native independent mode; mobile Chromium emulation."
+      "test": "native stacked card cell selection aggregates and typed mapped values survive layout switch desktop touch HTTP",
+      "assertion": "Actual desktop/touch Grid stacked card cells have native grid/gridcell roles and visible selected state; typed numeric/string ID, real mouse drag/touch taps, mapped clipboard data, exact count/sum/average, veto and selected state/UID preserved through columns/stacked with no read. Hiding/paging prune; actual HTTP single selection and page scope. Companion existing tests verify filters/group/details/edit, geometry and row selection.",
+      "limits": "Stacked nonvirtual verified page; no grouped/virtual ranges, row pin/reorder/manual row height or pinned column combinations. Visual track keyboard navigation is not yet implemented."
     },
     "grid.configuration.stackedLayoutSettings": {
       "status": "partial",
