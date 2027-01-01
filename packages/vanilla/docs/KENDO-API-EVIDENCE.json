@@ -219,11 +219,11 @@
       "limits": "Native selected suffix preview; no automatic committed value."
     },
     "autocomplete.methods.suggest": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-search.test.mjs",
-      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
-      "assertion": "Programmatic suggest Trà gừng selects full text, does not commit until Enter. Separate current active-token test verifies later tokens and exact caret survive suggestion/rebind.",
-      "limits": "Native method text preview, no Kendo overloaded signatures."
+      "test": "committed suggestion sets text and selects all without emitting change while legacy preview remains",
+      "assertion": "Actual committed Cam text, full DOM selection, no change event and old one-argument preview still silent/uncommitted; mapped exact record and custom text tested. Separate gated HTTP test verifies stale search cannot overwrite.",
+      "limits": "Native explicit commit argument for migration, legacy preview default. No unbounded lookup or arbitrary mutable provider model; Chromium emulated touch."
     },
     "autocomplete.configuration.highlightFirst": {
       "status": "native",
@@ -2219,6 +2219,13 @@
       "test": "native initial Choice values support text and primitive or record arrays without fake remote bindings",
       "assertion": "Mapped initial text Cam appears in real input; default empty committed text, invalid non-string rejected before mount, no spurious events.",
       "limits": "Native string value; browser touch emulation, not physical devices."
+    },
+    "combobox.methods.suggest": {
+      "status": "native",
+      "file": "tests/choice-search.test.mjs",
+      "test": "committed suggestion sets text and selects all without emitting change while legacy preview remains",
+      "assertion": "Actual committed Cam text, full DOM selection, no change event and old one-argument preview still silent/uncommitted; mapped exact record and custom text tested. Separate gated HTTP test verifies stale search cannot overwrite.",
+      "limits": "Native explicit commit argument for migration, legacy preview default. No unbounded lookup or arbitrary mutable provider model; Chromium emulated touch."
     }
   }
 }

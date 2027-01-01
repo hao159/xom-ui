@@ -1,16 +1,16 @@
 {
-  "version": "0.3.0-alpha.172",
+  "version": "0.3.0-alpha.173",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 459,
-    "partial": 135,
+    "native": 461,
+    "partial": 133,
     "gap": 0,
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 317,
-    "componentSuiteOnly": 277
+    "namedTest": 318,
+    "componentSuiteOnly": 276
   },
   "rows": [
     {
@@ -6015,13 +6015,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/suggest",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "suggest(text)",
-      "why": "Preview visible text/selection without commit; use setValue for silent committed value.",
+      "status": "native",
+      "native": "suggest(text,{commit:true})",
+      "why": "Explicit committed text value and visual text selection, silent programmatic setter; legacy one-argument uncommitted preview remains. Cancels superseded HTTP search; mapped ComboBox retains typed verified unique identity or custom text.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-search.test.mjs :: empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
-      "assertion": "Programmatic suggest Trà gừng selects full text, does not commit until Enter. Separate current active-token test verifies later tokens and exact caret survive suggestion/rebind.",
-      "limits": "Native method text preview, no Kendo overloaded signatures."
+      "evidence": "tests/choice-search.test.mjs :: committed suggestion sets text and selects all without emitting change while legacy preview remains",
+      "assertion": "Actual committed Cam text, full DOM selection, no change event and old one-argument preview still silent/uncommitted; mapped exact record and custom text tested. Separate gated HTTP test verifies stale search cannot overwrite.",
+      "limits": "Native explicit commit argument for migration, legacy preview default. No unbounded lookup or arbitrary mutable provider model; Chromium emulated touch."
     },
     {
       "name": "value",
@@ -6881,11 +6881,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/suggest",
       "component": "combobox",
-      "status": "partial",
-      "native": "suggest(text)",
-      "why": "Preview visible text/selection without commit; use setValue for silent committed value.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "status": "native",
+      "native": "suggest(text,{commit:true})",
+      "why": "Explicit committed text value and visual text selection, silent programmatic setter; legacy one-argument uncommitted preview remains. Cancels superseded HTTP search; mapped ComboBox retains typed verified unique identity or custom text.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-search.test.mjs :: committed suggestion sets text and selects all without emitting change while legacy preview remains",
+      "assertion": "Actual committed Cam text, full DOM selection, no change event and old one-argument preview still silent/uncommitted; mapped exact record and custom text tested. Separate gated HTTP test verifies stale search cannot overwrite.",
+      "limits": "Native explicit commit argument for migration, legacy preview default. No unbounded lookup or arbitrary mutable provider model; Chromium emulated touch."
     },
     {
       "name": "text",

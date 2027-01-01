@@ -1090,8 +1090,19 @@ this.input.addEventListener('focus',()=>{if(this.pop.adaptiveAvailable&&!this.po
  private allowedSearch(term:string){return this.opts.filter==='none'||term.length>=(this.opts.minLength??0)||term===''&&this.opts.enforceMinLength===false}
  private cancelSuggestion(restore:boolean){this.suggestPending=undefined;const preview=this.suggestion;this.suggestion=undefined;if(restore&&preview&&this.input.value===preview.text){this.input.value=preview.term;this.input.setSelectionRange(preview.caret,preview.caret);this.syncFieldInput()}}
  private textChoice(){return this.mode==='autocomplete'||this.mode==='combo'}
- /** Present text in the real input and select the untyped suffix without committing a value. */
- suggest(text:string):boolean{if(!this.textChoice())throw TypeError('suggest is only available on text choices');if(this.disabled||this.readOnly||this.destroyed)return false;if(typeof text!=='string'||text.length>1000)throw RangeError('Invalid suggestion');this.cancelSuggestion(true);const term=this.input.value,caret=this.input.selectionStart??term.length,part=this.tokenParts(term,caret);const start=part.before.length+(matchesChoice(text,part.token,'startswith',this.opts.ignoreCase!==false,this.sourceAccentLocale)?Math.min(part.token.length,text.length):0),end=part.before.length+text.length;text=part.before+text+part.after;this.input.value=text;this.input.setSelectionRange(start,end);this.suggestion={term,text,start,end,caret};this.syncFieldInput();return true}
+ /** Explicit committed suggestion: set the text value silently and select the entire text.
+  * The historical one-argument preview remains uncommitted; use {commit:true}
+  * for the documented migration behavior. No provider reads are implied.
+  */
+ suggest(text:string,options?:{commit:boolean}):boolean{if(!this.textChoice())throw TypeError('suggest is only available on text choices');if(this.disabled||this.readOnly||this.destroyed)return false;if(typeof text!=='string'||text.length>1000)throw RangeError('Invalid suggestion');if(options!==undefined&&(!options||typeof options!=='object'||typeof options.commit!=='boolean'))throw TypeError('Invalid suggestion mode');
+ if(options?.commit){
+  this.cancelSuggestion(true);this.delay.cancel();this.ctl?.abort();const canceled=++this.requestId;const wasPending=this.loading||!!this.range;this.dropRange();this.editingTerm=false;
+  if(wasPending){this.loading=false;this.failure=false;this.visible=[];this.pageTotal=null;this.pageError=null;this.updateFooter('unbound','');if(this.destroyed||this.requestId!==canceled)return false}
+  if(this.fieldMode()){const matches=[...this.known.values()].filter(item=>item.label===text&&!item.disabled);if(matches.length===1&&!this.cascadeBlocked)this.applyValue(matches[0].value as V,false,matches[0],'programmatic',true);else this.commitMappedText(text,false,'programmatic')}
+  else this.setChoiceValue(text as V,false,'programmatic');
+  if(!this.destroyed&&!this.disabled&&!this.readOnly)this.input.setSelectionRange(0,this.input.value.length);return !this.destroyed
+ }
+ this.cancelSuggestion(true);const term=this.input.value,caret=this.input.selectionStart??term.length,part=this.tokenParts(term,caret);const start=part.before.length+(matchesChoice(text,part.token,'startswith',this.opts.ignoreCase!==false,this.sourceAccentLocale)?Math.min(part.token.length,text.length):0),end=part.before.length+text.length;text=part.before+text+part.after;this.input.value=text;this.input.setSelectionRange(start,end);this.suggestion={term,text,start,end,caret};this.syncFieldInput();return true}
  private applySearchPresentation(){
   if(!this.pop.open||this.failure||this.loading||this.destroyed||!this.highlightPending&&this.suggestPending===undefined)return;
   const store=this.range;if(store&&store.total===null)return;if(store&&this.rangeFirst!==0){this.highlightPending=false;this.suggestPending=undefined;return}
