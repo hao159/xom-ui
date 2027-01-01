@@ -104,10 +104,12 @@ export interface InputAdornmentContext{
   * returned DOM must contain its element. Do not independently destroy it. */
  readonly own:<W extends WidgetLifecycle&FieldConfigurable>(widget:W)=>W;
 }
+/** Explicit bounded structural HTML, not a legacy executable template. */
+export interface InputAdornmentHtml{readonly html:string}
 export interface InputAdornment{
  text?:string;
  icon?:InputAdornmentIcon;
- template?:string|Node|(()=>string|Node);
+ template?:string|Node|InputAdornmentHtml|(()=>string|Node|InputAdornmentHtml);
  /** Explicit bounded presentation markup; cannot be combined with template/text/render. */
  htmlTemplate?:string;
  separator?:boolean;
@@ -170,6 +172,13 @@ function nativeAdornmentNode(value:Node,interactive:boolean){
  const nodes=value instanceof Element?[value,...value.querySelectorAll('*')]:value instanceof DocumentFragment?[...value.querySelectorAll('*')]:[];
  if(nodes.length>1024||nodes.some(node=>node.matches(adornmentForbidden)||node.getAttributeNames().some(k=>/^on/i.test(k))))throw TypeError('Adornment cannot contain embedded forms, executable markup or external frames')
 }
+function htmlAdornment(value:unknown):((data?:unknown,context?:unknown)=>DocumentFragment)|undefined{
+ if(!value||typeof value!=='object'||value instanceof Node)return undefined;
+ if(Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw TypeError('Invalid adornment HTML descriptor');
+ const keys=Reflect.ownKeys(value),d=Object.getOwnPropertyDescriptor(value,'html');
+ if(keys.length!==1||keys[0]!=='html'||!d||!('value'in d)||typeof d.value!=='string')throw TypeError('Invalid adornment HTML descriptor');
+ return safeHtmlTemplate(d.value)
+}
 export function snapshotAdornment(value:InputAdornment|undefined):InputAdornment|undefined{
  if(value===undefined)return undefined;
  if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw TypeError('Invalid input adornment');
@@ -178,8 +187,10 @@ export function snapshotAdornment(value:InputAdornment|undefined):InputAdornment
   const d=Object.getOwnPropertyDescriptor(value,k);if(typeof k!=='string'||!['text','icon','template','htmlTemplate','separator','render'].includes(k)||!d||!('value'in d))throw TypeError('Invalid adornment option');
   Object.defineProperty(copy,k,{value:d.value,enumerable:true,writable:true,configurable:true})
  }
- if(copy.text!==undefined&&typeof copy.text!=='string'||copy.separator!==undefined&&typeof copy.separator!=='boolean'||copy.template!==undefined&&typeof copy.template!=='function'&&typeof copy.template!=='string'&&!(copy.template instanceof Node)||copy.render!==undefined&&(typeof copy.render!=='function'||copy.template!==undefined||copy.text!==undefined))throw TypeError('Invalid input adornment');
+ if(copy.text!==undefined&&typeof copy.text!=='string'||copy.separator!==undefined&&typeof copy.separator!=='boolean'||copy.template!==undefined&&typeof copy.template!=='function'&&typeof copy.template!=='string'&&!(copy.template instanceof Node)&&typeof copy.template!=='object'||copy.render!==undefined&&(typeof copy.render!=='function'||copy.template!==undefined||copy.text!==undefined))throw TypeError('Invalid input adornment');
  if(copy.htmlTemplate!==undefined){if(typeof copy.htmlTemplate!=='string'||copy.template!==undefined||copy.text!==undefined||copy.render!==undefined)throw TypeError('Invalid or conflicting adornment HTML template');copy.template=safeHtmlTemplate(copy.htmlTemplate);delete copy.htmlTemplate}
+ const html=htmlAdornment(copy.template);if(html)copy.template=html;
+ if(copy.template===null)throw TypeError('Invalid adornment template');
  if(copy.template instanceof Node){nativeAdornmentNode(copy.template,false);copy.template=copy.template.cloneNode(true)}
  if(copy.icon!==undefined)copy.icon=iconSnapshot(copy.icon);
  return copy
@@ -202,7 +213,8 @@ class MountedInputAdornment{
     if(this.dead||!this.building||!interactive||!widget||typeof widget!=='object'||!(widget.element instanceof HTMLElement)||widget.element.ownerDocument!==document||widget.element.isConnected||typeof widget.getFieldOptions!=='function'||typeof widget.setFieldOptions!=='function'||typeof widget.destroy!=='function'||ownedAdornmentWidgets.has(widget))throw TypeError('Adornment can only own a newly created detached widget');
     const local=widget.getFieldOptions();ownedAdornmentWidgets.add(widget);this.owned.push({widget,disabled:local.disabled===true,readonly:local.readonly===true});return widget
    }});
-   const value=options.render?options.render(context):typeof options.template==='function'?options.template():options.template??options.text??'';this.building=false;
+   let value=options.render?options.render(context):typeof options.template==='function'?options.template():options.template??options.text??'';this.building=false;
+   const html=interactive?undefined:htmlAdornment(value);if(html)value=html();
    if(typeof value==='string'){this.content.textContent=value;if(value&&!interactive)this.node.title=value}
    else if(value instanceof Node){
     nativeAdornmentNode(value,interactive);

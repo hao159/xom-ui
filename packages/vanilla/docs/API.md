@@ -1461,3 +1461,7 @@ DropDownList optionLabelMode: "whenData" supports a data-aware mapped empty labe
 ### Alpha.190: SVG input adornments
 
 NumericTextBox, AutoComplete, ComboBox and MultiSelect accept a bounded literal SVG snippet in prefixOptions.icon or suffixOptions.icon. A detached XML parser and the existing decorative SVG allowlist reject external references, script, event attributes, malformed XML, oversized input and escaped CSS URLs before mounting. Native icon names/descriptors and existing SVG DOM inputs remain unchanged.
+
+### Alpha.191: structural adornment template descriptors
+
+Set prefixOptions.template or suffixOptions.template to an explicit object with a single html string field, or return that descriptor from the existing template callback. The detached structural template is validated before insertion, clones inert presentation nodes, and rejects accessor properties, markup with external assets, executable expressions, or conflicting render factories. Bare strings and bare callback-string results still display literally.

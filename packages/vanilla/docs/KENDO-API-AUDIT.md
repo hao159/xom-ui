@@ -1,4 +1,4 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.190)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.191)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 

@@ -113,3 +113,25 @@ test('shared explicit SVG markup adornments are inert, bounded and rendered in a
  }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('explicit adornment HTML descriptors and callback results render safe structural content without changing literal defaults',async()=>{
+ const {server,url}=await startServer();let b;try{b=await launch();
+ for(const mobile of [false,true]){
+  const p=await b.newPage({baseURL:url,viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile});await fixtures(p,mobile);const errors=watch(p);
+  const actual=await p.evaluate(async()=>{
+   const x=await import('/dist/index.js'),main=document.querySelector('main'),mk=()=>{const h=document.createElement('div');main.append(h);return h};let calls=0,access=0;
+   const descriptor={html:'<strong class="unit">kg</strong>'};
+   const opts={prefixOptions:{template:descriptor,separator:false},suffixOptions:{template:()=>{calls++;return {html:'<span class="currency">VNĐ</span>'}}}};
+   const ws=[x.createNumericTextBox(mk(),{...opts,value:1}),x.createAutoComplete(mk(),{...opts,items:[{value:1,label:'One'}]}),x.createComboBox(mk(),{...opts,items:[{value:1,label:'One'}]}),x.createMultiSelect(mk(),{...opts,items:[{value:1,label:'One'}]})];
+   descriptor.html='<strong>mutated</strong>';
+   const good=ws.map(w=>w.element.querySelector('strong.unit')?.textContent==='kg'&&w.element.querySelector('span.currency')?.textContent==='VNĐ'&&w.element.querySelector('strong.unit')?.parentElement.inert===true);
+   const legacy=x.createNumericTextBox(mk(),{prefixOptions:{template:'<b>text</b>'},suffixOptions:{template:()=>'<b>callback text</b>'}});
+   const literal=!legacy.element.querySelector('b')&&legacy.element.textContent.includes('<b>text</b>')&&legacy.element.textContent.includes('<b>callback text</b>');
+   const invalid=[{template:{get html(){access++;return '<b>x</b>'}}},{template:{html:'<img src="https://invalid.invalid" />'}},{template:()=>({html:'<script>bad()</script>'})},{template:{html:'<span>ok</span>',extra:1}},{template:()=>({html:42})},{template:null},{template:{html:'<strong>ok</strong>'},render:()=>document.createElement('span')}];
+   const rejected=invalid.map(prefixOptions=>{const h=mk();try{x.createNumericTextBox(h,{prefixOptions});return false}catch{return h.childElementCount===0}});
+   return {good,literal,calls,rejected,access}
+  });
+  assert.deepEqual(actual,{good:Array(4).fill(true),literal:true,calls:4,rejected:Array(7).fill(true),access:0});assert.deepEqual(errors,[]);await p.close()
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
