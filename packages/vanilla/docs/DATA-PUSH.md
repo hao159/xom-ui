@@ -58,3 +58,7 @@ Hỗ trợ ordinary server record paging (all server flags), gồm lọc/sắp x
 Đối chiếu [Kendo DataSource transport](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/configuration/transport): native này dùng invalidation, không áp dụng trực tiếp model được đẩy tới client như Kendo. Không có SignalR riêng, jqXHR hoặc Kendo ObservableObject; transport và push APIs vẫn ghi partial trong bảng đối chiếu.
 
 Demo **Đơn hàng trực tiếp** chạy bằng dữ liệu mẫu độc lập trên Pages (không kết nối API thật). Kiểm thử riêng dùng SSE + HTTP loopback thực, oracle độc lập; desktop Chromium và giả lập điện thoại cảm ứng, chưa đo thiết bị thật.
+
+## Alpha.214: direct authorized complete collection deltas
+
+The three native methods `pushCreate(rows, proof)`, `pushUpdate(rows,{revision:proof,upsert:true})`, `pushDestroy(refs,proof)` accept a caller-attested revision pair only with a settled, fully verified bounded all-client HTTP collection (`serverPaging:false`, `clientReadLimit:1..9999`, no server operations). Proof has exactly own `baseRevision` matching the current complete collection and distinct `revision`, nonrepeating provider tokens. Caller must authenticate and sequence server events; this is not server authorization or cryptographic proof. No outbound read/write, no draft, exact projected totals and page clamp, stale/no proof fails closed. On missing event/gap/read error or mixed/server-paged collection, refresh authoritative data instead. Local default unchanged.

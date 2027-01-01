@@ -965,7 +965,7 @@ add('DistinctResult',`items¦Distinct typed page.
 total¦Tổng unique values khớp term, không phải record total.`);
 add('FilterLeaf',`strictType¦Chỉ eq/neq: Date không đồng nhất number, number không đồng nhất string; dùng false/absent để giữ behavior cũ.¦false¦strictType:true`);
 // Alpha.10 DataSource lifecycle.
-specs.find(c=>c.id==='datasource').types.push('DataSourceChangeAction','DataSourceRequestKind','DataSourceRequestOutcome','DataSourceRequestStart','DataSourceRequestEnd','DataSourceEventMap','DataSourcePushEvent','PushUpdateOptions','DataSourceEventHandler');
+specs.find(c=>c.id==='datasource').types.push('DataSourceChangeAction','DataSourceRequestKind','DataSourceRequestOutcome','DataSourceRequestStart','DataSourceRequestEnd','DataSourceEventMap','DataSourcePushEvent','PushUpdateOptions','PushRevision','DataSourceEventHandler');
 add('DataSourceOptions',`page¦Initial one-based page, local clamp.¦1¦page:2
 events¦Typed change/error/requestStart/requestEnd/sync/push handlers.¦¦events:{requestStart:e=>console.log(e.kind)}
 onListenerError¦Notification for callback exception; must not break transaction.¦¦onListenerError:e=>console.error(e)`);
@@ -978,9 +978,9 @@ data¦Getter clones local source or remote loaded page; setter local replace onl
 fetch¦Use settled data or share pending read, callback on verified result.¦¦await ds.fetch(s=>console.log(s.total));
 add¦Append/create using stable ID; local or staged remote batch.¦¦await ds.add({id:3,name:'Chi'});
 insert¦Append with row or insert(index,row) local.¦¦await ds.insert(0,{id:4,name:'Dũng'});
-pushCreate¦Apply external local create atomically without draft.¦¦await ds.pushCreate({id:7,name:'Giang'});
-pushUpdate¦Atomic authoritative local update; unknown IDs rejected unless explicit upsert:true, no dirty or transport writes.¦¦await ds.pushUpdate([{id:1,name:'An mới'},{id:9,name:'Mới'}],{upsert:true});
-pushDestroy¦Remove local records/handles/IDs atomically without dirty sync. Remote must refresh authoritative source.¦¦await ds.pushDestroy([ds.at(0),2]);
+pushCreate¦Apply authoritative append atomically, local or complete all-client HTTP with exact base/new revision, no dirty or outbound read/write.¦¦await ds.pushCreate({id:7,name:'Giang'});
+pushUpdate¦Atomic authoritative local or revision-proven complete all-client HTTP update; unknown IDs rejected unless explicit upsert:true, no dirty or transport writes.¦¦await ds.pushUpdate([{id:1,name:'An mới'},{id:9,name:'Mới'}],{upsert:true});
+pushDestroy¦Remove local or revision-proven complete all-client HTTP records/handles/IDs atomically without dirty sync. Partial server pages must refresh.¦¦await ds.pushDestroy([ds.at(0),2]);
 pushInsert¦Atomic indexed authoritative local insertion of one record or array, whole original source not page.¦¦await ds.pushInsert(0,[{id:8,name:'Hà'},{id:9,name:'An'}]);
 pushMove¦Move one or more typed record references to final source index. Legacy numeric/numeric is ID,index; index-first ID uses array or pushMoveAt.¦¦await ds.pushMove(2,[8,9]);
 pushMoveAt¦Explicit index-first authoritative local move, final zero-based insertion position after removal; IDs/records/handles or array.¦¦await ds.pushMoveAt(2,8);`);
@@ -1004,9 +1004,13 @@ kind¦Legacy operation including insert and move.
 type¦Create/update/destroy or native move, insert maps to create.
 ids¦Detached typed affected IDs in input order.
 items¦Detached affected records, pre-delete and post-create/update/move.`);
-add('PushUpdateOptions',`upsert¦Explicit opt-in append unknown IDs; default false rejects unknown rows atomically.`);
+add('PushUpdateOptions',`upsert¦Explicit opt-in append unknown IDs; default false rejects unknown rows atomically.
+revision¦Exact caller-attested base/new revision for complete all-client HTTP only.`);
+add('PushRevision',`baseRevision¦Exact current loaded complete collection token.
+revision¦Distinct caller-attested next authoritative nonrepeating token.`);
 typeDesc.DataSourcePushEvent='Committed authoritative local push event with actual sender, detached affected rows and typed IDs; insert maps to create, move is native extension.';
-typeDesc.PushUpdateOptions='Explicit opt-in upsert for authoritative local records; strict existing-ID update remains default.';
+typeDesc.PushUpdateOptions='Explicit opt-in upsert and optional complete remote revision proof; strict existing-ID update remains default.';
+typeDesc.PushRevision='Exact caller-attested authoritative revision pair for fully verified bounded all-client HTTP source; server-paged/mixed sources must refresh.';
 typeDesc.DataSourceEventHandler='Typed event handler context; push callback this is the DataSource, other native events retain their existing callback contract.';
 
 // Alpha.11 DataSource schema + declarative read transport.

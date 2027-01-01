@@ -400,3 +400,5 @@ Alpha.211: DatePicker/DateTimePicker footer native (514 native/80 partial/22 N/A
 Alpha.212: DatePicker/DateTimePicker month native (516 native/78 partial/22 N/A), all three direct string/callback template slots with explicit safe modes, range semantics, currentDate/dates detached metadata, exact live/selected Day and Grid HTTP static presets.
 
 Alpha.213: DatePicker/DateTimePicker messages native (518 native/76 partial/22 N/A), all eight actual segment placeholders incl derived weekday, exact keyboard civil/12h/yy/no-op, accessible week header, strict invalid weekday and exact Grid HTTP; dateInput/format/culture still bounded and partial.
+
+Alpha.214: native complete remote revision-attested push create/update/destroy (521 native/73 partial/22 N/A), bounded all-client scope with exact current token and zero hidden read/write, typed IDs/UID, whole projection and page clamp. Server-shaped/paged notification uses authoritative invalidation/read, not unsafe guessed rows.

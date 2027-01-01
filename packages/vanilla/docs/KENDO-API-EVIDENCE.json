@@ -1038,11 +1038,11 @@
       "limits": "Stable IDs required; remote authoritative provider or atomic batch only, no legacy observable model."
     },
     "datasource.methods.pushDestroy": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/push-batch.test.mjs",
-      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
-      "assertion": "Stable typed record/handle/ID arrays; foreign/missing/duplicate reject, pre-delete detached items, exact total and UID fence.",
-      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
+      "test": "revision-attested complete HTTP push create update destroy recomputes whole collection on desktop and touch",
+      "assertion": "Actual desktop/touch deletion of two source model handles r3→r4, UID retired, surviving typed ID stable, last page clamped, detached pre-delete items and exact count/sum, zero dirty/read/write; gated real read blocks competing delta.",
+      "limits": "Caller-owned authoritative already committed delta, complete remote all-client scope only (unique IDs, <=clientReadLimit, nonrepeating opaque revisions), no page-only or server-shaped metadata guesses, no provider authentication in library. Legacy local defaults remain, remote without revision still must refresh."
     },
     "datasource.methods.pushMove": {
       "status": "partial",
@@ -1647,18 +1647,18 @@
       "limits": "Persistent object enabled only complete local flat nonvirtual source with row selection or no selection. Remote off-page, grouped/virtual rows, dedicated pin column/context-menu and persistent cell-range or row reorder remain unsupported."
     },
     "datasource.methods.pushCreate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/push-batch.test.mjs",
-      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
-      "assertion": "Atomic object/array typed IDs, no dirty/sync, reentrant ordered committed create after prevalidated batch.",
-      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport."
+      "test": "revision-attested complete HTTP push create update destroy recomputes whole collection on desktop and touch",
+      "assertion": "Actual bounded HTTP bootstrap with exact revision r1, desktop/touch button append r2 without read/write, whole aggregate and typed stable IDs; stale/equal revision, overflow, accessor and incomplete scope reject atomically.",
+      "limits": "Caller-owned authoritative already committed delta, complete remote all-client scope only (unique IDs, <=clientReadLimit, nonrepeating opaque revisions), no page-only or server-shaped metadata guesses, no provider authentication in library. Legacy local defaults remain, remote without revision still must refresh."
     },
     "datasource.methods.pushUpdate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/push-batch.test.mjs",
-      "test": "authoritative push batches preserve typed identity, atomicity and detached event order",
-      "assertion": "Strict unknown-ID rejection, opt-in upsert, typed number/string and schema patch/create; no draft, atomic reject, detached post-commit items.",
-      "limits": "Authoritative complete local source only; server-paged and bounded remote must perform verified read; no legacy observable/SignalR push transport. Strict update default differs from implicit append in legacy Kendo."
+      "test": "revision-attested complete HTTP push create update destroy recomputes whole collection on desktop and touch",
+      "assertion": "Actual batch r2→r3 updates both loaded/off-page typed IDs, stable source handle, no reread or writes; explicit upsert r4→r5 append, exact whole totals and filter/group result, legacy strict rejection.",
+      "limits": "Caller-owned authoritative already committed delta, complete remote all-client scope only (unique IDs, <=clientReadLimit, nonrepeating opaque revisions), no page-only or server-shaped metadata guesses, no provider authentication in library. Legacy local defaults remain, remote without revision still must refresh."
     },
     "datasource.methods.pushInsert": {
       "status": "partial",

@@ -47,7 +47,9 @@ export interface DataSourceRequestStart<T>{requestId:number;kind:DataSourceReque
 export interface DataSourceRequestEnd<T>{requestId:number;kind:DataSourceRequestKind;query:Query<T>;outcome:DataSourceRequestOutcome;error?:Error}
 export interface DataSourcePushEvent<T extends object>{sender:DataSource<T>;kind:'create'|'update'|'destroy'|'insert'|'move';type:'create'|'update'|'destroy'|'move';ids:RowId[];items:T[]}
 export type DataSourceEventHandler<T extends object,K extends keyof DataSourceEventMap<T>>=(this:K extends 'push'?DataSource<T>:void,event:DataSourceEventMap<T>[K])=>void|boolean;
-export interface PushUpdateOptions{/** Explicitly append unknown stable IDs. Default rejects them. */upsert?:boolean}
+/** Caller-attested authoritative delta of one fully loaded, all-client remote collection. Revisions are opaque, nonempty, nonrepeating provider tokens. */
+export interface PushRevision{baseRevision:string;revision:string}
+export interface PushUpdateOptions{/** Explicitly append unknown stable IDs. Default rejects them. */upsert?:boolean;/** Required for a complete remote push; omitted for local data. */revision?:PushRevision}
 export interface DataSourceEventMap<T extends object>{change:{action:DataSourceChangeAction;snapshot:DataSnapshot<T>};error:{kind:DataSourceRequestKind;requestId:number;error:Error};requestStart:DataSourceRequestStart<T>;requestEnd:DataSourceRequestEnd<T>;sync:{remote:boolean;operations:number;requestId?:string};push:DataSourcePushEvent<T>}
 type SourceEventType=keyof DataSourceEventMap<object>;
 type RequestToken<T>={requestId:number;kind:DataSourceRequestKind;query:Query<T>;signal:AbortSignal;abort:()=>void;ended:boolean;outcome?:DataSourceRequestOutcome;sent?:boolean;cancelTransport?:()=>void};
@@ -1396,17 +1398,37 @@ export class DataSource<T extends object>{
  private planningPush=false;
  private pendingPushEvents:{event:DataSourcePushEvent<T>;phase:'pending'|'committed'|'failed'}[]=[];
  private deliveringPush=false;
- private pushGuard(){this.check();if(this.planningPush)throw Error('Push validation already in progress');if(this.automaticTask)throw Error('Automatic sync in progress');if(this.remote)throw Error('Push changes require local source; remote must refresh authoritative data');if(this.hasChanges())throw Error('Cannot push while local batch has pending changes')}
+ private pushGuard(proof?:PushRevision):PushRevision|undefined{
+  this.check();if(this.planningPush)throw Error('Push validation already in progress');if(this.automaticTask)throw Error('Automatic sync in progress');if(this.hasChanges())throw Error('Cannot push while local batch has pending changes');
+  if(!this.remote){if(proof!==undefined)throw Error('Push revision requires a complete remote source');return undefined}
+  if(proof===undefined||this.clientReadLimit===undefined||Object.values(this.serverOperations).some(Boolean)||!this.completeRows||!this.completeWireKey||this.completeWireKey!==completeDescriptorKey(this.completeWire(this.q)))throw Error('Push changes require local source or complete all-client remote source with revision; otherwise remote must refresh authoritative data');
+  if(!recordObject(proof)||Object.getPrototypeOf(proof)!==Object.prototype&&Object.getPrototypeOf(proof)!==null||Reflect.ownKeys(proof).length!==2)throw Error('Invalid push revision');
+  const read=(key:string)=>{const d=Object.getOwnPropertyDescriptor(proof,key);if(!d||!d.enumerable||!('value' in d)||typeof d.value!=='string'||!d.value.length||d.value.length>256)throw Error('Invalid push revision');return d.value as string};
+  const baseRevision=read('baseRevision'),revision=read('revision');
+  if(!this.onlineState||this.pendingRead||this.activeRequests.size||this.state.loading||!this.state.settled||this.state.error||this.state.offline||this.completeRevision!==baseRevision||this.state.revision!==baseRevision||revision===baseRevision)throw Error('Push revision does not match a settled current complete collection; refresh authoritative data');
+  return {baseRevision,revision}
+ }
  private drainPushEvents(){if(this.deliveringPush)return;this.deliveringPush=true;try{while(this.pendingPushEvents.length&&this.pendingPushEvents[0].phase!=='pending'){const entry=this.pendingPushEvents.shift()!;if(entry.phase==='committed'&&!this.disposed)this.fire('push',entry.event)}}finally{this.deliveringPush=false}}
- /** Build and validate a complete local push before making it observable. */
- private commitPush(kind:DataSourcePushEvent<T>['kind'],plan:(source:readonly T[])=>{next:T[];items:T[];ids:RowId[]}|undefined):Promise<DataSnapshot<T>>{
-  this.pushGuard();const source=this.source,revision=this.revision,query=this.q;let change:ReturnType<typeof plan>,entry:typeof this.pendingPushEvents[number]|undefined;
+ /** Build and validate a complete local or revision-verified remote push before making it observable. */
+ private commitPush(kind:DataSourcePushEvent<T>['kind'],plan:(source:readonly T[])=>{next:T[];items:T[];ids:RowId[]}|undefined,proof?:PushRevision):Promise<DataSnapshot<T>>{
+  const verified=this.pushGuard(proof),source=verified?this.completeRows!:this.source,revision=this.revision,query=this.q,priorState=this.state;let change:ReturnType<typeof plan>,entry:typeof this.pendingPushEvents[number]|undefined;
   this.planningPush=true;try{
    change=plan(source);
    if(change){const payload=clone({kind,type:kind==='insert'?'create':kind,ids:change.ids,items:change.items});entry={event:{...payload,sender:this},phase:'pending'}}
-   if(this.disposed||this.source!==source||this.revision!==revision||this.q!==query||this.hasChanges()||this.automaticTask)throw Error('DataSource changed during push validation');
+   if(this.disposed||(verified?this.completeRows!==source||this.state!==priorState||this.completeRevision!==verified.baseRevision||!this.onlineState||!!this.pendingRead||!!this.activeRequests.size:this.source!==source)||this.revision!==revision||this.q!==query||this.hasChanges()||this.automaticTask)throw Error('DataSource changed during push validation');
   }finally{this.planningPush=false}
   if(!change||!entry)return Promise.resolve(this.snapshot);
+  if(verified){
+   if(change.next.length>this.clientReadLimit!)throw Error('Push exceeds clientReadLimit; refresh authoritative data');
+   // All operations are local over the verified complete collection. Stage logical
+   // group projection on a detached expansion map so failed projection is atomic.
+   const tree=this.groupTree,expansion=this.groupExpansion;let nextQuery=query,result:ReturnType<DataSource<T>['completeResult']>;
+   this.groupExpansion=new Map(expansion);
+   try{result=this.completeResult(change.next,nextQuery,verified.revision);if(nextQuery.offset>0&&nextQuery.offset>=result.total){nextQuery={...nextQuery,offset:result.total?Math.floor((result.total-1)/nextQuery.take)*nextQuery.take:0};result=this.completeResult(change.next,nextQuery,verified.revision)}}catch(error){this.groupTree=tree;this.groupExpansion=expansion;throw error}
+   if(kind==='destroy')for(const id of change.ids)this.retireUid(id);
+   this.completeRows=change.next;this.completeRevision=verified.revision;this.q=nextQuery;this.revision++;
+   this.pendingPushEvents.push(entry);this.set({...result,loading:false,settled:true,error:null},'push');entry.phase='committed';this.drainPushEvents();return Promise.resolve(this.snapshot)
+  }
   if(kind==='destroy')for(const id of change.ids)this.retireUid(id);
   this.source=change.next;this.pendingPushEvents.push(entry);
   // The read commits before observers receive the push. Queue order also survives a
@@ -1417,21 +1439,21 @@ export class DataSource<T extends object>{
  private pushRecords(rows:T|readonly T[]):T[]{const list=Array.isArray(rows)?rows:[rows as T];if(list.length>10000)throw RangeError('Too many push records');const copy=clone([...list]);if(copy.some(r=>!recordObject(r)))throw Error('Invalid push row');return copy}
  private pushIds(rows:readonly T[]):RowId[]{const ids=rows.map(row=>this.id(row));if(ids.some(id=>id===undefined)||new Set(ids).size!==ids.length)throw Error('Invalid or duplicate push row identities');return ids as RowId[]}
  private createPushRow(row:T,id:RowId){const copy=this.model?this.model.create(row):row;if(this.id(copy)!==id)throw Error('Push identity must already be normalized');return copy}
- private pushRows(kind:'create'|'update',rows:T|readonly T[],options?:PushUpdateOptions){
+ private pushRows(kind:'create'|'update',rows:T|readonly T[],options?:PushUpdateOptions,proof?:PushRevision){
+  if(options!==undefined&&(!recordObject(options)||Object.getPrototypeOf(options)!==Object.prototype&&Object.getPrototypeOf(options)!==null||Reflect.ownKeys(options).some(k=>k!=='upsert'&&k!=='revision'||!('value' in Object.getOwnPropertyDescriptor(options,k)!))||options.upsert!==undefined&&typeof options.upsert!=='boolean'))throw Error('Invalid push update options');const upsert=options?.upsert===true;
   return this.commitPush(kind,source=>{
-   if(options!==undefined&&(!recordObject(options)||Object.keys(options).some(k=>k!=='upsert')||options.upsert!==undefined&&typeof options.upsert!=='boolean'))throw Error('Invalid push update options');const upsert=options?.upsert===true;
    const list=this.pushRecords(rows),ids=this.pushIds(list);if(!list.length)return;const indices=this.pushIndex(source),next=[...source],items:T[]=[];
    list.forEach((row,i)=>{const id=ids[i],positions=indices.get(id)??[];let normalized:T;
     if(kind==='create'||!positions.length&&upsert){if(positions.length)throw Error('Duplicate row identity');normalized=this.createPushRow(row,id);next.push(normalized)}
     else{if(positions.length!==1)throw Error(positions.length?'Duplicate row identity':'Row not found');const index=positions[0];normalized=this.model?.update(next[index],row,true).row??{...next[index],...row};if(this.id(normalized)!==id)throw Error('Row identity cannot change');next[index]=normalized}
     items.push(normalized)
    });return {next,ids,items}
-  })
+  },(options as PushUpdateOptions|undefined)?.revision??proof)
  }
- pushCreate(rows:T|readonly T[]){return this.pushRows('create',rows)}
+ pushCreate(rows:T|readonly T[],revision?:PushRevision){return this.pushRows('create',rows,undefined,revision)}
  pushUpdate(rows:T|readonly T[],options?:PushUpdateOptions){return this.pushRows('update',rows,options)}
  private pushRefs(refs:DataRecordRef<T>|readonly DataRecordRef<T>[],source:readonly T[]){const raw=Array.isArray(refs)?refs:[refs as DataRecordRef<T>];if(raw.length>10000)throw RangeError('Too many push records');const ids=[...raw].map(ref=>this.mutationRefId(ref));if(new Set(ids).size!==ids.length)throw Error('Duplicate push IDs');const indices=this.pushIndex(source),positions=ids.map(id=>{const found=indices.get(id)??[];if(found.length!==1)throw Error(found.length?'Duplicate row identity':'Row not found');return found[0]});return {ids,positions,items:positions.map(index=>source[index])}}
- pushDestroy(refs:DataRecordRef<T>|readonly DataRecordRef<T>[]){return this.commitPush('destroy',source=>{const {ids,positions,items}=this.pushRefs(refs,source);if(!ids.length)return;const removed=new Set(positions);return {next:source.filter((_,i)=>!removed.has(i)),ids,items}})}
+ pushDestroy(refs:DataRecordRef<T>|readonly DataRecordRef<T>[],revision?:PushRevision){return this.commitPush('destroy',source=>{const {ids,positions,items}=this.pushRefs(refs,source);if(!ids.length)return;const removed=new Set(positions);return {next:source.filter((_,i)=>!removed.has(i)),ids,items}},revision)}
  pushInsert(index:number,rows:T|readonly T[]){return this.commitPush('insert',source=>{if(!Number.isSafeInteger(index)||index<0||index>source.length)throw Error('Invalid indexed insert');const list=this.pushRecords(rows),ids=this.pushIds(list);if(!ids.length)return;const indices=this.pushIndex(source),items=list.map((row,i)=>{const id=ids[i];if(indices.has(id))throw Error('Duplicate row identity');return this.createPushRow(row,id)});return {next:[...source.slice(0,index),...items,...source.slice(index)],ids,items}})}
  /** Legacy numeric/numeric is (ID,index); use [ID] or pushMoveAt for index-first. */
  pushMove(ref:DataRecordRef<T>|readonly DataRecordRef<T>[],index:number):Promise<DataSnapshot<T>>;

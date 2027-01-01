@@ -54,3 +54,36 @@ test('actual Grid authoritative insert and move with filtered/grouped totals on 
  }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('revision-attested complete HTTP push create update destroy recomputes whole collection on desktop and touch',{timeout:90000},async()=>{
+ const {createServer}=await import('node:http');const {server,url}=await startServer();let b,feed,rows,rev,reads,writes,gate;
+ try{
+  feed=createServer(async(req,res)=>{
+   res.setHeader('access-control-allow-origin',url);res.setHeader('content-type','application/json');
+   if(req.method!=='GET'){writes++;res.writeHead(405).end();return}reads++;if(gate){gate.entered();await gate.wait}
+   res.end(JSON.stringify({data:rows,total:rows.length,revision:rev}));
+  });await new Promise(r=>feed.listen(0,'127.0.0.1',r));const endpoint='http://127.0.0.1:'+feed.address().port+'/collection';
+  b=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+  for(const mobile of [false,true]){
+   rows=structuredClone(initial);rev='r1';reads=0;writes=0;gate=undefined;
+   const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:850},isMobile:mobile,hasTouch:mobile});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/layout.html');
+   await p.evaluate(async endpoint=>{
+    const {DataSource,Grid}=await import('/dist/index.js');const host=document.createElement('main'),bar=document.createElement('div'),gridHost=document.createElement('div');host.append(bar,gridHost);document.body.replaceChildren(host);
+    const ds=new DataSource({serverPaging:false,clientReadLimit:5,pageSize:2,aggregate:[{field:'amount',aggregate:'sum'}],read:async(q,signal)=>{if(q.offset!==0||q.take!==6||q.filter||q.sort.length||q.group.length||q.aggregate.length)throw Error('unexpected wire projection');return (await fetch(endpoint,{signal})).json()}});
+    const grid=new Grid(gridHost,{dataSource:ds,autoBind:false,columns:['id','name',{field:'amount',type:'number'},'group'],height:420});const events=[],changes=[];ds.on('push',function(e){if(this!==ds||e.sender!==ds)throw Error('wrong push sender');events.push([e.type,e.ids,e.items.map(r=>r.amount)]);e.items[0].amount=999});ds.on('change',e=>changes.push([e.action,e.snapshot.revision]));
+    const actions={create:()=>ds.pushCreate({id:4,name:'Four',amount:5,group:'A'},{baseRevision:'r1',revision:'r2'}),update:()=>ds.pushUpdate([{id:'1',amount:25},{id:4,amount:15}],{revision:{baseRevision:'r2',revision:'r3'}}),destroy:()=>ds.pushDestroy([ds.record(1),ds.record(3)],{baseRevision:'r3',revision:'r4'})};for(const [id,fn]of Object.entries(actions)){const button=document.createElement('button');button.id=id;button.textContent=id;button.addEventListener('click',()=>void fn());bar.append(button)}await ds.read();window.pushRemote={ds,grid,events,changes,old:ds.record(1),keep:ds.record('1')};
+   },endpoint);
+   const click=id=>mobile?p.locator('#'+id).tap():p.locator('#'+id).click();const ready=(ids,total,sum,revision)=>p.waitForFunction(({ids,total,sum,revision})=>{const {ds,grid}=pushRemote;return ds.snapshot.settled&&ds.snapshot.revision===revision&&ds.total()===total&&ds.aggregates().amount.sum===sum&&JSON.stringify(grid.items().map(tr=>grid.dataItem(tr)?.id))===JSON.stringify(ids)},{ids,total,sum,revision});
+   await ready([1,'1'],4,100,'r1');assert.equal(reads,1);
+   rows.push({id:4,name:'Four',amount:5,group:'A'});rev='r2';await click('create');await ready([1,'1'],5,105,'r2');
+   const invalid=await p.evaluate(()=>{const {ds}=pushRemote,before=JSON.stringify(ds.snapshot),fail=[];let getters=0;for(const fn of [()=>ds.pushCreate({id:5},{baseRevision:'r1',revision:'r3'}),()=>ds.pushCreate({id:5},{baseRevision:'r2',revision:'r3'}),()=>ds.pushUpdate({id:4,amount:9},{revision:{baseRevision:'r2',revision:'r2'}}),()=>ds.pushDestroy([1,99],{baseRevision:'r2',revision:'r3'}),()=>ds.pushUpdate({id:4,amount:9},{get revision(){getters++;return {baseRevision:'r2',revision:'r3'}}}),()=>ds.pushCreate({id:7},{get baseRevision(){getters++;return 'r2'},revision:'r3'})])try{fn();fail.push(false)}catch{fail.push(true)}return {fail,getters,same:before===JSON.stringify(ds.snapshot)}});assert.deepEqual(invalid,{fail:[true,true,true,true,true,true],getters:0,same:true});
+   rows.find(r=>r.id==='1').amount=25;rows.find(r=>r.id===4).amount=15;rev='r3';await click('update');await ready([1,'1'],5,120,'r3');assert.equal(await p.evaluate(()=>pushRemote.keep.get('amount')),25);
+   await p.evaluate(()=>pushRemote.ds.page(3));await ready([4],5,120,'r3');rows=rows.filter(r=>r.id!==1&&r.id!==3);rev='r4';await click('destroy');await ready([4],3,70,'r4');
+   assert.deepEqual(await p.evaluate(()=>({ids:pushRemote.ds.rows.map(r=>r.id),events:pushRemote.events,changes:pushRemote.changes.filter(x=>x[0]==='push'),old:pushRemote.old.available,keep:pushRemote.keep.available,dirty:pushRemote.ds.hasChanges(),page:pushRemote.ds.page()})),{ids:['1',2,4],events:[['create',[4],[5]],['update',['1',4],[25,15]],['destroy',[1,3],[10,40]]],changes:[['push','r2'],['push','r3'],['push','r4']],old:false,keep:true,dirty:false,page:2});assert.equal(reads,1);assert.equal(writes,0);
+   rows.push({id:7,name:'Seven',amount:7,group:'B'});rev='r5';await p.evaluate(()=>pushRemote.ds.pushUpdate({id:7,name:'Seven',amount:7,group:'B'},{upsert:true,revision:{baseRevision:'r4',revision:'r5'}}));await ready([4,7],4,77,'r5');assert.equal(await p.evaluate(()=>pushRemote.ds.get(7).name),'Seven');assert.equal(reads,1);
+   await p.evaluate(()=>pushRemote.ds.setQuery({filter:{field:'group',operator:'eq',value:'A'},group:[{field:'group',dir:'asc',aggregates:[{field:'amount',aggregate:'sum'}]}]}));await ready([2,4],2,45,'r5');assert.equal(await p.evaluate(()=>pushRemote.ds.snapshot.groups[0].aggregates.amount.sum),45);assert.equal(reads,1);
+   let entered,release;const entry=new Promise(r=>entered=r),wait=new Promise(r=>release=r);gate={entered,wait};const pending=p.evaluate(()=>pushRemote.ds.read());await entry;assert.equal(await p.evaluate(()=>{try{pushRemote.ds.pushCreate({id:9},{baseRevision:'r5',revision:'r6'});return false}catch{return true}}),true);release();await pending;gate=undefined;assert.equal(reads,2);assert.equal(writes,0);await ready([2,4],2,45,'r5');assert.deepEqual(errors,[]);
+   if(process.env.PUSH_SHOTS)await p.screenshot({path:process.env.PUSH_SHOTS+'/alpha214-complete-push-'+(mobile?'touch':'desktop')+'.png'});await p.close();
+  }
+ }finally{await b?.close();if(feed)await new Promise(r=>feed.close(r));await new Promise(r=>server.close(r))}
+});

@@ -1497,3 +1497,15 @@ Both DatePicker and DateTimePicker support `footer:false`, literal string, legac
 ### Alpha.213: complete native DatePicker/DateTimePicker messages
 
 All eight documented `messages.dateInput` parts are now represented in actual supported segmented masks. For an explicit fixed numeric date with a separated weekday prefix/suffix (`format:'dddd, dd/MM/yyyy'` or `'dd/MM/yyyy ddd'`, `dateInput:true`), `messages.dateInput.weekday` labels the incomplete date. When numeric civil parts are complete and valid, the localized weekday is derived, never guessed or independently inconsistent. Numeric typing skips the derived segment; ArrowUp/Down on it moves the civil day; Delete clears the day part and derived label. Incomplete numeric draft fails `valid()` even if coercion would equal the current Date. Full-text input still strictly checks the actual weekday, and two-digit year no-op retention and DateTime wall-time validation remain unchanged. DateTime hour/minute/second/AM-PM labels, weekColumnHeader accessibility and nested Grid message overrides are retained. Existing numeric masks/defaults are unchanged; named-month/variable-width arbitrary input masks and standalone DateInput remain partial. The native messages configuration, not proprietary runtime, is complete within this explicit migration surface. Public reference: [DatePicker messages.dateInput](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/messages/dateinput), [DateTimePicker messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/messages).
+
+### Alpha.214: authoritative complete remote DataSource push create/update/destroy
+
+Native local `pushCreate(rows)`, `pushUpdate(rows,{upsert:true})`, `pushDestroy(refs)` remain silent to mutation transport. For a fully loaded `serverPaging:false`, `clientReadLimit:1..9999` remote collection with **all server operations false**, the authenticated caller may apply already committed authoritative deltas with `PushRevision` (`baseRevision` equals settled current token; `revision` is the distinct next nonrepeating token):
+
+```ts
+await source.pushCreate(row, {baseRevision:'r1',revision:'r2'});
+await source.pushUpdate(patch, {upsert:true,revision:{baseRevision:'r2',revision:'r3'}});
+await source.pushDestroy(source.record(id)!, {baseRevision:'r3',revision:'r4'});
+```
+
+No implicit HTTP read/write, no dirty draft, complete filter/sort/group/aggregate/page recomputation, stable surviving handles, retired destroyed identity. Invalid/unknown/duplicate/cap overflow, stale/missing/same revisions, pending read, offline or mixed/server-paged scopes fail closed. Do not use caller payloads without server authorization/ordering; after a gap/reconnect, read authoritative data. The provider owns revision generation and event authentication. Default strict missing-ID update remains; `upsert:true` migrates the official append-on-missing behavior. Transport push invalidation remains separate.
