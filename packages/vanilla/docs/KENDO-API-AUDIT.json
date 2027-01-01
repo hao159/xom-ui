@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.187",
+  "version": "0.3.0-alpha.188",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 484,
-    "partial": 110,
+    "native": 487,
+    "partial": 107,
     "gap": 0,
     "not-applicable": 22
   },
@@ -3785,13 +3785,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/autobind",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "autoBind",
-      "why": "Explicit eager binding; opt-in openMode:reuse retains a verified unfiltered first-page binding (including in-flight eager request), no duplicate request/dataBound. Filtered/nonfirst/stale/error/range still reload; native default false and legacy open refresh remain.",
+      "status": "native",
+      "native": "autoBind / openMode:reuse",
+      "why": "Native eager or deferred binding with explicit verified first-page/range reuse; held initial request and settled unfiltered first view do not duplicate read/dataBound. Filtered, far, invalidated or unverified views reload. Legacy default false/refresh unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-binding.test.mjs :: reuse open mode keeps one verified eager HTTP binding across first open and reopen",
-      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
-      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
+      "evidence": "tests/choice-binding.test.mjs :: reuse mode retains the verified first revisioned range across eager open and reopen without duplicate reads",
+      "assertion": "Actual 100k HTTP on desktop and touch all three widgets: one held eager request, initial open/reopen no duplicate read/dataBound; far logical jump and filtered range close require new blank first page. Existing ordinary page and local tests retained.",
+      "limits": "Explicit autoBind and openMode:reuse migration; first fully verified revisioned range only, no pending range reuse when selected-value mapper configured, no implicit fetch-all; default refresh retained."
     },
     {
       "name": "autoWidth",
@@ -4623,13 +4623,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/autobind",
       "component": "multiselect",
-      "status": "partial",
-      "native": "autoBind",
-      "why": "Explicit eager binding; opt-in openMode:reuse retains a verified unfiltered first-page binding (including in-flight eager request), no duplicate request/dataBound. Filtered/nonfirst/stale/error/range still reload; native default false and legacy open refresh remain.",
+      "status": "native",
+      "native": "autoBind / openMode:reuse",
+      "why": "Native eager or deferred binding with explicit verified first-page/range reuse; held initial request and settled unfiltered first view do not duplicate read/dataBound. Filtered, far, invalidated or unverified views reload. Legacy default false/refresh unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-binding.test.mjs :: reuse open mode keeps one verified eager HTTP binding across first open and reopen",
-      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
-      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
+      "evidence": "tests/choice-binding.test.mjs :: reuse mode retains the verified first revisioned range across eager open and reopen without duplicate reads",
+      "assertion": "Actual 100k HTTP on desktop and touch all three widgets: one held eager request, initial open/reopen no duplicate read/dataBound; far logical jump and filtered range close require new blank first page. Existing ordinary page and local tests retained.",
+      "limits": "Explicit autoBind and openMode:reuse migration; first fully verified revisioned range only, no pending range reuse when selected-value mapper configured, no implicit fetch-all; default refresh retained."
     },
     {
       "name": "autoClose",
@@ -6233,13 +6233,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/autobind",
       "component": "combobox",
-      "status": "partial",
-      "native": "autoBind",
-      "why": "Explicit eager binding; opt-in openMode:reuse retains a verified unfiltered first-page binding (including in-flight eager request), no duplicate request/dataBound. Filtered/nonfirst/stale/error/range still reload; native default false and legacy open refresh remain.",
+      "status": "native",
+      "native": "autoBind / openMode:reuse",
+      "why": "Native eager or deferred binding with explicit verified first-page/range reuse; held initial request and settled unfiltered first view do not duplicate read/dataBound. Filtered, far, invalidated or unverified views reload. Legacy default false/refresh unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-binding.test.mjs :: reuse open mode keeps one verified eager HTTP binding across first open and reopen",
-      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
-      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
+      "evidence": "tests/choice-binding.test.mjs :: reuse mode retains the verified first revisioned range across eager open and reopen without duplicate reads",
+      "assertion": "Actual 100k HTTP on desktop and touch all three widgets: one held eager request, initial open/reopen no duplicate read/dataBound; far logical jump and filtered range close require new blank first page. Existing ordinary page and local tests retained.",
+      "limits": "Explicit autoBind and openMode:reuse migration; first fully verified revisioned range only, no pending range reuse when selected-value mapper configured, no implicit fetch-all; default refresh retained."
     },
     {
       "name": "autoWidth",

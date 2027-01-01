@@ -2186,25 +2186,25 @@
       "limits": "Legacy adjacent-month policy is default; opt in range. No unrestricted proprietary expressions, asset loading, or unsafe HTML."
     },
     "dropdownlist.configuration.autoBind": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-binding.test.mjs",
-      "test": "reuse open mode keeps one verified eager HTTP binding across first open and reopen",
-      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
-      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
+      "test": "reuse mode retains the verified first revisioned range across eager open and reopen without duplicate reads",
+      "assertion": "Actual 100k HTTP on desktop and touch all three widgets: one held eager request, initial open/reopen no duplicate read/dataBound; far logical jump and filtered range close require new blank first page. Existing ordinary page and local tests retained.",
+      "limits": "Explicit autoBind and openMode:reuse migration; first fully verified revisioned range only, no pending range reuse when selected-value mapper configured, no implicit fetch-all; default refresh retained."
     },
     "multiselect.configuration.autoBind": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-binding.test.mjs",
-      "test": "reuse open mode keeps one verified eager HTTP binding across first open and reopen",
-      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
-      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
+      "test": "reuse mode retains the verified first revisioned range across eager open and reopen without duplicate reads",
+      "assertion": "Actual 100k HTTP on desktop and touch all three widgets: one held eager request, initial open/reopen no duplicate read/dataBound; far logical jump and filtered range close require new blank first page. Existing ordinary page and local tests retained.",
+      "limits": "Explicit autoBind and openMode:reuse migration; first fully verified revisioned range only, no pending range reuse when selected-value mapper configured, no implicit fetch-all; default refresh retained."
     },
     "combobox.configuration.autoBind": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-binding.test.mjs",
-      "test": "reuse open mode keeps one verified eager HTTP binding across first open and reopen",
-      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
-      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
+      "test": "reuse mode retains the verified first revisioned range across eager open and reopen without duplicate reads",
+      "assertion": "Actual 100k HTTP on desktop and touch all three widgets: one held eager request, initial open/reopen no duplicate read/dataBound; far logical jump and filtered range close require new blank first page. Existing ordinary page and local tests retained.",
+      "limits": "Explicit autoBind and openMode:reuse migration; first fully verified revisioned range only, no pending range reuse when selected-value mapper configured, no implicit fetch-all; default refresh retained."
     },
     "multiselect.configuration.value": {
       "status": "native",

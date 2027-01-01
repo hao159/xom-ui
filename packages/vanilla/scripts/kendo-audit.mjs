@@ -189,6 +189,7 @@ for(const component of ['datepicker','datetimepicker']){
  map(component,'configuration',{parseFormats:C('parseFormats','Explicit ordered native supported format alternatives (including d/D and datetime combined aliases and clock suffixes), primary display format wins, conflicting alternative dates fail closed, same strict parser for keyboard/value/paste/Grid. Bounded 32 standalone/6 Grid; supported grammar only, incomplete dates and unsupported tokens rejected.')});
 }
 for(const component of ['dropdownlist','combobox'])map(component,'methods',{text:C('text() / text(label) / await setText(label)','Silent exact loaded getter/setter and explicit bounded paged or unresolved callback exact lookup, typed identity, duplicate/disabled rejection; custom ComboBox only, deferred unbound ComboBox remains text-only without read. Legacy synchronous contract retained.')});
+for(const component of ['dropdownlist','combobox','multiselect'])map(component,'configuration',{autoBind:C('autoBind / openMode:reuse','Native eager or deferred binding with explicit verified first-page/range reuse; held initial request and settled unfiltered first view do not duplicate read/dataBound. Filtered, far, invalidated or unverified views reload. Legacy default false/refresh unchanged.')});
 // Frozen Alpha.26 status baseline ensures future promotions have named evidence.
 const packageInfo=JSON.parse(await readFile(root+'package.json','utf8'));
 const baselineRaw=await readFile(root+'docs/KENDO-API-EVIDENCE-BASELINE.json','utf8');
