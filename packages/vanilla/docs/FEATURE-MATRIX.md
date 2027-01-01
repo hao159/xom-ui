@@ -406,3 +406,5 @@ Alpha.214: native complete remote revision-attested push create/update/destroy (
 Alpha.215: native complete remote indexed push insert/move (523 native/71 partial/22 N/A), exact typed original-source order, logical group paging expansion/prune/clamp and independent totals, 256 recent revision replay guard, no hidden read/write; partial server/mixed sources require refresh.
 
 Alpha.216: native committed push event (524 native/70 partial/22 N/A); explicit complete all-client revision-mode transport applies all five typed operations with actual detached revision/event payload, otherwise coalesced authoritative reread, exact hold/error/retry/abort/dispose. Default ordinary server-page invalidation, legacy strict direct update and existing drafts unchanged. Transport umbrella remains partial.
+
+Alpha.217: native groupTemplate across DropDownList/MultiSelect/AutoComplete/ComboBox (528 native/66 partial/22 N/A), direct safe static HTML and callback result, frozen typed scalar context, actual ordinary/virtual group and fixed header; safe reentrant paint and HTTP100k bounded geometry, legacy literals preserved.

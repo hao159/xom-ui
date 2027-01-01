@@ -2,11 +2,11 @@
   "schema": 1,
   "rows": {
     "dropdownlist.configuration.groupTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-group.test.mjs",
-      "test": "local and 100k remote virtual group geometry, stale header suppression and mobile adaptive",
-      "assertion": "Remote 100k row index 90000 renders inline marker, fixed header and exactly 4,000,000 logical pixels.",
-      "limits": "Flat typed group metadata, not nested Kendo DataSource groups or proprietary template strings."
+      "test": "complete native direct group presentation all four choices on desktop touch and real bounded HTTP",
+      "assertion": "Actual desktop/touch dropdownlist direct safe HTML static or callback slot renders four headings including typed 0/string 0/null and malicious-looking group as literal text, fixed group callback kind and frozen detached context, actual selection unchanged. Companion same test validates preflight invalid/accessor/conflicting template, reentrant source replacement and real HTTP100k far group marker with exact 40px geometry, max4 pages, no shared source mutation; existing local/paged/range tests retained.",
+      "limits": "Documented scalar group presentation native, explicit {html} safe structural subset, legacy bare strings literal, trusted Node callback preserved. No proprietary executable grammar, arbitrary assets/HTML, nested grouping tree, physical mobile/cross-engine claim."
     },
     "dropdownlist.configuration.fixedGroupTemplate": {
       "status": "native",
@@ -16,11 +16,11 @@
       "limits": "Native text/Node callback; group metadata provider-owned; Chromium, not physical phone or all browsers."
     },
     "multiselect.configuration.groupTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-group.test.mjs",
-      "test": "stable groups, typed zero/null, fixed header scroll, shared local source and paged group boundary",
-      "assertion": "Shared local DataSource creates five groups, real selection preserves typed IDs and record update creates sixth group.",
-      "limits": "Flat typed group metadata, not nested Kendo DataSource groups or proprietary template strings."
+      "test": "complete native direct group presentation all four choices on desktop touch and real bounded HTTP",
+      "assertion": "Actual desktop/touch multiselect direct safe HTML static or callback slot renders four headings including typed 0/string 0/null and malicious-looking group as literal text, fixed group callback kind and frozen detached context, actual selection unchanged. Companion same test validates preflight invalid/accessor/conflicting template, reentrant source replacement and real HTTP100k far group marker with exact 40px geometry, max4 pages, no shared source mutation; existing local/paged/range tests retained.",
+      "limits": "Documented scalar group presentation native, explicit {html} safe structural subset, legacy bare strings literal, trusted Node callback preserved. No proprietary executable grammar, arbitrary assets/HTML, nested grouping tree, physical mobile/cross-engine claim."
     },
     "multiselect.configuration.fixedGroupTemplate": {
       "status": "native",
@@ -30,11 +30,11 @@
       "limits": "Native text/Node callback; group metadata provider-owned; Chromium, not physical phone or all browsers."
     },
     "autocomplete.configuration.groupTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-group.test.mjs",
-      "test": "local and 100k remote virtual group geometry, stale header suppression and mobile adaptive",
-      "assertion": "Local virtual row 101 carries actual group marker, 32px row and total 32,000px.",
-      "limits": "Flat typed group metadata, not nested Kendo DataSource groups or proprietary template strings."
+      "test": "complete native direct group presentation all four choices on desktop touch and real bounded HTTP",
+      "assertion": "Actual desktop/touch autocomplete direct safe HTML static or callback slot renders four headings including typed 0/string 0/null and malicious-looking group as literal text, fixed group callback kind and frozen detached context, actual selection unchanged. Companion same test validates preflight invalid/accessor/conflicting template, reentrant source replacement and real HTTP100k far group marker with exact 40px geometry, max4 pages, no shared source mutation; existing local/paged/range tests retained.",
+      "limits": "Documented scalar group presentation native, explicit {html} safe structural subset, legacy bare strings literal, trusted Node callback preserved. No proprietary executable grammar, arbitrary assets/HTML, nested grouping tree, physical mobile/cross-engine claim."
     },
     "autocomplete.configuration.fixedGroupTemplate": {
       "status": "native",
@@ -44,11 +44,11 @@
       "limits": "Native text/Node callback; group metadata provider-owned; Chromium, not physical phone or all browsers."
     },
     "combobox.configuration.groupTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-group.test.mjs",
-      "test": "stable groups, typed zero/null, fixed header scroll, shared local source and paged group boundary",
-      "assertion": "Actual paged transition to offset 25 preserves 26th logical position and displays correct group.",
-      "limits": "Flat typed group metadata, not nested Kendo DataSource groups or proprietary template strings."
+      "test": "complete native direct group presentation all four choices on desktop touch and real bounded HTTP",
+      "assertion": "Actual desktop/touch combobox direct safe HTML static or callback slot renders four headings including typed 0/string 0/null and malicious-looking group as literal text, fixed group callback kind and frozen detached context, actual selection unchanged. Companion same test validates preflight invalid/accessor/conflicting template, reentrant source replacement and real HTTP100k far group marker with exact 40px geometry, max4 pages, no shared source mutation; existing local/paged/range tests retained.",
+      "limits": "Documented scalar group presentation native, explicit {html} safe structural subset, legacy bare strings literal, trusted Node callback preserved. No proprietary executable grammar, arbitrary assets/HTML, nested grouping tree, physical mobile/cross-engine claim."
     },
     "combobox.configuration.fixedGroupTemplate": {
       "status": "native",

@@ -36,3 +36,7 @@ const cities = createComboBox('#cities', {
 - Hỗ trợ adaptive modal, typed selection, search debounce, disabled, template và bộ nhớ đệm giới hạn theo cấu hình.
 
 Chưa nhận cây group lồng cấp/nested Kendo DataSource group response, aggregate trong group picker hay cú pháp template thương mại. Kết quả remote đã kiểm thử với provider fixture 100k và adapter native; chưa xác minh mọi backend. Tài liệu đối chiếu hành vi public: [Grouping](https://www.telerik.com/kendo-jquery-ui/documentation/controls/dropdownlist/grouping), [Fixed group template](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/fixedgrouptemplate).
+
+## Alpha.217 direct group presentation
+
+All four Choice widgets support direct explicit `groupTemplate:{html:'<strong>#: context.label #</strong>'}` or callback `(group,ctx)=>({html:'<em>#: context.label #</em>'})`. The same native mode works for `fixedGroupTemplate`. Literal strings and trusted Node callbacks keep previous behavior; `ctx.group` is the typed scalar, `ctx.label` is the native fallback (including null), and `ctx.kind` distinguishes group boundary/current fixed header. Explicit safe markup snapshots at construction and never evaluates expressions or assets. Callback result is validated; stale reentrant source paints cannot replace current group. Actual ordinary/paged/logical range geometry and selection remain owned by Choice.

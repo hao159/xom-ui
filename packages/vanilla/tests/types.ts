@@ -978,3 +978,11 @@ void [nativeDateFooter211,nativeGridFooter211];
 const nativeMonth212: import('../src/index.js').CalendarTemplates={templateMode:'html',content:cell=>`<b>${cell.datesCount}:${cell.value}</b>`,empty:'-',weekNumber:week=>`<small>${week.currentDateIso}</small>`};
 const nativeGridMonth212: import('../src/index.js').GridDateInputOptions={month:{templateMode:'html',content:'<b>#: value #</b>'},dates:[new Date()]};
 void [nativeMonth212,nativeGridMonth212];
+
+// Alpha.217 direct group presentation and detached scalar callback context.
+import type {ChoiceHtmlPresentation,ChoiceGroupTemplate,ChoiceGroupTemplateContext} from "../dist/index.js";
+const groupHtml:ChoiceHtmlPresentation={html:"<b>#: data #</b>"};
+const directGroup:ChoiceGroupTemplate=(group,context:ChoiceGroupTemplateContext)=>({html:"<i>#: context.label #</i>"});
+createDropDownList("#group-template",{items:[{value:1,label:"One",group:0}],groupTemplate:groupHtml,fixedGroupTemplate:directGroup});
+// @ts-expect-error unsupported explicit HTML value
+const badGroup:ChoiceHtmlPresentation={html:9};void badGroup;

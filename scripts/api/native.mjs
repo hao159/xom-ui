@@ -1484,11 +1484,11 @@ dataTextField¦Mapped label model text field.
 dataValueField¦Mapped label model metadata field.`);
 
 // Alpha.26 typed choice grouping, without inserting virtual rows.
-for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceGroupValue','ChoiceGroupTemplate');
-Object.assign(typeDesc,{ChoiceGroupValue:'string, finite number or null; typed grouping key.',ChoiceGroupTemplate:'Safe text/Node or callback of typed group value.'});
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceGroupValue','ChoiceGroupTemplate','ChoiceHtmlPresentation','ChoiceGroupTemplateContext');
+Object.assign(typeDesc,{ChoiceGroupValue:'string, finite number or null; typed grouping key.',ChoiceGroupTemplate:'Safe text/Node or callback of typed group value; direct explicit HTML presentation slot and callback result supported.',ChoiceHtmlPresentation:'Explicit bounded structural HTML with own scalar interpolation; bare strings remain literal.',ChoiceGroupTemplateContext:'Frozen detached scalar group label and presentation kind.'});
 add('ChoiceOptions',`
 dataGroupField¦Own-property path to group value; native local or remote DataSource projection.¦¦dataGroupField:'region'
-groupTemplate¦Group header, or inline boundary marker in fixed-height virtual list.¦group value¦groupTemplate:g=>String(g)
+groupTemplate¦Group header, or inline boundary marker in fixed-height virtual list. Native direct explicit HTML presentation or callback of the scalar group value/context.¦group value¦groupTemplate:g=>String(g)
 fixedGroupTemplate¦Fixed header updates to first visible loaded data item group, no stale header.¦group value¦fixedGroupTemplate:g=>'Đang xem: '+g
 `);
 add('Choice',`group¦Optional typed string, finite number, or null; undefined has no group.`);
@@ -2438,3 +2438,8 @@ weekday¦Sunday-based 0–6.`);
 add('CalendarWeek',`currentDate¦Detached first displayed date of the week row.
 currentDateIso¦Local civil ISO first date.
 weekNumber¦Calculated ISO week number.`);
+
+add('ChoiceHtmlPresentation',`html¦Explicit bounded structural HTML, no scripts, assets or executable expressions.`);
+add('ChoiceGroupTemplateContext',`group¦Exact typed group scalar.
+label¦Native fallback group label.
+kind¦Ordinary group/boundary or fixed current group.`);
