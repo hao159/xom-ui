@@ -2005,10 +2005,10 @@
     },
     "combobox.configuration.virtual": {
       "status": "partial",
-      "file": "tests/choice-range.test.mjs",
-      "test": "direct native virtual range configuration preserves legacy page mode and rebinds exact 100k HTTP geometry desktop touch",
-      "assertion": "Actual desktop/touch explicit virtual.range true AutoComplete paged and ComboBox shared native DataSource render exact 3.6M/4.4M logical heights, 36/44px rows, far100k selection, cache <=4 and exact bounded HTTP take20. Original virtual:true retains page-only mode; source query unchanged; direct config detached, rebind local/remote and five preflight conflicts/accessors rejected before mount.",
-      "limits": "Native explicit range true requires revisioned paged provider or remote DataSource; old loaded-only virtual preserved. Existing typed ComboBox locateValue and resolver contract remains; direct initial value mapper index/dataItem and text AutoComplete mapping not yet complete."
+      "file": "tests/choice-mapper.test.mjs",
+      "test": "direct virtual index mapper resolves exact initial and programmatic text/typed field values on real 100k HTTP desktop touch",
+      "assertion": "Actual 100k HTTP desktop/touch initial AutoComplete string and ComboBox typed field/text selection; baseline then revision-attested index and exact page, far active logical index, no repeat mapper at same revision, cache <=4, typed numeric/string identity, disabled/absent/malformed result and target revision mismatch rejected, getter not invoked, ignored-abort source rebind cannot commit. Existing direct geometry and legacy page/range regression retained.",
+      "limits": "Native direct valueMapper(value,query,signal) index result with revision, one text or typed ID. Direct dataItem mode remains partial; free text stays free text and separator multi-token values have no single selected item."
     },
     "datasource.configuration.schema": {
       "status": "partial",
@@ -2320,10 +2320,10 @@
     },
     "autocomplete.configuration.virtual": {
       "status": "partial",
-      "file": "tests/choice-range.test.mjs",
-      "test": "direct native virtual range configuration preserves legacy page mode and rebinds exact 100k HTTP geometry desktop touch",
-      "assertion": "Actual desktop/touch explicit virtual.range true AutoComplete paged and ComboBox shared native DataSource render exact 3.6M/4.4M logical heights, 36/44px rows, far100k selection, cache <=4 and exact bounded HTTP take20. Original virtual:true retains page-only mode; source query unchanged; direct config detached, rebind local/remote and five preflight conflicts/accessors rejected before mount.",
-      "limits": "Native explicit range true requires revisioned paged provider or remote DataSource; old loaded-only virtual preserved. Existing typed ComboBox locateValue and resolver contract remains; direct initial value mapper index/dataItem and text AutoComplete mapping not yet complete."
+      "file": "tests/choice-mapper.test.mjs",
+      "test": "direct virtual index mapper resolves exact initial and programmatic text/typed field values on real 100k HTTP desktop touch",
+      "assertion": "Actual 100k HTTP desktop/touch initial AutoComplete string and ComboBox typed field/text selection; baseline then revision-attested index and exact page, far active logical index, no repeat mapper at same revision, cache <=4, typed numeric/string identity, disabled/absent/malformed result and target revision mismatch rejected, getter not invoked, ignored-abort source rebind cannot commit. Existing direct geometry and legacy page/range regression retained.",
+      "limits": "Native direct valueMapper(value,query,signal) index result with revision, one text or typed ID. Direct dataItem mode remains partial; free text stays free text and separator multi-token values have no single selected item."
     }
   }
 }

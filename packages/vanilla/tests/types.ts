@@ -1010,3 +1010,5 @@ createDropDownList("#label-template",{optionLabel:"None",optionLabelTemplate:{ht
 const badSingleTag:ChoiceTagPresentation={single:(value:string)=>value};void badSingleTag;
 
 const directVirtual:import('../dist/index.js').ChoiceVirtualConfiguration={range:true,itemHeight:36,maxPages:4};createAutoComplete('#auto',{virtual:directVirtual,paged:{pageSize:20,read:async()=>({items:[],total:0,revision:'r'})}});
+
+const directIndexMapper:import('../dist/index.js').ChoiceVirtualValueMapper=async(value,query,signal)=>({index:null,revision:query.revision!});const autoMapped=createAutoComplete('#auto',{virtual:{valueMapper:directIndexMapper,mapValueTo:'index'},paged:{read:async()=>({items:[],total:0,revision:'r'})},value:'text'});void autoMapped.resolveVirtualValue();

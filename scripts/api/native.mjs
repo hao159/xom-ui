@@ -511,6 +511,11 @@ for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','com
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceVirtualConfiguration');
 typeDesc.ChoiceVirtualConfiguration='Direct detached native virtual geometry; range:true uses bounded revisioned logical server pages and retains configuration across rebind. Legacy boolean/loaded-only geometry remains unchanged.';
 add('ChoiceVirtualConfiguration',`range¦Explicit revisioned logical remote range, paged.read or native remote DataSource; compatible geometry merged, conflicts rejected.¦false¦virtual:{range:true,itemHeight:36,maxHeight:216,maxPages:4}`);
+for(const c of specs.filter(c=>['autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceVirtualValueMapper');
+typeDesc.ChoiceVirtualValueMapper='Native bounded index mapper for exact committed text or typed ComboBox field value; receives detached query with verified revision and AbortSignal, returns index/null and matching revision.';
+add('ChoiceVirtualConfiguration',`mapValueTo¦Direct native mapper result form; index verifies zero-based target page at exact revision.¦index¦mapValueTo:'index'
+valueMapper¦AutoComplete/ComboBox native callback for unloaded exact single text or typed field ID, revision-attested index and independent bounded page proof. Implicit range:true.¦undefined¦valueMapper:async(value,query,signal)=>({index:null,revision:query.revision})`);
+add('ChoiceWidget',`resolveVirtualValue¦Explicit retry of current single text or typed field virtual mapping, no fabricated selection or change event.¦¦await widget.resolveVirtualValue()`);
 specs.find(c=>c.id==='theme').funcs.push('getTheme','resetTheme');
 specs.find(c=>c.id==='theme').types.push('ThemeState');
 specs.find(c=>c.id==='theme').summary='Theme theo host: 8 palette, light/dark/system, CSS token, getTheme/resetTheme.';
