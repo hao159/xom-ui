@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.194",
+  "version": "0.3.0-alpha.195",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -405,11 +405,11 @@
       "component": "grid",
       "status": "partial",
       "native": "messages",
-      "why": "Typed supported subset for commands, empty/loading/error/retry, toolbar ARIA/filter cell/detail. Other Kendo nested keys are not implemented.",
+      "why": "Typed subset for commands incl. select, empty/loading/error/retry, toolbar/filter/detail and grouping ARIA, native detail-header description, clearFiltering toolbar/bulk menu, AI idle/error. Strict data-property-only snapshot. Dedicated detail header column, other clear/apply keys and AI success remain unsupported.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-loaders.test.mjs :: Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles",
-      "assertion": "Actual custom toolbar ARIA, filter title, search placeholder, create/edit/update/cancel/delete/batch command labels and no-record/error/retry in loader suite.",
-      "limits": "Supported explicit subset only; no Kendo all nested command/AI/adaptive texts."
+      "evidence": "tests/grid-loaders.test.mjs :: localized native Grid grouping detail header select clear filter and AI status messages through desktop touch HTTP",
+      "assertion": "Actual grouping aria, detail-header description, context select action, clear filter exactly one read and provider idle/error literal status; five invalid/accessor options rejected before mount without invoking accessor.",
+      "limits": "Dedicated detail header column, other clear/apply keys and AI success not implemented; Chromium emulated touch."
     },
     {
       "name": "mobile",

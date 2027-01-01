@@ -117,7 +117,7 @@ sortable¦Cho phép sort từ UI.¦true¦sortable:false
 groupable¦Native object enables panel with direction, text labels, verified conventional footers, showFooter and opt-in stickyHeaders/stickyFooters. Boolean/menu semantics retained.¦true¦groupable:{sort:{dir:'desc'},footer:true,showFooter:true}
 resizable¦Cho resize cột; không phải row resizing.¦true¦resizable:true
 reorderable¦Cho chuyển vị trí cột qua menu.¦true¦reorderable:true
-selectable¦false, single hoặc multiple. Ctrl/Cmd chọn nhiều.¦false¦selectable:'multiple'
+selectable¦Native boolean or row/cell mode aliases and object mode, aggregates, cell drag opt-out. Legacy single/multiple and cellSelection retain behavior.¦false¦selectable:{mode:'multiple, cell',dragToSelect:false,cellAggregates:['count']}
 editable¦Local popup CRUD hoặc GridEditOptions chứa callbacks remote.¦false¦editable:{create:()=>({id:Date.now(),name:'',amount:0})}¦Chưa backend mutation test; remote save/remove do app kiểm soát.
 toolbar¦Hiện/ẩn toolbar Add/CSV/refresh.¦true¦toolbar:false
 emptyText¦Nhãn zero-result hiện trên Grid.¦Không có dữ liệu¦emptyText:'Chưa có đơn hàng'
@@ -1660,11 +1660,16 @@ add('DataSourceOptions',`type¦Native OData v2/v4 read-only GET adapter, exact c
 add('DataTransport',`read¦HTTP read URL string or configuration object; type selects native OData collection mapping.¦¦read:'/odata/Orders'`);
 
 // Alpha.46 Grid loading and localized UI.
-specs.find(c=>c.id==='grid').types.push('GridLoaderType','GridMessages');
+specs.find(c=>c.id==='grid').types.push('GridLoaderType','GridMessages','GridSelectableMode','GridSelectableOptions');
 typeDesc.GridLoaderType='Independent Grid loader: loadingPanel (default) or skeleton.';
-typeDesc.GridMessages='Supported Grid text/ARIA keys, not arbitrary Kendo nested message dictionary.';
+typeDesc.GridMessages='Supported Grid text/ARIA keys; strict own data properties, not arbitrary Kendo nested message dictionary.';
+typeDesc.GridSelectableMode='Native single/multiple aliases plus row, cell, multiple row and multiple cell migration strings.';
+typeDesc.GridSelectableOptions='Native selection mode, cell aggregate keys and mouse cell drag policy; no checkbox column or row drag.';
+add('GridSelectableOptions',`mode¦Selection mode. Row by default.¦row¦mode:'multiple, cell'
+cellAggregates¦Native boolean or requested aggregate names. Do not declare at both levels.¦undefined¦cellAggregates:['count']
+dragToSelect¦Disable mouse cell range dragging, without disabling keyboard or touch scrolling. Explicit true only for multiple cells.¦true (multiple cells)¦dragToSelect:false`);
 add('GridOptions',`loaderType¦Pending read UI: circular loadingPanel or bounded skeleton rows; virtual windows preserve geometry and loaded records.¦loadingPanel¦loaderType:'skeleton'
-messages¦Typed Grid labels for supported commands, empty/loading/error/retry, toolbar, filter cells, detail buttons.¦undefined¦messages:{noRecords:'No records',commands:{create:'New order'}}
+messages¦Typed Grid labels for supported commands, empty/loading/error/retry, toolbar, filter cells, detail and grouping accessibility, clear filter and AI idle/error.¦undefined¦messages:{noRecords:'No records',commands:{create:'New order'}}
 encodeTitles¦True displays literal title text; false allows safe attribute-free inline formatting, invalid markup remains literal.¦true¦encodeTitles:false`);
 add('GridMessages',`noRecords¦Empty settled page message; emptyText takes precedence.¦undefined¦noRecords:'No records'
 filterCellTitle¦Title attribute on filter header cells.¦Ô lọc¦filterCellTitle:'Filter'
@@ -1672,18 +1677,25 @@ toolbarLabel¦Toolbar group accessible label.¦Thanh công cụ bảng¦toolbarL
 loading¦Live status text for pending reads.¦Đang tải…¦loading:'Loading orders…'
 loadError¦Error panel title and status.¦undefined¦loadError:'Unable to load'
 retry¦Error panel retry button label.¦Thử lại¦retry:'Retry'
-commands¦Supported create/edit/destroy/save/cancel/canceledit/update/search labels.¦undefined¦commands:{create:'New order',edit:'Edit order'}
+groupingHeaderLabel¦Accessible name for the owned grouping region.¦undefined¦groupingHeaderLabel:'Group orders'
+expandCollapseColumnHeader¦Accessible description on first native visible leaf when details exist; no dedicated column.¦undefined¦expandCollapseColumnHeader:'Expand or collapse details'
+clearButtons¦Supported clearFiltering toolbar and bulk menu fallback.¦undefined¦clearButtons:{clearFiltering:'Remove filters'}
+ai¦Native AI idle outputPlaceholder and error text, no success message.¦undefined¦ai:{outputPlaceholder:'No output',error:'Failed'}
+commands¦Supported create/edit/destroy/save/cancel/canceledit/update/search/select labels.¦undefined¦commands:{create:'New order',edit:'Edit order'}
 details¦Accessible detail expand/collapse labels before record ID.¦undefined¦details:{expand:'Open',collapse:'Close'}`);
 
 // Alpha.47 managed row templates.
-specs.find(c=>c.id==='grid').types.push('GridRowTemplate','GridRowTemplateContent','GridRowTemplateContext','GridRowTemplateResult');
+specs.find(c=>c.id==='grid').types.push('GridRowTemplate','GridRowTemplateContent','GridRowTemplateContext','GridRowTemplateResult','GridHtmlRowTemplate');
 typeDesc.GridRowTemplate='Synchronous native callback returns optional keyed cell and class result; Grid owns TR and cells.';
 typeDesc.GridRowTemplateContent='Literal string, finite number, boolean, null (blank), or a fresh detached DOM Node.';
 typeDesc.GridRowTemplateContext='Detached data item and logical display index, typed ID, pin state, visible columns and lifetime AbortSignal.';
 typeDesc.GridRowTemplateResult='Keyed native cell overrides, optional safe CSS class names and disposer.';
-add('GridOptions',`rowTemplate¦Native callback for regular data rows. Return keyed cells, not TR HTML.¦undefined¦rowTemplate:({dataItem})=>({cells:{name:dataItem.name}})
-altRowTemplate¦Override regular template for odd logical indexes.¦undefined¦altRowTemplate:({dataItem})=>({className:'alternate',cells:{name:dataItem.name}})
-pinnedRowTemplate¦Override regular/alternate template for requested pinned row.¦undefined¦pinnedRowTemplate:({pinned})=>({className:'pinned-row',cells:{name:String(pinned)}})`);
+typeDesc.GridHtmlRowTemplate='Explicit safe HTML keyed to canonical fields; scalar interpolation escapes text, no row structure.';
+add('GridHtmlRowTemplate',`htmlCells¦Static safe HTML cells by declared field; no nested tables, reserved classes or executable expressions.¦¦htmlCells:{name:'<strong>#: name #</strong>'}
+className¦Optional validated static row classes (up to eight, no xv- prefix).¦undefined¦className:'my-row'`);
+add('GridOptions',`rowTemplate¦Native callback or explicit safe keyed htmlCells for regular data rows. No TR HTML.¦undefined¦rowTemplate:({dataItem})=>({cells:{name:dataItem.name}})
+altRowTemplate¦Override regular template for odd logical indexes; callback or safe keyed htmlCells.¦undefined¦altRowTemplate:({dataItem})=>({className:'alternate',cells:{name:dataItem.name}})
+pinnedRowTemplate¦Override regular/alternate template for requested pinned row; callback or safe keyed htmlCells.¦undefined¦pinnedRowTemplate:({pinned})=>({className:'pinned-row',cells:{name:String(pinned)}})`);
 add('GridRowTemplateContext',`dataItem¦Detached snapshot of displayed record including pending draft values.¦¦
 id¦Native row ID or null when unavailable.¦¦
 index¦Zero-based logical display index, ordinary pages include offset.¦¦

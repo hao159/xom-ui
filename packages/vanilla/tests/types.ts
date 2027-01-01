@@ -936,3 +936,5 @@ const autoCommittedSuggestion=createAutoComplete("#auto-commit",{suggest:true,su
 createGrid<Order>('#selection-migration',{dataSource:source,columns:['id','name'],selectable:{mode:'multiple, cell',dragToSelect:false,cellAggregates:['count']}});
 
 createGrid<Order>('#html-rows',{dataSource:source,columns:['id','name'],rowTemplate:{htmlCells:{name:'<strong>#: name #</strong>'}},altRowTemplate:{htmlCells:{name:'<em>#: name #</em>'}},pinnedRowTemplate:{htmlCells:{name:'<mark>#: context.pinned #</mark>'}}});
+
+createGrid<Order>('#message-migration',{dataSource:source,columns:['id'],messages:{groupingHeaderLabel:'Group',expandCollapseColumnHeader:'Details',commands:{select:'Choose'},clearButtons:{clearFiltering:'Clear'},ai:{outputPlaceholder:'No output',error:'Failed'}}});

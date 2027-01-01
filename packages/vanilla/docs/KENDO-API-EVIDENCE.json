@@ -627,9 +627,9 @@
     "grid.configuration.messages": {
       "status": "partial",
       "file": "tests/grid-loaders.test.mjs",
-      "test": "Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles",
-      "assertion": "Actual custom toolbar ARIA, filter title, search placeholder, create/edit/update/cancel/delete/batch command labels and no-record/error/retry in loader suite.",
-      "limits": "Supported explicit subset only; no Kendo all nested command/AI/adaptive texts."
+      "test": "localized native Grid grouping detail header select clear filter and AI status messages through desktop touch HTTP",
+      "assertion": "Actual grouping aria, detail-header description, context select action, clear filter exactly one read and provider idle/error literal status; five invalid/accessor options rejected before mount without invoking accessor.",
+      "limits": "Dedicated detail header column, other clear/apply keys and AI success not implemented; Chromium emulated touch."
     },
     "grid.configuration.encodeTitles": {
       "status": "native",
