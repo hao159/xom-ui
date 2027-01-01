@@ -629,7 +629,7 @@
       "file": "tests/grid-loaders.test.mjs",
       "test": "localized native Grid grouping detail header select clear filter and AI status messages through desktop touch HTTP",
       "assertion": "Actual grouping aria, detail-header description, context select action, clear filter exactly one read and provider idle/error literal status; five invalid/accessor options rejected before mount without invoking accessor.",
-      "limits": "Dedicated detail header column, other clear/apply keys and AI success not implemented; Chromium emulated touch."
+      "limits": "Native localized sort/group/filter toolbar, clearSorting/clearGrouping/clearFiltering and AI prompt/success plus existing status/detail fields. Dedicated detail header column, column chooser reset/apply, Excel/selectAll labels and invalidSelection not implemented; Chromium emulated touch."
     },
     "grid.configuration.encodeTitles": {
       "status": "native",
@@ -664,7 +664,7 @@
       "file": "tests/grid-adaptive.test.mjs",
       "test": "Grid adaptive column menu nested filter, grouping, popup editing, pagination and resize on Chromium mobile",
       "assertion": "Real mobile sheet retains header cells, nested filter condition, apply/reset, columns, sort/group, popup editor and nested status, page-size modal, actual HTTP sort and resize to anchored desktop menu.",
-      "limits": "Mobile Chromium emulation; native column menus, editor/pager and standalone staged sort/group sheets; standalone filter toolbar tool and context-menu sheet not yet implemented."
+      "limits": "Mobile Chromium emulation; native column menus, editor/pager and standalone staged sort/group and per-field typed filter sheets; standalone adaptive column chooser/editing tools and context-menu sheet incomplete."
     },
     "grid.configuration.dataLayoutMode": {
       "status": "partial",
@@ -1810,8 +1810,8 @@
     "grid.configuration.toolbar": {
       "status": "partial",
       "file": "tests/grid-toolbar.test.mjs",
-      "test": "native global staged sort and group toolbar applies one verified query desktop touch HTTP",
-      "assertion": "Actual desktop anchored and touch adaptive global sort/group staged fields, order and direction, disabled hidden/ineligible fields, atomic one HTTP query and veto, Escape discards, stale detached action after paging cannot commit. Companion original tests verify commands/custom callbacks, native CSV, exact remote search/clear/refresh and batch recovery.",
+      "test": "native global filter toolbar reuses typed condition and distinct controls, localized tools and verified AI success desktop touch HTTP",
+      "assertion": "Actual native global filter chooser uses existing typed condition/extra and distinct controls, exact base-preserving clear, veto/read count and detached stale action after rebinding, literal localized filter/sort/group labels. Companion staged sort/group test verifies order/direction, one guarded verified HTTP query, removed fields, Escape/veto/stale actions. Original command/callback/CSV/batch tests retained.",
       "limits": "Native explicit command list including staged global sort/group; no proprietary templates, ToolBar overflow, all built-in Kendo tools or automatic optional Reports. Browser fixture not production."
     },
     "dropdownlist.configuration.messages": {

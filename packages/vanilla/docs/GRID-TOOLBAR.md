@@ -40,3 +40,7 @@ Alpha.153 adds native `columns` to `GridToolbarCommand` (string or labeled descr
 ## Alpha.235 — staged native global sort/group tools
 
 Declare toolbar:['sort','group']; each opens a desktop anchored dialog or mobile top-layer ActionSheet via adaptiveMode. Select eligible visible fields, change direction, move priority, remove or clear, then apply exactly one native query. Sort honors single/multiple and allowUnsort; group retains native descriptors. Escape/outside discard uncommitted draft, lifecycle veto and source/query change reject stale apply. No speculative reads, no duplicated header controls, old toolbar defaults unchanged.
+
+## Alpha.236 — native global filter and localized query tools
+
+The filter command opens the same native typed condition and distinct controls for each eligible visible field, respecting filterable extra/operator settings. Clear owned filters retains the exact external DataSource base filter and invokes field vetoes before any query. All command labels and clearSorting/clearGrouping/clearFiltering accept literal localized messages. AI promptPlaceholder is a fallback; explicit success remains in the native dialog only after verified apply, while the old close-on-success behavior remains default. Escape, query/rebind and replaced popup invalidate drafts and stale actions. No standalone Kendo ColumnChooser or arbitrary filter widget callback.

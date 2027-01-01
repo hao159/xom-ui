@@ -570,3 +570,7 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 .xv-toolbar-query-field{flex:1;min-width:0;overflow-wrap:anywhere}
 .xv-toolbar-query-row .xv-btn{min-width:32px;padding-inline:6px}
 @media(max-width:768px){.xv-toolbar-query-row .xv-btn{min-width:44px;min-height:44px}}
+
+.xv-toolbar-filter-field{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 6px;border-bottom:1px solid var(--xv-border)}
+.xv-toolbar-filter-field>.xv-toolbar-query-field{flex:1 1 100%;font-weight:600}
+.xv-toolbar-filter-field>.xv-menu-action{flex:1 1 120px}
