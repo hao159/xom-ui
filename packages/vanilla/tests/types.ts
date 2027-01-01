@@ -966,3 +966,6 @@ const unfilteredComboOptions: import('../src/index.js').ComboBoxOptions={filter:
 void [unfilteredPrefixOptions,unfilteredComboOptions];
 const nativePrefixLocator: import('../src/index.js').ChoicePageOptions['locatePrefix']=async(prefix,q,signal)=>({index:prefix?1:null,revision:q.revision??'test'});
 void nativePrefixLocator;
+const nativeDateFooter211: import('../src/index.js').DateFooterTemplate={templateMode:'html',template:(today,context)=>`<strong>${context.iso}</strong>`};
+const nativeGridFooter211: import('../src/index.js').GridDateInputOptions={footer:{htmlTemplate:'<strong>#: iso #</strong>'}};
+void [nativeDateFooter211,nativeGridFooter211];

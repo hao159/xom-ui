@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.210",
+  "version": "0.3.0-alpha.211",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 512,
-    "partial": 82,
+    "native": 514,
+    "partial": 80,
     "gap": 0,
     "not-applicable": 22
   },
@@ -2737,13 +2737,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/footer",
       "component": "datepicker",
-      "status": "partial",
-      "native": "footer",
-      "why": "Hide/customize Today or 1–8 native detached absolute/relative date and clear shortcuts. Actual calendar/time, bounds, allowEmpty, closing veto and lifecycle shared with Grid. Arbitrary proprietary HTML templates remain partial.",
+      "status": "native",
+      "native": "footer / DateFooterTemplate",
+      "why": "All documented footer forms: false hides, literal string and detached today callback, explicit safe structural HTML static or callback template with typed scalar today context. Native Today owns actual bounded selection, time precision, veto, stale node guard and 44px touch; static Grid date editor/filter migration and prior shortcuts preserved.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-options.test.mjs :: Calendar footer shortcuts preserve date constraints, time precision and stale-node safety",
-      "assertion": "Actual desktop/touch native date shortcuts show literal label, disable excluded/out-of-range and required clear, preserve DateTime milliseconds, closing veto rerenders, stale node cannot emit; Grid dateEditor/dateFilter supplementary real integration.",
-      "limits": "Days (local today ±3660), exact date day or clear; 1–8 detached actions. Existing day-only footer, no raw HTML templates or arbitrary action callbacks."
+      "evidence": "tests/date-options.test.mjs :: complete native calendar footer templates render safe today context, actual selection, veto and Grid HTTP on desktop touch",
+      "assertion": "Actual desktop and touch DatePicker/DateTimePicker footer static and callback HTML, detached date and immutable scalar context, literal string and false, today disabled by range, stale node after live patch cannot change value, closing veto and exact DateTime seconds/milliseconds, measured 44px touch; static Grid dateFilter sends one exact real HTTP day filter and config/copy mutation is isolated. Companion footer shortcut test verifies native absolute/relative/clear actions.",
+      "limits": "Explicit native safeHtmlTemplate structural subset, scalar paths/string callback rather than proprietary executable Kendo templates. Existing literal string and legacy Node callback preserve behavior; new text descriptor clones inert Node. Grid static templates only, emulated touch not physical phones."
     },
     {
       "name": "fillMode",
@@ -3283,13 +3283,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/footer",
       "component": "datetimepicker",
-      "status": "partial",
-      "native": "footer",
-      "why": "Hide/customize Today or 1–8 native detached absolute/relative date and clear shortcuts. Actual calendar/time, bounds, allowEmpty, closing veto and lifecycle shared with Grid. Arbitrary proprietary HTML templates remain partial.",
+      "status": "native",
+      "native": "footer / DateFooterTemplate",
+      "why": "All documented footer forms: false hides, literal string and detached today callback, explicit safe structural HTML static or callback template with typed scalar today context. Native Today owns actual bounded selection, time precision, veto, stale node guard and 44px touch; static Grid date editor/filter migration and prior shortcuts preserved.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-options.test.mjs :: Calendar footer shortcuts preserve date constraints, time precision and stale-node safety",
-      "assertion": "Actual desktop/touch native date shortcuts show literal label, disable excluded/out-of-range and required clear, preserve DateTime milliseconds, closing veto rerenders, stale node cannot emit; Grid dateEditor/dateFilter supplementary real integration.",
-      "limits": "Days (local today ±3660), exact date day or clear; 1–8 detached actions. Existing day-only footer, no raw HTML templates or arbitrary action callbacks."
+      "evidence": "tests/date-options.test.mjs :: complete native calendar footer templates render safe today context, actual selection, veto and Grid HTTP on desktop touch",
+      "assertion": "Actual desktop and touch DatePicker/DateTimePicker footer static and callback HTML, detached date and immutable scalar context, literal string and false, today disabled by range, stale node after live patch cannot change value, closing veto and exact DateTime seconds/milliseconds, measured 44px touch; static Grid dateFilter sends one exact real HTTP day filter and config/copy mutation is isolated. Companion footer shortcut test verifies native absolute/relative/clear actions.",
+      "limits": "Explicit native safeHtmlTemplate structural subset, scalar paths/string callback rather than proprietary executable Kendo templates. Existing literal string and legacy Node callback preserve behavior; new text descriptor clones inert Node. Grid static templates only, emulated touch not physical phones."
     },
     {
       "name": "format",

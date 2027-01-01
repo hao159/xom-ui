@@ -394,3 +394,5 @@ Alpha.202–204: Grid native inline DataSource ownership, strict plain own confi
 Alpha.205–207: all six widget popup configuration rows native (510 native /84 partial /22 N/A). Exact alternate anchor identity, explicit viewport and fit-only adjustment, original nested open/close animation configuration, real DateTime both views, bounded HTTP, adaptive/reduced-motion, modal and owner lifecycle.
 
 Alpha.208–210: DropDownList and ComboBox `filter` native (512 native /82 partial /22 N/A). Explicit all documented string operators and none with native prefix migration, bounded complete callback, verified exact HTTP page/range target and revision, typed DataSource cascade, trailing debounce and abort guards; unchanged existing defaults and no fetch-all.
+
+Alpha.211: DatePicker/DateTimePicker footer native (514 native/80 partial/22 N/A), explicit safe static/callback templates, detached today scalar context, real selection/closing/stale guard, 44px touch and exact Grid HTTP; unchanged prior footer actions/literal strings.

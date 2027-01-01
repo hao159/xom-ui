@@ -21,7 +21,7 @@ import {parseNumber,createNumericTextBox,type NumericTextBoxOptions} from './num
 import {GroupedWindowStore,groupPathKey,groupScalar,type GroupPath,type GroupedRead,type GroupedWindowOptions} from "./grouped-window.js";
 import {snapshotDataSourceOptions,boundedGroupEventItems,DataSource,WindowStore,getField,makeGroups,queryLocal,validateIndependentQuery,recordModelRequested,type DataSourceOptions,type DataSnapshot,type Filter,type FilterOperator,type Group,type GroupResult,type Aggregate,type Path,type Query,type RowId,type AggregateValues,type Primitive,type RecordHandle,type DataRecordLookupOptions} from './data.js';
 import {button,debounce,el,emptyState,icon,iconButton,Popup,resolveHost,uid,type Host,type AdaptiveMode} from './dom.js';
-import {createDatePicker,createDateTimePicker,createDropDownList,createAutoComplete,formatDate,parseDate,type Choice,type ChoicePresentationOptions,type DateTimeOptions,type DateFooterActions,type DateChangeEvent} from './widgets.js';
+import {createDatePicker,createDateTimePicker,createDropDownList,createAutoComplete,formatDate,parseDate,type Choice,type ChoicePresentationOptions,type DateTimeOptions,type DateFooterActions,type DateFooterStaticTemplate,type DateChangeEvent} from './widgets.js';
 export type ColumnPin='left'|'right'|false;
 export interface GridColumnLayout<T extends object>{field:Path<T>;width:number;hidden:boolean;pinned:ColumnPin;sticky?:boolean}
 export interface GridLayout<T extends object>{version:1;columns:GridColumnLayout<T>[]}
@@ -75,7 +75,7 @@ export type GridNumericFilterOptions=Omit<GridNumericEditorOptions,'round'|'rest
 export type GridChoiceInputOptions=ChoicePresentationOptions;
 
 /** Plain-data native DatePicker/DateTimePicker settings for Grid editors and filters. */
-export interface GridDateInputOptions extends Pick<DateTimeOptions,'componentType'|'dateInput'|'autoCorrectParts'|'autoAdjust'|'autoFill'|'min'|'max'|'format'|'twoDigitYearMax'|'culture'|'firstDayOfWeek'|'parseFormats'|'weekNumber'|'interval'|'timeInterval'|'timeFormat'|'startTime'|'endTime'|'inputMode'>{disableDates?:readonly Date[];messages?:DateMessages;footer?:boolean|string|DateFooterActions}
+export interface GridDateInputOptions extends Pick<DateTimeOptions,'componentType'|'dateInput'|'autoCorrectParts'|'autoAdjust'|'autoFill'|'min'|'max'|'format'|'twoDigitYearMax'|'culture'|'firstDayOfWeek'|'parseFormats'|'weekNumber'|'interval'|'timeInterval'|'timeFormat'|'startTime'|'endTime'|'inputMode'>{disableDates?:readonly Date[];messages?:DateMessages;footer?:boolean|string|DateFooterActions|DateFooterStaticTemplate}
 export type ColumnType='string'|'number'|'boolean'|'date'|'datetime';
 export type GridFilterMode='none'|'row'|'menu'|'both';
 /** Ordered native condition operators and labels; existing single-condition default is retained. */
@@ -395,7 +395,7 @@ function dateInputOptions(raw:unknown,datetime:boolean):GridDateInputOptions{
   if(dateConfigDates.has(k)){result[k]=exactDateOption(v);continue}
   if(dateConfigFlags.has(k)){if(typeof v!=='boolean')throw TypeError('Invalid Grid date input flag');continue}
   if(k==='messages'){result[k]=snapshotDateMessages(v as DateMessages);continue}
-  if(k==='footer'){if(typeof v==='boolean'||typeof v==='string')continue;const footer=dateOptionObject(v,new Set(['actions']));result[k]={actions:dateOptionArray(footer.actions,raw=>{const action=dateOptionObject(raw,new Set(['label','date','days','clear']));if(action.date!==undefined)action.date=exactDateOption(action.date);return action},8)};continue}
+  if(k==='footer'){if(typeof v==='boolean'||typeof v==='string')continue;const footer=dateOptionObject(v,new Set(['actions','htmlTemplate','templateMode','template']));if(Object.hasOwn(footer,'actions')){if(Object.keys(footer).length!==1)throw TypeError('Conflicting Grid date footer actions/template');result[k]={actions:dateOptionArray(footer.actions,raw=>{const action=dateOptionObject(raw,new Set(['label','date','days','clear']));if(action.date!==undefined)action.date=exactDateOption(action.date);return action},8)}}else if(Object.hasOwn(footer,'htmlTemplate')){if(Object.keys(footer).length!==1||typeof footer.htmlTemplate!=='string')throw TypeError('Invalid Grid date footer HTML');safeHtmlTemplate(footer.htmlTemplate);result[k]=footer}else{if(Object.keys(footer).length!==2||!['text','html'].includes(footer.templateMode as string)||typeof footer.template!=='string')throw TypeError('Grid date footer requires a static template');if(footer.templateMode==='html')safeHtmlTemplate(footer.template);result[k]=footer}continue}
   if(k==='disableDates'){result[k]=dateOptionArray(v,exactDateOption,3660);continue}
   if(k==='parseFormats'){result[k]=dateOptionArray(v,item=>{if(typeof item!=='string')throw TypeError('Invalid date format');return item},6);continue}
   if(k==='interval'&&typeof v==='object'){const cadence=dateOptionObject(v,new Set(['hour','minute','second']));if(Object.values(cadence).some(n=>typeof n!=='number'||!Number.isSafeInteger(n)))throw TypeError('Invalid interval cadence');result[k]=cadence;continue}

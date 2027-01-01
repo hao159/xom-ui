@@ -2399,3 +2399,14 @@ add('ChoiceOptions',`unfilteredSearch¦Explicit none-mode prefix migration for D
 
 add('ChoicePageOptions',`locatePrefix¦Caller-owned first enabled prefix locator in exact unfiltered revision and scope. Returns index/revision and verifies actual bounded unfiltered ordinary or logical range page before moving or committing.¦¦locatePrefix:async(prefix,q,s)=>({index:null,revision:q.revision})`);
 add('ChoiceDataSourcePaging',`locatePrefix¦Same revision-scoped first enabled prefix contract for the native remote DataSource adapter.¦¦locatePrefix:async(prefix,q,s)=>({index:null,revision:q.revision})`);
+
+for(const c of specs.filter(c=>['datepicker','datetimepicker','grid'].includes(c.id)))c.types.push('DateFooterStaticTemplate','DateFooterContext','DateFooterTemplate');
+typeDesc.DateFooterStaticTemplate='Static safe native footer HTML alias or explicit text/HTML mode; supported in detached Grid presets.';
+typeDesc.DateFooterTemplate='Static or callback safe native calendar Today button presentation; legacy literal strings and actions remain.';
+add('DateFooterContext',`year¦Detached local today year.
+month¦One-based local today month.
+day¦Local today day.
+weekday¦Sunday-based local weekday 0–6.
+iso¦Local civil YYYY-MM-DD.
+formatted¦Today label in active date format.
+available¦Today is selectable within native date bounds.`);

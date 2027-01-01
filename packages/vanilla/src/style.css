@@ -546,7 +546,7 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 
 @media(pointer:coarse){.xv-pager .xv-page-button,.xv-pager .xv-page-more{min-width:44px;min-height:44px;padding:6px 12px}}
 
-.xv-date-footer-actions{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 4px;border-top:1px solid var(--xv-border)}.xv-date-footer-actions .xv-btn{flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:5px 10px}@media(pointer:coarse){.xv-date-footer-actions .xv-btn{min-height:44px;padding:6px 12px}}
+.xv-date-footer-actions{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 4px;border-top:1px solid var(--xv-border)}.xv-date-footer-actions .xv-btn{flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:5px 10px}.xv-today-action{white-space:normal;overflow-wrap:anywhere;max-width:100%}@media(pointer:coarse){.xv-date-footer-actions .xv-btn,.xv-today-action{min-height:44px;padding:6px 12px}}
 
 /* Small automatic adaptive input popups use the full visible viewport;
    forced sheets and Grid content-only menus retain their established layout. */

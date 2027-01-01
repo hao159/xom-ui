@@ -222,6 +222,7 @@ async function namedEvidence(key,status){
  return entry
 }
 for(const n of ['dropdownlist','combobox'])map(n,'configuration',{filter:C('filter / unfilteredSearch:prefix / locatePrefix','All documented string filters contains/startswith/endswith and explicit none in native controls; legacy contains default preserved. Opt-in no-filter prefix selects first available DropDownList match or highlights ComboBox without filtering, complete local/callback and revision-verified ordinary/virtual HTTP through caller-owned locator, exact typed cascade/source scope, debounced input and cancellation. No fetch-all or fabricated records.')});
+for(const n of ['datepicker','datetimepicker'])map(n,'configuration',{footer:C('footer / DateFooterTemplate','All documented footer forms: false hides, literal string and detached today callback, explicit safe structural HTML static or callback template with typed scalar today context. Native Today owns actual bounded selection, time precision, veto, stale node guard and 44px touch; static Grid date editor/filter migration and prior shortcuts preserved.')});
 const rank={gap:0,'not-applicable':0,partial:1,native:2};
 const usedEvidence=new Set(),frozenIds=new Set();
 const labels={native:'Có (native)',partial:'Một phần / chuyển đổi',gap:'Chưa có', 'not-applicable':'Không áp dụng'};
