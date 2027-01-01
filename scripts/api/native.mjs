@@ -1716,18 +1716,19 @@ details¦Accessible detail expand/collapse labels before record ID.¦undefined¦
 
 // Alpha.47 managed row templates.
 specs.find(c=>c.id==='grid').types.push('GridRowTemplate','GridRowTemplateContent','GridRowTemplateContext','GridRowTemplateResult','GridHtmlRowTemplate');
-typeDesc.GridRowTemplate='Synchronous native callback returns optional keyed cell and class result; Grid owns TR and cells.';
+typeDesc.GridRowTemplate='Synchronous native callback returns optional keyed cell/class result or direct safe structural TR markup; Grid owns actual TR/TD and UID.';
 typeDesc.GridRowTemplateContent='Literal string, finite number, boolean, null (blank), or a fresh detached DOM Node.';
 typeDesc.GridRowTemplateContext='Detached data item and logical display index, typed ID, pin state, visible columns and lifetime AbortSignal.';
 typeDesc.GridRowTemplateResult='Keyed native cell overrides, optional safe CSS class names and disposer.';
 typeDesc.GridHtmlRowTemplate='Explicit safe HTML keyed to canonical fields; scalar interpolation escapes text, no row structure.';
 add('GridHtmlRowTemplate',`htmlCells¦Static safe HTML cells by declared field; no nested tables, reserved classes or executable expressions.¦¦htmlCells:{name:'<strong>#: name #</strong>'}
 className¦Optional validated static row classes (up to eight, no xv- prefix).¦undefined¦className:'my-row'`);
-add('GridOptions',`rowTemplate¦Native callback or explicit safe keyed htmlCells for regular data rows. No TR HTML.¦undefined¦rowTemplate:({dataItem})=>({cells:{name:dataItem.name}})
-altRowTemplate¦Override regular template for odd logical indexes; callback or safe keyed htmlCells.¦undefined¦altRowTemplate:({dataItem})=>({className:'alternate',cells:{name:dataItem.name}})
-pinnedRowTemplate¦Override regular/alternate template for requested pinned row; callback or safe keyed htmlCells.¦undefined¦pinnedRowTemplate:({pinned})=>({className:'pinned-row',cells:{name:String(pinned)}})`);
+add('GridOptions',`rowTemplate¦Native callback, direct safe single TR static HTML or explicit safe keyed htmlCells for regular data rows.¦undefined¦rowTemplate:({dataItem})=>({cells:{name:dataItem.name}})
+altRowTemplate¦Override regular template for odd logical indexes; callback, direct safe single TR HTML or safe keyed htmlCells.¦undefined¦altRowTemplate:({dataItem})=>({className:'alternate',cells:{name:dataItem.name}})
+pinnedRowTemplate¦Override regular/alternate template for requested pinned row; callback, direct safe single TR HTML or safe keyed htmlCells.¦undefined¦pinnedRowTemplate:({pinned})=>({className:'pinned-row',cells:{name:String(pinned)}})`);
 add('GridRowTemplateContext',`dataItem¦Detached snapshot of displayed record including pending draft values.¦¦
 id¦Native row ID or null when unavailable.¦¦
+uid¦Current Grid-owned opaque UID or null until a verified virtual lease exists; never create a new UID in a template.¦¦
 index¦Zero-based logical display index, ordinary pages include offset.¦¦
 alternate¦True for odd logical index.¦¦
 pinned¦Requested top/bottom pin or false.¦false

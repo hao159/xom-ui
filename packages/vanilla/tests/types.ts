@@ -1022,3 +1022,5 @@ const collection226=source.modelAccess();collection226.data();collection226.view
 void collection226.add({name:'New'}).then(model=>{if(model)void collection226.remove(model)});void collection226.insert(0,{name:'New'});
 
 void collection226.retryCreate().then(model=>model?.get('name'));
+
+const structural229:GridOptions<Order>['rowTemplate']='<tr><td>#: name #</td></tr>';const structuralCallback229:GridOptions<Order>['altRowTemplate']=ctx=>'<tr data-uid="'+ctx.uid+'"><td>#: name #</td></tr>';void structural229;void structuralCallback229;

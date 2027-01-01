@@ -641,16 +641,16 @@
     "grid.configuration.rowTemplate": {
       "status": "partial",
       "file": "tests/grid-row-templates.test.mjs",
-      "test": "safe keyed HTML row alternate and pinned templates preserve owned state on desktop touch and HTTP",
-      "assertion": "Actual regular, odd and pinned keyed HTML cells, literal malicious data, UID/selection/reorder preservation, two HTTP pages, seven pre-mount rejects.",
-      "limits": "Explicit safe structural markup and scalar interpolation only; no arbitrary TR, executable template or nested table."
+      "test": "direct structural TR static and callback templates retain typed UID native cells and edit on desktop touch HTTP",
+      "assertion": "Actual desktop and touch direct static and callback TR markup renders owned native TDs and safe literal data, matching typed numeric/string ID and UID, edit/save/selection/reorder/hide and real HTTP page scope. Unsafe markup or forged UID fails closed, invalid static before mount/read and invalid callback full fallback.",
+      "limits": "Single TD per canonical/visible column; no colspan yet, no arbitrary executable Kendo template grammar."
     },
     "grid.configuration.altRowTemplate": {
       "status": "partial",
       "file": "tests/grid-row-templates.test.mjs",
-      "test": "safe keyed HTML row alternate and pinned templates preserve owned state on desktop touch and HTTP",
-      "assertion": "Actual regular, odd and pinned keyed HTML cells, literal malicious data, UID/selection/reorder preservation, two HTTP pages, seven pre-mount rejects.",
-      "limits": "Explicit safe structural markup and scalar interpolation only; no arbitrary TR, executable template or nested table."
+      "test": "direct structural TR static and callback templates retain typed UID native cells and edit on desktop touch HTTP",
+      "assertion": "Actual desktop and touch direct static and callback TR markup renders owned native TDs and safe literal data, matching typed numeric/string ID and UID, edit/save/selection/reorder/hide and real HTTP page scope. Unsafe markup or forged UID fails closed, invalid static before mount/read and invalid callback full fallback.",
+      "limits": "Single TD per canonical/visible column; no colspan yet, no arbitrary executable Kendo template grammar."
     },
     "grid.configuration.pinnedRowTemplate": {
       "status": "partial",
