@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.200 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.201 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.200.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.201.tgz
 ```
 
 ```ts
@@ -294,3 +294,7 @@ Opt in with `selectAll: true, selectAllScope: "source"` to select every eligible
 ### Alpha.200 — Complete bounded HTTP source selection
 
 The source-wide MultiSelect header can now act on an authoritative unfiltered ordinary page only if its verified count shows the entire source fits in that page (maximum 200). A filtered read retains that proof only when its revision matches and every result agrees with the proven items; scope changes, close and failures invalidate it. Incomplete or unverified sources display an explicit unavailable default; the existing cancellable event may supply application-specific selection without implicit loading.
+
+### Alpha.201 — Complete source-wide selection across local and virtual sources
+
+The explicit source scope now includes complete verified virtual range caches (up to 2,000 rows, no additional loading). A filter retains only a matching revision and exact member proof. Complete local lists up to 100,000 rows can select all eligible items in a single atomic action, with bounded chip presentation, typed IDs and preserved filter draft. Incomplete remote data displays an unavailable default, and the existing preventable event supports application-owned selection. The legacy loaded-scope default remains unchanged.

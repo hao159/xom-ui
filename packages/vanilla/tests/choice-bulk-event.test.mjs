@@ -88,3 +88,18 @@ test('MultiSelect source scope verifies complete bounded HTTP page and refuses c
  }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+test('MultiSelect source-wide local 100k and complete verified virtual HTTP range retain bounded DOM and reject incomplete scope on desktop and touch',{timeout:180000},async()=>{
+ const {server,url}=await startServer();let browser;
+ try{browser=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+  const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile});await p.goto(url+'/demo/choices.html');
+  await p.evaluate(async()=>{const x=await import('/dist/index.js'),host=document.createElement('div');document.querySelector('main').replaceChildren(host);host.id='scope-range';host.style.maxWidth='400px';const c=window.c={reads:[],events:[],veto:false};c.mount=(mode,fixture='bulk')=>{c.w?.destroy();c.reads=[];c.events=[];const source=mode==='local'?{items:Array.from({length:100000},(_,i)=>({value:i===1?'0':i,label:'Local '+String(i).padStart(6,'0'),disabled:i===5})),virtual:{itemHeight:44,maxHeight:176}}:{paged:{pageSize:4,scroll:{itemHeight:44,maxHeight:220,maxPages:4,overscan:2},read:async(q,signal)=>{c.reads.push({...q});const r=await fetch('/api/choices?'+new URLSearchParams({...q,fixture}),{signal});return r.json()}}};c.w=x.createMultiSelect(host,{...source,maxSelectedItems:null,checkboxes:true,selectAll:true,selectAllScope:'source',tagMode:'single',debounceMs:20,selectAllChange(e){c.events.push([e.scope,e.loadedCount,e.selectedCount,e.defaultAvailable]);if(c.veto)e.preventDefault()}})};c.mount('local')});
+  const h=p.locator('#scope-range'),input=h.locator('input.xv-input'),header=h.locator('.xv-choice-bulk button'),act=l=>mobile?l.tap():l.click(),open=()=>act(h.getByRole('button',{name:'Mở danh sách'}));
+  await open();await header.waitFor();await input.fill('099999');await h.getByRole('option',{name:'Local 099999',exact:true}).waitFor();await act(header);assert.deepEqual(await p.evaluate(()=>[c.w.value().length,c.w.value()[0],c.w.value()[1],c.w.value().at(-1),c.w.value().includes(5)]),[99999,0,'0',99999,false]);assert.equal(await input.inputValue(),'099999');assert(await h.locator('.xv-chip').count()<=9);await p.screenshot({path:'artifacts/alpha201-source-'+(mobile?'touch':'desktop')+'.png'});await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[]);
+  await p.evaluate(()=>c.mount('remote'));await open();await p.waitForFunction(()=>c.w.getRangeState().settled&&c.w.getRangeState().cachedPages===2);await header.waitFor();assert.equal(await header.getAttribute('data-xv-bulk-default'),'true');
+  await input.fill('000002');await p.waitForFunction(()=>c.w.getRangeState().settled&&c.w.getRangeState().term==='000002');await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[1,'1',3,4,6,7,8]);assert.equal(await header.getAttribute('aria-checked'),'true');assert(await p.evaluate(()=>c.reads.every(q=>q.take===4)&&c.reads.length<=4));
+  await p.evaluate(()=>c.mount('remote',''));await open();await p.waitForFunction(()=>c.w.getRangeState().settled);await header.waitFor();assert.equal(await header.getAttribute('data-xv-bulk-default'),'false');const before=await p.evaluate(()=>c.reads.length);await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[]);assert.equal(await p.evaluate(()=>c.reads.length),before);assert.deepEqual(await p.evaluate(()=>c.events.at(-1)),['source',0,0,false]);await p.close()
+ }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});

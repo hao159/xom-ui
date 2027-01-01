@@ -1140,9 +1140,9 @@ add('MultiSelectOptions',`autoClose¦Close after successful list select/deselect
 tagTemplate¦Selected Choice Node/text renderer.¦¦tagTemplate:item=>item.label
 onDeselect¦Cancellable explicit deselect callback.¦¦onDeselect:item=>item.value!==1
 checkboxes¦Show native checkmark in options.¦false¦checkboxes:true
-selectAll¦Show sticky loaded-scope bulk header, checked/mixed state with checkboxes, never fetch all.¦false¦selectAll:true
-selectAllScope¦Source selects all eligible complete local or revision-proven bounded remote items despite filtering; loaded default preserved.¦loaded¦selectAllScope:"source"
-selectAllChange¦Canonical cancellable header activation before default selection; sender and this are the MultiSelect, checked, explicit loaded scope/count, default availability.¦¦selectAllChange(e){if(!e.defaultAvailable)e.preventDefault()}
+selectAll¦Show sticky native bulk header, checked/mixed state with checkboxes; default loaded scope, opt-in verified source scope.¦false¦selectAll:true
+selectAllScope¦Source selects all eligible complete local (100k) or revision-proven bounded remote page/range items despite filtering; loaded default preserved.¦loaded¦selectAllScope:"source"
+selectAllChange¦Canonical cancellable header activation before default selection; sender and this are the MultiSelect, checked, explicit loaded/source scope and eligible count, default availability.¦¦selectAllChange(e){if(!e.defaultAvailable)e.preventDefault()}
 onSelectAllChange¦Legacy post-commit loaded scope bulk event; direct selectAllLoaded also emits this, not the pre-event.¦¦onSelectAllChange:e=>console.log(e.ids)`);
 add('ChoiceMessages',`noData¦Empty message.
 loading¦Loading message.
@@ -1152,7 +1152,7 @@ open¦Open action label.
 remove¦Prefix for chip removal.
 pagePrev¦Previous page button.
 pageNext¦Next page button.
-selectAll¦Custom select header label; loaded count appended.`);
+selectAll¦Custom select header label; eligible count and source availability appended.`);
 add('ChoiceSelectAllChangeEvent',`sender¦Actual MultiSelect instance.
 checked¦Requested next checked state before mutation.
 scope¦Loaded or complete source; no implicit fetch-all.
@@ -1168,7 +1168,7 @@ add('ChoiceWidget',`locateSelected¦Locate verified selected ID in open logical 
 clear¦Explicit clear action, respects readonly and multi veto.¦¦widget.clear();
 deselect¦Multi selected ID removal with veto.¦¦widget.deselect(1);
 selectAllLoaded¦Select/deselect eligible currently loaded choices, never whole remote dataset.¦¦widget.selectAllLoaded(true);
-selectAllSource¦Select/deselect eligible complete local or verified bounded remote source; no implicit read.¦¦widget.selectAllSource(true);`);
+selectAllSource¦Select/deselect eligible complete local or verified bounded remote page/range source; no implicit read.¦¦widget.selectAllSource(true);`);
 
 // Alpha.15 cascading native choices and raw local metadata.
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceCascadeFilter','ChoiceCascadeEvent');

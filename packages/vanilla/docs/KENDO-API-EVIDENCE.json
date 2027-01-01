@@ -1710,11 +1710,11 @@
       "limits": "Native loaded eligible scope, bounded operation max 2000 and remote selected cap 200 including off-page IDs, never fetch-all; config remains partial. Canonical header event only; legacy post callback preserved. No physical mobile/cross-engine claim."
     },
     "multiselect.configuration.selectAll": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-bulk-event.test.mjs",
-      "test": "MultiSelect source scope verifies complete bounded HTTP page and refuses changed or unknown remote scope on desktop and touch",
-      "assertion": "Actual eight-record HTTP complete page selects all seven eligible items despite filtering; revision mismatch refuses default; 100k incomplete response permits explicit event override with no extra read.",
-      "limits": "Complete local and bounded ordinary page; incomplete and remote range use explicit application behavior; no implicit loading."
+      "test": "MultiSelect source-wide local 100k and complete verified virtual HTTP range retain bounded DOM and reject incomplete scope on desktop and touch",
+      "assertion": "100000 local records with one disabled produce exact 99999 selected typed IDs including numeric/string zero, preserve filtered draft and bounded chip DOM; actual bounded HTTP virtual range selects seven eligible complete members through a matching revision despite filter; incomplete 100000-row remote cannot default-select and performs zero implicit reads.",
+      "limits": "Explicit selectAllScope:source for documented source-wide behavior, legacy loaded remains default. Local max 100000; complete remote cache up to 2000, application-owned preventable event for incomplete remote. No proprietary collection or implicit unbounded read."
     },
     "grid.events.rowReorder": {
       "status": "native",
@@ -1840,7 +1840,7 @@
       "file": "tests/choice-messages.test.mjs",
       "test": "MultiSelect official tag arrow bulk and noData messages on touch preserve typed IDs and readonly",
       "assertion": "Mobile actual clear title/click, deleteTag tooltip and per-item accessible label, downArrow title, singleTag count, selectAll label in mixed/checked/unchecked, noData, typed IDs unchanged and readonly disables destructive controls.",
-      "limits": "All six documented keys; native selectAll only selects eligible loaded items, displayed loaded-count suffix and scope guard intentional. Independent selectAll API stays partial."
+      "limits": "All six documented keys; this test uses the compatibility loaded scope and its loaded-count suffix. Explicit source scope is separately verified in the selectAll evidence."
     },
     "dropdownlist.methods.refresh": {
       "status": "native",
