@@ -942,3 +942,5 @@ createGrid<Order>('#message-migration',{dataSource:source,columns:['id'],message
 const access196=source.modelAccess();const model196=access196.get(1);const any196=access196.at(0);const anyExplicit196=source.at(0,{model:true,unidentified:true});model196?.get('name');any196?.get('name');anyExplicit196?.toJSON();
 
 const choice197=createDropDownList('#native-model-choice',{dataSource:source,dataTextField:'name',dataValueField:'id',retainRecords:true});choice197.dataItem(undefined,{model:true})?.get('name');choice197.dataItems({model:true});choice197.getRecordModel(1)?.toJSON();
+
+const rawChoice198=createDropDownList('#raw-choice',{dataSource:[0,'0','Apple']});rawChoice198.dataItem(0,{raw:true});rawChoice198.setDataSource(['New']);rawChoice198.dataItems({raw:true});

@@ -652,8 +652,8 @@ specs.find(c=>c.id==='grid').summary='Grid native: server/grouped virtual, multi
 add('DataSourceOptions',`batch¦Giữ baseline cục bộ để lưu/hủy toàn lô thay đổi; không bật với read provider remote.¦false¦batch:true`);
 add('DataSource',`
 batchEnabled¦True khi bật local batch.¦false¦console.log(ds.batchEnabled);
-at¦Canonical zero-based record index in local source, verified remote loaded page or bounded complete collection; detached by default, explicit model:true returns the same live native RecordHandle for a unique issued ID; absent/ambiguous model undefined.¦¦const row=ds.at(0,{model:true}); console.log(row?.toJSON());¦No network lookup, group slots are not record indices.
-get¦Typed unique stable ID in the canonical loaded source, O(1) warm index. Detached by default; explicit model:true returns the same source-owned native RecordHandle.¦¦const row=ds.get(1,{model:true}); console.log(row?.toJSON());¦Number 1 differs from string 1. Duplicate ID throws. No server lookup; not Kendo mutable Model.
+at¦Canonical zero-based record index in local/verified remote scope. Detached default, model:true typed handle or model:true,unidentified:true for unique no-ID native record; modelAccess().at uses the model mode.¦¦const row=ds.at(0,{model:true}); console.log(row?.toJSON());¦No network lookup, group slots are not record indices.
+get¦Typed unique stable ID in canonical loaded source, O(1) warm index. Detached default; model:true or modelAccess().get returns same exact source-owned native RecordHandle.¦¦const row=ds.get(1,{model:true}); console.log(row?.toJSON());¦Number 1 differs from string 1. Duplicate ID throws. No server lookup; not Kendo mutable Model.
 indexOf¦O(1) warm canonical source index by typed unique ID, matching owned snapshot, or live source-owned handle. Own no-ID at/data snapshot by reference. -1 if absent/foreign/retired.¦¦console.log(ds.indexOf(ds.at(0)));¦Duplicate identity throws; verified loaded remote page or complete bounded collection only.
 view¦Bản sao page rows hoặc group tree khi dữ liệu settled.¦¦console.log(ds.view());
 total¦Tổng records đã xác minh; throw nếu read chưa settled.¦¦console.log(ds.total());
@@ -738,8 +738,8 @@ onError¦Callback Error provider lookup.¦¦onError:error=>console.error(error.m
 add('ChoiceWidget',`
 getItems¦Bản sao danh sách data đã tải/lọc.¦¦console.log(widget.getItems());
 items¦Actual owned rendered native option elements while open; excludes groups, placeholders, null optionLabel; empty when closed. No network call.¦¦console.log(widget.items());
-dataItems¦Danh sách selected choices đã biết, hoặc dataItems({record:true}) trả bản sao raw record đã xác minh với retainRecords; bỏ qua unresolved, không query server.¦¦console.log(widget.dataItems());
-dataItem¦Projected detached Choice by loaded numeric index, selected item or actual current owned native option element; explicit second {record:true} yields retained verified detached raw record. Stale/foreign returns undefined.¦¦console.log(widget.dataItem(widget.items()[0]));
+dataItems¦Selected projected choices by default; raw:true returns actual primitives/canonical Choice/retained records in selection order; model:true returns only exact source-bound models. No fetch, unresolved omitted.¦¦console.log(widget.dataItems());
+dataItem¦Projected detached Choice by loaded numeric index, selected item or current owned option; raw:true yields actual primitive, canonical Choice or retained raw record; model:true requires exact source and revision proof. Stale/foreign returns undefined.¦¦console.log(widget.dataItem(widget.items()[0]));
 select¦Getter current data index or -1; setter loaded index, owned option node or complete nonvirtual local predicate. DropDownList indexMode:dropdown includes optionLabel at zero and permits predicate on the current verified nonvirtual remote view; deferred unbound default no fetch. Silent, reject stale/disabled/foreign, no fetch-all or virtual predicate.¦false¦widget.select(widget.items()[0]);
 text¦Committed label or custom text; DropDownList and ComboBox also support a silent exact known text setter. MultiSelect joins labels.¦¦console.log(widget.text());
 setText¦Silent bounded asynchronous exact text migration for DropDownList/ComboBox; paged query or unresolved callback, typed identity, duplicate/disabled rejected, custom ComboBox only, unbound ComboBox no read.¦¦await widget.setText("Hà Nội");
@@ -1049,7 +1049,7 @@ for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','com
  c.funcs.push('mapChoices','validateChoicePage');
 }
 add('ChoiceOptions',`paged¦Bounded remote page provider; exclusive with read callback.¦¦paged:{pageSize:20,read:async(q,s)=>({items:[],total:0})}
-dataSource¦Native record array mapped through fields.¦¦dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'
+dataSource¦Native primitive string/number array, mapped record array or native DataSource.¦¦dataSource:[{id:1,title:'An'}],dataTextField:'title',dataValueField:'id'
 dataTextField¦Own-property path for display label.¦label¦dataTextField:'title'
 dataValueField¦Own-property path for stable choice ID.¦value¦dataValueField:'id'
 dataDisabledField¦Optional path for disabled boolean.¦¦dataDisabledField:'inactive'
@@ -1057,7 +1057,7 @@ filter¦contains/startswith/endswith/eq or none. none keeps list unfiltered, sel
 ignoreCase¦Case-insensitive matching and remote flag.¦true¦ignoreCase:false
 onFiltering¦Cancellable query callback before request/debounce.¦¦onFiltering:q=>q.term!=='block'`);
 add('ChoiceSourceOptions',`items¦Native Choice array, optional bounded seed for remote.
-dataSource¦Native raw record array or DataSource instance, local live or bounded independent remote.
+dataSource¦Native primitive array, raw record array or DataSource instance, local live or bounded independent remote.
 dataTextField¦Label path.
 dataValueField¦ID path.
 dataDisabledField¦Disabled boolean path.
@@ -1796,11 +1796,35 @@ getLastMutationReceipt¦Last verified final receipt, cloned; uncertainty leaves 
 add('RecordSchema',`createDraft¦Validate and default non-ID fields; omit generated top-level identity (validated at receipt).¦¦const draft=schema.createDraft({name:'Order'});`);
 
 // Alpha.61 explicit native record handle.
-specs.find(c=>c.id==='datasource').types.push('RecordHandle','RecordHandleState','DataRecordRef','DataRecordLookupOptions');
+specs.find(c=>c.id==='datasource').types.push('RecordHandle','RecordHandleState','DataRecordRef','DataRecordLookupOptions','DataModelAtOptions','UnidentifiedRecordHandle','UnidentifiedRecordState','NativeModelHandle','DataSourceModelAccess','ProjectedRecordProof');
 typeDesc.DataRecordLookupOptions='Explicit opt-in to native stable RecordHandle lookup. Default get(id) / at(index) remain detached.';
 add('DataRecordLookupOptions',`model¦Literal true; selects the source-owned stable handle for a unique typed live identity. No mutable Kendo Model or network lookup.¦¦model:true`);
 add('DataSource',`record¦Create a native handle for a unique typed ID in the verified source. UID retires on replacement, removal or leaving the verified remote page; get(id) remains detached.¦¦const row=ds.record(1);if(row) console.log(row.toJSON());`);
 typeDesc.DataRecordRef='Native typed RowId, plain record with configured ID, or a live source-owned RecordHandle. No proprietary observable model.';
+typeDesc.DataModelAtOptions='Explicit model:true and unidentified:true to include unique no-business-ID index records.';
+typeDesc.UnidentifiedRecordHandle='Native index record with opaque runtime UID and no fabricated business ID; writable only for simple local sources.';
+typeDesc.UnidentifiedRecordState='Detached state of an unidentified record, availability and write policy.';
+typeDesc.NativeModelHandle='Union of stable typed RecordHandle and unique unidentified source-owned record.';
+typeDesc.DataSourceModelAccess='Stable native model-mode view for source-owned get and at.';
+typeDesc.ProjectedRecordProof='Exact loaded record membership proof, optional local index or authoritative remote revision.';
+add('DataModelAtOptions',`model¦Literal true.¦¦model:true
+unidentified¦Literal true; include unique unidentified index record.¦¦unidentified:true`);
+add('ProjectedRecordProof',`revision¦Exact verified remote page revision.
+index¦Exact local canonical source index for no-ID record.`);
+add('DataSourceModelAccess',`get¦Typed ID native handle for current source.
+at¦Zero-based native model lookup, including unique no-ID records.`);
+add('UnidentifiedRecordHandle',`id¦Undefined; no fabricated business identity.
+uid¦Opaque runtime record identity.
+available¦True only while exact row remains in source scope.
+writable¦Only simple local nonbatch online source.
+snapshot¦Detached current state.
+get¦Read safe own field path.
+toJSON¦Detached current row.
+set¦Validated local nonidentity top-level field update; remote/protected is read-only.
+patch¦Validated local partial update.
+subscribe¦Observe initial/source change states; returns unsubscribe.`);
+add('DataSource',`modelAccess¦Stable native model view; get(id) and at(index), no fetch.¦¦const models=ds.modelAccess();
+projectionModel¦Resolve exact whole detached record to current source native handle. Remote requires same authoritative revision, committed loaded typed ID and no draft; local unidentified requires exact canonical index.¦¦ds.projectionModel(row,{revision:ds.snapshot.revision});`);
 add('RecordHandle',`snapshot¦Detached state of a record with available/dirty/new/touched fields; no remote fetch.
 get¦Read safe own-property path from current row/draft; unavailable handle throws.
 toJSON¦Return detached row or fail if inaccessible or retired.
@@ -2329,7 +2353,7 @@ typeDesc.DateFooterAction="Exactly one of days (relative to local today, ±3660)
 add("DateFooterActions",`actions¦1–8 detached native calendar shortcut action records.¦¦actions:[{label:"Tomorrow",days:1}]`);
 add("GridDateInputOptions",`footer¦Shared plain-data native calendar shortcuts or legacy boolean/text; no callback in Grid config.¦true¦footer:{actions:[{label:"Today",days:0}]}`);
 
-for(const c of specs.filter(c=>["dropdownlist","multiselect","autocomplete","combobox"].includes(c.id)))c.types.push("ChoiceItemTemplateContext","ChoiceItemTemplate","ChoiceRecordReadOptions");
+for(const c of specs.filter(c=>["dropdownlist","multiselect","autocomplete","combobox"].includes(c.id)))c.types.push("ChoiceItemTemplateContext","ChoiceItemTemplate","ChoiceRecordReadOptions","ChoiceModelReadOptions","ChoiceRawReadOptions","ChoiceRawRecord","NativeModelHandle");
 typeDesc.ChoiceItemTemplate="Callback receives detached projected Choice plus explicit record/template context.";
 add("ChoiceItemTemplateContext",`sender¦Actual native widget.
 kind¦option or tag.
@@ -2344,6 +2368,12 @@ confirmDelete¦Nhãn nút xác nhận xóa.¦Xóa¦confirmDelete:'Đồng ý xó
 cancelDelete¦Nhãn nút giữ lại.¦Hủy¦cancelDelete:'Giữ lại'
 `);
 
+typeDesc.ChoiceRawRecord='Actual native primitive source item, canonical Choice record or explicitly retained mapped raw object.';
+typeDesc.ChoiceRawReadOptions='Explicit raw migration mode, detached object or actual primitive.';
+typeDesc.ChoiceModelReadOptions='Source-owned model only with exact membership and verified remote revision.';
+add('ChoiceRawReadOptions',`raw¦Literal true; actual source raw item(s), no fetch.¦¦raw:true`);
+add('ChoiceModelReadOptions',`model¦Literal true; only verified source-owned model.¦¦model:true`);
+add('ChoiceWidget',`getRecordModel¦Native source-owned model for retained current record; remote proof requires authoritative revision and loaded committed page membership, otherwise undefined. No HTTP lookup.¦¦widget.getRecordModel(1)`);
 add('ChoiceRecordReadOptions',`record¦True để đọc record gốc đã xác minh; không fetch.¦true¦{record:true}`);
 
 add('GridEditOptions',`

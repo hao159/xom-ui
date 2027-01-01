@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.197",
+  "version": "0.3.0-alpha.198",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 498,
-    "partial": 96,
+    "native": 502,
+    "partial": 92,
     "gap": 0,
     "not-applicable": 22
   },
@@ -4247,13 +4247,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/dataitem",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "dataItem(index | node) / getRecord / {model:true}",
-      "why": "Projected Choice or explicit {record:true} detached retained local/verified bounded remote raw record, by owned option, index or selection. No live Kendo model. Native model handoff only when retained record matches canonical source membership; remote requires same verified revision, loaded committed record and no draft, no hidden fetch or fabricated mutable model.",
+      "status": "native",
+      "native": "dataItem / {raw:true} / {record:true} / {model:true}",
+      "why": "Native raw retrieval by current index/owned option or selected item(s), exact primitive strings/numbers, retained native mapped record and canonical Choice callback data, selected order and boundaries. Explicit model handoff only with current source membership/revision; no fabricated remote model, no request, opt-out retention preserved. Existing projected Choice getter unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adapter.test.mjs :: all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
-      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
-      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
+      "evidence": "tests/choice-adapter.test.mjs :: raw dataItem and dataItems migration preserves primitive and record sources through desktop touch HTTP",
+      "assertion": "Actual four-widget selection yields typed raw primitive; mapped label/index and raw retained object including ordered MultiSelect, bounded HTTP native and callback row, detached tamper/no fetch, source replacement, empty and invalid options on desktop/touch.",
+      "limits": "Retain mapped raw records explicitly; native canonical Choice callback data, unique typed choice IDs; mutable model requires proven native source membership, not proprietary Kendo ObservableObject."
     },
     {
       "name": "destroy",
@@ -5144,13 +5144,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/methods/dataitems",
       "component": "multiselect",
-      "status": "partial",
-      "native": "dataItems / resolveSelection / {model:true}",
-      "why": "Selected known choices or explicit dataItems({record:true}) retained verified raw records in selection order, unresolved omitted; no fetch/live model. Native model handoff only when retained record matches canonical source membership; remote requires same verified revision, loaded committed record and no draft, no hidden fetch or fabricated mutable model.",
+      "status": "native",
+      "native": "dataItems / {raw:true} / {record:true} / {model:true}",
+      "why": "Native raw retrieval by current index/owned option or selected item(s), exact primitive strings/numbers, retained native mapped record and canonical Choice callback data, selected order and boundaries. Explicit model handoff only with current source membership/revision; no fabricated remote model, no request, opt-out retention preserved. Existing projected Choice getter unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adapter.test.mjs :: all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
-      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
-      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
+      "evidence": "tests/choice-adapter.test.mjs :: raw dataItem and dataItems migration preserves primitive and record sources through desktop touch HTTP",
+      "assertion": "Actual four-widget selection yields typed raw primitive; mapped label/index and raw retained object including ordered MultiSelect, bounded HTTP native and callback row, detached tamper/no fetch, source replacement, empty and invalid options on desktop/touch.",
+      "limits": "Retain mapped raw records explicitly; native canonical Choice callback data, unique typed choice IDs; mutable model requires proven native source membership, not proprietary Kendo ObservableObject."
     },
     {
       "name": "destroy",
@@ -5899,13 +5899,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/methods/dataitem",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "dataItem(index | node) / getRecord / {model:true}",
-      "why": "Projected Choice or explicit {record:true} detached retained local/verified bounded remote raw record, by owned option, index or selection. No live Kendo model. Native model handoff only when retained record matches canonical source membership; remote requires same verified revision, loaded committed record and no draft, no hidden fetch or fabricated mutable model.",
+      "status": "native",
+      "native": "dataItem / {raw:true} / {record:true} / {model:true}",
+      "why": "Native raw retrieval by current index/owned option or selected item(s), exact primitive strings/numbers, retained native mapped record and canonical Choice callback data, selected order and boundaries. Explicit model handoff only with current source membership/revision; no fabricated remote model, no request, opt-out retention preserved. Existing projected Choice getter unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adapter.test.mjs :: all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
-      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
-      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
+      "evidence": "tests/choice-adapter.test.mjs :: raw dataItem and dataItems migration preserves primitive and record sources through desktop touch HTTP",
+      "assertion": "Actual four-widget selection yields typed raw primitive; mapped label/index and raw retained object including ordered MultiSelect, bounded HTTP native and callback row, detached tamper/no fetch, source replacement, empty and invalid options on desktop/touch.",
+      "limits": "Retain mapped raw records explicitly; native canonical Choice callback data, unique typed choice IDs; mutable model requires proven native source membership, not proprietary Kendo ObservableObject."
     },
     {
       "name": "destroy",
@@ -6754,13 +6754,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/dataitem",
       "component": "combobox",
-      "status": "partial",
-      "native": "dataItem(index | node) / getRecord / {model:true}",
-      "why": "Projected Choice or explicit {record:true} detached retained local/verified bounded remote raw record, by owned option, index or selection. No live Kendo model. Native model handoff only when retained record matches canonical source membership; remote requires same verified revision, loaded committed record and no draft, no hidden fetch or fabricated mutable model.",
+      "status": "native",
+      "native": "dataItem / {raw:true} / {record:true} / {model:true}",
+      "why": "Native raw retrieval by current index/owned option or selected item(s), exact primitive strings/numbers, retained native mapped record and canonical Choice callback data, selected order and boundaries. Explicit model handoff only with current source membership/revision; no fabricated remote model, no request, opt-out retention preserved. Existing projected Choice getter unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adapter.test.mjs :: all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
-      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
-      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
+      "evidence": "tests/choice-adapter.test.mjs :: raw dataItem and dataItems migration preserves primitive and record sources through desktop touch HTTP",
+      "assertion": "Actual four-widget selection yields typed raw primitive; mapped label/index and raw retained object including ordered MultiSelect, bounded HTTP native and callback row, detached tamper/no fetch, source replacement, empty and invalid options on desktop/touch.",
+      "limits": "Retain mapped raw records explicitly; native canonical Choice callback data, unique typed choice IDs; mutable model requires proven native source membership, not proprietary Kendo ObservableObject."
     },
     {
       "name": "destroy",

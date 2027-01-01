@@ -1087,11 +1087,11 @@
       "limits": "Native text/value contract, no jQuery selector or remote predicate; dropdown null-label data index excludes synthetic optionLabel unlike Kendo."
     },
     "combobox.methods.dataItem": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-adapter.test.mjs",
-      "test": "all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
-      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
-      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
+      "test": "raw dataItem and dataItems migration preserves primitive and record sources through desktop touch HTTP",
+      "assertion": "Actual four-widget selection yields typed raw primitive; mapped label/index and raw retained object including ordered MultiSelect, bounded HTTP native and callback row, detached tamper/no fetch, source replacement, empty and invalid options on desktop/touch.",
+      "limits": "Retain mapped raw records explicitly; native canonical Choice callback data, unique typed choice IDs; mutable model requires proven native source membership, not proprietary Kendo ObservableObject."
     },
     "autocomplete.methods.select": {
       "status": "native",
@@ -1101,11 +1101,11 @@
       "limits": "Native text/value contract, no jQuery selector or remote predicate; dropdown null-label data index excludes synthetic optionLabel unlike Kendo."
     },
     "autocomplete.methods.dataItem": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-adapter.test.mjs",
-      "test": "all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
-      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
-      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
+      "test": "raw dataItem and dataItems migration preserves primitive and record sources through desktop touch HTTP",
+      "assertion": "Actual four-widget selection yields typed raw primitive; mapped label/index and raw retained object including ordered MultiSelect, bounded HTTP native and callback row, detached tamper/no fetch, source replacement, empty and invalid options on desktop/touch.",
+      "limits": "Retain mapped raw records explicitly; native canonical Choice callback data, unique typed choice IDs; mutable model requires proven native source membership, not proprietary Kendo ObservableObject."
     },
     "dropdownlist.methods.select": {
       "status": "native",
@@ -1115,11 +1115,11 @@
       "limits": "Native DOM, not jQuery selector; current nonvirtual verified view only, virtual predicate rejected; explicit indexMode:dropdown; null sentinel distinct from empty ID."
     },
     "dropdownlist.methods.dataItem": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-adapter.test.mjs",
-      "test": "all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
-      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
-      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
+      "test": "raw dataItem and dataItems migration preserves primitive and record sources through desktop touch HTTP",
+      "assertion": "Actual four-widget selection yields typed raw primitive; mapped label/index and raw retained object including ordered MultiSelect, bounded HTTP native and callback row, detached tamper/no fetch, source replacement, empty and invalid options on desktop/touch.",
+      "limits": "Retain mapped raw records explicitly; native canonical Choice callback data, unique typed choice IDs; mutable model requires proven native source membership, not proprietary Kendo ObservableObject."
     },
     "datepicker.methods.value": {
       "status": "native",
@@ -2067,11 +2067,11 @@
       "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
     },
     "multiselect.methods.dataItems": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-adapter.test.mjs",
-      "test": "all Choice widgets native model handoff proves source membership and remote revision in desktop touch HTTP",
-      "assertion": "Four real selections produce exact source-owned model identity incl. no-business-ID local record; source mutation updates template, verified remote page and revision proof, no added requests or stale model.",
-      "limits": "Native DataSource only for model handoff; independent remote row outside page, revision mismatch, drafts and plain arrays return no mutable model."
+      "test": "raw dataItem and dataItems migration preserves primitive and record sources through desktop touch HTTP",
+      "assertion": "Actual four-widget selection yields typed raw primitive; mapped label/index and raw retained object including ordered MultiSelect, bounded HTTP native and callback row, detached tamper/no fetch, source replacement, empty and invalid options on desktop/touch.",
+      "limits": "Retain mapped raw records explicitly; native canonical Choice callback data, unique typed choice IDs; mutable model requires proven native source membership, not proprietary Kendo ObservableObject."
     },
     "grid.configuration.mobile": {
       "status": "native",

@@ -199,6 +199,11 @@ for(const component of ['dropdownlist','autocomplete','combobox','multiselect'])
  const key=component==='multiselect'?'dataItems':'dataItem',rule=rules[component+'.methods.'+key];
  rule.native+=' / {model:true}';rule.why+=' Native model handoff only when retained record matches canonical source membership; remote requires same verified revision, loaded committed record and no draft, no hidden fetch or fabricated mutable model.';
 }
+// Native raw data migration is complete for declared native source contracts.
+for(const component of ['dropdownlist','autocomplete','combobox','multiselect']){
+ const key=component==='multiselect'?'dataItems':'dataItem';
+ map(component,'methods',{[key]:C(key+' / {raw:true} / {record:true} / {model:true}','Native raw retrieval by current index/owned option or selected item(s), exact primitive strings/numbers, retained native mapped record and canonical Choice callback data, selected order and boundaries. Explicit model handoff only with current source membership/revision; no fabricated remote model, no request, opt-out retention preserved. Existing projected Choice getter unchanged.')});
+}
 // Frozen Alpha.26 status baseline ensures future promotions have named evidence.
 const packageInfo=JSON.parse(await readFile(root+'package.json','utf8'));
 const baselineRaw=await readFile(root+'docs/KENDO-API-EVIDENCE-BASELINE.json','utf8');
