@@ -632,11 +632,11 @@
       "limits": "Supported explicit subset only; no Kendo all nested command/AI/adaptive texts."
     },
     "grid.configuration.encodeTitles": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/grid-loaders.test.mjs",
-      "test": "Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles",
-      "assertion": "Default literal <b>, false allows b/em tags, sort preserves styled header, malicious img remains literal and no image node exists.",
-      "limits": "Bounded paired inline tags only, no attributes, links, arbitrary HTML, scripts, external content. Native plain text metadata."
+      "test": "encodeTitles formats nested band and leaf labels consistently and keeps unsafe markup literal",
+      "assertion": "Desktop and emulated touch actual nested leaf and band formatting, rerender after visibility, encoded true stays literal; stacked band uses same rendering. Detached plain column/group names, caller input unchanged; no image request or script execution.",
+      "limits": "Explicit boolean migration; safe attribute-free inline formatting only, unsafe markup literal. Native default true remains for safety rather than Kendo false."
     },
     "grid.configuration.rowTemplate": {
       "status": "partial",

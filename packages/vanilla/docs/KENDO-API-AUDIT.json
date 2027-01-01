@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.175",
+  "version": "0.3.0-alpha.176",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 463,
-    "partial": 131,
+    "native": 464,
+    "partial": 130,
     "gap": 0,
     "not-applicable": 22
   },
@@ -327,13 +327,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/encodetitles",
       "component": "grid",
-      "status": "partial",
+      "status": "native",
       "native": "encodeTitles",
-      "why": "True literal text by default, false permits a bounded attribute-free inline formatting subset. Invalid or unsafe markup stays literal, not arbitrary HTML.",
+      "why": "Explicit true literal and false formatted static leaf and nested band titles, including stacked layout; detached plain metadata. Legacy default encoded, unsafe markup remains literal.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-loaders.test.mjs :: Grid messages actual local editor commands, filters, toolbar accessibility and safe encodeTitles",
-      "assertion": "Default literal <b>, false allows b/em tags, sort preserves styled header, malicious img remains literal and no image node exists.",
-      "limits": "Bounded paired inline tags only, no attributes, links, arbitrary HTML, scripts, external content. Native plain text metadata."
+      "evidence": "tests/grid-loaders.test.mjs :: encodeTitles formats nested band and leaf labels consistently and keeps unsafe markup literal",
+      "assertion": "Desktop and emulated touch actual nested leaf and band formatting, rerender after visibility, encoded true stays literal; stacked band uses same rendering. Detached plain column/group names, caller input unchanged; no image request or script execution.",
+      "limits": "Explicit boolean migration; safe attribute-free inline formatting only, unsafe markup literal. Native default true remains for safety rather than Kendo false."
     },
     {
       "name": "excel",
