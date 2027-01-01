@@ -2396,3 +2396,6 @@ add('PopupAdjustSize',`width¦Trailing horizontal margin on explicit fit axis.¦
 height¦Trailing vertical margin on explicit fit axis.¦0`);
 
 add('ChoiceOptions',`unfilteredSearch¦Explicit none-mode prefix migration for DropDownList and ComboBox; local search/select or highlight actual options without filtering, keep legacy loaded behavior by default.¦loaded¦filter:'none',unfilteredSearch:'prefix'`);
+
+add('ChoicePageOptions',`locatePrefix¦Caller-owned first enabled prefix locator in exact unfiltered revision and scope. Returns index/revision and verifies actual bounded unfiltered page before moving or committing.¦¦locatePrefix:async(prefix,q,s)=>({index:null,revision:q.revision})`);
+add('ChoiceDataSourcePaging',`locatePrefix¦Same revision-scoped first enabled prefix contract for the native remote DataSource adapter.¦¦locatePrefix:async(prefix,q,s)=>({index:null,revision:q.revision})`);

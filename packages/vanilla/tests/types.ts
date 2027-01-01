@@ -964,3 +964,5 @@ createDropDownList("#invalid-popup",{popup:{animation:true}});
 const unfilteredPrefixOptions: import('../src/index.js').DropDownListOptions={filter:'none',unfilteredSearch:'prefix'};
 const unfilteredComboOptions: import('../src/index.js').ComboBoxOptions={filter:'none',unfilteredSearch:'prefix'};
 void [unfilteredPrefixOptions,unfilteredComboOptions];
+const nativePrefixLocator: import('../src/index.js').ChoicePageOptions['locatePrefix']=async(prefix,q,signal)=>({index:prefix?1:null,revision:q.revision??'test'});
+void nativePrefixLocator;
