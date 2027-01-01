@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.174 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.175 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.174.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.175.tgz
 ```
 
 ```ts
@@ -254,3 +254,7 @@ Use `widget.suggest(text, {commit:true})` to commit a string and select the enti
 
 ### MultiSelect value method (Alpha.174)
 `value(string)` selects one exact string ID; `value(array)` applies ordered IDs and `value([])` clears. Setting via `value` resets only that widget’s search and obtains a bounded initial page if not bound. No change event fires. `setValue` remains the explicit native setter without automatic list reads.
+
+### Grid pager lifecycle (Alpha.175)
+
+The stable Grid-owned `grid.pager` exposes its live `dataSource` and native page/pageSize/totalPages/refresh methods. Calling `pager.destroy()` permanently removes its controls for that Grid instance without disposing the Grid or its source; detached controls cannot trigger reads. Independent standalone Pager is outside this scope.

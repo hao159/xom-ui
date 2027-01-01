@@ -1,4 +1,4 @@
-# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.174)
+# Ma trận API Kendo → Xóm UI Vanilla (0.3.0-alpha.175)
 
 Đối chiếu **616 mục API cấp đầu** tại các API index chính thức của Kendo UI for jQuery ngày 2026-12-28. Đây chỉ là danh mục định danh và link tham chiếu, không sao chép mã hay tài liệu triển khai Telerik. Các API của Kendo có thể có nhiều cấu hình lồng nhau; cần audit tiếp từng nhánh.
 
@@ -8,7 +8,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 
 | Component | Có (native) | Một phần/chuyển đổi | Chưa | Không áp dụng | Tổng |
 |---|---:|---:|---:|---:|---:|
-| grid | 107 | 34 | 0 | 6 | 147 |
+| grid | 108 | 33 | 0 | 6 | 147 |
 | datasource | 35 | 25 | 0 | 0 | 60 |
 | datepicker | 36 | 8 | 0 | 1 | 45 |
 | datetimepicker | 39 | 9 | 0 | 1 | 49 |
@@ -17,7 +17,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | autocomplete | 48 | 10 | 0 | 3 | 61 |
 | combobox | 55 | 17 | 0 | 3 | 75 |
 | numerictextbox | 33 | 2 | 0 | 0 | 35 |
-| **Tổng** | 462 | 132 | 0 | 22 | 616 |
+| **Tổng** | 463 | 131 | 0 | 22 | 616 |
 
 ## grid
 
@@ -28,7 +28,7 @@ Không phải drop-in jQuery compatibility. **Có (native)** = hành vi chính �
 | fields | [columns](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/columns) | Có (native) | columns / getColumns · Detached ordered leaf metadata including hidden fields, usable by reorderColumn; native groups exposed separately. | tests/grid-events.test.mjs :: native index-first column reorder preserves hidden canonical leaves and real bounded pager controls on desktop and touch · Actual current canonical ordered snapshot includes hidden city; modifying width and reversing snapshot does not mutate Grid; metadata passed to actual reorder. · Leaf metadata snapshot, groups via getColumnGroups, caller-owned callbacks preserved. |
 | fields | [dataSource](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/datasource) | Có (native) | dataSource · Đã có hành vi native; không cam kết kiểu tham số jQuery. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · Grid exposes the same DataSource instance shared by dropdown filter and actual HTTP requests. · Native object, not Kendo object. |
 | fields | [footer](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/footer) | Có (native) | footer · Actual native aggregate tfoot, stable even empty; not jQuery wrapper. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · Actual footer query finds amount aggregate 2.100.000 then 3.400.000 after remote filter. · Native table tfoot, no jQuery wrapper or arbitrary multiple footer template. |
-| fields | [pager](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/pager) | Một phần / chuyển đổi | pager · Stable native page/pageSize/totalPages/refresh controller; absent when disabled/virtual; not all standalone Kendo Pager API. | tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV · Same stable pager object and actual element; page(2), pageSize(10), totalPages(), refresh and actual UI share query; veto, invalid, virtual, hidden, destroyed guards. · Partial native controller; no independent standalone Pager or all nested compatibility. |
+| fields | [pager](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/pager) | Có (native) | pager · Stable Grid-owned native pager exposes live source and documented page/pageSize/totalPages/refresh/destroy methods; disabled or virtual mode has no pager. Destroy retires only pager controls, not Grid/source. | tests/bounded-pager.test.mjs :: Grid pager exposes the live source and destroys its own controls without destroying Grid · Actual desktop and touch HTTP, stable identity and live DataSource, page(2) reads offset 5. Destroy clears controls, stale detached clicks and controller setters/refresh cannot read. Source remains live and page(3) reads once. Existing approval and bounded pager tests cover other methods, veto and virtual/hidden guards. · Grid-owned native controller; standalone Pager component and nested pageable options are separate scope. |
 | fields | [table](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/table) | Không áp dụng | DOM internal; không expose jQuery private wrappers. | — |
 | fields | [tbody](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/tbody) | Không áp dụng | Dùng items() hoặc DOM được render. | — |
 | fields | [thead](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/thead) | Không áp dụng | DOM internal. | — |

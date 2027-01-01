@@ -431,6 +431,8 @@ export function toCsv<T extends object>(rows:readonly T[],columns:readonly (Grid
 /** Native pager controller. All actions use the same validated Grid query path as the UI. */
 export interface GridPager<T extends object>{
  readonly element:HTMLElement;
+ readonly dataSource:DataSource<T>;
+ destroy():void;
  page():number;
  page(value:number):Promise<DataSnapshot<T>>;
  pageSize():number;
@@ -515,7 +517,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
  get content():HTMLDivElement{return this.scroll}
  /** Actual native table footer for aggregate summaries, even when empty. */
  get footer():HTMLTableSectionElement{return this.foot}
- private nativePager?:GridPager<T>;
+ private nativePager?:GridPager<T>;private pagerDisposed=false;
  private pagerAll=false;private pagerSizeEpoch=0;private pagerMessages:GridPagerMessages={};
  private allPageConfigured():boolean{const cfg=this.opts.pageable;return typeof cfg==='object'&&Array.isArray(cfg.pageSizes)&&cfg.pageSizes.includes('all')}
  private allPageSource():boolean{return !this.isVirtual&&!this.dataSource.groupPaging&&!this.dataSource.query.group.length&&(!this.dataSource.remote||this.dataSource.clientReadLimit!==undefined)}
@@ -530,7 +532,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
 
  /** A stable controller in paged mode; virtual and disabled paging have no page controller. */
  get pager():GridPager<T>|undefined{
-  if(this.destroyed||this.opts.pageable===false||this.activeRemoteGroupedVirtual()||this.activeRemoteVirtual()||(this.isVirtual&&!this.dataSource.remote))return undefined;
+  if(this.destroyed||this.pagerDisposed||this.opts.pageable===false||this.activeRemoteGroupedVirtual()||this.activeRemoteVirtual()||(this.isVirtual&&!this.dataSource.remote))return undefined;
   if(!this.nativePager){const grid=this;const permitted=()=>!grid.destroyed&&grid.pager!==undefined&&!grid.blockDraft()&&!grid.snapshot.loading&&grid.snapshot.settled;
    function page():number;
    function page(value:number):Promise<DataSnapshot<T>>;
@@ -538,7 +540,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
    function pageSize():number;
    function pageSize(value:GridPageSize):Promise<DataSnapshot<T>>;
    function pageSize(value?:GridPageSize){if(value===undefined)return grid.snapshot.query.take;if(value!=='all'&&(typeof value!=='number'||!Number.isSafeInteger(value)||value<1||value>10000))throw RangeError('Invalid page size');if(value==='all'&&!grid.allPageAvailable())return Promise.reject(Error('All page size unavailable for this source or result'));if(!permitted())return Promise.resolve(structuredClone(grid.snapshot));return grid.changePageSize(value)}
-   this.nativePager=Object.freeze({element:this.pagerElement,page,pageSize,totalPages:()=>Math.max(1,Math.ceil(grid.snapshot.total/grid.snapshot.query.take)),refresh:async()=>{if(permitted())await grid.refresh()}})
+   this.nativePager=Object.freeze({element:this.pagerElement,get dataSource(){return grid.dataSource},destroy:()=>{if(grid.destroyed||grid.pagerDisposed)return;grid.pagerDisposed=true;grid.pagerSizeEpoch++;grid.renderPager()},page,pageSize,totalPages:()=>Math.max(1,Math.ceil(grid.snapshot.total/grid.snapshot.query.take)),refresh:async()=>{if(permitted())await grid.refresh()}})
   }return this.nativePager
  }
  private visible(){const cols=this.columnModel.filter(c=>!c.hidden);return [...cols.filter(c=>c.pinned==='left'),...cols.filter(c=>!c.pinned),...cols.filter(c=>c.pinned==='right')]}
@@ -1727,14 +1729,14 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   });
  }
  private renderPager(){
-  this.pagerWidget?.destroy();this.pagerWidget=undefined;this.pagerElement.replaceChildren();this.pagerElement.hidden=this.opts.pageable===false;if(this.bindingPaused){this.pagerElement.textContent='Chưa hiển thị dữ liệu mới';return}
+  this.pagerWidget?.destroy();this.pagerWidget=undefined;this.pagerElement.replaceChildren();this.pagerElement.hidden=this.pagerDisposed||this.opts.pageable===false;if(this.pagerDisposed)return;if(this.bindingPaused){this.pagerElement.textContent='Chưa hiển thị dữ liệu mới';return}
   if(this.pagerElement.hidden)return;
   if(this.activeRemoteGroupedVirtual()){this.pagerElement.textContent=`Cuộn ảo nhóm · ${this.groupWindow?.total??0} dòng / ${this.groupWindow?.recordTotal??0} bản ghi`;return}
   if(this.activeRemoteVirtual()||(this.isVirtual&&!this.dataSource.remote)){this.pagerElement.append(el('span','',`Cuộn ảo · ${this.activeRemoteVirtual()?(this.window?.total??0):this.snapshot.total} bản ghi`));return}
   const config=typeof this.opts.pageable==='object'?this.opts.pageable:{},configured=typeof this.opts.pageable==='object'||this.opts.pageable===true,messages=this.pagerMessages,pagerSource=this.dataSource,pagerSnapshot=this.snapshot;this.pagerElement.classList.toggle('xv-pager-responsive',config.responsive===true&&config.previousNext!==false);
   const {offset,take}=this.snapshot.query,total=this.snapshot.total,current=Math.floor(offset/take)+1,last=Math.max(1,Math.ceil(total/take)),busy=this.snapshot.loading||!this.snapshot.settled||!!this.snapshot.error||!!this.snapshot.offline||this.dataSource.hasOfflineChanges();
   if(config.alwaysVisible===false&&!this.pagerAll&&!busy&&total<take){this.pagerElement.hidden=true;return}
-  const go=(page:number)=>{if(this.destroyed||this.dataSource!==pagerSource||this.snapshot!==pagerSnapshot||this.snapshot.query.offset!==offset||this.snapshot.query.take!==take||this.snapshot.loading||!this.snapshot.settled||this.blockDraft()||busy)return;void this.applyQuery({offset:(Math.max(1,Math.min(last,page))-1)*take})};
+  const go=(page:number)=>{if(this.destroyed||this.pagerDisposed||this.dataSource!==pagerSource||this.snapshot!==pagerSnapshot||this.snapshot.query.offset!==offset||this.snapshot.query.take!==take||this.snapshot.loading||!this.snapshot.settled||this.blockDraft()||busy)return;void this.applyQuery({offset:(Math.max(1,Math.min(last,page))-1)*take})};
   const nav=(name:string,label:string,page:number,disabled:boolean)=>{const b=iconButton(name,label,()=>go(page));if(name==='first'||name==='last')b.classList.add('xv-page-edge');b.disabled=disabled||busy;return b};
   if(configured&&config.previousNext!==false)this.pagerElement.append(nav('first',messages.first??'Trang đầu',1,current<=1));
   if(config.previousNext!==false)this.pagerElement.append(nav('left',messages.previous??'Trang trước',current-1,current<=1));
@@ -1747,8 +1749,8 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   if(config.previousNext!==false)this.pagerElement.append(nav('right',messages.next??'Trang sau',current+1,current>=last));
   if(configured&&config.previousNext!==false)this.pagerElement.append(nav('last',messages.last??'Trang cuối',last,current>=last));
   if(config.input){const input=el('input','xv-input xv-page-input');input.type='number';input.min='1';input.max=String(last);input.step='1';input.value=String(current);input.disabled=busy;input.setAttribute('aria-label','Đến trang');const apply=()=>{const n=Number(input.value);if(Number.isSafeInteger(n)&&n>=1&&n<=last)go(n);else input.value=String(current)};input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();apply()}});const jump=button('Đến',apply);jump.disabled=busy;this.pagerElement.append(input,jump)}
-  const availableSizes=config.pageSizes===true?[5,10,20,50,100]:Array.isArray(config.pageSizes)?config.pageSizes:[];if(availableSizes.length){const host=el('div','xv-page-size');this.pagerElement.append(host);const sizes=[...new Set([...availableSizes.filter((v):v is number=>typeof v==='number'),take])].sort((a,b)=>a-b),items:{value:GridPageSize;label:string;disabled?:boolean}[]=sizes.map(value=>({value,label:value+' / trang'}));if(this.allPageConfigured())items.push({value:'all',label:(messages.all??'Tất cả')+' (≤ '+allPageLimit+')',disabled:!this.allPageAvailable()});this.pagerWidget=createDropDownList(host,{messages:this.choiceMessages,adaptiveMode:config.adaptiveMode??this.adaptiveMode,items,value:this.pagerAll?'all':take,label:messages.itemsPerPage??'Số dòng mỗi trang',disabled:busy,onChange:value=>{if((typeof value==='number'||value==='all')&&value!==(this.pagerAll?'all':take))queueMicrotask(()=>{if(!this.destroyed&&this.dataSource===pagerSource&&!this.blockDraft()&&this.dataSource.pageSize()===take)void this.changePageSize(value).catch(e=>{if(!this.destroyed){this.report(e);this.renderPager()}})})}})}
-  if(config.refresh)this.pagerElement.append(iconButton('refresh',messages.refresh??'Tải lại trang',()=>void this.refresh()));
+  const availableSizes=config.pageSizes===true?[5,10,20,50,100]:Array.isArray(config.pageSizes)?config.pageSizes:[];if(availableSizes.length){const host=el('div','xv-page-size');this.pagerElement.append(host);const sizes=[...new Set([...availableSizes.filter((v):v is number=>typeof v==='number'),take])].sort((a,b)=>a-b),items:{value:GridPageSize;label:string;disabled?:boolean}[]=sizes.map(value=>({value,label:value+' / trang'}));if(this.allPageConfigured())items.push({value:'all',label:(messages.all??'Tất cả')+' (≤ '+allPageLimit+')',disabled:!this.allPageAvailable()});this.pagerWidget=createDropDownList(host,{messages:this.choiceMessages,adaptiveMode:config.adaptiveMode??this.adaptiveMode,items,value:this.pagerAll?'all':take,label:messages.itemsPerPage??'Số dòng mỗi trang',disabled:busy,onChange:value=>{if((typeof value==='number'||value==='all')&&value!==(this.pagerAll?'all':take))queueMicrotask(()=>{if(!this.destroyed&&!this.pagerDisposed&&this.dataSource===pagerSource&&!this.blockDraft()&&this.dataSource.pageSize()===take)void this.changePageSize(value).catch(e=>{if(!this.destroyed){this.report(e);this.renderPager()}})})}})}
+  if(config.refresh)this.pagerElement.append(iconButton('refresh',messages.refresh??'Tải lại trang',()=>{if(!this.pagerDisposed&&!this.destroyed)void this.refresh()}));
   if(config.info!==false)this.pagerElement.append(el('span','xv-spacer'),el('span','xv-page-info',this.snapshot.loading?this.messages.loading??'Đang tải…':total===0&&messages.empty?messages.empty:pagerText(messages.display??'{0}–{1} / {2}',[total?Math.min(offset+1,total):0,Math.min(offset+take,total),total])+(this.snapshot.groupPage?' dòng · '+this.snapshot.recordTotal+' bản ghi':'')));
   if(this.snapshot.offline)this.pagerElement.append(el('small','xv-muted','Ngoại tuyến · số dòng theo lần lưu cuối'));if(this.window&&this.snapshot.query.group.length)this.pagerElement.append(el('small','xv-muted','Nhóm máy chủ: phân trang'))
  }

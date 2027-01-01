@@ -74,3 +74,19 @@ test('Pager nested initial page size respects ownership and bounded HTTP ellipsi
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+test('Grid pager exposes the live source and destroys its own controls without destroying Grid',async()=>{
+ const {server,url}=await startServer();let browser;
+ try{browser=await chromium.launch({executablePath:process.env.XOM_TEST_CHROMIUM||await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+ const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:860},isMobile:mobile,hasTouch:mobile}),errors=[],http=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/server-operations'))http.push(r.postDataJSON())});
+ await page.goto(url);await page.evaluate(async()=>{const {Grid,DataSource}=await import('/dist/index.js');document.body.replaceChildren();const host=document.createElement('div');document.body.append(host);const ds=new DataSource({pageSize:5,read:async(q,signal)=>{const r=await fetch('/api/server-operations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal});return r.json()}});const grid=new Grid(host,{dataSource:ds,columns:['id','customer'],pageable:{refresh:true}});window.controller={grid,ds,pager:grid.pager}});
+ await page.waitForFunction(()=>controller.ds.snapshot.settled);assert(await page.evaluate(()=>controller.pager===controller.grid.pager&&controller.pager.dataSource===controller.ds));
+ await page.evaluate(()=>controller.pager.page(2));await page.waitForFunction(()=>controller.ds.snapshot.settled&&controller.ds.page()===2);assert.equal(http.at(-1).offset,5);
+ const control=page.getByRole('button',{name:'Trang sau',exact:true});await control.waitFor();await page.evaluate(()=>{controller.old=document.querySelector('.xv-pager [aria-label="Trang sau"]');controller.oldRefresh=document.querySelector('.xv-pager [aria-label="Tải lại trang"]');controller.pager.destroy();controller.pager.destroy();controller.old?.click();controller.oldRefresh?.click()});
+ const before=http.length;await page.evaluate(async()=>{await controller.pager.page(3);await controller.pager.pageSize(10);await controller.pager.refresh()});assert.equal(http.length,before);await page.waitForFunction(()=>controller.grid.items().length>0);assert.deepEqual(await page.evaluate(()=>[controller.grid.pager===undefined,controller.pager.element.hidden,controller.pager.element.children.length]),[true,true,0]);
+ await page.evaluate(()=>controller.ds.page(3));await page.waitForFunction(()=>controller.ds.snapshot.settled&&controller.ds.page()===3);assert.equal(http.length,before+1);assert(await page.evaluate(()=>controller.pager.element.hidden&&!controller.pager.element.children.length));assert.deepEqual(errors,[]);await page.close();
+ }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});

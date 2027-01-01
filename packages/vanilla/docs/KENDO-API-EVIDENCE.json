@@ -275,11 +275,11 @@
       "limits": "Native table tfoot, no jQuery wrapper or arbitrary multiple footer template."
     },
     "grid.fields.pager": {
-      "status": "partial",
-      "file": "tests/approval-migration.test.mjs",
-      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
-      "assertion": "Same stable pager object and actual element; page(2), pageSize(10), totalPages(), refresh and actual UI share query; veto, invalid, virtual, hidden, destroyed guards.",
-      "limits": "Partial native controller; no independent standalone Pager or all nested compatibility."
+      "status": "native",
+      "file": "tests/bounded-pager.test.mjs",
+      "test": "Grid pager exposes the live source and destroys its own controls without destroying Grid",
+      "assertion": "Actual desktop and touch HTTP, stable identity and live DataSource, page(2) reads offset 5. Destroy clears controls, stale detached clicks and controller setters/refresh cannot read. Source remains live and page(3) reads once. Existing approval and bounded pager tests cover other methods, veto and virtual/hidden guards.",
+      "limits": "Grid-owned native controller; standalone Pager component and nested pageable options are separate scope."
     },
     "grid.fields.dataSource": {
       "status": "native",

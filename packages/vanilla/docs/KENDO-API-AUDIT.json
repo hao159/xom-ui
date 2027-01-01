@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.174",
+  "version": "0.3.0-alpha.175",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 462,
-    "partial": 132,
+    "native": 463,
+    "partial": 131,
     "gap": 0,
     "not-applicable": 22
   },
@@ -57,13 +57,13 @@
       "kind": "fields",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/fields/pager",
       "component": "grid",
-      "status": "partial",
+      "status": "native",
       "native": "pager",
-      "why": "Stable native page/pageSize/totalPages/refresh controller; absent when disabled/virtual; not all standalone Kendo Pager API.",
+      "why": "Stable Grid-owned native pager exposes live source and documented page/pageSize/totalPages/refresh/destroy methods; disabled or virtual mode has no pager. Destroy retires only pager controls, not Grid/source.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
-      "assertion": "Same stable pager object and actual element; page(2), pageSize(10), totalPages(), refresh and actual UI share query; veto, invalid, virtual, hidden, destroyed guards.",
-      "limits": "Partial native controller; no independent standalone Pager or all nested compatibility."
+      "evidence": "tests/bounded-pager.test.mjs :: Grid pager exposes the live source and destroys its own controls without destroying Grid",
+      "assertion": "Actual desktop and touch HTTP, stable identity and live DataSource, page(2) reads offset 5. Destroy clears controls, stale detached clicks and controller setters/refresh cannot read. Source remains live and page(3) reads once. Existing approval and bounded pager tests cover other methods, veto and virtual/hidden guards.",
+      "limits": "Grid-owned native controller; standalone Pager component and nested pageable options are separate scope."
     },
     {
       "name": "table",
