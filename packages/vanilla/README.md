@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.176 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.177 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.176.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.177.tgz
 ```
 
 ```ts
@@ -262,3 +262,7 @@ The stable Grid-owned `grid.pager` exposes its live `dataSource` and native page
 ### Encoded column titles (Alpha.176)
 
 Use `encodeTitles:false` for safe inline markup in leaf and nested band headers (including stacked breadcrumbs); explicit true displays literal text. Plain detached metadata remains available for exports, grouping and accessible names. Invalid or unsafe markup is literal, no script, attributes or external assets.
+
+### Static Choice heading HTML (Alpha.177)
+
+All four Choice widgets accept `headerTemplate:{html:"<div><h2>Danh sách</h2><hr></div>"}` as explicit safe structural markup, including accessible headings. Existing literal strings and native DOM factories are unchanged. Static markup is validated/snapshotted before mount, never evaluated as script, and the heading node is retained across popup reopen.

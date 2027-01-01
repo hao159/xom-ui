@@ -125,3 +125,14 @@ test('shared explicit safe HTML templates cover all ten Choice slots and native 
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+test('static Choice header HTML renders native headings in all widgets and retains header through actual reopen', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;try{b=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const touch of [false,true]){
+ const p=await b.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:900},hasTouch:touch,isMobile:touch});const errors=[],calls=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().includes('/api/choices'))calls.push(r.url())});await p.goto(url);
+ await p.evaluate(async()=>{const x=await import('/dist/index.js');document.body.replaceChildren();let accessed=0,invalid=0;const host=document.createElement('div');document.body.append(host);const source={html:'<div><h2 class="section-title">Danh sách món</h2><hr><p>Chọn món</p></div>'};const create=[x.createDropDownList,x.createMultiSelect,x.createAutoComplete,x.createComboBox];const make=i=>{const target=document.createElement('div');host.append(target);return create[i](target,{headerTemplate:source,adaptiveMode:'auto',items:[{value:1,label:'Cơm'}]})};const widgets=create.map((_,i)=>make(i));source.html='<h2>Mutated</h2>';for(const headerTemplate of [{get html(){accessed++;return '<h2>bad</h2>'}},{html:'<img src="/unexpected">'},{html:'<h2>ok</h2>',extra:true}]){const target=document.createElement('div');try{x.createDropDownList(target,{headerTemplate})}catch{if(!target.children.length)invalid++}}window.headings={widgets,invalid,accessed}});
+ assert.deepEqual(await p.evaluate(()=>[headings.invalid,headings.accessed]),[3,0]);
+ for(let i=0;i<4;i++){await p.evaluate(i=>headings.widgets[i].open(),i);const heading=p.getByRole('heading',{name:'Danh sách món',exact:true});await heading.waitFor();assert.equal(await heading.evaluate(n=>n.tagName),'H2');assert.equal(await p.locator('.xv-choice-header:visible hr').count(),1);await p.evaluate(()=>window.oldHeading=[...document.querySelectorAll('.section-title')].find(n=>n.getClientRects().length));await p.evaluate(i=>headings.widgets[i].close(),i);await p.evaluate(i=>headings.widgets[i].open(),i);await heading.waitFor();assert(await heading.evaluate(n=>n===window.oldHeading));await p.evaluate(i=>headings.widgets[i].destroy(),i)}
+ assert.deepEqual(calls,[]);assert.deepEqual(errors,[]);await p.close()
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

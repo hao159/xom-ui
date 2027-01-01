@@ -2,7 +2,7 @@
  * This is not the Kendo expression compiler; interpolated values are always text. */
 type Segment=string|readonly string[];
 type Part={text:readonly Segment[]}|{tag:string;attrs:readonly [string,readonly Segment[]][];children:readonly Part[]};
-const tags=new Set('span div p b strong i em small sub sup s u mark code kbd pre br ul ol li dl dt dd table thead tbody tr th td'.split(' '));
+const tags=new Set('span div p b strong i em small sub sup s u mark code kbd pre br hr h1 h2 h3 h4 h5 h6 ul ol li dl dt dd table thead tbody tr th td'.split(' '));
 const attributes=new Set(['class','title','aria-label','aria-hidden']);
 const blocked=new Set(['__proto__','prototype','constructor']);
 const pathPattern=/^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*){0,7}$/;

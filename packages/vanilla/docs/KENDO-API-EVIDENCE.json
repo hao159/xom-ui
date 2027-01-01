@@ -1612,32 +1612,32 @@
       "limits": "Column virtualization and endless unsupported, flow mode retains horizontal overflow and fixed viewport required for sticky groups."
     },
     "dropdownlist.configuration.headerTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-header.test.mjs",
-      "test": "native static and interactive choice headers survive bounded reads, portal and adaptive touch",
-      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
-      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
+      "test": "static Choice header HTML renders native headings in all widgets and retains header through actual reopen",
+      "assertion": "All four widgets on desktop and emulated touch render actual H2 and HR; static object snapshotted before mutation, same heading node on reopen, accessor and unsafe assets rejected before mount. Existing interactive/native factory and bounded HTTP range lifecycle tests retained.",
+      "limits": "Explicit {html} or htmlTemplates.headerTemplate for safe structural HTML; legacy plain string remains literal. No arbitrary script/asset/proprietary expressions; DOM factory is native and receives no data item."
     },
     "combobox.configuration.headerTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-header.test.mjs",
-      "test": "native static and interactive choice headers survive bounded reads, portal and adaptive touch",
-      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
-      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
+      "test": "static Choice header HTML renders native headings in all widgets and retains header through actual reopen",
+      "assertion": "All four widgets on desktop and emulated touch render actual H2 and HR; static object snapshotted before mutation, same heading node on reopen, accessor and unsafe assets rejected before mount. Existing interactive/native factory and bounded HTTP range lifecycle tests retained.",
+      "limits": "Explicit {html} or htmlTemplates.headerTemplate for safe structural HTML; legacy plain string remains literal. No arbitrary script/asset/proprietary expressions; DOM factory is native and receives no data item."
     },
     "multiselect.configuration.headerTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-header.test.mjs",
-      "test": "native static and interactive choice headers survive bounded reads, portal and adaptive touch",
-      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
-      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
+      "test": "static Choice header HTML renders native headings in all widgets and retains header through actual reopen",
+      "assertion": "All four widgets on desktop and emulated touch render actual H2 and HR; static object snapshotted before mutation, same heading node on reopen, accessor and unsafe assets rejected before mount. Existing interactive/native factory and bounded HTTP range lifecycle tests retained.",
+      "limits": "Explicit {html} or htmlTemplates.headerTemplate for safe structural HTML; legacy plain string remains literal. No arbitrary script/asset/proprietary expressions; DOM factory is native and receives no data item."
     },
     "autocomplete.configuration.headerTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-header.test.mjs",
-      "test": "native static and interactive choice headers survive bounded reads, portal and adaptive touch",
-      "assertion": "Actual desktop and touch-emulated four widgets; static Node snapshot, renderer no data item and correct this, one initialization on accepted open, actual retained button handler and explicit widget value, keyboard/touch, bounded 100k HTTP ranges/filter, popup portal/adaptive closure and reopen, no accidental form submit, ownership and unsafe node rejection.",
-      "limits": "Native static markup via DOM, literal text or trusted DOM factory; documented Kendo static HTML-string input not evaluated, so partial. Detached factory nodes must be same-document; physical phone/cross-engine not claimed."
+      "test": "static Choice header HTML renders native headings in all widgets and retains header through actual reopen",
+      "assertion": "All four widgets on desktop and emulated touch render actual H2 and HR; static object snapshotted before mutation, same heading node on reopen, accessor and unsafe assets rejected before mount. Existing interactive/native factory and bounded HTTP range lifecycle tests retained.",
+      "limits": "Explicit {html} or htmlTemplates.headerTemplate for safe structural HTML; legacy plain string remains literal. No arbitrary script/asset/proprietary expressions; DOM factory is native and receives no data item."
     },
     "grid.configuration.pinnable": {
       "status": "partial",
