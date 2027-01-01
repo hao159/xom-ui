@@ -986,3 +986,12 @@ const directGroup:ChoiceGroupTemplate=(group,context:ChoiceGroupTemplateContext)
 createDropDownList("#group-template",{items:[{value:1,label:"One",group:0}],groupTemplate:groupHtml,fixedGroupTemplate:directGroup});
 // @ts-expect-error unsupported explicit HTML value
 const badGroup:ChoiceHtmlPresentation={html:9};void badGroup;
+
+// Alpha.218 direct native raw/primitive item presentation.
+import type {ChoiceItemPresentationTemplate,ChoiceRecordPresentation} from "../dist/index.js";
+const directItem:ChoiceItemPresentationTemplate={html:"<strong>#: data.label #</strong>"};
+const rawItem:ChoiceRecordPresentation={record:true,render(data,ctx){const raw=ctx.data;void raw;return typeof data==="object"?{html:"<b>#: data.name #</b>"}:String(data)}};
+createMultiSelect("#item-template",{dataSource:[{id:1,name:"One"}],dataTextField:"name",dataValueField:"id",itemTemplate:rawItem});
+createDropDownList("#item-template",{items:[{value:1,label:"One"}],template:directItem});
+// @ts-expect-error one raw mode only
+const badRawTemplate:ChoiceRecordPresentation={record:true,html:"<b>x</b>",render:()=>"x"};void badRawTemplate;

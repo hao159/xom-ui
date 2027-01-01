@@ -1142,8 +1142,8 @@ messages¦Native label overrides.¦¦messages:{noData:'Nothing'}
 headerTemplate¦Static literal text or cloned Node; an initialized widget-bound, no-model fresh detached DOM factory mounts once on accepted open and retains native listeners through portal/adaptive relocation and bounded list repaint. No raw HTML-string evaluation (partial migration).¦¦headerTemplate(){const b=document.createElement('button');b.type='button';b.textContent='Xóa lựa chọn';b.addEventListener('click',()=>this.clear());return b;}
 footerTemplate¦Safe literal Node/text or reactive callback with actual instance, source, term, status, verified total or null, and loaded count; no HTML evaluator.¦¦footerTemplate:({total,status})=>status==='ready'?'Tìm thấy '+total+' mục':'Đang tìm…'
 noDataTemplate¦Safe empty content.¦¦noDataTemplate:'No results'
-template¦Projected Choice renderer returning Node/text.¦¦template:item=>item.label
-itemTemplate¦Alternative name, exclusive with template.¦¦itemTemplate:item=>item.label`);
+template¦Projected Choice renderer returning Node/text or explicit HTML result; direct literal, inert Node, safe HTML or raw data item descriptor.¦¦template:item=>item.label
+itemTemplate¦Alternative name, exclusive with template; direct literal, inert Node, safe HTML or raw data item descriptor.¦¦itemTemplate:item=>item.label`);
 add('MultiSelectOptions',`autoClose¦Close after successful list select/deselect.¦false¦autoClose:true
 tagTemplate¦Selected Choice Node/text renderer.¦¦tagTemplate:item=>item.label
 onDeselect¦Cancellable explicit deselect callback.¦¦onDeselect:item=>item.value!==1
@@ -2372,11 +2372,14 @@ typeDesc.DateFooterAction="Exactly one of days (relative to local today, ±3660)
 add("DateFooterActions",`actions¦1–8 detached native calendar shortcut action records.¦¦actions:[{label:"Tomorrow",days:1}]`);
 add("GridDateInputOptions",`footer¦Shared plain-data native calendar shortcuts or legacy boolean/text; no callback in Grid config.¦true¦footer:{actions:[{label:"Today",days:0}]}`);
 
-for(const c of specs.filter(c=>["dropdownlist","multiselect","autocomplete","combobox"].includes(c.id)))c.types.push("ChoiceItemTemplateContext","ChoiceItemTemplate","ChoiceRecordReadOptions","ChoiceModelReadOptions","ChoiceRawReadOptions","ChoiceRawRecord","NativeModelHandle");
+for(const c of specs.filter(c=>["dropdownlist","multiselect","autocomplete","combobox"].includes(c.id)))c.types.push("ChoiceItemTemplateContext","ChoiceItemTemplate","ChoiceItemPresentationTemplate","ChoiceRecordPresentation","ChoiceRecordReadOptions","ChoiceModelReadOptions","ChoiceRawReadOptions","ChoiceRawRecord","NativeModelHandle");
 typeDesc.ChoiceItemTemplate="Callback receives detached projected Choice plus explicit record/template context.";
+typeDesc.ChoiceItemPresentationTemplate="Direct literal, inert Node, explicit safe HTML, projected callback or raw data item presentation.";
+typeDesc.ChoiceRecordPresentation="Explicit raw record mode, detached verified data item; requires record retention. HTML or raw renderer, never guessed unresolved data.";
 add("ChoiceItemTemplateContext",`sender¦Actual native widget.
 kind¦option or tag.
 record¦Detached raw mapped record when explicitly retained and verified, otherwise undefined.
+data¦Exact detached raw object/primitive/native projected record when available; undefined for unresolved or opted-out mapped data.
 index¦Current result index (global remote offset) or selected tag order.
 selected¦Current selection state.
 disabled¦Current option availability including selection cap.`);

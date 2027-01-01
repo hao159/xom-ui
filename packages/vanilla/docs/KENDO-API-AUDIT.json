@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.217",
+  "version": "0.3.0-alpha.218",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 528,
-    "partial": 66,
+    "native": 532,
+    "partial": 62,
     "gap": 0,
     "not-applicable": 22
   },
@@ -4164,13 +4164,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/template",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "template / itemTemplate",
-      "why": "Safe native Node/text with projected Choice and shared detached raw record/context when opted in via retainRecords for native local/remote DataSource. Proprietary template grammar/raw observable model remain partial. Additive explicit bounded safeHtmlTemplate and htmlTemplates presentation slot; both simple field interpolations escape text, no executable expressions or unrestricted HTML. Actual desktop/touch and bounded HTTP test in choice-header.test.mjs.",
+      "status": "native",
+      "native": "template / itemTemplate / ChoiceRecordPresentation",
+      "why": "Direct literal text, inert static Node, explicit safe HTML or callback with projected Choice plus detached data context; explicit record descriptor retains exact raw mapped local/verified bounded HTTP data or native primitive, callback receives raw data item directly, no guessed/unresolved model. Native selection/identity remains owned; no executable proprietary grammar.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
-      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+      "evidence": "tests/choice-header.test.mjs :: complete direct item templates use exact detached raw data across four choices desktop touch and real HTTP",
+      "assertion": "Actual desktop/touch dropdownlist direct record HTML or raw callback renders detached source fields and typed ID distinction, callback mutation and caller mutation cannot affect local source. Actual 100k HTTP source bounded <=20 items, typed raw retained field, exact search/selection, independent source snapshot untouched. Companion test verifies projected static/callback, primitive raw type, literal text, escaping, accessor/unsafe/conflict preflight, explicit raw retention survives rebind and rejects opt-out without mutation. Existing all-ten-slot template test retained.",
+      "limits": "Native explicit literal/Node/{html}/{record:true,html|render}; raw record descriptor opts into detached retention, provider projection data only if verified, no fabricated mutable remote model, no proprietary executable expressions or unrestricted markup. Emulated touch; not physical device/cross-engine."
     },
     {
       "name": "valueTemplate",
@@ -4982,13 +4982,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/itemtemplate",
       "component": "multiselect",
-      "status": "partial",
-      "native": "itemTemplate",
-      "why": "Native text/Node with projected Choice and opt-in detached native local/remote record context. Additive explicit bounded safeHtmlTemplate and htmlTemplates presentation slot; both simple field interpolations escape text, no executable expressions or unrestricted HTML. Actual desktop/touch and bounded HTTP test in choice-header.test.mjs.",
+      "status": "native",
+      "native": "itemTemplate / ChoiceRecordPresentation",
+      "why": "Direct literal text, inert static Node, explicit safe HTML or callback with projected Choice and detached data context; explicit raw record descriptor uses verified retained local/HTTP or primitive item, native selection identity unchanged.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
-      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+      "evidence": "tests/choice-header.test.mjs :: complete direct item templates use exact detached raw data across four choices desktop touch and real HTTP",
+      "assertion": "Actual desktop/touch multiselect direct record HTML or raw callback renders detached source fields and typed ID distinction, callback mutation and caller mutation cannot affect local source. Actual 100k HTTP source bounded <=20 items, typed raw retained field, exact search/selection, independent source snapshot untouched. Companion test verifies projected static/callback, primitive raw type, literal text, escaping, accessor/unsafe/conflict preflight, explicit raw retention survives rebind and rejects opt-out without mutation. Existing all-ten-slot template test retained.",
+      "limits": "Native explicit literal/Node/{html}/{record:true,html|render}; raw record descriptor opts into detached retention, provider projection data only if verified, no fabricated mutable remote model, no proprietary executable expressions or unrestricted markup. Emulated touch; not physical device/cross-engine."
     },
     {
       "name": "prefixOptions",
@@ -5854,13 +5854,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/template",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "template / itemTemplate",
-      "why": "Safe native Node/text with projected Choice and shared detached raw record/context when opted in via retainRecords for native local/remote DataSource. Proprietary template grammar/raw observable model remain partial. Additive explicit bounded safeHtmlTemplate and htmlTemplates presentation slot; both simple field interpolations escape text, no executable expressions or unrestricted HTML. Actual desktop/touch and bounded HTTP test in choice-header.test.mjs.",
+      "status": "native",
+      "native": "template / itemTemplate / ChoiceRecordPresentation",
+      "why": "Direct literal text, inert static Node, explicit safe HTML or callback with projected Choice plus detached data context; explicit record descriptor retains exact raw mapped local/verified bounded HTTP data or native primitive, callback receives raw data item directly, no guessed/unresolved model. Native selection/identity remains owned; no executable proprietary grammar.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
-      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+      "evidence": "tests/choice-header.test.mjs :: complete direct item templates use exact detached raw data across four choices desktop touch and real HTTP",
+      "assertion": "Actual desktop/touch autocomplete direct record HTML or raw callback renders detached source fields and typed ID distinction, callback mutation and caller mutation cannot affect local source. Actual 100k HTTP source bounded <=20 items, typed raw retained field, exact search/selection, independent source snapshot untouched. Companion test verifies projected static/callback, primitive raw type, literal text, escaping, accessor/unsafe/conflict preflight, explicit raw retention survives rebind and rejects opt-out without mutation. Existing all-ten-slot template test retained.",
+      "limits": "Native explicit literal/Node/{html}/{record:true,html|render}; raw record descriptor opts into detached retention, provider projection data only if verified, no fabricated mutable remote model, no proprietary executable expressions or unrestricted markup. Emulated touch; not physical device/cross-engine."
     },
     {
       "name": "value",
@@ -6700,13 +6700,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/template",
       "component": "combobox",
-      "status": "partial",
-      "native": "template / itemTemplate",
-      "why": "Safe native Node/text with projected Choice and shared detached raw record/context when opted in via retainRecords for native local/remote DataSource. Proprietary template grammar/raw observable model remain partial. Additive explicit bounded safeHtmlTemplate and htmlTemplates presentation slot; both simple field interpolations escape text, no executable expressions or unrestricted HTML. Actual desktop/touch and bounded HTTP test in choice-header.test.mjs.",
+      "status": "native",
+      "native": "template / itemTemplate / ChoiceRecordPresentation",
+      "why": "Direct literal text, inert static Node, explicit safe HTML or callback with projected Choice plus detached data context; explicit record descriptor retains exact raw mapped local/verified bounded HTTP data or native primitive, callback receives raw data item directly, no guessed/unresolved model. Native selection/identity remains owned; no executable proprietary grammar.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
-      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+      "evidence": "tests/choice-header.test.mjs :: complete direct item templates use exact detached raw data across four choices desktop touch and real HTTP",
+      "assertion": "Actual desktop/touch combobox direct record HTML or raw callback renders detached source fields and typed ID distinction, callback mutation and caller mutation cannot affect local source. Actual 100k HTTP source bounded <=20 items, typed raw retained field, exact search/selection, independent source snapshot untouched. Companion test verifies projected static/callback, primitive raw type, literal text, escaping, accessor/unsafe/conflict preflight, explicit raw retention survives rebind and rejects opt-out without mutation. Existing all-ten-slot template test retained.",
+      "limits": "Native explicit literal/Node/{html}/{record:true,html|render}; raw record descriptor opts into detached retention, provider projection data only if verified, no fabricated mutable remote model, no proprietary executable expressions or unrestricted markup. Emulated touch; not physical device/cross-engine."
     },
     {
       "name": "text",

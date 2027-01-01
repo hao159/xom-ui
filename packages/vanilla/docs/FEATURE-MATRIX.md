@@ -408,3 +408,5 @@ Alpha.215: native complete remote indexed push insert/move (523 native/71 partia
 Alpha.216: native committed push event (524 native/70 partial/22 N/A); explicit complete all-client revision-mode transport applies all five typed operations with actual detached revision/event payload, otherwise coalesced authoritative reread, exact hold/error/retry/abort/dispose. Default ordinary server-page invalidation, legacy strict direct update and existing drafts unchanged. Transport umbrella remains partial.
 
 Alpha.217: native groupTemplate across DropDownList/MultiSelect/AutoComplete/ComboBox (528 native/66 partial/22 N/A), direct safe static HTML and callback result, frozen typed scalar context, actual ordinary/virtual group and fixed header; safe reentrant paint and HTTP100k bounded geometry, legacy literals preserved.
+
+Alpha.218: native item/template across all four Choice widgets (532 native/62 partial/22 N/A), direct literal/inert Node/safe HTML and explicit raw descriptor/callback with verified detached data and primitive type, actual bounded HTTP and safe source rebind, existing projected callback unchanged.
