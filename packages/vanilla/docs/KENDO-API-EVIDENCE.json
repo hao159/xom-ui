@@ -653,11 +653,11 @@
       "limits": "Native direct safe single TR or callback markup, keyed legacy mode preserved. No proprietary executable expression grammar, script/URL/events or arbitrary identity; spanning requires contiguous visible fields/ordinary row layout, no cell ranges/inline editing or pinned columns. Native-owned detail/pin/edit controls and bounded window geometry."
     },
     "grid.configuration.pinnedRowTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/grid-row-templates.test.mjs",
-      "test": "safe keyed HTML row alternate and pinned templates preserve owned state on desktop touch and HTTP",
-      "assertion": "Actual regular, odd and pinned keyed HTML cells, literal malicious data, UID/selection/reorder preservation, two HTTP pages, seven pre-mount rejects.",
-      "limits": "Explicit safe structural markup and scalar interpolation only; no arbitrary TR, executable template or nested table."
+      "test": "complete native pinned row template receives default rendered HTML and dataItem with safe style and literal data on desktop touch HTTP",
+      "assertion": "Actual desktop/touch Grid top/bottom/unpin gives detached dataItem and lazy cached safe HTML derived from regular/alternate template, real typed UID and colspan, exact raw hash/HTML-looking data remains literal, native pin/edit controls built once, selection/identity preserved. Validated background/color applied, invalid URL/geometry/variable/style fallback, retired unused lazy context fails closed. Actual HTTP page2 pins with no extra read; legacy callbacks/regular fallback and lifecycle retained in companion tests.",
+      "limits": "Native safe presentation projection, not arbitrary executable Kendo expressions, untrusted URLs, native control serialization or live listeners. Existing native row pin eligibility, logical/virtual restrictions and safe colspan scope retained."
     },
     "grid.configuration.adaptiveMode": {
       "status": "partial",

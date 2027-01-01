@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.230",
+  "version": "0.3.0-alpha.231",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 544,
-    "partial": 50,
+    "native": 545,
+    "partial": 49,
     "gap": 0,
     "not-applicable": 22
   },
@@ -494,13 +494,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnedrowtemplate",
       "component": "grid",
-      "status": "partial",
-      "native": "pinnedRowTemplate / htmlCells / direct TR",
-      "why": "Top/bottom requested pin callback overrides alternate/regular with native keyed cells; keeps identity and native pin UI, no default HTML string. Explicit safe keyed HTML cell templates or direct bounded single TR markup/function with owned native TDs, matching UID, exact positive colspans and pre-mount structural validation; no executable Kendo expressions.",
+      "status": "native",
+      "native": "pinnedRowTemplate({dataItem,row,...}) / direct TR / htmlCells",
+      "why": "Native pinned callback receives lazy safe default rendered regular/alternate row HTML and detached dataItem, returns safe TR string or legacy keyed result; actual styles, colspan, typed UID and native controls retained, literal already-rendered data not reinterpreted. Top/bottom/unpin, fallback, desktop/touch and verified remote page without extra read. No proprietary grammar or unsafe markup; existing native pin eligibility/scope retained.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-row-templates.test.mjs :: safe keyed HTML row alternate and pinned templates preserve owned state on desktop touch and HTTP",
-      "assertion": "Actual regular, odd and pinned keyed HTML cells, literal malicious data, UID/selection/reorder preservation, two HTTP pages, seven pre-mount rejects.",
-      "limits": "Explicit safe structural markup and scalar interpolation only; no arbitrary TR, executable template or nested table."
+      "evidence": "tests/grid-row-templates.test.mjs :: complete native pinned row template receives default rendered HTML and dataItem with safe style and literal data on desktop touch HTTP",
+      "assertion": "Actual desktop/touch Grid top/bottom/unpin gives detached dataItem and lazy cached safe HTML derived from regular/alternate template, real typed UID and colspan, exact raw hash/HTML-looking data remains literal, native pin/edit controls built once, selection/identity preserved. Validated background/color applied, invalid URL/geometry/variable/style fallback, retired unused lazy context fails closed. Actual HTTP page2 pins with no extra read; legacy callbacks/regular fallback and lifecycle retained in companion tests.",
+      "limits": "Native safe presentation projection, not arbitrary executable Kendo expressions, untrusted URLs, native control serialization or live listeners. Existing native row pin eligibility, logical/virtual restrictions and safe colspan scope retained."
     },
     {
       "name": "persistSelection",

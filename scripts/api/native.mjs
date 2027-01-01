@@ -1715,17 +1715,20 @@ commands¦Supported create/edit/destroy/save/cancel/canceledit/update/search/sel
 details¦Accessible detail expand/collapse labels before record ID.¦undefined¦details:{expand:'Open',collapse:'Close'}`);
 
 // Alpha.47 managed row templates.
-specs.find(c=>c.id==='grid').types.push('GridRowTemplate','GridRowTemplateContent','GridRowTemplateContext','GridRowTemplateResult','GridHtmlRowTemplate');
+specs.find(c=>c.id==='grid').types.push('GridRowTemplate','GridRowTemplateContent','GridRowTemplateContext','GridRowTemplateResult','GridHtmlRowTemplate','GridPinnedRowTemplate','GridPinnedRowTemplateContext');
 typeDesc.GridRowTemplate='Synchronous native callback returns optional keyed cell/class result or direct safe structural TR markup; Grid owns actual TR/TD and UID.';
 typeDesc.GridRowTemplateContent='Literal string, finite number, boolean, null (blank), or a fresh detached DOM Node.';
 typeDesc.GridRowTemplateContext='Detached data item and logical display index, typed ID, pin state, visible columns and lifetime AbortSignal.';
 typeDesc.GridRowTemplateResult='Keyed native cell overrides, optional safe CSS class names and disposer.';
 typeDesc.GridHtmlRowTemplate='Explicit safe HTML keyed to canonical fields; scalar interpolation escapes text, no row structure.';
+typeDesc.GridPinnedRowTemplate='Synchronous native pinned callback receives dataItem and default rendered safe row HTML; return safe structural TR string or legacy keyed result.';
+typeDesc.GridPinnedRowTemplateContext='Pinned row context extends the managed row context with a lazy default rendered row HTML string.';
+add('GridPinnedRowTemplateContext',`row¦Lazy default rendered safe regular/alternate row HTML, with UID and exact colspan, no native controls or listeners. Returned markup derived from it is literal; safe presentation styles allowed.¦¦pinnedRowTemplate:({row})=>row.replace('<tr','<tr style="background-color:#ffe0e0"')`);
 add('GridHtmlRowTemplate',`htmlCells¦Static safe HTML cells by declared field; no nested tables, reserved classes or executable expressions.¦¦htmlCells:{name:'<strong>#: name #</strong>'}
 className¦Optional validated static row classes (up to eight, no xv- prefix).¦undefined¦className:'my-row'`);
 add('GridOptions',`rowTemplate¦Native callback, direct safe single TR static HTML or explicit safe keyed htmlCells for regular data rows. Actual colspan coverage must remain contiguous; incompatible cell editing/selection, stacked or pinned columns fall back to native cells.¦undefined¦rowTemplate:({dataItem})=>({cells:{name:dataItem.name}})
 altRowTemplate¦Override regular template for odd logical indexes; callback, direct safe single TR HTML with actual colspan, or safe keyed htmlCells.¦undefined¦altRowTemplate:({dataItem})=>({className:'alternate',cells:{name:dataItem.name}})
-pinnedRowTemplate¦Override regular/alternate template for requested pinned row; callback, direct safe single TR HTML or safe keyed htmlCells.¦undefined¦pinnedRowTemplate:({pinned})=>({className:'pinned-row',cells:{name:String(pinned)}})`);
+pinnedRowTemplate¦Override regular/alternate template for requested pinned row; callback receives detached dataItem and lazy default rendered safe row HTML; direct safe TR, constrained presentation styling, or legacy keyed htmlCells.¦undefined¦pinnedRowTemplate:({pinned})=>({className:'pinned-row',cells:{name:String(pinned)}})`);
 add('GridRowTemplateContext',`dataItem¦Detached snapshot of displayed record including pending draft values.¦¦
 id¦Native row ID or null when unavailable.¦¦
 uid¦Current Grid-owned opaque UID or null until a verified virtual lease exists; never create a new UID in a template.¦¦

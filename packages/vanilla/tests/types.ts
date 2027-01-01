@@ -1024,3 +1024,5 @@ void collection226.add({name:'New'}).then(model=>{if(model)void collection226.re
 void collection226.retryCreate().then(model=>model?.get('name'));
 
 const structural229:GridOptions<Order>['rowTemplate']='<tr><td>#: name #</td></tr>';const structuralCallback229:GridOptions<Order>['altRowTemplate']=ctx=>'<tr data-uid="'+ctx.uid+'"><td>#: name #</td></tr>';void structural229;void structuralCallback229;
+
+const pinned231:GridOptions<Order>['pinnedRowTemplate']=({row,dataItem,uid})=>{dataItem.name;uid?.toUpperCase();return row.replace('<tr','<tr style="background-color:#eee"')};void pinned231;

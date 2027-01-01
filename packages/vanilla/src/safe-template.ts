@@ -44,20 +44,23 @@ function interpolate(parts:readonly Segment[],data:unknown,context:unknown):stri
  * scalar paths are accepted. Both #: field # and #= field # emit escaped text.
  * No links, assets, script, styles, expressions, form controls or external IO.
  */
-export function safeHtmlTemplate(markup:string):(data?:unknown,context?:unknown)=>DocumentFragment{
+export function safeHtmlTemplate(markup:string):(data?:unknown,context?:unknown)=>DocumentFragment{return compileSafeHtml(markup,true)}
+/** Internal safe reparse of already rendered presentation; never interpret data as placeholders. */
+export function safeHtmlLiteralTemplate(markup:string):()=>DocumentFragment{return compileSafeHtml(markup,false)}
+function compileSafeHtml(markup:string,interpolateFields:boolean):(data?:unknown,context?:unknown)=>DocumentFragment{
  if(typeof markup!=='string'||markup.length>16384)throw new RangeError('Invalid safe template markup');
  if(typeof document==='undefined')throw new Error('Safe HTML template requires a document');
  const template=document.createElement('template');template.innerHTML=markup;
  let count=0;
  const parse=(node:Node,depth:number):Part=>{
   if(++count>256||depth>16)throw new RangeError('Safe template too complex');
-  if(node.nodeType===Node.TEXT_NODE)return {text:segments(node.textContent??'')};
+  if(node.nodeType===Node.TEXT_NODE)return {text:interpolateFields?segments(node.textContent??''):[node.textContent??'']};
   if(!(node instanceof Element)||node.namespaceURI!=='http://www.w3.org/1999/xhtml'||!tags.has(node.localName))throw new TypeError('Unsupported safe template element');
   const attrs:[string,readonly Segment[]][]=[];
   for(const attr of node.attributes){
    if(!attributes.has(attr.name))throw new TypeError('Unsupported safe template attribute');
    if(attr.name==='class'&&!/^[\w\s:-]{0,256}$/.test(attr.value)||attr.name==='aria-hidden'&&!['true','false'].includes(attr.value))throw new TypeError('Invalid safe template attribute value');
-   attrs.push([attr.name,segments(attr.value)])
+   attrs.push([attr.name,interpolateFields?segments(attr.value):[attr.value]])
   }
   return {tag:node.localName,attrs,children:Array.from(node.childNodes).map(child=>parse(child,depth+1))}
  };
