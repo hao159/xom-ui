@@ -39,7 +39,8 @@ export function iconButton(name:string,label:string,fn:()=>void){const b=button(
 let seq=0;export const uid=(prefix='xv')=>`${prefix}-${++seq}`;
 export type PopupPoint = `${'top'|'center'|'bottom'} ${'left'|'center'|'right'}`;
 export type PopupCollision='fit'|'flip'|'fit fit'|'fit flip'|'flip fit'|'flip flip';
-export interface PopupOptions {width?:number;maxHeight?:number;origin?:PopupPoint;position?:PopupPoint;appendTo?:string|HTMLElement;/** Alternate same-document placement anchor; the widget still owns focus and events. */anchor?:string|HTMLElement;collision?:PopupCollision}
+export interface PopupAdjustSize{width?:number;height?:number}
+export interface PopupOptions {width?:number;maxHeight?:number;origin?:PopupPoint;position?:PopupPoint;appendTo?:string|HTMLElement;/** Alternate same-document placement anchor; the widget still owns focus and events. */anchor?:string|HTMLElement;/** Native optional clipping/fit boundary; intersects the window. */viewport?:string|HTMLElement;/** Trailing edge margin on each explicit fit axis. */adjustSize?:PopupAdjustSize;collision?:PopupCollision}
 export type PopupSlideDirection='up'|'down'|'left'|'right';
 type PopupEffectList<E extends string>=E|`${E} ${E}`|`${E} ${E} ${E}`;
 export type PopupOpenEffects=PopupEffectList<'fadeIn'|'zoom:in'|`slideIn:${PopupSlideDirection}`>;
@@ -80,10 +81,12 @@ function popupPlainOptions(value:unknown,keys:readonly string[]):boolean{
 export function validatePopupOptions(opts:PopupWidgetOptions & {autoWidth?:boolean}){
  const p=opts.popup,a=opts.animation;
  if(opts.adaptiveMode!==undefined&&!['none','auto','always'].includes(opts.adaptiveMode)||[opts.adaptiveTitle,opts.adaptiveSubtitle].some(v=>v!==undefined&&typeof v!=='string'))throw new TypeError('Invalid adaptive popup options');
- if(p!==undefined&&(!popupPlainOptions(p,['width','maxHeight','origin','position','appendTo','anchor','collision'])||[p.width,p.maxHeight].some(v=>v!==undefined&&(!Number.isFinite(v)||v<32||v>10000))||[p.origin,p.position].some(v=>v!==undefined&&(typeof v!=='string'||!pointPattern.test(v)))))throw new RangeError('Invalid popup options');
+ if(p!==undefined&&(!popupPlainOptions(p,['width','maxHeight','origin','position','appendTo','anchor','viewport','adjustSize','collision'])||[p.width,p.maxHeight].some(v=>v!==undefined&&(!Number.isFinite(v)||v<32||v>10000))||[p.origin,p.position].some(v=>v!==undefined&&(typeof v!=='string'||!pointPattern.test(v)))))throw new RangeError('Invalid popup options');
  if(p?.collision!==undefined&&(typeof p.collision!=='string'||!collisionPattern.test(p.collision)))throw new RangeError('Invalid popup collision');
  if(p?.appendTo!==undefined)resolvePopupTarget(p.appendTo);
  if(p?.anchor!==undefined)resolvePopupAnchor(p.anchor);
+ if(p?.viewport!==undefined)resolvePopupTarget(p.viewport);
+ if(p?.adjustSize!==undefined&&(!popupPlainOptions(p.adjustSize,['width','height'])||[p.adjustSize.width,p.adjustSize.height].some(v=>v!==undefined&&(!Number.isFinite(v)||v<0||v>10000))))throw RangeError('Invalid popup adjustSize');
  if(a!==undefined&&a!==false){if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!['open','close'].includes(k)))throw new RangeError('Invalid popup animation');for(const [name,v] of Object.entries(a)){if(v===false||v===undefined)continue;if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!['duration','effects'].includes(k))||v.duration!==undefined&&(!Number.isFinite(v.duration)||v.duration<0||v.duration>1000) )throw new RangeError('Invalid popup animation effect');popupEffects(v.effects,name==='open'?'open':'close')}}
  if(opts.autoWidth!==undefined&&typeof opts.autoWidth!=='boolean')throw new RangeError('Invalid autoWidth');
 }
@@ -94,7 +97,7 @@ export type PopupCloseReason='api'|'selection'|'keyboard'|'toggle'|'outside'|'ba
 const activePopupAnchors=new Map<HTMLElement,HTMLElement>();
 let adaptiveRelocationDepth=0;
 export class Popup{
- node:HTMLDivElement;private ctl?:AbortController;private onDismiss?:(reason:PopupCloseReason,focusWasInside:boolean)=>void;private beforeDismiss?:(reason:PopupCloseReason)=>boolean;private decidingClose=false;private config?:PopupOptions;private animation?:false|PopupAnimation;private autoWidth=false;private motion?:Animation;private closing=false;private adaptiveMode:AdaptiveMode;private adaptiveContentOnly=false;private adaptiveTitle?:string;private adaptiveSubtitle?:string;private adaptive?:{dialog:HTMLDialogElement;placeholder:HTMLElement;control:HTMLElement;children:Element[];role:string|null;previousFocus:HTMLElement|null};private localRelocating=false;get relocating(){return this.localRelocating||adaptiveRelocationDepth>0}private disposed=false;private suppressedKeydowns=new WeakSet<KeyboardEvent>();private portalHome:HTMLElement;private portalTarget?:HTMLElement;private portalDialog?:Element|null;private portalObserver?:MutationObserver;private portalRaf?:number;private placementAnchor?:HTMLElement;private activePlacementAnchor?:HTMLElement;private placementObserver?:MutationObserver;private placementResize?:ResizeObserver;private placementRaf?:number;private portalStyle=new Map<string,{value:string;priority:string}>();
+ node:HTMLDivElement;private ctl?:AbortController;private onDismiss?:(reason:PopupCloseReason,focusWasInside:boolean)=>void;private beforeDismiss?:(reason:PopupCloseReason)=>boolean;private decidingClose=false;private config?:PopupOptions;private animation?:false|PopupAnimation;private autoWidth=false;private motion?:Animation;private closing=false;private adaptiveMode:AdaptiveMode;private adaptiveContentOnly=false;private adaptiveTitle?:string;private adaptiveSubtitle?:string;private adaptive?:{dialog:HTMLDialogElement;placeholder:HTMLElement;control:HTMLElement;children:Element[];role:string|null;previousFocus:HTMLElement|null};private localRelocating=false;get relocating(){return this.localRelocating||adaptiveRelocationDepth>0}private disposed=false;private suppressedKeydowns=new WeakSet<KeyboardEvent>();private portalHome:HTMLElement;private portalTarget?:HTMLElement;private portalDialog?:Element|null;private portalObserver?:MutationObserver;private portalRaf?:number;private placementAnchor?:HTMLElement;private activePlacementAnchor?:HTMLElement;private placementViewport?:HTMLElement;private activePlacementViewport?:HTMLElement;private placementObserver?:MutationObserver;private placementResize?:ResizeObserver;private placementRaf?:number;private portalStyle=new Map<string,{value:string;priority:string}>();
  /** The owning widget has handled this keystroke. */
  suppressKeydown(event:KeyboardEvent){this.suppressedKeydowns.add(event)}
  get isAdaptive(){return !!this.adaptive}
@@ -122,20 +125,28 @@ export class Popup{
  private leaveAdaptive(restoreFocus=true){
   const state=this.adaptive;if(!state)return;this.adaptive=undefined;const {dialog,placeholder,control,children,role,previousFocus}=state;this.localRelocating=true;adaptiveRelocationDepth++;try{const parent=placeholder.parentElement;if(parent){for(const child of children)parent.insertBefore(child,placeholder);control.append(this.node)}if(role===null)this.node.removeAttribute('role');else this.node.setAttribute('role',role);if(dialog.open)dialog.close();dialog.remove();placeholder.remove();if(restoreFocus){const target=role==='dialog'&&previousFocus&&control.contains(previousFocus)?previousFocus:this.anchor;if(target.isConnected)target.focus({preventScroll:true})}}finally{this.localRelocating=false;adaptiveRelocationDepth--}
  }
- constructor(private anchor:HTMLElement,role?:string,private dismissExempt?:HTMLElement,private positionAnchor?:HTMLElement,opts:PopupWidgetOptions & {autoWidth?:boolean;adaptiveContentOnly?:boolean}={}){validatePopupOptions(opts);if(opts.adaptiveContentOnly!==undefined&&typeof opts.adaptiveContentOnly!=='boolean')throw Error('Invalid adaptiveContentOnly');this.adaptiveContentOnly=opts.adaptiveContentOnly===true;this.adaptiveMode=opts.adaptiveMode??'none';this.adaptiveTitle=opts.adaptiveTitle;this.adaptiveSubtitle=opts.adaptiveSubtitle;this.config=opts.popup&&{...opts.popup};this.placementAnchor=opts.popup?.anchor===undefined?undefined:resolvePopupAnchor(opts.popup.anchor);this.animation=opts.animation&&{open:opts.animation.open&&{...opts.animation.open},close:opts.animation.close&&{...opts.animation.close}};this.autoWidth=opts.autoWidth===true;this.node=el('div','xv-popup');this.node.hidden=true;if(role)this.node.setAttribute('role',role);this.node.id=uid('xv-popup');this.portalHome=this.anchor.parentElement!;this.portalHome.append(this.node);if(this.autoWidth)this.node.dataset.xvAutoWidth='true'}
+ constructor(private anchor:HTMLElement,role?:string,private dismissExempt?:HTMLElement,private positionAnchor?:HTMLElement,opts:PopupWidgetOptions & {autoWidth?:boolean;adaptiveContentOnly?:boolean}={}){validatePopupOptions(opts);if(opts.adaptiveContentOnly!==undefined&&typeof opts.adaptiveContentOnly!=='boolean')throw Error('Invalid adaptiveContentOnly');this.adaptiveContentOnly=opts.adaptiveContentOnly===true;this.adaptiveMode=opts.adaptiveMode??'none';this.adaptiveTitle=opts.adaptiveTitle;this.adaptiveSubtitle=opts.adaptiveSubtitle;this.config=opts.popup&&{...opts.popup,adjustSize:opts.popup.adjustSize&&{...opts.popup.adjustSize}};this.placementViewport=opts.popup?.viewport===undefined?undefined:resolvePopupTarget(opts.popup.viewport);this.placementAnchor=opts.popup?.anchor===undefined?undefined:resolvePopupAnchor(opts.popup.anchor);this.animation=opts.animation&&{open:opts.animation.open&&{...opts.animation.open},close:opts.animation.close&&{...opts.animation.close}};this.autoWidth=opts.autoWidth===true;this.node=el('div','xv-popup');this.node.hidden=true;if(role)this.node.setAttribute('role',role);this.node.id=uid('xv-popup');this.portalHome=this.anchor.parentElement!;this.portalHome.append(this.node);if(this.autoWidth)this.node.dataset.xvAutoWidth='true'}
  private usablePlacementAnchor(target:HTMLElement):boolean{
   if(!target.isConnected||target.ownerDocument!==document||target.closest('[inert],[hidden]')||target.closest('dialog[open]')!==this.anchor.closest('dialog[open]')||this.node.contains(target))return false;
   const r=target.getBoundingClientRect();return r.width>0&&r.height>0&&Number.isFinite(r.left)&&Number.isFinite(r.top)
  }
- private enterPlacement(){
-  const target=this.placementAnchor;if(!target||!this.usablePlacementAnchor(target))return;
-  this.activePlacementAnchor=target;
-  const changed=()=>{if(!this.activePlacementAnchor)return;if(!this.anchor.isConnected||!this.usablePlacementAnchor(target)){this.hide(true);return}if(this.placementRaf===undefined)this.placementRaf=requestAnimationFrame(()=>{this.placementRaf=undefined;if(this.open&&this.activePlacementAnchor===target)this.position()})};
-  this.placementObserver=new MutationObserver(changed);const visited=new Set<Node>();
-  for(const first of [target,this.anchor])for(let current:HTMLElement|null=first;current&&!visited.has(current)&&visited.size<128;current=current.parentElement){visited.add(current);this.placementObserver.observe(current,{childList:true,attributes:true,attributeFilter:['style','class','hidden','open','inert']})}
-  this.placementResize=new ResizeObserver(changed);this.placementResize.observe(target)
+ private viewportBounds(target:HTMLElement){
+  if(!this.usablePlacementAnchor(target))return undefined;
+  const r=target.getBoundingClientRect(),sx=target.offsetWidth?r.width/target.offsetWidth:1,sy=target.offsetHeight?r.height/target.offsetHeight:1;
+  const x=r.left+target.clientLeft*sx,y=r.top+target.clientTop*sy,left=Math.max(0,x),top=Math.max(0,y),right=Math.min(window.innerWidth,x+target.clientWidth*sx),bottom=Math.min(window.innerHeight,y+target.clientHeight*sy);
+  return right-left>16&&bottom-top>16?{left,top,right,bottom}:undefined
  }
- private leavePlacement(){this.activePlacementAnchor=undefined;this.placementObserver?.disconnect();this.placementObserver=undefined;this.placementResize?.disconnect();this.placementResize=undefined;if(this.placementRaf!==undefined)cancelAnimationFrame(this.placementRaf);this.placementRaf=undefined}
+ private enterPlacement(){
+  const target=this.placementAnchor,viewport=this.placementViewport;
+  if(target&&this.usablePlacementAnchor(target))this.activePlacementAnchor=target;
+  if(viewport&&this.viewportBounds(viewport))this.activePlacementViewport=viewport;
+  if(!this.activePlacementAnchor&&!this.activePlacementViewport)return;
+  const changed=()=>{const active=this.activePlacementAnchor,boundary=this.activePlacementViewport;if(!active&&!boundary)return;if(!this.anchor.isConnected||active&&!this.usablePlacementAnchor(active)||boundary&&!this.viewportBounds(boundary)){this.hide(true);return}if(this.placementRaf===undefined)this.placementRaf=requestAnimationFrame(()=>{this.placementRaf=undefined;if(this.open&&(this.activePlacementAnchor||this.activePlacementViewport))this.position()})};
+  this.placementObserver=new MutationObserver(changed);const visited=new Set<Node>();
+  for(const first of [this.activePlacementAnchor,this.activePlacementViewport,this.anchor])for(let current:HTMLElement|null=first??null;current&&!visited.has(current)&&visited.size<128;current=current.parentElement){visited.add(current);this.placementObserver.observe(current,{childList:true,attributes:true,attributeFilter:['style','class','hidden','open','inert']})}
+  this.placementResize=new ResizeObserver(changed);if(this.activePlacementAnchor)this.placementResize.observe(this.activePlacementAnchor);if(this.activePlacementViewport&&this.activePlacementViewport!==this.activePlacementAnchor)this.placementResize.observe(this.activePlacementViewport)
+ }
+ private leavePlacement(){this.activePlacementAnchor=undefined;this.activePlacementViewport=undefined;this.placementObserver?.disconnect();this.placementObserver=undefined;this.placementResize?.disconnect();this.placementResize=undefined;if(this.placementRaf!==undefined)cancelAnimationFrame(this.placementRaf);this.placementRaf=undefined}
  private enterPortal(){
   if(this.config?.appendTo===undefined)return;
   let target:HTMLElement;try{target=resolvePopupTarget(this.config.appendTo)}catch{return}
@@ -213,38 +224,38 @@ export class Popup{
    window.addEventListener('resize',()=>{if(!this.shouldAdapt())this.hide(true);else this.position()},{signal});window.visualViewport?.addEventListener('resize',()=>this.position(),{signal});window.visualViewport?.addEventListener('scroll',()=>this.position(),{signal});
   }else{
    document.addEventListener('pointerdown',e=>{if(!(e.target instanceof Node)||this.node.contains(e.target)||this.anchor.contains(e.target)||this.dismissExempt?.contains(e.target)||this.activePlacementAnchor!==document.body&&this.activePlacementAnchor?.contains(e.target)||this.ownsAdornedTarget(e.target))return;this.hide(false,'outside');if(this.open&&this.beforeDismiss)e.preventDefault()},{capture:true,signal});
-   document.addEventListener('scroll',e=>{if(e.target instanceof Node&&this.node.contains(e.target))return;if(e.target instanceof Element&&!e.target.contains(this.anchor)&&!(this.portalTarget&&e.target.contains(this.portalTarget))&&!(this.activePlacementAnchor&&e.target.contains(this.activePlacementAnchor)))return;this.hide(true)},{capture:true,signal});
+   document.addEventListener('scroll',e=>{if(e.target instanceof Node&&this.node.contains(e.target))return;if(e.target instanceof Element&&!e.target.contains(this.anchor)&&!(this.portalTarget&&e.target.contains(this.portalTarget))&&!(this.activePlacementAnchor&&e.target.contains(this.activePlacementAnchor))&&!(this.activePlacementViewport&&e.target.contains(this.activePlacementViewport)))return;this.hide(true)},{capture:true,signal});
    window.addEventListener('resize',()=>this.hide(true),{signal});
   }
   const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&this.open&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&!this.suppressedKeydowns.has(e)&&!this.ownsAdornedTarget(e.target,true)){e.preventDefault();e.stopPropagation();this.hide(false,'keyboard');if(!dialog)this.anchor.focus()}};if(dialog)dialog.addEventListener('keydown',escape,{signal});else document.addEventListener('keydown',escape,{signal});
  }
- private collisionAxis(anchorStart:number,anchorSize:number,size:number,origin:number,point:number,mode:'fit'|'flip',viewport:number){
+ private collisionAxis(anchorStart:number,anchorSize:number,size:number,origin:number,point:number,mode:'fit'|'flip',low:number,high:number,adjustment=0){
   const start=anchorStart+anchorSize*origin-size*point;
-  if(mode==='fit')return Math.max(8,Math.min(start,viewport-8-size));
-  const overflow=(n:number)=>Math.max(0,8-n)+Math.max(0,n+size-(viewport-8));
+  if(mode==='fit')return Math.max(low,Math.min(start,high-size-adjustment));
+  const overflow=(n:number)=>Math.max(0,low-n)+Math.max(0,n+size-high);
   const flipped=anchorStart+anchorSize*(1-origin)-size*(1-point);
   return overflow(flipped)<overflow(start)?flipped:start
  }
  position(){if(this.adaptive){const viewport=window.visualViewport,dialog=this.adaptive.dialog;if(viewport){dialog.style.setProperty('--xv-adaptive-height',Math.max(1,viewport.height)+'px');dialog.style.setProperty('--xv-adaptive-bottom',Math.max(0,window.innerHeight-viewport.offsetTop-viewport.height)+'px')}return}
-  const r=(this.activePlacementAnchor??this.positionAnchor??this.anchor).getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,p=this.config,frame=this.portalFrame(),sx=frame?.sx??1,sy=frame?.sy??1;
-  const limit=Math.max(1,vw-16);this.node.style.minWidth=`${Math.min(p?.width??r.width,limit)/sx}px`;this.node.style.maxWidth=`${limit/sx}px`;
-  // The implicit anchored layout must fit the actual popup, including the
-  // 4px gap and 8px viewport margin; a 260px minimum does not imply that a
-  // taller dynamic submenu fits below. Explicit collision modes keep their
-  // own axis behavior and explicit origin/position need no implicit gap.
-  const gap=4,above=r.top-8,below=vh-r.bottom-8,fitAbove=above-gap,fitBelow=below-gap;
-  const heightLimit=p?.collision?Math.max(1,vh-16):Math.min(Math.max(1,vh-16),Math.max(100,Math.max(p?.origin||p?.position?above:fitAbove,p?.origin||p?.position?below:fitBelow)));
+  const r=(this.activePlacementAnchor??this.positionAnchor??this.anchor).getBoundingClientRect(),p=this.config,frame=this.portalFrame(),sx=frame?.sx??1,sy=frame?.sy??1;
+  const bounds=(this.activePlacementViewport&&this.viewportBounds(this.activePlacementViewport))||{left:0,top:0,right:window.innerWidth,bottom:window.innerHeight};
+  const lowX=bounds.left+8,highX=bounds.right-8,lowY=bounds.top+8,highY=bounds.bottom-8;
+  const axes=p?.collision?.split(' ') as ['fit'|'flip',('fit'|'flip')?]|undefined,vertical=axes?.[0],horizontal=axes?.[1]??vertical;
+  // Adjustment is a trailing-edge margin, only on explicitly fitted axes.
+  const adjustX=horizontal==='fit'?Math.min(p?.adjustSize?.width??0,Math.max(0,highX-lowX-1)):0,adjustY=vertical==='fit'?Math.min(p?.adjustSize?.height??0,Math.max(0,highY-lowY-1)):0;
+  const limit=Math.max(1,highX-lowX-adjustX);this.node.style.minWidth=`${Math.min(p?.width??r.width,limit)/sx}px`;this.node.style.maxWidth=`${limit/sx}px`;
+  const gap=4,above=r.top-lowY,below=highY-r.bottom,fitAbove=above-gap,fitBelow=below-gap;
+  const heightLimit=p?.collision?Math.max(1,highY-lowY-adjustY):Math.min(Math.max(1,highY-lowY),Math.max(100,Math.max(p?.origin||p?.position?above:fitAbove,p?.origin||p?.position?below:fitBelow)));
   this.node.style.maxHeight=`${Math.min(p?.maxHeight??Infinity,heightLimit)/sy}px`;
   if(p||this.autoWidth){this.node.style.boxSizing='border-box';this.node.style.width=p?.width!==undefined?`${Math.min(p.width,limit)/sx}px`:this.autoWidth?'max-content':''}
   const measured=this.node.getBoundingClientRect();let rect={width:measured.width,height:measured.height};if(this.motion?.playState==='running'||this.motion?.playState==='paused'){const transform=getComputedStyle(this.node).transform;if(transform!=='none')rect={width:this.node.offsetWidth*sx,height:this.node.offsetHeight*sy}}let top=fitBelow>=rect.height||fitAbove<rect.height&&fitBelow>=fitAbove?r.bottom+gap:r.top-rect.height-gap,left=r.left;
   const [oy,ox]=(p?.origin??'bottom left').split(' '),[py,px]=(p?.position??'top left').split(' '),v=(x:string)=>x==='top'?0:x==='bottom'?1:.5,h=(x:string)=>x==='left'?0:x==='right'?1:.5;
-  if(p?.collision){
-   const [vertical,horizontal=vertical]=p.collision.split(' ') as ['fit'|'flip',('fit'|'flip')?];
-   top=this.collisionAxis(r.top,r.height,rect.height,v(oy),v(py),vertical,vh);
-   left=this.collisionAxis(r.left,r.width,rect.width,h(ox),h(px),horizontal,vw)
+  if(vertical&&horizontal){
+   top=this.collisionAxis(r.top,r.height,rect.height,v(oy),v(py),vertical,lowY,highY,adjustY);
+   left=this.collisionAxis(r.left,r.width,rect.width,h(ox),h(px),horizontal,lowX,highX,adjustX)
   }else{
-   if(p?.origin||p?.position){top=r.top+r.height*v(oy)-rect.height*v(py);left=r.left+r.width*h(ox)-rect.width*h(px);if(oy==='bottom'&&py==='top'&&top+rect.height>vh-8&&above>=rect.height)top=r.top-rect.height;else if(oy==='top'&&py==='bottom'&&top<8&&below>=rect.height)top=r.bottom;top=Math.min(top,vh-8-rect.height)}else{top=Math.min(top,vh-8-rect.height)}
-   top=Math.max(8,top);left=Math.max(8,Math.min(left,vw-8-rect.width))
+   if(p?.origin||p?.position){top=r.top+r.height*v(oy)-rect.height*v(py);left=r.left+r.width*h(ox)-rect.width*h(px);if(oy==='bottom'&&py==='top'&&top+rect.height>highY&&above>=rect.height)top=r.top-rect.height;else if(oy==='top'&&py==='bottom'&&top<lowY&&below>=rect.height)top=r.bottom;top=Math.min(top,highY-rect.height)}else{top=Math.min(top,highY-rect.height)}
+   top=Math.max(lowY,top);left=Math.max(lowX,Math.min(left,highX-rect.width))
   }
   this.node.style.top=`${(top-(frame?.top??0))/sy}px`;this.node.style.left=`${(left-(frame?.left??0))/sx}px`
  }

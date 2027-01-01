@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.205 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.206 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.205.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.206.tgz
 ```
 
 ```ts
@@ -314,3 +314,7 @@ DropDownList, MultiSelect, AutoComplete and ComboBox accept `dataSource:{data:[{
 ### Alpha.205 — Native popup placement anchors
 
 All six native date/choice popup widgets support `popup:{anchor:"#external-anchor",appendTo:"#portal",origin:"bottom right",position:"top right",collision:"fit fit"}`. The alternate anchor is resolved to an exact connected element, controls placement only, and is tracked for layout changes; input, selection, focus and close lifecycle remain owned by the widget. Detachment or invalid modal scope closes/falls back to the original widget placement; no stale selector retarget. Adaptive sheets still use their native viewport layout.
+
+### Alpha.206 — Popup fit adjustment and explicit viewport
+
+`popup.adjustSize:{width:30,height:40}` adds a trailing-edge margin only on the corresponding explicitly fitted collision axis. `popup.viewport:"#panel"` is a native extension that fits against the visible intersection of the named element client box and window. Alternate anchor, independently fitted/flipped axes, scaled portals, viewport resizing and owner lifecycle are preserved. Geometry options do not replace adaptive modal sheet layout.

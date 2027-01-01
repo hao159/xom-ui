@@ -1389,14 +1389,16 @@ direction¦1 or -1.
 source¦button or keyboard.`);
 
 // Alpha.22 native popup geometry and animation.
-for(const spec of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))spec.types.push('PopupOptions','PopupPoint','PopupAnimation','PopupOpenEffects','PopupCloseEffects','PopupSlideDirection');
-Object.assign(typeDesc,{PopupOptions:'Viewport-bounded dimensions, alternate native placement anchor and anchor/overlay point alignment.',PopupPoint:'Vertical top/center/bottom and horizontal left/center/right.',PopupAnimation:'Independent native open/close fade, zoom and directional slide, respects reduced motion.'});
+for(const spec of specs.filter(c=>['datepicker','datetimepicker','dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))spec.types.push('PopupOptions','PopupAdjustSize','PopupPoint','PopupAnimation','PopupOpenEffects','PopupCloseEffects','PopupSlideDirection');
+Object.assign(typeDesc,{PopupOptions:'Viewport-bounded dimensions, alternate native placement anchor, element boundary and per-axis fit/flip adjustment.',PopupAdjustSize:'Trailing edge margin on explicit fit axes only.',PopupPoint:'Vertical top/center/bottom and horizontal left/center/right.',PopupAnimation:'Independent native open/close fade, zoom and directional slide, respects reduced motion.'});
 for(const name of ['DateOptions','ChoiceOptions'])add(name,`
 popup¦Viewport-bounded width and maxHeight, origin and position.¦automatic¦popup:{width:300,maxHeight:260,origin:'bottom right',position:'top right'}¦No arbitrary appendTo or configurable collision.
 animation¦Independent optional fade, zoom, directional slide or false.¦false¦animation:{open:{duration:120,effects:'fadeIn zoom:in'},close:{duration:80,effects:'fadeOut zoom:out'}}¦Reduced motion disables effects.
 `);
 add('ChoiceOptions',`autoWidth¦Fit loaded nonvirtual label content, no fetch-all; bounded by viewport.¦false¦autoWidth:true`);
 add('PopupOptions',`anchor¦Alternate connected native same-document placement element or unique selector; widget retains focus and owner lifecycle.¦¦anchor:"#external-anchor"
+viewport¦Optional native element client box intersected with window viewport; geometry only, ignored in adaptive sheets.¦¦viewport:"#panel"
+adjustSize¦Trailing right/bottom fit-axis margin in CSS pixels; ignored on flip axes.¦¦adjustSize:{width:30,height:40}
 width¦Optional CSS pixel width.
 maxHeight¦Optional CSS pixel height cap.
 origin¦Attachment point on anchor.
@@ -2386,3 +2388,6 @@ readonly¦Khóa sửa native ban đầu, mở bằng enableEditing; UI và API G
 update¦Cho phép sửa bản ghi/ô và replace paste/fill.¦true¦update:false
 destroy¦Cho phép xóa qua Grid.¦true¦destroy:false
 `);
+
+add('PopupAdjustSize',`width¦Trailing horizontal margin on explicit fit axis.¦0
+height¦Trailing vertical margin on explicit fit axis.¦0`);
