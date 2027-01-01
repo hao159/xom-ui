@@ -309,12 +309,13 @@ export type GridStackedColumnWidth=number|string|{width:number|string};
 export interface GridStackedLayoutSettings{cols?:number|readonly GridStackedColumnWidth[]}
 type StackedTrack={unit:'px'|'fr'|'%';value:number};
 function normalizeStackedSettings(value:unknown):StackedTrack[]{
- if(value!==undefined&&(!stateObject(value)||Object.keys(value).some(k=>k!=='cols')))throw Error('Invalid stackedLayoutSettings');
- const configured=(value as GridStackedLayoutSettings|undefined)?.cols;const cols=configured===undefined?2:configured;
+ const configured=value===undefined?undefined:plainRowOptions(value,['cols']).cols;const cols=configured===undefined?2:configured;
  if(typeof cols==='number'){if(!Number.isSafeInteger(cols)||cols<1||cols>8)throw Error('Invalid stacked column count');return Array.from({length:cols},()=>({unit:'fr',value:1}))}
  if(!Array.isArray(cols)||cols.length<1||cols.length>8)throw Error('Invalid stacked column widths');
- return Array.from(cols,item=>{
-  if(stateObject(item)){if(Object.keys(item).length!==1||!Object.prototype.hasOwnProperty.call(item,'width'))throw Error('Invalid stacked width object');item=item.width}
+ const keys=Reflect.ownKeys(cols);if(keys.length!==cols.length+1||keys.some(k=>k!=='length'&&(typeof k!=='string'||!/^\d+$/.test(k)||Number(k)>=cols.length)))throw Error('Invalid stacked width array');
+ return Array.from({length:cols.length},(_,index)=>{
+  const d=Object.getOwnPropertyDescriptor(cols,String(index));if(!d||!('value' in d))throw Error('Invalid stacked width array');let item:unknown=d.value;
+  if(item&&typeof item==='object')item=plainRowOptions(item,['width']).width;
   if(typeof item==='number'){if(!Number.isFinite(item)||item<20||item>2000)throw Error('Invalid stacked pixel width');return {unit:'px',value:item}}
   if(typeof item!=='string')throw Error('Invalid stacked track');
   const match=/^(\d+(?:\.\d{1,3})?)(px|fr|%)$/.exec(item);if(!match)throw Error('Invalid stacked width unit');
@@ -2327,6 +2328,22 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   const bound=this.boundRecord(row),record=remote?.kind==='record'?remote.data:this.activeRemoteVirtual()?this.window?.get(index):local?.kind==='row'?local.row:undefined;
   return !!bound&&!!record&&this.dataSource.id(record)!==undefined&&this.dataSource.id(bound)===this.dataSource.id(record)&&fingerprint(bound)===fingerprint(record)
  }
+ /** Move along measured card tracks rather than treating each record as one visual row. */
+ private stackedArrow(i:number,j:number,rows:number,cols:number,key:string,header:boolean):[number,number]{
+  const tracks=Math.max(1,Math.min(cols,Number(this.element.dataset.xvStackedCols)||1)),line=Math.floor(j/tracks),last=Math.floor((cols-1)/tracks),slot=j%tracks;
+  if(key==='ArrowLeft'||key==='ArrowRight'){
+   const rtl=getComputedStyle(this.table).direction==='rtl',step=(key==='ArrowRight'?1:-1)*(rtl?-1:1);
+   return [i,clamp(j+step,line*tracks,Math.min(cols-1,(line+1)*tracks-1))];
+  }
+  if(key==='ArrowDown'){
+   if(i<0)return rows?[0,Math.min(slot,cols-1)]:[i,j];
+   if(line<last)return [i,Math.min(cols-1,j+tracks)];
+   return i<rows-1?[i+1,slot]:[i,j];
+  }
+  if(line>0)return [i,j-tracks];
+  if(i>0||i===0&&header)return [i-1,Math.min(cols-1,last*tracks+slot)];
+  return [i,j];
+ }
  private navigateCurrent(e:KeyboardEvent):boolean{
   if(!this.navigationCurrent)return false;
   const active=this.navigationElement();if(!active||e.target!==active)return false;if(this.navigationCurrent.area==='body'&&!this.currentBodyVerified()){e.preventDefault();return true}
@@ -2334,7 +2351,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   if(j<0)return false;
   if(e.key===' '&&target.area==='body'){e.preventDefault();if(this.opts.cellSelection)this.pickCell(target.cell,e.shiftKey,e.ctrlKey||e.metaKey,'keyboard');else if(this.opts.selectable)this.selectRow(target.cell.id,e.ctrlKey||e.metaKey,'keyboard');this.paintCurrent(true);return true}
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key))return false;
-  if(e.key==='ArrowUp')i=Math.max(-1,i-1);else if(e.key==='ArrowDown')i=Math.min(rows.length-1,i+1);else if(e.key==='ArrowLeft')j=Math.max(0,j-1);else if(e.key==='ArrowRight')j=Math.min(cols.length-1,j+1);else if(e.key==='Home'){j=0;if(e.ctrlKey||e.metaKey)i=-1}else if(e.key==='End'){j=cols.length-1;if(e.ctrlKey||e.metaKey)i=rows.length-1}
+  if(this.dataLayoutMode==='stacked'&&e.key.startsWith('Arrow'))[i,j]=this.stackedArrow(i,j,rows.length,cols.length,e.key,true);else if(e.key==='ArrowUp')i=Math.max(-1,i-1);else if(e.key==='ArrowDown')i=Math.min(rows.length-1,i+1);else if(e.key==='ArrowLeft')j=Math.max(0,j-1);else if(e.key==='ArrowRight')j=Math.min(cols.length-1,j+1);else if(e.key==='Home'){j=0;if(e.ctrlKey||e.metaKey)i=-1}else if(e.key==='End'){j=cols.length-1;if(e.ctrlKey||e.metaKey)i=rows.length-1}
   const next:GridCurrentTarget<T>=i<0?{area:'head',field:cols[j].field}:{area:'body',cell:{id:JSON.parse(rows[i].dataset.rowKey!)[1],field:cols[j].field}};const node=this.navigationElement(next);if(!node)return false;
   e.preventDefault();this.navigationCurrent=next;this.paintCurrent(true);if(next.area==='body')this.focusNavigation(node,'keyboard');node.scrollIntoView({block:'nearest',inline:'nearest'});return true
  }
@@ -2348,7 +2365,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
  currentCell():GridCell<T>|undefined{return this.activeCell&&{...this.activeCell}}
  cellIndex(cell:GridCell<T>):number{this.rectangle(cell,cell);return this.visible().findIndex(c=>c.field===cell.field)}
  private pickCell(cell:GridCell<T>,extend=false,append=false,source:GridInteractionSource='pointer'){const multi=this.opts.cellSelection==='multiple';return this.selectCellsCore([{start:multi&&extend&&this.cellAnchor?this.cellAnchor:cell,end:cell}],multi&&append&&!extend,source)}
- private navigateCell(e:KeyboardEvent){if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;try{const rows=this.cellRows(),cols=this.visible();if(!rows.length)return;const active=this.cellFromTarget(e.target)??this.activeCell;let i=rows.findIndex(r=>this.dataSource.id(r)===active?.id),j=cols.findIndex(c=>c.field===active?.field);if(i<0||j<0){i=0;j=0}else{i=clamp(i+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0),0,rows.length-1);j=clamp(j+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0),0,cols.length-1)}e.preventDefault();const c={id:this.dataSource.id(rows[i])!,field:cols[j].field};if(!this.pickCell(c,e.shiftKey,false,'keyboard'))return;const td=this.cellElement(c);if(td){this.focusNavigation(td,'keyboard');td.scrollIntoView({block:'nearest',inline:'nearest'})}}catch(error){this.report(error)}}
+ private navigateCell(e:KeyboardEvent){if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;try{const rows=this.cellRows(),cols=this.visible();if(!rows.length)return;const active=this.cellFromTarget(e.target)??this.activeCell;let i=rows.findIndex(r=>this.dataSource.id(r)===active?.id),j=cols.findIndex(c=>c.field===active?.field);if(i<0||j<0){i=0;j=0}else if(this.dataLayoutMode==='stacked'){[i,j]=this.stackedArrow(i,j,rows.length,cols.length,e.key,false)}else{i=clamp(i+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0),0,rows.length-1);j=clamp(j+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0),0,cols.length-1)}e.preventDefault();const c={id:this.dataSource.id(rows[i])!,field:cols[j].field};if(!this.pickCell(c,e.shiftKey,false,'keyboard'))return;const td=this.cellElement(c);if(td){this.focusNavigation(td,'keyboard');td.scrollIntoView({block:'nearest',inline:'nearest'})}}catch(error){this.report(error)}}
  private selectedRectangle(){const cells=this.getSelectedCells();if(!cells.length)throw Error('Select cells first');const ids=this.cellRows().map(r=>this.dataSource.id(r)!),cols=this.visible().map(c=>c.field);const i=cells.map(c=>ids.indexOf(c.id)),j=cells.map(c=>cols.indexOf(c.field));if(Math.min(...i,...j)<0)throw Error('Selection outside current page');const start={id:ids[Math.min(...i)],field:cols[Math.min(...j)]},end={id:ids[Math.max(...i)],field:cols[Math.max(...j)]};const rect=this.rectangle(start,end);if(rect.length!==cells.length)throw Error('Clipboard requires one contiguous rectangle');return {ids:ids.slice(Math.min(...i),Math.max(...i)+1),fields:cols.slice(Math.min(...j),Math.max(...j)+1)}}
  getSelectedCellData():{cell:GridCell<T>;value:unknown}[]{const rows=new Map(this.cellRows().map(r=>[this.dataSource.id(r)!,r]));return this.getSelectedCells().map(cell=>{const row=this.dataSource.getDraft(cell.id)?.row??rows.get(cell.id);if(!row)throw Error('Selected row no longer available');return {cell,value:structuredClone(getField(row,cell.field))}})}
  /** Selected values mapped from currently bound record rows; hidden/unselected fields never copied. */

@@ -671,14 +671,14 @@
       "file": "tests/grid-stacked.test.mjs",
       "test": "native stacked card cell selection aggregates and typed mapped values survive layout switch desktop touch HTTP",
       "assertion": "Actual desktop/touch Grid stacked card cells have native grid/gridcell roles and visible selected state; typed numeric/string ID, real mouse drag/touch taps, mapped clipboard data, exact count/sum/average, veto and selected state/UID preserved through columns/stacked with no read. Hiding/paging prune; actual HTTP single selection and page scope. Companion existing tests verify filters/group/details/edit, geometry and row selection.",
-      "limits": "Stacked nonvirtual verified page; no grouped/virtual ranges, row pin/reorder/manual row height or pinned column combinations. Visual track keyboard navigation is not yet implemented."
+      "limits": "Stacked nonvirtual verified page; no grouped/virtual ranges, row pin/reorder/manual row height or pinned column combinations. Visual keyboard follows actual responsive tracks; selection remains logical record/field scope."
     },
     "grid.configuration.stackedLayoutSettings": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/grid-stacked.test.mjs",
-      "test": "Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging",
-      "assertion": "Actual computed track count 3 desktop and 2 mobile, 1 and weighted array 120px plus 2fr; width/no overflow; invalid config and inline edit in second suite.",
-      "limits": "1–8 bounded tracks; px/fr/% or width objects, measured available width and responsive shrink; other arbitrary CSS units unsupported."
+      "test": "native stacked measured tracks and physical keyboard wrap across cards desktop touch HTTP",
+      "assertion": "Actual desktop three and mobile two measured tracks preserve 120px and weighted fr ratio when fitting; validated number, mixed numeric/string/width object and percent forms; one track fills card, actual arrow movement follows responsive card rows, header/current and normal columns navigation retained, no extra HTTP read. Rejects sparse/extended/accessor/unknown settings without evaluating getters. Companion tests cover resize, overflow, filters and editor.",
+      "limits": "Documented cols native count or width array; bounded 1–8 responsive tracks, 20–2000px or safe px/fr/% values. No arbitrary CSS functions, executable accessors or unsupported stacked layout combinations."
     },
     "grid.methods.getAIRequest": {
       "status": "partial",

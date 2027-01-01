@@ -1751,7 +1751,7 @@ typeDesc.GridDataLayoutMode='Native column table or responsive stacked data card
 typeDesc.GridStackedColumnWidth='Bounded numeric pixels, px/fr/% string or object with width.';
 typeDesc.GridStackedLayoutSettings='Native stacked track configuration; adapts to container width.';
 add('GridOptions',`dataLayoutMode¦Native columns or stacked row cards; actual native cell selection and aggregates in either layout on verified flat pages, stacked nonvirtual without pins/row reorder/manual row height.¦columns¦dataLayoutMode:'stacked'
-stackedLayoutSettings¦Validated number of tracks or array of widths, responsive to available space.¦{cols:2}¦stackedLayoutSettings:{cols:[120,{width:'2fr'}]}`);
+stackedLayoutSettings¦Native validated count or mixed numeric px, px/fr/% and width-object array; measured responsive tracks and visual keyboard.¦{cols:2}¦stackedLayoutSettings:{cols:[120,{width:'2fr'}]}`);
 add('GridStackedLayoutSettings',`cols¦1–8 equal tracks or widths number(px), px/fr/% string, or {width}. Responsive count and proportional reduction when constrained.¦2¦cols:[120,{width:'2fr'}]`);
 add('Grid',`getDataLayoutMode¦Get current native layout mode.¦¦console.log(grid.getDataLayoutMode());
 setDataLayoutMode¦Switch existing surface without replacing source or requesting data; rejects incompatible layout and active editor/mutation.¦¦grid.setDataLayoutMode('stacked',{cols:2});`);

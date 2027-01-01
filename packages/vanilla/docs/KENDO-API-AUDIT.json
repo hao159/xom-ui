@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.232",
+  "version": "0.3.0-alpha.233",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 545,
-    "partial": 49,
+    "native": 546,
+    "partial": 48,
     "gap": 0,
     "not-applicable": 22
   },
@@ -633,24 +633,24 @@
       "component": "grid",
       "status": "partial",
       "native": "dataLayoutMode / setDataLayoutMode",
-      "why": "Native cards displayed by the original table DOM; same typed ID, source, sorting/filtering/paging/editor, grouping, detail and templates. Native actual single/multiple cell selection with ARIA, typed rectangle, aggregate/status and clipboard data on verified flat pages; live layout switch preserves selection and UID. Nonvirtual only; no pin, row reorder or manual row height; visual track keyboard still partial.",
+      "why": "Native cards displayed by the original table DOM; same typed ID, source, sorting/filtering/paging/editor, grouping, detail and templates. Native actual single/multiple cell selection with ARIA, typed rectangle, aggregate/status and clipboard data on verified flat pages; live layout switch preserves selection and UID. Nonvirtual only; no pin, row reorder or manual row height; Measured actual card-track keyboard navigation with header/current focus.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grid-stacked.test.mjs :: native stacked card cell selection aggregates and typed mapped values survive layout switch desktop touch HTTP",
       "assertion": "Actual desktop/touch Grid stacked card cells have native grid/gridcell roles and visible selected state; typed numeric/string ID, real mouse drag/touch taps, mapped clipboard data, exact count/sum/average, veto and selected state/UID preserved through columns/stacked with no read. Hiding/paging prune; actual HTTP single selection and page scope. Companion existing tests verify filters/group/details/edit, geometry and row selection.",
-      "limits": "Stacked nonvirtual verified page; no grouped/virtual ranges, row pin/reorder/manual row height or pinned column combinations. Visual track keyboard navigation is not yet implemented."
+      "limits": "Stacked nonvirtual verified page; no grouped/virtual ranges, row pin/reorder/manual row height or pinned column combinations. Visual keyboard follows actual responsive tracks; selection remains logical record/field scope."
     },
     {
       "name": "stackedLayoutSettings",
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/stackedlayoutsettings",
       "component": "grid",
-      "status": "partial",
+      "status": "native",
       "native": "stackedLayoutSettings.cols",
-      "why": "Validated 1–8 tracks, numeric px/px/fr/% string or {width}, exact fixed width when it fits, responsive count and scaling. No arbitrary CSS or other nested settings.",
+      "why": "Native documented track count or array of numeric px, px/fr/% strings and width objects; exact measured widths when they fit, responsive count/scaling and visual keyboard. Bounded safe widths, no arbitrary CSS or executable accessors.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-stacked.test.mjs :: Grid stacked layout real cards and typed identities, responsive tracks, sort filter edit group detail and HTTP paging",
-      "assertion": "Actual computed track count 3 desktop and 2 mobile, 1 and weighted array 120px plus 2fr; width/no overflow; invalid config and inline edit in second suite.",
-      "limits": "1–8 bounded tracks; px/fr/% or width objects, measured available width and responsive shrink; other arbitrary CSS units unsupported."
+      "evidence": "tests/grid-stacked.test.mjs :: native stacked measured tracks and physical keyboard wrap across cards desktop touch HTTP",
+      "assertion": "Actual desktop three and mobile two measured tracks preserve 120px and weighted fr ratio when fitting; validated number, mixed numeric/string/width object and percent forms; one track fills card, actual arrow movement follows responsive card rows, header/current and normal columns navigation retained, no extra HTTP read. Rejects sparse/extended/accessor/unknown settings without evaluating getters. Companion tests cover resize, overflow, filters and editor.",
+      "limits": "Documented cols native count or width array; bounded 1–8 responsive tracks, 20–2000px or safe px/fr/% values. No arbitrary CSS functions, executable accessors or unsupported stacked layout combinations."
     },
     {
       "name": "statusBarTemplate",
