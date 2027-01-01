@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.180",
+  "version": "0.3.0-alpha.181",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 472,
-    "partial": 122,
+    "native": 473,
+    "partial": 121,
     "gap": 0,
     "not-applicable": 22
   },
@@ -6918,13 +6918,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/methods/value",
       "component": "combobox",
-      "status": "partial",
-      "native": "value / setValue / setFieldValue / valueMode:'field'",
-      "why": "Opt-in independent verified typed scalar, silent exact known and bounded async unresolved value. Legacy text getter/setter unchanged; no implicit remote prefetch.",
+      "status": "native",
+      "native": "value() / await setVerifiedValue(id)",
+      "why": "Mapped ComboBox native typed getter and explicit silent verified setter: bounded unfiltered initial read/filter reset, exact off-page resolver; missing/disabled/stale rejected; legacy setter and custom text preserved.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-field-value.test.mjs :: Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
-      "assertion": "Verified ID getter and silent exact setter; unknown/disabled/wrong type/duplicates preserve prior selection; explicit one-ID async resolver, abort/stale guards.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "evidence": "tests/choice-field-value.test.mjs :: mapped ComboBox verified setter prefetches unfiltered page, resolves typed identity and preserves silent committed state",
+      "assertion": "Desktop and touch actual HTTP first page 20 despite minLength; exact number/string ID, filter reset, offpage resolver and late response cannot overwrite newer value; missing ID preserves existing selection with zero change.",
+      "limits": "Explicit verified ID migration requires valueMode:field, bounded provider and explicit async setter; legacy custom text handled separately. No MVVM or unbounded read."
     },
     {
       "name": "change",

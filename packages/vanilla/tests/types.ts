@@ -836,6 +836,8 @@ const fieldCombo=createComboBox('#field',fieldOpts);
 const fieldState:ComboBoxFieldState=fieldCombo.getFieldValueState();
 const fieldValue:ChoiceValue|null=fieldCombo.value();
 const fieldVerified:boolean=await fieldCombo.setFieldValue('');
+const prefetchedField:boolean=await fieldCombo.setVerifiedValue('');
+void prefetchedField;
 const fieldText:string=fieldCombo.text();
 fieldCombo.value(null);fieldCombo.value(0);fieldCombo.value('0');
 void fieldState;void fieldValue;void fieldVerified;void fieldText;

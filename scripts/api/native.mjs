@@ -232,7 +232,7 @@ add('ChoiceWidget',`
 constructor¦Constructor generic ChoiceWidget; ưu tiên factory từng control để đúng kiểu và initial value.¦¦// Ưu tiên const widget = createDropDownList('#picker',{items:[]});
 element¦Host HTMLElement.
 input¦HTMLInputElement của control.
-value¦Native typed getter/setter, MultiSelect clone; silent typed setter. ComboBox default remains text; opt-in valueMode:'field' separates typed ID from label. Use setFieldValue for bounded unresolved ID; no Kendo automatic remote prefetch/filter reset.¦¦widget.value(widget.value());
+value¦Native typed getter/setter, MultiSelect clone; silent typed setter. ComboBox default remains text; opt-in valueMode:'field' separates typed ID from label. Use setVerifiedValue for explicit bounded prefetch/filter reset or setFieldValue for resolver-only ID.¦¦widget.value(widget.value());
 setValue¦Đặt giá trị theo kiểu của control. Mặc định không emit onChange.¦emit=false¦widget.setValue(1,true);
 open¦Mở popup tìm và chọn.¦¦widget.open();
 close¦Đóng popup.¦¦widget.close();
@@ -2278,6 +2278,7 @@ text¦Committed displayed label or custom text; pending is provisional.¦¦state
 dataValue¦Exact verified selected ID, including empty string or numeric zero. Missing for custom, empty or pending.¦¦state.dataValue
 pendingValue¦Requested but not yet verified startup ID. Never a submitted value.¦¦state.pendingValue`);
 add('ChoiceWidget',`getFieldValueState¦For ComboBox valueMode:'field' only; returns detached typed identity/text state.¦¦console.log(widget.getFieldValueState());
+setVerifiedValue¦Mapped ComboBox or DropDownList only: explicit bounded first-page prefetch, widget filter reset, exact typed silent selection.¦¦await widget.setVerifiedValue(98765);
 setFieldValue¦For mapped ComboBox only; silent exact known ID or one bounded explicit resolver call with typed ID, scope/abort fences. False if missing, malformed, cancelled or stale.¦¦await widget.setFieldValue(98765);`);
 
 // Alpha.151 per-instance two-digit Gregorian year window.

@@ -1164,11 +1164,11 @@
       "limits": "Bounded provider prefetch and label resolver, no unbounded fetch-all or numeric/string coercion; no proprietary MVVM or physical phone."
     },
     "combobox.methods.value": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-field-value.test.mjs",
-      "test": "Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
-      "assertion": "Verified ID getter and silent exact setter; unknown/disabled/wrong type/duplicates preserve prior selection; explicit one-ID async resolver, abort/stale guards.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "test": "mapped ComboBox verified setter prefetches unfiltered page, resolves typed identity and preserves silent committed state",
+      "assertion": "Desktop and touch actual HTTP first page 20 despite minLength; exact number/string ID, filter reset, offpage resolver and late response cannot overwrite newer value; missing ID preserves existing selection with zero change.",
+      "limits": "Explicit verified ID migration requires valueMode:field, bounded provider and explicit async setter; legacy custom text handled separately. No MVVM or unbounded read."
     },
     "dropdownlist.configuration.delay": {
       "status": "native",

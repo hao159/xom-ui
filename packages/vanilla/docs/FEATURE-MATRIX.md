@@ -374,3 +374,5 @@ Alpha.160 — selected rendered rows resize together via native pointer/touch/ke
 Alpha.161 — legacy Grid mobile boolean/phone and shared forced adaptive bottom-sheet mode on desktop/mobile. Actual nested menu, filter, pager and editor, real six-widget controls, sibling focus cleanup. Mobile primary API native; modern adaptiveMode umbrella remains partial.
 
 Alpha.162 — six shared native popup animation configurations support composable fade/zoom/directional slide, bounded timing, verified geometry/reopen, reduced motion and safe rejection. Matrix 447 native / 147 partial / 22 N/A. Adaptive closing remains synchronous, no arbitrary proprietary effect engine.
+
+Alpha.181: `await combo.setVerifiedValue(id)` for `valueMode:"field"` loads a verified bounded first page when unbound or filtered, optionally resolves one exact typed ID, and commits silently. Missing/disabled IDs leave prior selection unchanged; `setFieldValue` remains the direct resolver-only path, `setValue` the loaded-ID setter, and custom text uses `text`. Legacy text ComboBox unchanged.

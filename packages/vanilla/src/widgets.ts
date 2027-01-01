@@ -920,20 +920,20 @@ this.input.addEventListener('focus',()=>{if(this.pop.adaptiveAvailable&&!this.po
    signal.throwIfAborted();return raw
   }finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
  }
- /** Strict DropDownList value setter for migrations that require a real item.
+ /** Strict DropDownList or mapped ComboBox value setter for migrations that require a real item.
   * Prefetch the unfiltered first page if needed; resolve an off-page ID only
   * through the bounded exact-value provider. No fabricated value or change event.
   */
  async setVerifiedValue(this:ChoiceWidget<ChoiceValue|null>,value:ChoiceValue|null):Promise<boolean>{
-  if(this.mode!=='dropdown')throw TypeError('Verified value requires DropDownList');
+  if(this.mode!=='dropdown'&&!this.fieldMode())throw TypeError('Verified value requires DropDownList or mapped ComboBox');
   this.validateState(value);if(this.destroyed)throw Error('Choice disposed');
   if(this.cascadeBlocked)return false;
   this.cancelInitialIndex();this.delay.cancel();
   const epoch=this.valueCommitEpoch,old=this.state,disabled=this.disabled,readonly=this.readOnly;
   const unchanged=()=>!this.destroyed&&!this.cascadeBlocked&&this.valueCommitEpoch===epoch&&this.state===old&&this.disabled===disabled&&this.readOnly===readonly;
   if(value===null){this.setValue(null);return true}
-  if(!this.boundOnce||this.acceptedTerm!==''||this.pageOffset!==0||this.loading){
-   this.input.value=this.label(this.state);if(this.popupFilter)this.popupFilter.value='';
+  if(!this.boundOnce||this.footerStatus!=='ready'||this.acceptedTerm!==''||this.pageOffset!==0||this.loading){
+   this.input.value=this.fieldMode()?this.fieldText:this.label(this.state);if(this.popupFilter)this.popupFilter.value='';
    const pending=this.requestChoices('',0,undefined,true),request=this.requestId;await pending;
    if(!unchanged()||this.requestId!==request||this.failure)return false;
   }
@@ -943,9 +943,9 @@ this.input.addEventListener('focus',()=>{if(this.pop.adaptiveAvailable&&!this.po
   if(!item&&this.opts.paged?.resolveValues){
    const ctl=new AbortController();this.initialIndexCtl=ctl;const request=this.requestId,provider=this.opts.paged.resolveValues,cascade=this.getCascadeFilter();
    try{
-    const raw=await this.readInitialBounded(ctl.signal,signal=>provider([value],signal,cascade?{...cascade}:undefined),'Verified DropDownList value');
+    const raw=await this.readInitialBounded(ctl.signal,signal=>provider([value],signal,cascade?{...cascade}:undefined),'Verified choice value');
     if(!unchanged()||request!==this.requestId||this.initialIndexCtl!==ctl)return false;
-    const rows=validatedChoices(raw);if(rows.length>1||rows.some(row=>row.value!==value))throw Error('Invalid verified DropDownList response');
+    const rows=validatedChoices(raw);if(rows.length>1||rows.some(row=>row.value!==value))throw Error('Invalid verified choice response');
     item=rows[0];
    }catch(error){if(unchanged()&&request===this.requestId&&this.initialIndexCtl===ctl&&!ctl.signal.aborted)this.reportChoice(error);return false}
    finally{if(this.initialIndexCtl===ctl)this.initialIndexCtl=undefined}
