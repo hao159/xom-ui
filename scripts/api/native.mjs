@@ -2394,3 +2394,5 @@ destroy¦Cho phép xóa qua Grid.¦true¦destroy:false
 
 add('PopupAdjustSize',`width¦Trailing horizontal margin on explicit fit axis.¦0
 height¦Trailing vertical margin on explicit fit axis.¦0`);
+
+add('ChoiceOptions',`unfilteredSearch¦Explicit none-mode prefix migration for DropDownList and ComboBox; local search/select or highlight actual options without filtering, keep legacy loaded behavior by default.¦loaded¦filter:'none',unfilteredSearch:'prefix'`);

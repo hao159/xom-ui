@@ -960,3 +960,7 @@ const wholePopupOptions:PopupOptions={anchor:"#anchor",viewport:"#panel",appendT
 createDropDownList("#native-popup",{popup:wholePopupOptions});
 // @ts-expect-error nested animation true is not a valid option
 createDropDownList("#invalid-popup",{popup:{animation:true}});
+
+const unfilteredPrefixOptions: import('../src/index.js').DropDownListOptions={filter:'none',unfilteredSearch:'prefix'};
+const unfilteredComboOptions: import('../src/index.js').ComboBoxOptions={filter:'none',unfilteredSearch:'prefix'};
+void [unfilteredPrefixOptions,unfilteredComboOptions];
