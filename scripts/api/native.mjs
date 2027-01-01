@@ -1347,7 +1347,7 @@ ARIATemplate¦Return accessible label for day cells.¦formatted date¦ARIATempla
 onKeyDown¦Native date/time text input KeyboardEvent; false/preventDefault cancels internal key handling; IME ignored.¦¦onKeyDown:e=>{if(e.shiftKey&&e.key==='Enter')return false}
 `);
 add('DateTimeOptions',`
-timeFormat¦Input and popup time pattern, HH:mm/hh:mm tt/h:mm tt and corresponding :ss variants. Default minute display unchanged; precise Date hidden milliseconds preserved on no-op; minute list <=1440.¦HH:mm¦timeFormat:'HH:mm:ss'
+timeFormat¦Bounded native custom local clock H/HH/h/hh/m/mm/s/ss/t/tt with quoted and escaped literals. Explicit combined format permits independent popup timeFormat; date-only format retains legacy coupling. Default minute display unchanged; precise Date hidden milliseconds preserved on no-op; minute list <=1440.¦HH:mm¦timeFormat:'HH:mm:ss'
 startTime¦Inclusive lower daily local minute, ignores date portion; no overnight range.¦00:00¦startTime:new Date(2001,0,1,8,30)
 endTime¦Inclusive upper daily local minute, ignores date portion; absolute min/max still apply.¦23:59¦endTime:new Date(2001,0,1,17)
 `);

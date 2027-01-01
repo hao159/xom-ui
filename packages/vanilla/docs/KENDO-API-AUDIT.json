@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.220",
+  "version": "0.3.0-alpha.221",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 537,
-    "partial": 57,
+    "native": 538,
+    "partial": 56,
     "gap": 0,
     "not-applicable": 22
   },
@@ -3473,13 +3473,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/timeformat",
       "component": "datetimepicker",
-      "status": "partial",
+      "status": "native",
       "native": "timeFormat",
-      "why": "Strict HH:mm / hh:mm tt / h:mm tt and corresponding seconds variants, main input/mask/time editor. Exact Date epoch-ms preserved on no-op; minute slots bounded. No arbitrary locale/custom patterns. Gregorian Intl short/long aliases d/D, combined datetime aliases g/G/f/F and explicit clock suffixes, t/T locale hour convention, fixed numeric short-date mask on supported separators; no non-Gregorian calendar, timezone conversion or proprietary culture script.",
+      "why": "Native popup list and typed time control independently honor explicit timeFormat when a combined main input format is supplied; bounded H/HH/h/hh/m/mm/s/ss/t/tt grammar, quoted/escaped literals, t/T locale clock convention. Exact epoch-ms preserved on no-op, modern second cadence and strict Grid HTTP. Legacy date-only format retains coupled clock/default. Gregorian Intl short/long aliases d/D, combined datetime aliases g/G/f/F and explicit clock suffixes, t/T locale hour convention, fixed numeric short-date mask on supported separators; no non-Gregorian calendar, timezone conversion or proprietary culture script.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-precision.test.mjs :: DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch",
-      "assertion": "Actual desktop/touch strict manual 12h seconds and time editor, invalid 60 seconds rejected, unchanged projected precision retained, full minute-slot list bounded at 1440; 24h DST companion case.",
-      "limits": "Six native minute/second clock patterns, ASCII AM/PM; interval minute slots, not all Kendo locale/custom formats or seconds wheel."
+      "evidence": "tests/date-localized.test.mjs :: custom timeFormat popup list is independent of combined main format and Grid HTTP uses exact custom clock desktop touch",
+      "assertion": "Actual desktop/touch classic popup time list and text control use supplied custom clock independent of combined main format; strict invalid time keeps Date, real slot selection and manual time commit, exact preexisting epoch-ms on no-op. Modern second-wheel custom clock text commits verified exact second. Actual Grid HTTP filter and editor reject invalid with zero reads/writes and transmit exact ISO. Companion independent oracle 378 clock cases, malformed format/extra tokens rejected; six old patterns and DST/interval suites retained.",
+      "limits": "Bounded native wall-clock grammar for hour, minute, optional second and Latin short/long day period, quoted and escaped literals; no implicit timezone, fractional-second token, or proprietary locale script. Separate combined main input format may differ from popup timeFormat; legacy date-only format keeps coupling and default HH:mm."
     },
     {
       "name": "value",

@@ -8,7 +8,7 @@ import sp from '@sparticuz/chromium';
 test('Vanilla alpha: separately labeled API pages and static browser fixture preview from released candidate', {timeout:180000},async()=>{
  const root=resolve('_site'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.json':'application/json'};
  const catalog=JSON.parse(await readFile(resolve(root,'api/catalog.json'),'utf8'));
- const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.220');assert.equal(native.components,11);assert(native.members>500);
+ const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.221');assert.equal(native.components,11);assert(native.members>500);
  for(const file of ['types/GridSelectableMode.html','types/GridSelectableOptions.html','configuration/GridSelectableOptions.dragToSelect.html','configuration/GridSelectableOptions.cellAggregates.html','types/GridHtmlRowTemplate.html','configuration/GridHtmlRowTemplate.htmlCells.html','configuration/GridMessages.groupingHeaderLabel.html','configuration/GridMessages.clearButtons.html','configuration/GridMessages.ai.html'])assert((await stat(resolve(root,'api/native-alpha/grid',file))).isFile(),file);
  for(const c of ['dropdownlist','multiselect','autocomplete','combobox'])for(const f of ['configuration/ChoiceSourceOptions.dataSource.html','properties/dataSource.html','methods/getDataSource.html','methods/setDataSource.html'])assert((await stat(resolve(root,'api/native-alpha',c,f))).isFile(),c+'/'+f);
  for(const c of ['dropdownlist','multiselect','autocomplete','combobox'])assert.match(await readFile(resolve(root,'api/native-alpha',c,'configuration/ChoiceSourceOptions.dataSource.html'),'utf8'),/plain own native DataSourceOptions/);
@@ -67,6 +67,8 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
  assert((await stat(resolve(root,'native-preview/selection-limit.html'))).isFile());
  assert((await stat(resolve(root,'native-preview/date-localized.html'))).isFile());
  assert((await stat(resolve(root,'native-preview/dist/date-pattern.js'))).isFile());
+ assert((await stat(resolve(root,'native-preview/dist/clock-pattern.js'))).isFile());
+ assert.match(await readFile(resolve(root,'api/native-alpha/datetimepicker/options/timeFormat.html'),'utf8'),/independent popup timeFormat/);
  for(const f of ['methods/modelAccess.html','methods/projectionModel.html','types/DataModelAtOptions.html','configuration/DataModelAtOptions.unidentified.html','types/UnidentifiedRecordHandle.html','types/DataSourceModelAccess.html','types/NativeModelHandle.html','types/ProjectedRecordProof.html'])assert((await stat(resolve(root,'api/native-alpha/datasource',f))).isFile(),f);
  for(const c of ['dropdownlist','combobox','autocomplete','multiselect'])for(const f of ['methods/getRecordModel.html','types/ChoiceRawReadOptions.html','types/ChoiceRawRecord.html','types/ChoiceModelReadOptions.html','configuration/ChoiceRawReadOptions.raw.html'])assert((await stat(resolve(root,'api/native-alpha',c,f))).isFile(),c+'/'+f);
  const projectionDoc=await readFile(resolve(root,'api/native-alpha/datasource/methods/projectionModel.html'),'utf8');assert.match(projectionDoc,/authoritative revision/);

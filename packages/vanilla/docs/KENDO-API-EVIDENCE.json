@@ -1689,11 +1689,11 @@
       "limits": "Native local Gregorian years 1–9999, display configured minute/seconds; hidden precision retained only unchanged display/explicit Date or compatible calendar selection. Emulated mobile."
     },
     "datetimepicker.configuration.timeFormat": {
-      "status": "partial",
-      "file": "tests/date-precision.test.mjs",
-      "test": "DatePicker and DateTimePicker initial Date values preserve civil date or exact instant on desktop and touch",
-      "assertion": "Actual desktop/touch strict manual 12h seconds and time editor, invalid 60 seconds rejected, unchanged projected precision retained, full minute-slot list bounded at 1440; 24h DST companion case.",
-      "limits": "Six native minute/second clock patterns, ASCII AM/PM; interval minute slots, not all Kendo locale/custom formats or seconds wheel."
+      "status": "native",
+      "file": "tests/date-localized.test.mjs",
+      "test": "custom timeFormat popup list is independent of combined main format and Grid HTTP uses exact custom clock desktop touch",
+      "assertion": "Actual desktop/touch classic popup time list and text control use supplied custom clock independent of combined main format; strict invalid time keeps Date, real slot selection and manual time commit, exact preexisting epoch-ms on no-op. Modern second-wheel custom clock text commits verified exact second. Actual Grid HTTP filter and editor reject invalid with zero reads/writes and transmit exact ISO. Companion independent oracle 378 clock cases, malformed format/extra tokens rejected; six old patterns and DST/interval suites retained.",
+      "limits": "Bounded native wall-clock grammar for hour, minute, optional second and Latin short/long day period, quoted and escaped literals; no implicit timezone, fractional-second token, or proprietary locale script. Separate combined main input format may differ from popup timeFormat; legacy date-only format keeps coupling and default HH:mm."
     },
     "numerictextbox.configuration.factor": {
       "status": "native",
