@@ -1457,3 +1457,7 @@ Alpha.186: AutoComplete/ComboBox `suggest:true, suggestMode:"commit"` immediatel
 Choice openMode: "reuse" includes the verified unfiltered first revisioned range (see CHOICE-BINDING.md).
 
 DropDownList optionLabelMode: "whenData" supports a data-aware mapped empty label; actual null sentinel is always distinct from a genuine empty business ID.
+
+### Alpha.190: SVG input adornments
+
+NumericTextBox, AutoComplete, ComboBox and MultiSelect accept a bounded literal SVG snippet in prefixOptions.icon or suffixOptions.icon. A detached XML parser and the existing decorative SVG allowlist reject external references, script, event attributes, malformed XML, oversized input and escaped CSS URLs before mounting. Native icon names/descriptors and existing SVG DOM inputs remain unchanged.

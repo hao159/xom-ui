@@ -91,3 +91,25 @@ test('same shared factory composes nested native choices inside a parent popup, 
  await p.evaluate(()=>{nestedFixture.outer.destroy();nestedFixture.outer.destroy();nestedFixture.local.destroy()});assert.deepEqual(await p.evaluate(()=>[nestedFixture.aborted,nestedFixture.destroyed,nestedFixture.childChanges]),[1,1,1]);assert.equal(await root.locator('.xv-widget').count(),0);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.deepEqual(errors,[]);await p.close()
  }}finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('shared explicit SVG markup adornments are inert, bounded and rendered in all four native widgets',async()=>{
+ const {server,url}=await startServer();let b;try{b=await launch();
+ for(const mobile of [false,true]){
+  const p=await b.newPage({baseURL:url,viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile});const errors=watch(p);await fixtures(p,mobile);
+  const result=await p.evaluate(async()=>{
+   const x=await import('/dist/index.js'),main=document.querySelector('main');
+   const mk=()=>{const h=document.createElement('div');main.append(h);return h};
+   const options={prefixOptions:{icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>',separator:false},suffixOptions:{icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 8L21 8" stroke="currentColor"/></svg>'}};
+   const ws=[x.createNumericTextBox(mk(),{...options,value:12}),x.createAutoComplete(mk(),{...options,items:[{value:1,label:'One'}]}),x.createComboBox(mk(),{...options,items:[{value:1,label:'One'}]}),x.createMultiSelect(mk(),{...options,items:[{value:1,label:'One'}]})];
+   const actual=ws.map(w=>{const icons=w.element.querySelectorAll('.xv-input-adornment-icon');return icons.length===2&&icons[0].tagName==='svg'&&icons[0].querySelector('circle')?.getAttribute('r')==='8'&&icons[1].querySelector('path')?.getAttribute('d')==='M3 8L21 8'&&icons[0].getAttribute('aria-hidden')==='true'&&icons[1].getAttribute('focusable')==='false'});
+   const invalid=['<svg><script>bad()</script></svg>','<svg><image href="https://invalid.invalid"/></svg>','<svg><path onclick="alert(1)"/></svg>','<svg><path fill="url(https://invalid.invalid)"/></svg>','<svg><path fill="u'+String.fromCharCode(92)+'72l(https://invalid.invalid)"/></svg>','<svg><foreignObject/></svg>','<svg><path></svg>','<svg xmlns="http://example.com"/>','<svg><!--comment--></svg>','<svg><path d="'+('M1 1 '.repeat(5000))+'"/></svg>'];
+   const rejected=invalid.map(icon=>{const h=mk();try{x.createNumericTextBox(h,{prefixOptions:{icon}});return false}catch{return h.childElementCount===0}});
+   window.svgFixture=ws;return {actual,rejected}
+  });
+  assert.deepEqual(result.actual,Array(4).fill(true));assert.deepEqual(result.rejected,Array(10).fill(true));
+  assert.deepEqual(errors,[]);
+  if(process.env.XOM_INPUT_ADORNMENT_SHOTS){await mkdir(process.env.XOM_INPUT_ADORNMENT_SHOTS,{recursive:true});await p.locator('.xv-widget').last().scrollIntoViewIfNeeded();await p.screenshot({path:process.env.XOM_INPUT_ADORNMENT_SHOTS+(mobile?'/svg-mobile.png':'/svg-desktop.png'),fullPage:true})}
+  await p.close()
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

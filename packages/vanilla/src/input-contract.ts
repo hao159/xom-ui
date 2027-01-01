@@ -92,7 +92,7 @@ export function applyInputAppearance(element:HTMLElement,input:HTMLInputElement,
  * template is decorative; render is an explicit, trusted app-owned DOM factory. */
 import {el,icon,uid} from './dom.js';
 export type InputAdornmentIconName='search'|'check'|'calendar'|'clock'|'filter'|'plus'|'file'|'refresh'|'close'|'chevron'|'edit'|'gear';
-export type InputAdornmentIcon=InputAdornmentIconName|{name:InputAdornmentIconName;variant?:'outline'|'solid'|'duotone'}|SVGSVGElement;
+export type InputAdornmentIcon=InputAdornmentIconName|{name:InputAdornmentIconName;variant?:'outline'|'solid'|'duotone'}|SVGSVGElement|`<svg${string}`;
 export interface InputAdornmentState{readonly disabled:boolean;readonly readonly:boolean}
 type OwnedAdornmentWidget=WidgetLifecycle&FieldConfigurable;
 export interface InputAdornmentContext{
@@ -128,12 +128,25 @@ const filledAdornmentPaths:Record<InputAdornmentIconName,string>={
 const admittedIconElements=new Set(['svg','g','path','rect','circle','ellipse','line','polyline','polygon','title','desc']);
 const admittedIconAttrs=new Set(['viewBox','width','height','fill','fill-rule','fill-opacity','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-opacity','stroke-dasharray','opacity','transform','d','x','y','x1','x2','y1','y2','cx','cy','r','rx','ry','points','xmlns','aria-hidden','role','focusable']);
 export function iconSnapshot(value:InputAdornmentIcon):InputAdornmentIcon{
+ if(typeof value==='string'&&value.startsWith('<svg')){
+  if(value.length>16384||/<!|<\?/.test(value))throw TypeError('Invalid SVG adornment markup');
+  const parsed=new DOMParser().parseFromString(value,'image/svg+xml');
+  const root=parsed.documentElement;
+  // An SVG snippet without xmlns is a common authoring form. Parse only
+  // in a detached XML document; reparse with the SVG namespace explicitly.
+  let element=root;
+  if(root.localName==='svg'&&root.namespaceURI===null){
+   element=new DOMParser().parseFromString(value.replace(/^<svg(?=[\s>])/, '<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml').documentElement;
+  }
+  if(element.localName!=='svg'||element.namespaceURI!=='http://www.w3.org/2000/svg'||element.querySelector('parsererror'))throw TypeError('Invalid SVG adornment markup');
+  value=document.importNode(element,true) as unknown as SVGSVGElement;
+ }
  if(value instanceof SVGSVGElement){
   const all=[value,...value.querySelectorAll('*')];
-  if(all.length>128||all.some(node=>node.namespaceURI!=='http://www.w3.org/2000/svg'||!admittedIconElements.has(node.localName)||Array.from(node.attributes).some(a=>!admittedIconAttrs.has(a.name)||/url\s*\(|javascript:|expression\s*\(/i.test(a.value))))throw TypeError('Invalid decorative SVG adornment');
+  if(all.length>128||value.textContent!.length>4096||all.some(node=>node.namespaceURI!=='http://www.w3.org/2000/svg'||!admittedIconElements.has(node.localName)||Array.from(node.attributes).some(a=>!admittedIconAttrs.has(a.name)||a.value.length>8192||/url\s*\(|javascript:|expression\s*\(|[\\\x00-\x1f]/i.test(a.value))))throw TypeError('Invalid decorative SVG adornment');
   return value.cloneNode(true) as SVGSVGElement
  }
- if(typeof value==='string'){if(!adornmentNames.includes(value))throw TypeError('Unknown input adornment icon');return value}
+ if(typeof value==='string'){if(!adornmentNames.includes(value as InputAdornmentIconName))throw TypeError('Unknown input adornment icon');return value}
  if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw TypeError('Invalid input adornment icon');
  const copy:{name?:InputAdornmentIconName;variant?:'outline'|'solid'|'duotone'}={};
  for(const k of Reflect.ownKeys(value)){const d=Object.getOwnPropertyDescriptor(value,k);if(typeof k!=='string'||!['name','variant'].includes(k)||!d||!('value'in d))throw TypeError('Invalid icon option');Object.defineProperty(copy,k,{value:d.value,enumerable:true})}
@@ -141,7 +154,7 @@ export function iconSnapshot(value:InputAdornmentIcon):InputAdornmentIcon{
  return {name:copy.name,variant:copy.variant}
 }
 export function drawAdornmentIcon(value:InputAdornmentIcon){
- const svg=value instanceof SVGSVGElement?value.cloneNode(true) as SVGSVGElement:icon(typeof value==='string'?value:value.name);
+ const svg=value instanceof SVGSVGElement?value.cloneNode(true) as SVGSVGElement:icon(typeof value==='string'?value as InputAdornmentIconName:value.name);
  if(!(value instanceof SVGSVGElement)&&typeof value==='object'&&value.variant&&value.variant!=='outline'){
   const p=document.createElementNS('http://www.w3.org/2000/svg','path');
   p.setAttribute('d',filledAdornmentPaths[value.name]);p.setAttribute('fill','currentColor');p.setAttribute('fill-rule','evenodd');p.setAttribute('stroke','none');
