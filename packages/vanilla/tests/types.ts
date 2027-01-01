@@ -938,3 +938,5 @@ createGrid<Order>('#selection-migration',{dataSource:source,columns:['id','name'
 createGrid<Order>('#html-rows',{dataSource:source,columns:['id','name'],rowTemplate:{htmlCells:{name:'<strong>#: name #</strong>'}},altRowTemplate:{htmlCells:{name:'<em>#: name #</em>'}},pinnedRowTemplate:{htmlCells:{name:'<mark>#: context.pinned #</mark>'}}});
 
 createGrid<Order>('#message-migration',{dataSource:source,columns:['id'],messages:{groupingHeaderLabel:'Group',expandCollapseColumnHeader:'Details',commands:{select:'Choose'},clearButtons:{clearFiltering:'Clear'},ai:{outputPlaceholder:'No output',error:'Failed'}}});
+
+const access196=source.modelAccess();const model196=access196.get(1);const any196=access196.at(0);const anyExplicit196=source.at(0,{model:true,unidentified:true});model196?.get('name');any196?.get('name');anyExplicit196?.toJSON();

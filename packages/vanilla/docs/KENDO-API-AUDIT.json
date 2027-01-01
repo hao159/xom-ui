@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.195",
+  "version": "0.3.0-alpha.196",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 496,
-    "partial": 98,
+    "native": 498,
+    "partial": 96,
     "gap": 0,
     "not-applicable": 22
   },
@@ -2112,13 +2112,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/at",
       "component": "datasource",
-      "status": "partial",
-      "native": "at(index[, {model:true}])",
-      "why": "O(1) warm canonical index from local, verified loaded remote page, or complete bounded collection. Optional stable native RecordHandle, absent/ambiguous model undefined; detached default remains, not Kendo mutable ObservableObject.",
+      "status": "native",
+      "native": "modelAccess().at(index) / at(index,{model:true,unidentified:true})",
+      "why": "Zero-based canonical loaded record index; stable source-owned typed model or unique unidentified native record handle. ID-less local simple nonbatch records support safe field mutation; remote or protected ID-less records read-only and expire on scope/rebind. Detached default and original model:true preserved; no fabricated business ID.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/datasource-lookup.test.mjs :: real HTTP bounded collection and remote batch draft/receipt, offline scope remain authoritative",
-      "assertion": "at(54,{model:true}) returns ID55 from verified complete collection of 60; same native handle after page/filter/sort/group without extra HTTP. Model draft changes and cancellation are scoped to a verified remote page; offline lookup unavailable.",
-      "limits": "Default detached, optional native RecordHandle; index is record index in canonical loaded source, not group slot or absolute remote DB index; no Kendo mutable model."
+      "evidence": "tests/datasource-lookup.test.mjs :: native model access typed get and unidentified at from real desktop touch and HTTP without fabricated identity",
+      "assertion": "Actual native stable model mode; typed number/string ID, no-ID local edit and source-change retirement, read-only verified HTTP page no-ID model, zero lookup reads and stale remote scope rejection in desktop/touch.",
+      "limits": "Unidentified ambiguous references reject; read-only for remote/batch/schema-ID/inPlaceSort; no proprietary ObservableObject or implicit mutation without verified identity."
     },
     {
       "name": "cancelChanges",
@@ -2173,13 +2173,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/get",
       "component": "datasource",
-      "status": "partial",
-      "native": "get(id[, {model:true}])",
-      "why": "Typed unique ID in local or verified loaded remote page/complete bounded collection; one index scan per actual collection, O(1) warm; no implicit fetch. Explicit stable source-owned native handle, default detached, not Kendo mutable Model.",
+      "status": "native",
+      "native": "modelAccess().get(id) / get(id,{model:true})",
+      "why": "Actual native model with typed ID and same identity as at/getByUid/record for loaded scope; O(1) warm, absent undefined, duplicate fails closed, no implicit fetch. Native record set/patch and lifecycle, detached default preserved; no jQuery model.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/datasource-lookup.test.mjs :: real HTTP verified server page scope retires handles even with no subscriber, independent reads and stale results never rebind",
-      "assertion": "Typed ID55 absent on loaded page, independent read does not rebind; old UID/handle/snapshot retire through two completed pages without subscriber; same-page verified reload stable; aborted/error results fail closed; 50 repeated lookups send no HTTP.",
-      "limits": "Optional native RecordHandle; legacy default detached, not Kendo Model; no fetch-all or off-page lookup."
+      "evidence": "tests/datasource-lookup.test.mjs :: native model access typed get and unidentified at from real desktop touch and HTTP without fabricated identity",
+      "assertion": "Actual native stable model mode; typed number/string ID, no-ID local edit and source-change retirement, read-only verified HTTP page no-ID model, zero lookup reads and stale remote scope rejection in desktop/touch.",
+      "limits": "Unidentified ambiguous references reject; read-only for remote/batch/schema-ID/inPlaceSort; no proprietary ObservableObject or implicit mutation without verified identity."
     },
     {
       "name": "getByUid",

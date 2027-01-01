@@ -744,18 +744,18 @@
       "limits": "Original native bounded mixed collection; server paging requires all server flags, server grouping in bounded mixed mode unsupported, server aggregates require server filtering. Read-only, no OData, virtual, offline/batch or proprietary mapping."
     },
     "datasource.methods.at": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/datasource-lookup.test.mjs",
-      "test": "real HTTP bounded collection and remote batch draft/receipt, offline scope remain authoritative",
-      "assertion": "at(54,{model:true}) returns ID55 from verified complete collection of 60; same native handle after page/filter/sort/group without extra HTTP. Model draft changes and cancellation are scoped to a verified remote page; offline lookup unavailable.",
-      "limits": "Default detached, optional native RecordHandle; index is record index in canonical loaded source, not group slot or absolute remote DB index; no Kendo mutable model."
+      "test": "native model access typed get and unidentified at from real desktop touch and HTTP without fabricated identity",
+      "assertion": "Actual native stable model mode; typed number/string ID, no-ID local edit and source-change retirement, read-only verified HTTP page no-ID model, zero lookup reads and stale remote scope rejection in desktop/touch.",
+      "limits": "Unidentified ambiguous references reject; read-only for remote/batch/schema-ID/inPlaceSort; no proprietary ObservableObject or implicit mutation without verified identity."
     },
     "datasource.methods.get": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/datasource-lookup.test.mjs",
-      "test": "real HTTP verified server page scope retires handles even with no subscriber, independent reads and stale results never rebind",
-      "assertion": "Typed ID55 absent on loaded page, independent read does not rebind; old UID/handle/snapshot retire through two completed pages without subscriber; same-page verified reload stable; aborted/error results fail closed; 50 repeated lookups send no HTTP.",
-      "limits": "Optional native RecordHandle; legacy default detached, not Kendo Model; no fetch-all or off-page lookup."
+      "test": "native model access typed get and unidentified at from real desktop touch and HTTP without fabricated identity",
+      "assertion": "Actual native stable model mode; typed number/string ID, no-ID local edit and source-change retirement, read-only verified HTTP page no-ID model, zero lookup reads and stale remote scope rejection in desktop/touch.",
+      "limits": "Unidentified ambiguous references reject; read-only for remote/batch/schema-ID/inPlaceSort; no proprietary ObservableObject or implicit mutation without verified identity."
     },
     "datasource.methods.indexOf": {
       "status": "native",

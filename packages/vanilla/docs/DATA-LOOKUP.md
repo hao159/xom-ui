@@ -86,3 +86,9 @@ reentrant subscriber removes/replaces the record, the successful operation
 returns undefined rather than the replacement. Legacy mutation return values
 remain unchanged. Group metadata and collection order are detached; model
 writes run through the existing DataSource validation and transaction path.
+
+## Alpha.196 — Native model access
+
+`const models = dataSource.modelAccess()` returns a stable native view: `models.get(id)` returns the exact same sourced RecordHandle as `get(id,{model:true})`; `models.at(index)` also returns a scoped native model for a unique record with no business identity. This is equivalent to `at(index,{model:true,unidentified:true})`. The separate existing `at(index,{model:true})` and detached default are unchanged. Unidentified records use an opaque runtime UID, never a fabricated business ID. Simple local nonbatch records can safely set/patch nonidentity fields; remote, batch, model-ID and in-place-sort unidentified records are read-only. Scope loss, rebind and disposal retire the model. Ambiguous duplicate object references reject model lookup. No HTTP request is made by lookup.
+
+References: [get](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/get), [at](https://www.telerik.com/kendo-jquery-ui/documentation/api/data/datasource/methods/at).

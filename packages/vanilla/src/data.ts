@@ -71,6 +71,19 @@ export interface RecordHandle<T extends object>{
 export type DataRecordRef<T extends object>=RowId|T|RecordHandle<T>;
 /** Explicit typed native model lookup; the legacy default remains a detached snapshot. */
 export interface DataRecordLookupOptions {model:true}
+/** Explicit index model mode includes unique records with no business ID. */
+export interface DataModelAtOptions extends DataRecordLookupOptions {unidentified:true}
+export interface UnidentifiedRecordState<T extends object>{id:undefined;uid:string;available:boolean;row:T|null;writable:boolean}
+/** Opaque source-owned index record, never usable for ID-based mutation or persistence. */
+export interface UnidentifiedRecordHandle<T extends object>{
+ readonly id:undefined;readonly uid:string;readonly available:boolean;readonly writable:boolean;
+ snapshot():UnidentifiedRecordState<T>;get<K extends Extract<keyof T,string>>(field:K):T[K];get(field:Path<T>):unknown;
+ toJSON():T;set(field:Path<T>,value:unknown):Promise<DataSnapshot<T>>;patch(values:Partial<T>):Promise<DataSnapshot<T>>;
+ subscribe(listener:(state:UnidentifiedRecordState<T>,action:DataSourceChangeAction|'initial')=>void):()=>void;
+}
+export type NativeModelHandle<T extends object>=RecordHandle<T>|UnidentifiedRecordHandle<T>;
+export interface DataSourceModelAccess<T extends object>{get(id:RowId):RecordHandle<T>|undefined;at(index:number):NativeModelHandle<T>|undefined}
+
 export function recordModelRequested(options:DataRecordLookupOptions|undefined):boolean{
  if(options===undefined)return false;
  if(!options||typeof options!=='object'||Array.isArray(options)||![Object.prototype,null].includes(Object.getPrototypeOf(options))||Reflect.ownKeys(options).length!==1)throw TypeError('Invalid record lookup options');
@@ -715,7 +728,7 @@ export class DataSource<T extends object>{
  private groupTree:GroupResult<T>[]=[];private groupExpansion=new Map<string,LocalGroupPath<T>[]>();private readonly groupedPageRead?:GroupedRead<T>;private readonly groupedPageVerifier?:GroupedPageVerifier<T>;private pendingGroupExpansion?:Map<string,LocalGroupPath<T>[]>;private pendingGroupRestore=false;
  private automaticTask?:Promise<DataSnapshot<T>>;
  private sortTarget?:T[];private sortProjection?:SortProjection<T>;private sortWriting=false;private pendingSortWriteback=false;readonly serverOperations:Readonly<DataSourceServerOperations>;readonly clientReadLimit?:number;private completeRows?:T[];private completeRevision?:string;private completeWireKey?:string;private completeAggregates?:AggregateValues;private completeGroups?:GroupResult<T>[];
- private lookupEntries?:Map<RowId,LookupEntry<T>>;private lookupRows?:readonly T[];private lookupDuplicates=new Set<RowId>();private lookupNoId=new WeakMap<object,number>();private lookupSequence=0;
+ private lookupEntries?:Map<RowId,LookupEntry<T>>;private lookupRows?:readonly T[];private lookupDuplicates=new Set<RowId>();private lookupNoId=new WeakMap<object,number>();private duplicateNoId=new WeakSet<object>();private unidentifiedHandles=new WeakMap<object,UnidentifiedRecordHandle<T>>();private modelAccessView?:DataSourceModelAccess<T>;private lookupSequence=0;
  private uidById=new Map<RowId,string>();private idByUid=new Map<string,RowId>();private recordHandles=new Map<string,RecordHandle<T>>();private uidPrefix?:string;private uidSequence=0;
  private transportMutators:Partial<Record<TransportMutationKind,(request:TransportMutationRequest<T>)=>PreparedMutation<T>>>={};
  private mutationState:TransportMutationState={phase:'idle'};private mutationAttempt?:PreparedMutation<T>;private mutationTask?:Promise<DataSnapshot<T>>;private mutationController?:AbortController;
@@ -1097,12 +1110,42 @@ export class DataSource<T extends object>{
  /** Local/bounded complete: source index; remote server page: loaded record index.
   * The explicit model form returns a source-owned handle for a unique stable ID. */
  at(index:number):T|undefined;
+ at(index:number,options:DataModelAtOptions):NativeModelHandle<T>|undefined;
  at(index:number,options:DataRecordLookupOptions):RecordHandle<T>|undefined;
- at(index:number,options?:DataRecordLookupOptions):T|RecordHandle<T>|undefined{
-  this.check();const model=this.useModelLookup(options);
+ at(index:number,options?:DataRecordLookupOptions|DataModelAtOptions):T|NativeModelHandle<T>|undefined{
+  this.check();let unidentified=false;
+  if(options&&typeof options==='object'&&Object.prototype.hasOwnProperty.call(options,'unidentified')){
+   const u=Object.getOwnPropertyDescriptor(options,'unidentified'),m=Object.getOwnPropertyDescriptor(options,'model');
+   if(!u||!('value'in u)||u.value!==true||!m||!('value'in m)||m.value!==true||![Object.prototype,null].includes(Object.getPrototypeOf(options))||Reflect.ownKeys(options).length!==2)throw TypeError('Invalid record lookup options');
+   unidentified=true;
+  }
+  const model=unidentified||this.useModelLookup(options);
   if(!Number.isSafeInteger(index)||index<0)return undefined;
   const row=this.currentLookupRows()?.[index];if(row===undefined)return undefined;
-  const id=this.id(row);return model?id===undefined?undefined:this.record(id):this.indexSnapshot(row)
+  const id=this.id(row);return model?id===undefined?unidentified?this.unidentifiedRecord(row):undefined:this.record(id):this.indexSnapshot(row)
+ }
+ /** Stable native model-mode view. Ordinary detached lookups are unchanged. */
+ modelAccess():DataSourceModelAccess<T>{
+  this.check();return this.modelAccessView??=Object.freeze({get:(id:RowId)=>this.get(id,{model:true}),at:(index:number)=>this.at(index,{model:true,unidentified:true})})
+ }
+ private unidentifiedRecord(initial:T):UnidentifiedRecordHandle<T>|undefined{
+  this.refreshLookupIndex();if(this.duplicateNoId.has(initial)||this.lookupNoId.get(initial)===undefined)return undefined;
+  const existing=this.unidentifiedHandles.get(initial);if(existing)return existing;
+  let row=initial;
+  const uid=this.allocateRecordUid(),available=()=>{if(this.disposed||!this.currentLookupRows())return false;this.refreshLookupIndex();return this.unidentifiedHandles.get(row)===handle&&!this.duplicateNoId.has(row)&&this.lookupNoId.get(row)!==undefined&&this.id(row)===undefined};
+  const writable=()=>available()&&this.onlineState&&!this.isPushRefreshing()&&!this.remote&&!this.batchEnabled&&!this.autoSync&&!this.inPlaceSort&&!this.model?.hasModel;
+  const state=():UnidentifiedRecordState<T>=>{const found=available();return {id:undefined,uid,available:found,row:found?clone(row):null,writable:found&&writable()}};
+  const current=()=>{if(!available())throw Error('Unidentified record unavailable or retired');return row};
+  const patch=(values:Partial<T>)=>{if(!writable())throw Error('Unidentified record is read-only or unavailable');if(!recordObject(values))throw Error('Invalid unidentified record patch');
+   for(const k of Reflect.ownKeys(values)){if(typeof k!=='string'||k.includes('.')||k===String(this.idField).split('.')[0])throw Error('Unidentified record cannot change identity');safeKey(k);const d=Object.getOwnPropertyDescriptor(values,k);if(!d||!('value'in d)||!d.enumerable)throw Error('Invalid unidentified record field')}
+   const clean=clone(values),source=this.source,revision=this.revision,index=this.lookupNoId.get(row)!;
+   const changed=this.model?.update(current(),clean).row??{...current(),...clean};
+   if(this.id(changed)!==undefined||this.disposed||this.source!==source||this.revision!==revision||source[index]!==row)throw Error('Unidentified record changed during validation');
+   if(!Object.keys(clean).length)return Promise.resolve(this.snapshot);
+   const next=[...source];next[index]=changed;this.unidentifiedHandles.delete(row);row=changed;this.unidentifiedHandles.set(row,handle);this.source=next;return this.performRead('mutation')
+  };
+  const handle:UnidentifiedRecordHandle<T>=Object.freeze({id:undefined,uid,get available(){return available()},get writable(){return writable()},snapshot:state,get:(field:Path<T>)=>{safeKey(field);return clone(getField(current(),field)) as any},toJSON:()=>clone(current()),set:(field:Path<T>,value:unknown)=>patch({[field]:value} as Partial<T>),patch,subscribe:(listener:(state:UnidentifiedRecordState<T>,action:DataSourceChangeAction|'initial')=>void)=>{if(typeof listener!=='function')throw Error('Invalid record listener');this.check();const off=this.on('change',e=>listener(state(),e.action));try{listener(state(),'initial')}catch(e){this.listenerFailure(e)}return off}});
+  this.unidentifiedHandles.set(initial,handle);return handle
  }
  private useModelLookup(options:DataRecordLookupOptions|undefined){return recordModelRequested(options)}
  private currentLookupRows():readonly T[]|undefined{return this.remote?(this.state.settled?(this.completeRows??this.state.data):undefined):this.source}
@@ -1114,10 +1157,11 @@ export class DataSource<T extends object>{
   const id=this.id(row),stamp=id===undefined?undefined:this.lookupEntry(id)?.stamp,copy=clone(row);
   indexSnapshots.set(copy,{owner:this.recordRefOwner,record:row,id,stamp});return copy
  }
+ private allocateRecordUid():string{if(!this.uidPrefix){const bytes=new Uint8Array(16);globalThis.crypto.getRandomValues(bytes);this.uidPrefix='xv-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}return this.uidPrefix+'-'+(++this.uidSequence).toString(36)}
  /** Opaque runtime identity associated with a unique typed record ID. */
  uidFor(id:RowId):string|undefined{
   this.check();if(!this.lookupEntry(id))return undefined;
-  let uid=this.uidById.get(id);if(uid===undefined){if(!this.uidPrefix){const bytes=new Uint8Array(16);globalThis.crypto.getRandomValues(bytes);this.uidPrefix='xv-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}uid=this.uidPrefix+'-'+(++this.uidSequence).toString(36);this.uidById.set(id,uid);this.idByUid.set(uid,id)}return uid
+  let uid=this.uidById.get(id);if(uid===undefined){uid=this.allocateRecordUid();this.uidById.set(id,uid);this.idByUid.set(uid,id)}return uid
  }
  private lookupUidRow(uid:string):T|undefined{
   if(!this.idByUid.has(uid)||!this.currentLookupRows())return undefined;
@@ -1161,7 +1205,7 @@ export class DataSource<T extends object>{
   const uid=this.uidById.get(id);if(uid!==undefined){this.idByUid.delete(uid);this.recordHandles.delete(uid)}
   this.uidById.delete(id);this.lookupEntries?.delete(id)
  }
- private clearUidIndex(){this.lookupEntries=undefined;this.lookupRows=undefined;this.lookupDuplicates.clear();this.lookupNoId=new WeakMap();this.uidById.clear();this.idByUid.clear();this.recordHandles.clear()}
+ private clearUidIndex(){this.lookupEntries=undefined;this.lookupRows=undefined;this.lookupDuplicates.clear();this.lookupNoId=new WeakMap();this.duplicateNoId=new WeakSet();this.unidentifiedHandles=new WeakMap();this.uidById.clear();this.idByUid.clear();this.recordHandles.clear()}
  /** Index only currently authorized/verified loaded rows. Rebuild once per
   * array identity; unchanged client filter/sort/page and staged remote view
   * do not rescan a stable collection. Retire at every committed scope boundary
@@ -1173,15 +1217,15 @@ export class DataSource<T extends object>{
  }
  private refreshLookupIndex(){
   const rows=this.currentLookupRows();if(!rows||this.lookupEntries&&this.lookupRows===rows)return;
-  const previous=this.lookupEntries,entries=new Map<RowId,LookupEntry<T>>(),duplicates=new Set<RowId>(),noId=new WeakMap<object,number>();
+  const previous=this.lookupEntries,entries=new Map<RowId,LookupEntry<T>>(),duplicates=new Set<RowId>(),noId=new WeakMap<object,number>(),duplicateNoId=new WeakSet<object>();
   for(let index=0;index<rows.length;index++){
    const row=rows[index],id=this.id(row);
-   if(id===undefined){if(!noId.has(row))noId.set(row,index);continue}
+   if(id===undefined){if(noId.has(row))duplicateNoId.add(row);else noId.set(row,index);continue}
    if(entries.has(id)||duplicates.has(id)){duplicates.add(id);entries.delete(id);continue}
    entries.set(id,{row,index,stamp:previous?.get(id)?.stamp??++this.lookupSequence})
   }
   for(const id of this.uidById.keys())if(!entries.has(id))this.retireUid(id);
-  this.lookupRows=rows;this.lookupEntries=entries;this.lookupDuplicates=duplicates;this.lookupNoId=noId
+  this.lookupRows=rows;this.lookupEntries=entries;this.lookupDuplicates=duplicates;this.lookupNoId=noId;this.duplicateNoId=duplicateNoId
  }
  get(id:RowId):T|undefined;
  get(id:RowId,options:DataRecordLookupOptions):RecordHandle<T>|undefined;
