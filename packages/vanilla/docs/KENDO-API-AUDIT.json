@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.206",
+  "version": "0.3.0-alpha.207",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 504,
-    "partial": 90,
+    "native": 510,
+    "partial": 84,
     "gap": 0,
     "not-applicable": 22
   },
@@ -2844,13 +2844,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/popup",
       "component": "datepicker",
-      "status": "partial",
-      "native": "popup.width/maxHeight/origin/position/anchor/appendTo/collision/adjustSize/viewport",
-      "why": "Actual native same-document portal, alternate connected placement anchor with identity/geometry tracking, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Per-axis fit-only trailing edge adjustment and optional native element viewport intersection, independently tracked. Nested popup animation remains; arbitrary rotated/clipped targets excluded.",
+      "status": "native",
+      "native": "PopupOptions / popup",
+      "why": "All seven documented Popup configuration members in native widget scope: alternate connected anchor, appendTo portal, origin/position points, independent fit/flip collision, fit-axis adjustSize and nested animation. Native width/maxHeight and explicit intersected element viewport; actual six-widget geometry and lifecycle, no proprietary jQuery widget/effect runtime; rotated/clipped target fallback and adaptive sheet geometry distinct.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "evidence": "tests/popup-options.test.mjs :: complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     {
       "name": "weekNumber",
@@ -3392,13 +3392,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/popup",
       "component": "datetimepicker",
-      "status": "partial",
-      "native": "popup.width/maxHeight/origin/position/anchor/appendTo/collision/adjustSize/viewport",
-      "why": "Actual native same-document portal, alternate connected placement anchor with identity/geometry tracking, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Per-axis fit-only trailing edge adjustment and optional native element viewport intersection, independently tracked. Nested popup animation remains; arbitrary rotated/clipped targets excluded.",
+      "status": "native",
+      "native": "PopupOptions / popup",
+      "why": "All seven documented Popup configuration members in native widget scope: alternate connected anchor, appendTo portal, origin/position points, independent fit/flip collision, fit-axis adjustSize and nested animation. Native width/maxHeight and explicit intersected element viewport; actual six-widget geometry and lifecycle, no proprietary jQuery widget/effect runtime; rotated/clipped target fallback and adaptive sheet geometry distinct.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "evidence": "tests/popup-options.test.mjs :: complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     {
       "name": "weekNumber",
@@ -4079,13 +4079,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/popup",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "popup.width/maxHeight/origin/position/anchor/appendTo/collision/adjustSize/viewport",
-      "why": "Actual native same-document portal, alternate connected placement anchor with identity/geometry tracking, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Per-axis fit-only trailing edge adjustment and optional native element viewport intersection, independently tracked. Nested popup animation remains; arbitrary rotated/clipped targets excluded.",
+      "status": "native",
+      "native": "PopupOptions / popup",
+      "why": "All seven documented Popup configuration members in native widget scope: alternate connected anchor, appendTo portal, origin/position points, independent fit/flip collision, fit-axis adjustSize and nested animation. Native width/maxHeight and explicit intersected element viewport; actual six-widget geometry and lifecycle, no proprietary jQuery widget/effect runtime; rotated/clipped target fallback and adaptive sheet geometry distinct.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "evidence": "tests/popup-options.test.mjs :: complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     {
       "name": "optionLabel",
@@ -4956,13 +4956,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/popup",
       "component": "multiselect",
-      "status": "partial",
-      "native": "popup.width/maxHeight/origin/position/anchor/appendTo/collision/adjustSize/viewport",
-      "why": "Actual native same-document portal, alternate connected placement anchor with identity/geometry tracking, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Per-axis fit-only trailing edge adjustment and optional native element viewport intersection, independently tracked. Nested popup animation remains; arbitrary rotated/clipped targets excluded.",
+      "status": "native",
+      "native": "PopupOptions / popup",
+      "why": "All seven documented Popup configuration members in native widget scope: alternate connected anchor, appendTo portal, origin/position points, independent fit/flip collision, fit-axis adjustSize and nested animation. Native width/maxHeight and explicit intersected element viewport; actual six-widget geometry and lifecycle, no proprietary jQuery widget/effect runtime; rotated/clipped target fallback and adaptive sheet geometry distinct.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "evidence": "tests/popup-options.test.mjs :: complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     {
       "name": "headerTemplate",
@@ -5754,13 +5754,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/autocomplete/configuration/popup",
       "component": "autocomplete",
-      "status": "partial",
-      "native": "popup.width/maxHeight/origin/position/anchor/appendTo/collision/adjustSize/viewport",
-      "why": "Actual native same-document portal, alternate connected placement anchor with identity/geometry tracking, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Per-axis fit-only trailing edge adjustment and optional native element viewport intersection, independently tracked. Nested popup animation remains; arbitrary rotated/clipped targets excluded.",
+      "status": "native",
+      "native": "PopupOptions / popup",
+      "why": "All seven documented Popup configuration members in native widget scope: alternate connected anchor, appendTo portal, origin/position points, independent fit/flip collision, fit-axis adjustSize and nested animation. Native width/maxHeight and explicit intersected element viewport; actual six-widget geometry and lifecycle, no proprietary jQuery widget/effect runtime; rotated/clipped target fallback and adaptive sheet geometry distinct.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "evidence": "tests/popup-options.test.mjs :: complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     {
       "name": "prefixOptions",
@@ -6589,13 +6589,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/popup",
       "component": "combobox",
-      "status": "partial",
-      "native": "popup.width/maxHeight/origin/position/anchor/appendTo/collision/adjustSize/viewport",
-      "why": "Actual native same-document portal, alternate connected placement anchor with identity/geometry tracking, per-axis fit/flip, translated/scaled geometry, theme inheritance, modal and adaptive lifecycle. Per-axis fit-only trailing edge adjustment and optional native element viewport intersection, independently tracked. Nested popup animation remains; arbitrary rotated/clipped targets excluded.",
+      "status": "native",
+      "native": "PopupOptions / popup",
+      "why": "All seven documented Popup configuration members in native widget scope: alternate connected anchor, appendTo portal, origin/position points, independent fit/flip collision, fit-axis adjustSize and nested animation. Native width/maxHeight and explicit intersected element viewport; actual six-widget geometry and lifecycle, no proprietary jQuery widget/effect runtime; rotated/clipped target fallback and adaptive sheet geometry distinct.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/popup-portal.test.mjs :: explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "evidence": "tests/popup-options.test.mjs :: complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     {
       "name": "prefixOptions",

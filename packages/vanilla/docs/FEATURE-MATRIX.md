@@ -21,7 +21,7 @@
 | Locale date/time aliases and combined formats | Có native strict Gregorian subset | d/D, g/G/f/F, t/T and explicit combined format; alternate parsing, supported fixed mask, Grid HTTP exact ISO; no proprietary cultures or timezone patterns |
 | Independent DateTime date/time view events | Có native | Real desktop/adaptive touch calendar & clock, atomic veto, direct methods, strict date/minute commit and forced cleanup |
 | Date and DateTime keyboard interception and roving calendar | Có native | Actual desktop and touch keyboard, separate widget/default veto, enabled cell traversal, time list, IME and committed selection |
-| Explicit popup mount & axis collision (six widgets) | Có native subset | Real translated/scaled geometry, fit/flip, theme, native modal containment, keyboard/HTTP, safe fallback and adaptive touch; full standalone popup remains partial |
+| Popup configuration (six widgets) | Có native | All seven documented configuration options mapped: alternate anchor, appendTo, origin/position, fit/flip, adjustSize, nested animation; native viewport extension, actual geometry/HTTP/touch, modal and safe fallback. Standalone proprietary widget not claimed |
 | DropDownList/MultiSelect/AutoComplete/ComboBox | Có, local/remote suggestions + debounce | browser dropdown/chip/free entry; remote callback API |
 | Committed choice change events | Có native, typed snapshots; cascade differs | Chromium actual desktop/touch selection, typing, chip/clear/bulk, 100k bounded ranges; silent setters/metadata |
 | Shared native model access | Verified local/remote ordinary view and UID | One handle across DataSource collection, page/group leaves, Grid DOM/selection and local indexed/append insert; no unverified remote writes |
@@ -390,3 +390,5 @@ Alpha.186: AutoComplete/ComboBox `suggest:true, suggestMode:"commit"` immediatel
 Alpha.201: native source-wide MultiSelect selectAll with opt-in explicit source scope, 100k complete local typed selection, bounded chip DOM, complete verified remote page/range and revision/member fences. Incomplete remote default unavailable; preventable event allows explicit provider-specific selection (no implicit fetch-all). Loaded legacy retained.
 
 Alpha.202–204: Grid native inline DataSource ownership, strict plain own config preflight, constructor failure cleanup; Choice all four initial and atomic replacement config object, canonical source field, caller/owned lifecycle fences and gated pending HTTP abort. Source-wide bulk retains verified first-binding reuse without implicit network.
+
+Alpha.205–207: all six widget popup configuration rows native (510 native /84 partial /22 N/A). Exact alternate anchor identity, explicit viewport and fit-only adjustment, original nested open/close animation configuration, real DateTime both views, bounded HTTP, adaptive/reduced-motion, modal and owner lifecycle.

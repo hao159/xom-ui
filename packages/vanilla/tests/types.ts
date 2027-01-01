@@ -953,3 +953,10 @@ inlineOwnedChoice.setDataSource({dataSource:{read:async(q:Query<{id:number;label
 // The legacy callback keeps string/AbortSignal contextual typing despite the new native config overload.
 inlineOwnedChoice.setDataSource({read:async(term,signal)=>{term.toUpperCase();signal.throwIfAborted();return []}});
 inlineOwnedChoice.setDataSource({dataSource:{read:async(q,signal)=>{q.take.toFixed();signal.throwIfAborted();return {data:[],total:0}},pageSize:5}});
+
+import type {PopupOptions,PopupAdjustSize} from "../dist/index.js";
+const popupMargins:PopupAdjustSize={width:30,height:40};
+const wholePopupOptions:PopupOptions={anchor:"#anchor",viewport:"#panel",appendTo:"#portal",origin:"bottom right",position:"top left",collision:"fit flip",adjustSize:popupMargins,animation:{open:{effects:"fadeIn zoom:in",duration:300},close:false}};
+createDropDownList("#native-popup",{popup:wholePopupOptions});
+// @ts-expect-error nested animation true is not a valid option
+createDropDownList("#invalid-popup",{popup:{animation:true}});

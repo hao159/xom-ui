@@ -1542,46 +1542,46 @@
       "limits": "Native keyboard command interception and bounded eligible-date navigation; physical mobile keyboard/IME and WCAG conformance not certified."
     },
     "datepicker.configuration.popup": {
-      "status": "partial",
-      "file": "tests/popup-portal.test.mjs",
-      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     "datetimepicker.configuration.popup": {
-      "status": "partial",
-      "file": "tests/popup-portal.test.mjs",
-      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     "dropdownlist.configuration.popup": {
-      "status": "partial",
-      "file": "tests/popup-portal.test.mjs",
-      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     "multiselect.configuration.popup": {
-      "status": "partial",
-      "file": "tests/popup-portal.test.mjs",
-      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     "autocomplete.configuration.popup": {
-      "status": "partial",
-      "file": "tests/popup-portal.test.mjs",
-      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     "combobox.configuration.popup": {
-      "status": "partial",
-      "file": "tests/popup-portal.test.mjs",
-      "test": "explicit popup portal and independent fit flip axes, actual modal focus and theme lifecycle",
-      "assertion": "Actual six widgets in translated and scaled target, measured viewport fit/flip coordinates, copied dark/light theme, portal ownership, actual selection/date keyboard, remote HTTP, same modal/cross-modal guards, external close/detach, invalid targets and adaptive touch.",
-      "limits": "Native configured portal and axis collision subset; rotated/skewed targets fallback, explicit destination clipping and adaptive top-layer remain distinct; no full standalone Popup option surface or physical phone."
+      "status": "native",
+      "file": "tests/popup-options.test.mjs",
+      "test": "complete native popup configuration composes anchor portal fit adjustment nested animation and widget lifecycle across all six controls on desktop touch HTTP",
+      "assertion": "All six actual widgets including both DateTime views open with original owner, alternate anchor, mounted scaled portal, element viewport and explicit fit adjustments, exact measured bounds; nested open/close durations and visual interpolation, immutable snapshotted options, real typed bounded HTTP selection, actual desktop/touch and reduced-motion adaptive modal, preflight invalid/conflicting options. Companion tests independently verify all fit/flip axes, detachment and modal/theme fallback.",
+      "limits": "Complete seven public Popup configuration members in the six widget scopes, native selector/HTMLElement instead of jQuery; no standalone proprietary Popup widget or arbitrary effect grammar, rotated/clipped ancestors fallback. Adaptive layout/instant modal dismissal intentional; physical devices not certified."
     },
     "dropdownlist.methods.text": {
       "status": "native",

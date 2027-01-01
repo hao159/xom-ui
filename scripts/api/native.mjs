@@ -1399,6 +1399,9 @@ add('ChoiceOptions',`autoWidth¦Fit loaded nonvirtual label content, no fetch-al
 add('PopupOptions',`anchor¦Alternate connected native same-document placement element or unique selector; widget retains focus and owner lifecycle.¦¦anchor:"#external-anchor"
 viewport¦Optional native element client box intersected with window viewport; geometry only, ignored in adaptive sheets.¦¦viewport:"#panel"
 adjustSize¦Trailing right/bottom fit-axis margin in CSS pixels; ignored on flip axes.¦¦adjustSize:{width:30,height:40}
+appendTo¦Same-document native container or unique selector; portal retains owner theme and modal scope.¦¦appendTo:"#portal"
+collision¦Explicit vertical/horizontal fit or flip; one token applies both axes.¦¦collision:"fit flip"
+animation¦Nested native false or independent open/close phase effects; do not combine with top-level animation.¦¦animation:{open:{effects:"fadeIn zoom:in",duration:200}}
 width¦Optional CSS pixel width.
 maxHeight¦Optional CSS pixel height cap.
 origin¦Attachment point on anchor.

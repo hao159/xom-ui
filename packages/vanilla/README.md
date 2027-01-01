@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.206 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.207 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.206.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.207.tgz
 ```
 
 ```ts
@@ -318,3 +318,7 @@ All six native date/choice popup widgets support `popup:{anchor:"#external-ancho
 ### Alpha.206 — Popup fit adjustment and explicit viewport
 
 `popup.adjustSize:{width:30,height:40}` adds a trailing-edge margin only on the corresponding explicitly fitted collision axis. `popup.viewport:"#panel"` is a native extension that fits against the visible intersection of the named element client box and window. Alternate anchor, independently fitted/flipped axes, scaled portals, viewport resizing and owner lifecycle are preserved. Geometry options do not replace adaptive modal sheet layout.
+
+### Alpha.207 — Complete native widget popup configuration
+
+The documented Popup configuration surface now maps to native widget options: `anchor`, `appendTo`, `origin`, `position`, `collision`, `adjustSize`, and `popup.animation`. Nested animation accepts false or separate open/close fade, zoom and directional slide phases; provide nested **or** top-level animation, not both. Original defaults, native ownership, reduced-motion, and adaptive modal behavior remain. Optional explicit native viewport intersects its element client box with the window. The six widget popup configuration rows are native; standalone proprietary jQuery Popup/effect runtime is outside this claim.
