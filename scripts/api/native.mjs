@@ -2130,7 +2130,7 @@ specs.find(c=>c.id==='grid').types.push('GridToolbarOptions','GridToolbarItem','
 Object.assign(typeDesc,{
  GridToolbarOptions:'Explicit native command list; omitted or boolean keeps legacy behavior. Contextual batch and required recovery remain accessible.',
  GridToolbarItem:'Native built-in name, command descriptor, typed custom callback, separator or spacer. No arbitrary ToolBar/jQuery template.',
- GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters/columns. Commands reuse actual Grid operations and guards.',
+ GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters/columns/sort/group. Commands reuse actual Grid operations and guards.',
  GridToolbarCommandItem:'Built-in command label configuration; does not override native capability or retry status.',
  GridToolbarActionItem:'Typed Grid specialization of the common ToolbarActionItem<TSender>, with actual Grid sender and source-scoped cancellation.',
  GridToolbarActionEvent:'Typed Grid specialization of ToolbarActionEvent<TSender>, actual sender, command name and AbortSignal.',

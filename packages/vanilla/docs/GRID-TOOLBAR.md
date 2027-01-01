@@ -31,8 +31,12 @@ createGrid('#orders',{dataSource:orders,columns:['id','name'],toolbar});
 - `ToolbarActionItem<TSender>` và `ToolbarActionEvent<TSender>` là kiểu cấu trúc chung, Grid dùng với chính `Grid<T>`. Action có `this===event.sender` thực, tên và AbortSignal; khi promise đang chạy nút disabled + aria-busy và không gọi lại dù Grid render. Thay nguồn/destroy abort signal và bỏ lỗi/kết quả cũ, callback phải tự tôn trọng AbortSignal nếu có công việc bất đồng bộ. `disabled:true` chỉ áp dụng custom item. Tên lệnh hợp lệ duy nhất, không dùng tên built-in hoặc reserved để lách.
 - `addToolbarAction` cũ vẫn hoạt động và nối các nút đăng ký sau nhóm khai báo. Reports XLSX/PDF vẫn là module tùy chọn: dùng `attachGridReports` hoặc custom action gọi `exportGridExcel`/`exportGridPdf` đã import hành động; core không tự kéo các phụ thuộc báo cáo.
 
-Giới hạn: không hỗ trợ template HTML/jQuery, toolbar overflow drawer, tất cả ToolBar.items, global sort/group/filter/columns, checkbox selectAll hoặc Excel/PDF dưới dạng built-in core. Không tuyên bố toàn bộ `toolbar` tương thích Kendo. Không thay đổi jQuery legacy.
+Giới hạn: không hỗ trợ template HTML/jQuery, toolbar overflow drawer, tất cả ToolBar.items, all global filter tools, checkbox selectAll hoặc Excel/PDF dưới dạng built-in core. Không tuyên bố toàn bộ `toolbar` tương thích Kendo. Không thay đổi jQuery legacy.
 
 Đối chiếu tài liệu API công khai Telerik: [toolbar](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/toolbar), [toolbar.items](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/toolbar/items), [toolbar.overflow](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/toolbar/overflow).
 
 Alpha.153 adds native `columns` to `GridToolbarCommand` (string or labeled descriptor), a global menu for visibility, explicit loaded-column auto-size and base-preserving owned-filter clear. Use `columnMenu:{componentType:'tabbed',autoSize:true,clearAllFilters:true}`. [Full menu scope](GRID-COLUMN-MENU.md#alpha153--menu-theo-tab-và-công-cụ-toàn-bảng).
+
+## Alpha.235 — staged native global sort/group tools
+
+Declare toolbar:['sort','group']; each opens a desktop anchored dialog or mobile top-layer ActionSheet via adaptiveMode. Select eligible visible fields, change direction, move priority, remove or clear, then apply exactly one native query. Sort honors single/multiple and allowUnsort; group retains native descriptors. Escape/outside discard uncommitted draft, lifecycle veto and source/query change reject stale apply. No speculative reads, no duplicated header controls, old toolbar defaults unchanged.

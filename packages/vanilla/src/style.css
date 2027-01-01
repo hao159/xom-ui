@@ -562,3 +562,11 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 /* Flow mode expands to current page, keeping only safe horizontal overflow. */
 .xv-grid[data-xv-scroll-flow=true]>.xv-grid-scroll{overscroll-behavior-y:auto;height:auto;max-height:none}
 .xv-grid[data-xv-scroll-flow=true]>.xv-grid-scroll>.xv-table>:is(thead,tfoot){position:relative;top:auto;bottom:auto}
+
+/* Native staged global query toolbar controls. */
+.xv-toolbar-query-menu{min-width:min(290px,calc(100vw - 16px))}
+.xv-toolbar-query-list{display:grid;gap:6px;padding:6px}
+.xv-toolbar-query-row{display:flex;align-items:center;gap:4px;min-width:0}
+.xv-toolbar-query-field{flex:1;min-width:0;overflow-wrap:anywhere}
+.xv-toolbar-query-row .xv-btn{min-width:32px;padding-inline:6px}
+@media(max-width:768px){.xv-toolbar-query-row .xv-btn{min-width:44px;min-height:44px}}
