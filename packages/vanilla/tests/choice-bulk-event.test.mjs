@@ -103,3 +103,17 @@ test('MultiSelect source-wide local 100k and complete verified virtual HTTP rang
  }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+test('complete source bulk proof survives verified first-binding reuse and failed rebind without extra HTTP on desktop and touch',{timeout:150000},async()=>{
+ const {server,url}=await startServer();let browser;
+ try{browser=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+  const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile});await p.goto(url+'/demo/choices.html');
+  await p.evaluate(async()=>{const x=await import('/dist/index.js'),host=document.createElement('div');document.querySelector('main').replaceChildren(host);host.id='reuse-bulk';host.style.maxWidth='400px';const c=window.c={reads:[]};c.mount=range=>{c.w?.destroy();c.reads=[];c.w=x.createMultiSelect(host,{paged:{pageSize:range?4:20,...(range?{scroll:{itemHeight:44,maxHeight:220,maxPages:4,overscan:2}}:{}),read:async(q,signal)=>{c.reads.push(q);const r=await fetch('/api/choices?'+new URLSearchParams({...q,fixture:'bulk'}),{signal});return r.json()}},checkboxes:true,selectAll:true,selectAllScope:'source',openMode:'reuse',debounceMs:20})};c.mount(false)});
+  const h=p.locator('#reuse-bulk'),header=h.locator('.xv-choice-bulk button'),act=l=>mobile?l.tap():l.click(),open=()=>act(h.getByRole('button',{name:'Mở danh sách'}));
+  for(const range of [false,true]){
+   await p.evaluate(r=>c.mount(r),range);await open();await header.waitFor();await p.waitForFunction(r=>r?c.w.getRangeState().settled&&c.w.getRangeState().cachedPages===2:c.w.getPageState().settled,range);assert.equal(await header.getAttribute('data-xv-bulk-default'),'true');const count=await p.evaluate(()=>c.reads.length);await p.evaluate(()=>c.w.close());await open();await header.waitFor();assert.equal(await header.getAttribute('data-xv-bulk-default'),'true');assert.equal(await p.evaluate(()=>c.reads.length),count);const reject=await p.evaluate(()=>{try{c.w.setDataSource({dataSource:{data:[{id:1,label:null}]}});return false}catch{return true}});assert(reject);assert.equal(await header.getAttribute('data-xv-bulk-default'),'true');await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[1,'1',3,4,6,7,8]);assert.equal(await p.evaluate(()=>c.reads.length),count);await p.evaluate(()=>c.w.close())
+  }await p.close()
+ }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});

@@ -53,7 +53,9 @@ picker.destroy();
 ds.dispose(); // chỉ chủ sở hữu gọi khi không còn widget sử dụng
 ```
 
-Có thể gọi setDataSource(ds) để giữ mapping field hiện có (remote dùng default page options). Widget không dispose nguồn do ứng dụng cung cấp; chuyển nguồn/destroy gỡ subscription local, hủy các đọc đang chạy. Remote refresh đọc lại scope đã chụp; bind lại để lấy scope mới. Không dùng đồng thời items/read/paged khi truyền DataSource native. Đây không phải adapter Kendo observable/config object hay remote mutable model; API đó chưa tương đương đầy đủ.
+Có thể gọi setDataSource(ds) để giữ mapping field hiện có (remote dùng default page options). Widget không dispose nguồn do ứng dụng cung cấp; chuyển nguồn/destroy gỡ subscription local, hủy các đọc đang chạy. Remote refresh đọc lại scope đã chụp; bind lại để lấy scope mới. Không dùng đồng thời items/read/paged khi truyền DataSource native. Native configuration objects are supported as of Alpha.203–204; no proprietary observable or unverified mutable remote model.
+
+Use `dataSource:{data:rows}` or `dataSource:{transport:{read:{url:"/items",method:"POST"}},pageSize:20}` to create a widget-owned native DataSource. `widget.dataSource` and `getDataSource()` expose that exact instance. Replace atomically with `setDataSource({data:rows})` or `setDataSource({dataSource:{read:provider}})`; bare read remains the legacy Choice reader. Invalid config does not replace the old source. Only internally owned sources are disposed.
 
 ## Kiểm thử
 

@@ -944,3 +944,12 @@ const access196=source.modelAccess();const model196=access196.get(1);const any19
 const choice197=createDropDownList('#native-model-choice',{dataSource:source,dataTextField:'name',dataValueField:'id',retainRecords:true});choice197.dataItem(undefined,{model:true})?.get('name');choice197.dataItems({model:true});choice197.getRecordModel(1)?.toJSON();
 
 const rawChoice198=createDropDownList('#raw-choice',{dataSource:[0,'0','Apple']});rawChoice198.dataItem(0,{raw:true});rawChoice198.setDataSource(['New']);rawChoice198.dataItems({raw:true});
+
+const inlineOwnedChoice=createDropDownList("#native-owned",{dataSource:{data:[{id:1,label:"one"}]},dataTextField:"label",dataValueField:"id"});
+const ownedChoiceSource:DataSource<any>|undefined=inlineOwnedChoice.dataSource;void ownedChoiceSource;
+inlineOwnedChoice.setDataSource({data:[{id:2,label:"two"}]});
+inlineOwnedChoice.setDataSource({dataSource:{read:async(q:Query<{id:number;label:string}>,signal:AbortSignal)=>{signal.throwIfAborted();return {data:[],total:0}}}});
+
+// The legacy callback keeps string/AbortSignal contextual typing despite the new native config overload.
+inlineOwnedChoice.setDataSource({read:async(term,signal)=>{term.toUpperCase();signal.throwIfAborted();return []}});
+inlineOwnedChoice.setDataSource({dataSource:{read:async(q,signal)=>{q.take.toFixed();signal.throwIfAborted();return {data:[],total:0}},pageSize:5}});

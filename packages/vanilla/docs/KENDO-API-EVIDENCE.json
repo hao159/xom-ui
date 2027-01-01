@@ -2289,6 +2289,34 @@
       "test": "all four Choice widgets construct independent owned native DataSource config with actual local and HTTP binding on desktop and touch",
       "assertion": "All four actual widgets use independently owned native inline source instances; dataSource/getDataSource identity, local update isolation, typed selection, seven-record bounded HTTP requests, no eager fetch, owned source retired on replacement/destroy, shared caller instance remains live. Invalid own config and invalid mapped records fail without mount or accessor execution.",
       "limits": "Native plain configuration for object records, primitive/record arrays and existing sources retain previous contracts; raw legacy arrays/callbacks do not manufacture a DataSource instance."
+    },
+    "dropdownlist.methods.setDataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Choice native config rebind preserves source on invalid preflight, retires owned source and fences real gated HTTP on desktop and touch",
+      "assertion": "All four real widgets reject bad/accessor/conflicting replacement before changing source, create native owned config preserving mapping, retire former owned source. Exact gated real HTTP request aborts once and late response cannot resurrect old options; bare legacy callback and caller-owned instance remain supported.",
+      "limits": "Native configuration or external instance only; bare legacy read callback is not reinterpreted as a DataSource callback."
+    },
+    "multiselect.methods.setDataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Choice native config rebind preserves source on invalid preflight, retires owned source and fences real gated HTTP on desktop and touch",
+      "assertion": "All four real widgets reject bad/accessor/conflicting replacement before changing source, create native owned config preserving mapping, retire former owned source. Exact gated real HTTP request aborts once and late response cannot resurrect old options; bare legacy callback and caller-owned instance remain supported.",
+      "limits": "Native configuration or external instance only; bare legacy read callback is not reinterpreted as a DataSource callback."
+    },
+    "autocomplete.methods.setDataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Choice native config rebind preserves source on invalid preflight, retires owned source and fences real gated HTTP on desktop and touch",
+      "assertion": "All four real widgets reject bad/accessor/conflicting replacement before changing source, create native owned config preserving mapping, retire former owned source. Exact gated real HTTP request aborts once and late response cannot resurrect old options; bare legacy callback and caller-owned instance remain supported.",
+      "limits": "Native configuration or external instance only; bare legacy read callback is not reinterpreted as a DataSource callback."
+    },
+    "combobox.methods.setDataSource": {
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "Choice native config rebind preserves source on invalid preflight, retires owned source and fences real gated HTTP on desktop and touch",
+      "assertion": "All four real widgets reject bad/accessor/conflicting replacement before changing source, create native owned config preserving mapping, retire former owned source. Exact gated real HTTP request aborts once and late response cannot resurrect old options; bare legacy callback and caller-owned instance remain supported.",
+      "limits": "Native configuration or external instance only; bare legacy read callback is not reinterpreted as a DataSource callback."
     }
   }
 }

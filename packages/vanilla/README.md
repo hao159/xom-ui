@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.203 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.204 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.203.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.204.tgz
 ```
 
 ```ts
@@ -306,3 +306,7 @@ The documented native Grid binding accepts a plain `DataSourceOptions` configura
 ### Alpha.203 — Choice inline native DataSource configurations
 
 DropDownList, MultiSelect, AutoComplete and ComboBox accept `dataSource:{data:[{id:1,label:"One"}]}` or a native HTTP DataSourceOptions object, alongside existing arrays/instances. Each inline source is independently widget-owned and available as `widget.dataSource` or `getDataSource()`. The widget updates live local data, uses bounded independent remote queries (explicit source pageSize capped at 200 unless dataSourcePaging overrides), and disposes only owned sources on failed construction, replacement or destroy. Legacy raw array/callback behavior is unchanged.
+
+### Alpha.204 — Atomic Choice source replacement and proven bulk reuse
+
+`widget.setDataSource({data:rows})` or `widget.setDataSource({dataSource:{transport:{read:{url:"/items",method:"POST"}},pageSize:20}})` creates a new widget-owned native source while retaining field defaults. Bare `{read:...}` remains the legacy Choice callback; use `{dataSource:{read:...}}` for a native DataSource callback. The candidate is validated before switching ownership; failed or reentrant preflight retires only the candidate and leaves prior selection/proof intact. Actual pending HTTP is canceled, old source retired and stale response ignored. Complete source-wide MultiSelect proof stays valid on a proven unfiltered first-binding reuse, with no extra reads; other close/search/source/revision changes invalidate as before.

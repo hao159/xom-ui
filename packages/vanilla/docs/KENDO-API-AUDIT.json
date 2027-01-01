@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.203",
+  "version": "0.3.0-alpha.204",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 327,
-    "componentSuiteOnly": 267
+    "namedTest": 331,
+    "componentSuiteOnly": 263
   },
   "rows": [
     {
@@ -4371,9 +4371,11 @@
       "component": "dropdownlist",
       "status": "native",
       "native": "setDataSource",
-      "why": "Atomic source switch local records/choices/lookup/paged/native DataSource, abort stale reads and unsubscribe.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Atomic native inline config/array/instance or legacy lookup/paged switch; validate before changing source, preserve field defaults for inline, stale HTTP abort and retirement of only widget-owned source.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Choice native config rebind preserves source on invalid preflight, retires owned source and fences real gated HTTP on desktop and touch",
+      "assertion": "All four real widgets reject bad/accessor/conflicting replacement before changing source, create native owned config preserving mapping, retire former owned source. Exact gated real HTTP request aborts once and late response cannot resurrect old options; bare legacy callback and caller-owned instance remain supported.",
+      "limits": "Native configuration or external instance only; bare legacy read callback is not reinterpreted as a DataSource callback."
     },
     {
       "name": "text",
@@ -5119,7 +5121,7 @@
       "component": "multiselect",
       "status": "native",
       "native": "selectAll / selectAllScope / selectAllSource",
-      "why": "Sticky accessible checked/mixed header; opt-in complete local source-wide selection up to 100000 ignores text filter, preserves cascade, cap and draft, bounded chip DOM. Complete verified remote ordinary page or bounded logical range with matching revision and member proof. Incomplete remote default unavailable and preventable application-owned override, no implicit fetch-all. Legacy loaded scope retained.",
+      "why": "Sticky accessible checked/mixed header; opt-in complete local source-wide selection up to 100000 ignores text filter, preserves cascade, cap and draft, bounded chip DOM. Complete verified remote ordinary page or bounded logical range with matching revision and member proof; reusable verified unfiltered first binding retains proof without new read. Incomplete remote default unavailable and preventable application-owned override, no implicit fetch-all. Legacy loaded scope retained.",
       "evidenceLevel": "named-test",
       "evidence": "tests/choice-bulk-event.test.mjs :: MultiSelect source-wide local 100k and complete verified virtual HTTP range retain bounded DOM and reject incomplete scope on desktop and touch",
       "assertion": "100000 local records with one disabled produce exact 99999 selected typed IDs including numeric/string zero, preserve filtered draft and bounded chip DOM; actual bounded HTTP virtual range selects seven eligible complete members through a matching revision despite filter; incomplete 100000-row remote cannot default-select and performs zero implicit reads.",
@@ -5259,9 +5261,11 @@
       "component": "multiselect",
       "status": "native",
       "native": "setDataSource",
-      "why": "Atomic source switch local records/choices/lookup/paged/native DataSource, abort stale reads and unsubscribe.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Atomic native inline config/array/instance or legacy lookup/paged switch; validate before changing source, preserve field defaults for inline, stale HTTP abort and retirement of only widget-owned source.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Choice native config rebind preserves source on invalid preflight, retires owned source and fences real gated HTTP on desktop and touch",
+      "assertion": "All four real widgets reject bad/accessor/conflicting replacement before changing source, create native owned config preserving mapping, retire former owned source. Exact gated real HTTP request aborts once and late response cannot resurrect old options; bare legacy callback and caller-owned instance remain supported.",
+      "limits": "Native configuration or external instance only; bare legacy read callback is not reinterpreted as a DataSource callback."
     },
     {
       "name": "toggle",
@@ -6020,9 +6024,11 @@
       "component": "autocomplete",
       "status": "native",
       "native": "setDataSource",
-      "why": "Atomic source switch local records/choices/lookup/paged/native DataSource, abort stale reads and unsubscribe.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Atomic native inline config/array/instance or legacy lookup/paged switch; validate before changing source, preserve field defaults for inline, stale HTTP abort and retirement of only widget-owned source.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Choice native config rebind preserves source on invalid preflight, retires owned source and fences real gated HTTP on desktop and touch",
+      "assertion": "All four real widgets reject bad/accessor/conflicting replacement before changing source, create native owned config preserving mapping, retire former owned source. Exact gated real HTTP request aborts once and late response cannot resurrect old options; bare legacy callback and caller-owned instance remain supported.",
+      "limits": "Native configuration or external instance only; bare legacy read callback is not reinterpreted as a DataSource callback."
     },
     {
       "name": "suggest",
@@ -6890,9 +6896,11 @@
       "component": "combobox",
       "status": "native",
       "native": "setDataSource",
-      "why": "Atomic source switch local records/choices/lookup/paged/native DataSource, abort stale reads and unsubscribe.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Atomic native inline config/array/instance or legacy lookup/paged switch; validate before changing source, preserve field defaults for inline, stale HTTP abort and retirement of only widget-owned source.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-adapter.test.mjs :: Choice native config rebind preserves source on invalid preflight, retires owned source and fences real gated HTTP on desktop and touch",
+      "assertion": "All four real widgets reject bad/accessor/conflicting replacement before changing source, create native owned config preserving mapping, retire former owned source. Exact gated real HTTP request aborts once and late response cannot resurrect old options; bare legacy callback and caller-owned instance remain supported.",
+      "limits": "Native configuration or external instance only; bare legacy read callback is not reinterpreted as a DataSource callback."
     },
     {
       "name": "suggest",
