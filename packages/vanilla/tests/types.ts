@@ -927,3 +927,6 @@ void verifiedInitialCombo.whenInitialSelection();
 
 const positionalDrop=createDropDownList("#position",{indexMode:"dropdown",index:0,optionLabel:"Choose"});
 void positionalDrop.select();
+
+const rawBinding:import("../dist/index.js").ChoiceRecordBindingValue=bindingCombo.bindingValue({record:true});
+const stopRawBinding=bindingCombo.subscribeBinding(v=>void v,{record:true});void rawBinding;stopRawBinding();

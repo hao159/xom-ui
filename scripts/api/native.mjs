@@ -1472,9 +1472,10 @@ fixedGroupTemplate¦Fixed header updates to first visible loaded data item group
 add('Choice',`group¦Optional typed string, finite number, or null; undefined has no group.`);
 
 // Alpha.27 initial index/text and separate native model projection.
-for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceBindingValue');
+for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceBindingValue','ChoiceRecordBindingValue');
 specs.find(c=>c.id==='combobox').option.push('ComboBoxOptions');
 typeDesc.ChoiceBindingValue='Typed primitive(s), verified projected Choice(s), null, or undefined until verified; not Kendo MVVM.';
+typeDesc.ChoiceRecordBindingValue='Explicit native primitive or detached full retained raw records; ordered all-or-none multi-selection, null or undefined until verified.';
 add('ChoiceOptions',`valuePrimitive¦Explicit native model projection via bindingValue: primitive IDs or verified Choice records.¦true¦valuePrimitive:false`);
 add('DropDownListOptions',`
 indexMode¦Native data index default or dropdown position including optionLabel and default first selection.¦data¦indexMode:"dropdown"
@@ -1489,8 +1490,8 @@ syncValueAndText¦True custom text is primitive binding; false binding null, tex
 `);
 add('ChoiceWidget',`
 whenInitialSelection¦Promise<boolean> for verified initial index outcome; local/lookup/page/range, false if absent/stale/invalid, timeout or canceled. Eager binding sees verified selection.¦¦await widget.whenInitialSelection();
-bindingValue¦Explicit native model projection independent of existing value() contract.¦¦console.log(widget.bindingValue());
-subscribeBinding¦Subscribe to actual binding projection change, returns unsubscribe.¦¦const stop=widget.subscribeBinding(v=>console.log(v));stop();
+bindingValue¦Explicit native model projection independent of value(); {record:true} returns whole verified retained raw model instead of projected Choice.¦¦console.log(widget.bindingValue());
+subscribeBinding¦Subscribe to actual binding projection; {record:true} listens to detached raw model changes including non-label fields; returns unsubscribe.¦¦const stop=widget.subscribeBinding(v=>console.log(v));stop();
 `);
 
 // Alpha.28 literal token completion with primitive binding.

@@ -86,18 +86,18 @@
       "limits": "Native field or text mode; no proprietary MVVM."
     },
     "dropdownlist.configuration.valuePrimitive": {
-      "status": "partial",
-      "file": "tests/choice-binding.test.mjs",
-      "test": "remote initial index one bounded page, text fallback not a fake object, cancellation, disabled, invalid and timeout",
-      "assertion": "Object binding undefined until selected ID resolved, then returns verified Choice and emits binding subscription once.",
-      "limits": "Explicit native bindingValue/subscribeBinding, not Kendo MVVM or arbitrary raw models."
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "raw record binding maps dropdown and multiselect typed IDs, retains whole verified model and reports non-label changes",
+      "assertion": "Actual desktop/touch local shared source typed 0 vs string zero, full nested raw record, primitive typed ID, ordered multi raw model; non-label price update notifies once independent of old projected callback, detached mutation harmless; actual HTTP selection resolver preserves remote order without getter reads.",
+      "limits": "Explicit native bindingValue/subscribeBinding with {record:true} and retainRecords; no proprietary MVVM, unverified raw values unavailable; no fetch-all or mutable source model."
     },
     "multiselect.configuration.valuePrimitive": {
-      "status": "partial",
-      "file": "tests/choice-binding.test.mjs",
-      "test": "remote initial index one bounded page, text fallback not a fake object, cancellation, disabled, invalid and timeout",
-      "assertion": "Object resolution returns typed 0 and string 0 in selected ID order from reversed resolver response.",
-      "limits": "Projected Choice records; raw record via getRecord, no MVVM."
+      "status": "native",
+      "file": "tests/choice-adapter.test.mjs",
+      "test": "raw record binding maps dropdown and multiselect typed IDs, retains whole verified model and reports non-label changes",
+      "assertion": "Actual desktop/touch local shared source typed 0 vs string zero, full nested raw record, primitive typed ID, ordered multi raw model; non-label price update notifies once independent of old projected callback, detached mutation harmless; actual HTTP selection resolver preserves remote order without getter reads.",
+      "limits": "Explicit native bindingValue/subscribeBinding with {record:true} and retainRecords; no proprietary MVVM, unverified raw values unavailable; no fetch-all or mutable source model."
     },
     "autocomplete.configuration.valuePrimitive": {
       "status": "partial",
