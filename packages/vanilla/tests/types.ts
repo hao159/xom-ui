@@ -969,3 +969,6 @@ void nativePrefixLocator;
 const nativeDateFooter211: import('../src/index.js').DateFooterTemplate={templateMode:'html',template:(today,context)=>`<strong>${context.iso}</strong>`};
 const nativeGridFooter211: import('../src/index.js').GridDateInputOptions={footer:{htmlTemplate:'<strong>#: iso #</strong>'}};
 void [nativeDateFooter211,nativeGridFooter211];
+const nativeMonth212: import('../src/index.js').CalendarTemplates={templateMode:'html',content:cell=>`<b>${cell.datesCount}:${cell.value}</b>`,empty:'-',weekNumber:week=>`<small>${week.currentDateIso}</small>`};
+const nativeGridMonth212: import('../src/index.js').GridDateInputOptions={month:{templateMode:'html',content:'<b>#: value #</b>'},dates:[new Date()]};
+void [nativeMonth212,nativeGridMonth212];

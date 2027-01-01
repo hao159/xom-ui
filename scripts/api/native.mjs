@@ -2410,3 +2410,20 @@ weekday¦Sunday-based local weekday 0–6.
 iso¦Local civil YYYY-MM-DD.
 formatted¦Today label in active date format.
 available¦Today is selectable within native date bounds.`);
+
+for(const c of specs.filter(c=>['datepicker','datetimepicker','grid'].includes(c.id)))c.types.push('CalendarStaticTemplates','CalendarCell','CalendarWeek');
+add('CalendarStaticTemplates',`cellMode¦Native range or legacy adjacent-month slot routing.¦range for direct string/mode migration
+templateMode¦Explicit text or safe structural HTML for direct slots.¦text¦templateMode:'html'
+content¦In-range native cell static template.¦day number
+empty¦Out-of-range template; blank in explicit range mode.¦
+weekNumber¦Native week-number cell static template.
+html¦Legacy safe HTML per-slot alias.`);
+add('CalendarCell',`dates¦Detached special Date list, cloned on access; max 10000.
+datesCount¦Count of supplied special dates.
+iso¦Local civil ISO date.
+year¦Civil year.
+month¦One-based month.
+weekday¦Sunday-based 0–6.`);
+add('CalendarWeek',`currentDate¦Detached first displayed date of the week row.
+currentDateIso¦Local civil ISO first date.
+weekNumber¦Calculated ISO week number.`);

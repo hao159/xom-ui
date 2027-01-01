@@ -2172,18 +2172,18 @@
       "limits": "Model-returning path local only; remote append retains existing snapshot APIs. No unverified remote handle."
     },
     "datepicker.configuration.month": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/date-options.test.mjs",
-      "test": "range calendar templates preserve bounds, disabled dates, safe HTML and real touch selection",
-      "assertion": "Both desktop and emulated touch actual month calendars show adjacent day within min/max as content, out-of-range as empty and disabled dates as in-range disabled; safe HTML, detached callback, actual selection and datetime time precision verified.",
-      "limits": "Legacy adjacent-month policy is default; opt in range. No unrestricted proprietary expressions, asset loading, or unsafe HTML."
+      "test": "complete native month content empty week templates accept direct safe strings callbacks and detached dates on desktop touch Grid HTTP",
+      "assertion": "All three direct string/callback safe HTML slots on actual desktop/touch calendar, adjacent in-range day, disabled-in-range content, out-of-range empty/default blank, exact week first date and weekNumber, detached dates and Date mutation, literal text, accessor/conflict rejection, live stale node and exact DateTime ms selection. Static Grid month and special dates remain detached and real HTTP sends exact selected day.",
+      "limits": "Explicit templateMode html/text defaults to absolute range; legacy callbacks/HTML alias keep adjacent-month default unless cellMode range. Native safe structural HTML and caller-computed callback output, not proprietary executable Kendo grammar or arbitrary assets/links/styles. Grid static strings only; touch emulation."
     },
     "datetimepicker.configuration.month": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/date-options.test.mjs",
-      "test": "range calendar templates preserve bounds, disabled dates, safe HTML and real touch selection",
-      "assertion": "Both desktop and emulated touch actual month calendars show adjacent day within min/max as content, out-of-range as empty and disabled dates as in-range disabled; safe HTML, detached callback, actual selection and datetime time precision verified.",
-      "limits": "Legacy adjacent-month policy is default; opt in range. No unrestricted proprietary expressions, asset loading, or unsafe HTML."
+      "test": "complete native month content empty week templates accept direct safe strings callbacks and detached dates on desktop touch Grid HTTP",
+      "assertion": "All three direct string/callback safe HTML slots on actual desktop/touch calendar, adjacent in-range day, disabled-in-range content, out-of-range empty/default blank, exact week first date and weekNumber, detached dates and Date mutation, literal text, accessor/conflict rejection, live stale node and exact DateTime ms selection. Static Grid month and special dates remain detached and real HTTP sends exact selected day.",
+      "limits": "Explicit templateMode html/text defaults to absolute range; legacy callbacks/HTML alias keep adjacent-month default unless cellMode range. Native safe structural HTML and caller-computed callback output, not proprietary executable Kendo grammar or arbitrary assets/links/styles. Grid static strings only; touch emulation."
     },
     "dropdownlist.configuration.autoBind": {
       "status": "native",
