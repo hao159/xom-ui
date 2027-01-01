@@ -1150,11 +1150,11 @@
       "limits": "Native text contract, not proprietary observable binding."
     },
     "dropdownlist.methods.value": {
-      "status": "partial",
-      "file": "tests/date-options.test.mjs",
-      "test": "native value getter/setter strict strings and typed values across date, number and choice controls",
-      "assertion": "Typed string ID distinct from numeric ID, silent setter and null clear.",
-      "limits": "Remote resolver semantics retained; does not replicate prefetch/reset-filter behavior."
+      "status": "native",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "verified DropDownList setter prefetches and resets a widget filter, keeps typed identity and rejects stale or unknown IDs",
+      "assertion": "Actual desktop/touch HTTP unbound page20, blank prefetch despite minLength, 1 and string 1 distinct, missing no commit, filtered reset exact and off-page verified result, late stale response cannot overwrite explicit value. No change event.",
+      "limits": "Explicit async setter for strict migration; null is native empty sentinel, bounded exact provider required for unloaded IDs; no legacy MVVM."
     },
     "multiselect.methods.value": {
       "status": "native",

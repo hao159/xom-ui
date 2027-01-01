@@ -157,6 +157,7 @@ map('multiselect','configuration',{value:C('value: typed IDs or initial records'
 map('autocomplete','configuration',{value:C('value: string','Initial committed string, including arbitrary custom text, default empty string; mapped text field and strict validation before mount.')});
 for(const c of ['autocomplete','combobox'])map(c,'methods',{suggest:C('suggest(text,{commit:true})','Explicit committed text value and visual text selection, silent programmatic setter; legacy one-argument uncommitted preview remains. Cancels superseded HTTP search; mapped ComboBox retains typed verified unique identity or custom text.')});
 map('multiselect','methods',{value:C('value() / value(string|ChoiceValue[])','Scalar string is one exact typed ID, arrays set ordered IDs and [] clears, silent setter. Resets widget-owned active filter and prefetches one bounded initial page if unbound; shared DataSource filter untouched. Legacy explicit setValue stays unchanged.')});
+map('dropdownlist','methods',{value:C('value() / await setVerifiedValue(id)','Explicit strict native setter prefetches a bounded unfiltered first page, resolves exact unloaded typed IDs through provider, rejects missing/disabled/stale results and commits silently; legacy optimistic setValue retained.')});
 // Explicit static safe HTML support is additive. Keep all existing primary
 // classifications: executable Kendo expressions / unrestricted markup differ.
 for(const component of ['dropdownlist','multiselect','autocomplete','combobox','numerictextbox']){

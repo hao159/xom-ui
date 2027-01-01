@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.177",
+  "version": "0.3.0-alpha.178",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 468,
-    "partial": 126,
+    "native": 469,
+    "partial": 125,
     "gap": 0,
     "not-applicable": 22
   },
@@ -4398,13 +4398,13 @@
       "kind": "methods",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/methods/value",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "value() / value(typed) / setValue",
-      "why": "Native typed getter/setter, silent default; remote unresolved IDs and existing typed/text contract, not Kendo prefetch/reset-filter or ComboBox ID binding.",
+      "status": "native",
+      "native": "value() / await setVerifiedValue(id)",
+      "why": "Explicit strict native setter prefetches a bounded unfiltered first page, resolves exact unloaded typed IDs through provider, rejects missing/disabled/stale results and commits silently; legacy optimistic setValue retained.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-options.test.mjs :: native value getter/setter strict strings and typed values across date, number and choice controls",
-      "assertion": "Typed string ID distinct from numeric ID, silent setter and null clear.",
-      "limits": "Remote resolver semantics retained; does not replicate prefetch/reset-filter behavior."
+      "evidence": "tests/choice-binding.test.mjs :: verified DropDownList setter prefetches and resets a widget filter, keeps typed identity and rejects stale or unknown IDs",
+      "assertion": "Actual desktop/touch HTTP unbound page20, blank prefetch despite minLength, 1 and string 1 distinct, missing no commit, filtered reset exact and off-page verified result, late stale response cannot overwrite explicit value. No change event.",
+      "limits": "Explicit async setter for strict migration; null is native empty sentinel, bounded exact provider required for unloaded IDs; no legacy MVVM."
     },
     {
       "name": "change",

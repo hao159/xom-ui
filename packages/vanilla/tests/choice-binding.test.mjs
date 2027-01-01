@@ -59,3 +59,17 @@ test('MultiSelect value scalar and array reset filter and prefetch bounded data 
   await p.evaluate(()=>valueProof.w.value([]));assert.deepEqual(await p.evaluate(()=>[valueProof.w.value(),valueProof.changes()]),[[],0]);await p.close();
  }}finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('verified DropDownList setter prefetches and resets a widget filter, keeps typed identity and rejects stale or unknown IDs', {timeout:120000}, async()=>{
+ const {server,url}=await startServer();let b;
+ try{b=await launch();for(const touch of [false,true]){
+ const p=await b.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:900},isMobile:touch,hasTouch:touch});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+ await p.evaluate(async()=>{const x=await import('/dist/index.js');document.body.replaceChildren();const host=document.createElement('div');document.body.append(host);const requests=[],resolves=[],events=[];let release;
+ const w=x.createDropDownList(host,{filterPlacement:'popup',minLength:2,adaptiveMode:'auto',paged:{pageSize:20,read:async(q,signal)=>{requests.push([q.term,q.offset]);return (await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:String(q.offset),take:String(q.take),filter:q.filter}),{signal})).json()},resolveValues:async(ids)=>{resolves.push(ids);if(ids[0]===99998){await new Promise(r=>release=r);return [{value:99998,label:'Late'}]}return ids[0]===99999?[{value:99999,label:'Verified remote'}]:[]}},onChange:v=>events.push(v)});window.verifyDrop={w,requests,resolves,events,release:()=>release?.(),hasRelease:()=>!!release}});
+ assert(await p.evaluate(()=>verifyDrop.w.setVerifiedValue(1)));assert.deepEqual(await p.evaluate(()=>[verifyDrop.w.value(),verifyDrop.requests,verifyDrop.events]),[1,[['',0]],[]]);
+ assert(await p.evaluate(()=>verifyDrop.w.setVerifiedValue('1')));assert.equal(await p.evaluate(()=>verifyDrop.w.value()),'1');assert.equal(await p.evaluate(()=>verifyDrop.w.setVerifiedValue('missing')),false);assert.equal(await p.evaluate(()=>verifyDrop.w.value()),'1');
+ await (touch?p.getByRole('button',{name:'Mở danh sách'}).tap():p.getByRole('button',{name:'Mở danh sách'}).click());await p.evaluate(()=>verifyDrop.w.search('000123'));await p.waitForFunction(()=>verifyDrop.w.getPageState().settled&&verifyDrop.w.getPageState().term==='000123');
+ assert(await p.evaluate(()=>verifyDrop.w.setVerifiedValue(99999)));assert.deepEqual(await p.evaluate(()=>[verifyDrop.w.value(),verifyDrop.w.getPageState().term,verifyDrop.w.dataItem().label]),[99999,'','Verified remote']);
+ await p.evaluate(()=>{window.staleDrop=verifyDrop.w.setVerifiedValue(99998)});await p.waitForFunction(()=>verifyDrop.hasRelease());await p.evaluate(()=>verifyDrop.w.setValue(2));await p.evaluate(()=>verifyDrop.release());assert.equal(await p.evaluate(()=>staleDrop),false);assert.deepEqual(await p.evaluate(()=>[verifyDrop.w.value(),verifyDrop.events]),[2,[]]);assert.deepEqual(errors,[]);await p.close()
+ }}finally{await b?.close();await new Promise(r=>server.close(r))}
+});
