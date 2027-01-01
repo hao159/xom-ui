@@ -103,14 +103,14 @@
       "status": "native",
       "file": "tests/choice-adapter.test.mjs",
       "test": "raw text choice binding distinguishes AutoComplete text and ComboBox ID, custom value and source identity",
-      "assertion": "Desktop/touch actual duplicate label selection retains exact string ID and nested source snapshot; AutoComplete primitive raw projection is text while legacy ID remains; mapped ComboBox typed primitive ID, custom text has no object; non-label and label updates preserve ID, removed model clears; actual HTTP resolver no extra getter request, forced read failure revokes raw projection and retry restores.",
+      "assertion": "Desktop/touch actual duplicate label selection retains exact string ID and nested source snapshot; AutoComplete primitive raw projection is text while legacy ID remains; mapped ComboBox typed primitive ID, custom text has no object; non-label and label updates preserve ID, active typed draft and exact caret survive metadata updates, removed model clears; actual HTTP resolver no extra getter request, forced read failure revokes raw projection and retry restores.",
       "limits": "Explicit {record:true} native model binding and retainRecords for object mode, not Kendo MVVM, legacy projection preserved; multi-token input retains text contract."
     },
     "combobox.configuration.valuePrimitive": {
       "status": "native",
       "file": "tests/choice-adapter.test.mjs",
       "test": "raw text choice binding distinguishes AutoComplete text and ComboBox ID, custom value and source identity",
-      "assertion": "Desktop/touch actual duplicate label selection retains exact string ID and nested source snapshot; AutoComplete primitive raw projection is text while legacy ID remains; mapped ComboBox typed primitive ID, custom text has no object; non-label and label updates preserve ID, removed model clears; actual HTTP resolver no extra getter request, forced read failure revokes raw projection and retry restores.",
+      "assertion": "Desktop/touch actual duplicate label selection retains exact string ID and nested source snapshot; AutoComplete primitive raw projection is text while legacy ID remains; mapped ComboBox typed primitive ID, custom text has no object; non-label and label updates preserve ID, active typed draft and exact caret survive metadata updates, removed model clears; actual HTTP resolver no extra getter request, forced read failure revokes raw projection and retry restores.",
       "limits": "Explicit {record:true} native model binding and retainRecords for object mode, not Kendo MVVM, legacy projection preserved; multi-token input retains text contract."
     },
     "combobox.configuration.syncValueAndText": {
@@ -212,11 +212,11 @@
       "limits": "Native key callback; tests Chromium."
     },
     "autocomplete.configuration.suggest": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-search.test.mjs",
-      "test": "empty-term gating, highlight, actual typing and suggestion commit, keyboard veto",
-      "assertion": "Actual typing Tr presents Trà sen selected suffix 2–7, committed value unchanged until Enter; Escape restores, Tab accepts, Backspace removes suffix. Separate current active-token test verifies later tokens and exact caret survive suggestion/rebind.",
-      "limits": "Native selected suffix preview; no automatic committed value."
+      "test": "automatic committed suggestion opt-in uses first verified prefix immediately while preserving preview, middle tokens and remote race",
+      "assertion": "Desktop/touch real input typing automatically commits first eligible verified prefix (disabled skipped), exact mapped numeric ID vs duplicate label, exact prefix and visual suffix selection, active middle token preserves later terms, old preview unchanged; late gated real HTTP response cannot overwrite newer committed ID.",
+      "limits": "Explicit suggestMode:commit migration and suggest:true; only eligible loaded prefix results, not nonprefix replacement or fetch-all. Silent automatic value commit and native binding, legacy preview default."
     },
     "autocomplete.methods.suggest": {
       "status": "native",
@@ -247,11 +247,11 @@
       "limits": "Only loaded items."
     },
     "combobox.configuration.suggest": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-search.test.mjs",
-      "test": "remote 100k bounded search, stale requests, adaptive range, IME and programmatic guards",
-      "assertion": "Delayed older Mặ does not overwrite completed Mặt hàng 099990, Enter commits only current result.",
-      "limits": "Native prefix completion, not every Kendo option."
+      "test": "automatic committed suggestion opt-in uses first verified prefix immediately while preserving preview, middle tokens and remote race",
+      "assertion": "Desktop/touch real input typing automatically commits first eligible verified prefix (disabled skipped), exact mapped numeric ID vs duplicate label, exact prefix and visual suffix selection, active middle token preserves later terms, old preview unchanged; late gated real HTTP response cannot overwrite newer committed ID.",
+      "limits": "Explicit suggestMode:commit migration and suggest:true; only eligible loaded prefix results, not nonprefix replacement or fetch-all. Silent automatic value commit and native binding, legacy preview default."
     },
     "autocomplete.events.kendoKeydown": {
       "status": "native",

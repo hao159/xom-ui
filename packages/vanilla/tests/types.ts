@@ -930,3 +930,5 @@ void positionalDrop.select();
 
 const rawBinding:import("../dist/index.js").ChoiceRecordBindingValue=bindingCombo.bindingValue({record:true});
 const stopRawBinding=bindingCombo.subscribeBinding(v=>void v,{record:true});void rawBinding;stopRawBinding();
+
+const autoCommittedSuggestion=createAutoComplete("#auto-commit",{suggest:true,suggestMode:"commit"});void autoCommittedSuggestion;

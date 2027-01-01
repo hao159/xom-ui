@@ -335,6 +335,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.162'){
    if(m.name.startsWith('private'))return;
    if(source==='ChoiceWidget'&&['getFieldValueState','setFieldValue'].includes(m.name)&&c.id!=='combobox')return;
    if(source==='ChoiceWidget'&&m.name==='setVerifiedValue'&&!['combobox','dropdownlist'].includes(c.id))return;
+   if(source==='ChoiceOptions'&&m.name==='suggestMode'&&!['combobox','autocomplete'].includes(c.id))return;
    const url=`native-alpha/${c.id}/${category}/${key}.html`;
    if(seen.has(url)){const prev=seen.get(url);if(!prev.signature.includes(m.signature))prev.signature+='\n'+m.signature;return}
    const common=source==='InputAppearanceOptions'||source==='InputFieldOptions';
@@ -1410,10 +1411,11 @@ add('ChoiceOptions',`
 enforceMinLength¦Explicit false allows empty term despite minLength; short nonempty terms are blocked; omitted preserves strict behavior.¦strict¦enforceMinLength:false
 filterTitle¦Actual title and accessible search label with filtering enabled; independent popup input in filterPlacement popup, original inline input otherwise.¦¦filterTitle:'Tìm sản phẩm'
 highlightFirst¦First enabled loaded row receives keyboard highlight without selection.¦false¦highlightFirst:true
-suggest¦Text choice only, visual prefix completion and selected suffix; actual committed value remains unchanged until confirmation.¦false¦suggest:true
+suggest¦Text choice only, prefix completion and selected suffix; default preview or immediate opt-in commit.¦false¦suggest:true
+suggestMode¦Preview default or commit first eligible verified prefix immediately; AutoComplete/ComboBox only.¦preview¦suggestMode:"commit"
 onKeyDown¦Native key callback before widget logic; return false or preventDefault. Skips IME.¦¦onKeyDown:e=>{if(e.key==='ArrowDown')return false}
 `);
-add('ChoiceWidget',`suggest¦Preview text; select untyped suffix, no committed value or change event. AutoComplete/ComboBox only.¦¦widget.suggest('Hà Nội');`);
+add('ChoiceWidget',`suggest¦Preview text or explicit {commit:true} silent committed text; automatic policy via suggestMode. AutoComplete/ComboBox only.¦¦widget.suggest('Hà Nội');`);
 add('ChoiceMessages',`minLength¦Message when the search term is below configured minimum.`);
 
 // Alpha.25 choice adornments, summary and null/selected templates.
