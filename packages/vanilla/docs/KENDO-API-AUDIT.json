@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.229",
+  "version": "0.3.0-alpha.230",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 542,
-    "partial": 52,
+    "native": 544,
+    "partial": 50,
     "gap": 0,
     "not-applicable": 22
   },
@@ -201,13 +201,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/altrowtemplate",
       "component": "grid",
-      "status": "partial",
-      "native": "altRowTemplate / htmlCells",
-      "why": "Alternate logical display index callback, actual page/virtual rows, native keyed cells rather than complete HTML. Explicit safe keyed HTML cell template, static row class and scalar data/context interpolation with pre-mount structural validation; direct bounded safe single TR markup/function with one owned TD per column, matching UID and safe attributes; no colspan or executable Kendo template expressions.",
+      "status": "native",
+      "native": "altRowTemplate / direct TR or callback / htmlCells",
+      "why": "Native safe single TR static HTML or synchronous callback, actual TD colspan coverage and canonical association, regular or odd logical index, stable typed UID, native row selection/popup editing/actions and raw exports. Real 100k bounded virtual rows and ordinary desktop/touch HTTP; incompatible partial-hidden/noncontiguous span, cell selection/inline editing, stacked or pinned columns fails closed to full native row. No proprietary executable templates or unsafe attributes.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-row-templates.test.mjs :: direct structural TR static and callback templates retain typed UID native cells and edit on desktop touch HTTP",
-      "assertion": "Actual desktop and touch direct static and callback TR markup renders owned native TDs and safe literal data, matching typed numeric/string ID and UID, edit/save/selection/reorder/hide and real HTTP page scope. Unsafe markup or forged UID fails closed, invalid static before mount/read and invalid callback full fallback.",
-      "limits": "Single TD per canonical/visible column; no colspan yet, no arbitrary executable Kendo template grammar."
+      "evidence": "tests/grid-row-templates.test.mjs :: complete structural regular and alternating row templates render actual colspans with native scope on desktop touch 100k HTTP",
+      "assertion": "Actual desktop/touch native regular and odd logical alternate TRs render real TD colspans covering 4 leaf columns, exact typed UID/row identity, popup edit and raw export, safe full native fallback/recovery on hidden/reordered span, pinned columns, cell selection/incell/stacked; malformed spans reject before mount. Real 100k remote virtual far row 90000/90001 with bounded HTTP/page cache and DOM, actual UID. Companion direct static/callback test verifies safe one-to-one markup, typed 0/string IDs, inline editor, selection and ordinary HTTP paging.",
+      "limits": "Native direct safe single TR or callback markup, keyed legacy mode preserved. No proprietary executable expression grammar, script/URL/events or arbitrary identity; spanning requires contiguous visible fields/ordinary row layout, no cell ranges/inline editing or pinned columns. Native-owned detail/pin/edit controls and bounded window geometry."
     },
     {
       "name": "autoBind",
@@ -495,8 +495,8 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/pinnedrowtemplate",
       "component": "grid",
       "status": "partial",
-      "native": "pinnedRowTemplate / htmlCells",
-      "why": "Top/bottom requested pin callback overrides alternate/regular with native keyed cells; keeps identity and native pin UI, no default HTML string. Explicit safe keyed HTML cell template, static row class and scalar data/context interpolation with pre-mount structural validation; direct bounded safe single TR markup/function with one owned TD per column, matching UID and safe attributes; no colspan or executable Kendo template expressions.",
+      "native": "pinnedRowTemplate / htmlCells / direct TR",
+      "why": "Top/bottom requested pin callback overrides alternate/regular with native keyed cells; keeps identity and native pin UI, no default HTML string. Explicit safe keyed HTML cell templates or direct bounded single TR markup/function with owned native TDs, matching UID, exact positive colspans and pre-mount structural validation; no executable Kendo expressions.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grid-row-templates.test.mjs :: safe keyed HTML row alternate and pinned templates preserve owned state on desktop touch and HTTP",
       "assertion": "Actual regular, odd and pinned keyed HTML cells, literal malicious data, UID/selection/reorder preservation, two HTTP pages, seven pre-mount rejects.",
@@ -544,13 +544,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/rowtemplate",
       "component": "grid",
-      "status": "partial",
-      "native": "rowTemplate / htmlCells",
-      "why": "Native row callback with keyed text/Node cells and validated class; Grid owns row structure, ID, editors, data/exports, disposal. Explicit safe keyed HTML cell template, static row class and scalar data/context interpolation with pre-mount structural validation; direct bounded safe single TR markup/function with one owned TD per column, matching UID and safe attributes; no colspan or executable Kendo template expressions.",
+      "status": "native",
+      "native": "rowTemplate / direct TR or callback / htmlCells",
+      "why": "Native safe single TR static HTML or synchronous callback, actual TD colspan coverage and canonical association, regular or odd logical index, stable typed UID, native row selection/popup editing/actions and raw exports. Real 100k bounded virtual rows and ordinary desktop/touch HTTP; incompatible partial-hidden/noncontiguous span, cell selection/inline editing, stacked or pinned columns fails closed to full native row. No proprietary executable templates or unsafe attributes.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/grid-row-templates.test.mjs :: direct structural TR static and callback templates retain typed UID native cells and edit on desktop touch HTTP",
-      "assertion": "Actual desktop and touch direct static and callback TR markup renders owned native TDs and safe literal data, matching typed numeric/string ID and UID, edit/save/selection/reorder/hide and real HTTP page scope. Unsafe markup or forged UID fails closed, invalid static before mount/read and invalid callback full fallback.",
-      "limits": "Single TD per canonical/visible column; no colspan yet, no arbitrary executable Kendo template grammar."
+      "evidence": "tests/grid-row-templates.test.mjs :: complete structural regular and alternating row templates render actual colspans with native scope on desktop touch 100k HTTP",
+      "assertion": "Actual desktop/touch native regular and odd logical alternate TRs render real TD colspans covering 4 leaf columns, exact typed UID/row identity, popup edit and raw export, safe full native fallback/recovery on hidden/reordered span, pinned columns, cell selection/incell/stacked; malformed spans reject before mount. Real 100k remote virtual far row 90000/90001 with bounded HTTP/page cache and DOM, actual UID. Companion direct static/callback test verifies safe one-to-one markup, typed 0/string IDs, inline editor, selection and ordinary HTTP paging.",
+      "limits": "Native direct safe single TR or callback markup, keyed legacy mode preserved. No proprietary executable expression grammar, script/URL/events or arbitrary identity; spanning requires contiguous visible fields/ordinary row layout, no cell ranges/inline editing or pinned columns. Native-owned detail/pin/edit controls and bounded window geometry."
     },
     {
       "name": "scrollable",

@@ -1723,8 +1723,8 @@ typeDesc.GridRowTemplateResult='Keyed native cell overrides, optional safe CSS c
 typeDesc.GridHtmlRowTemplate='Explicit safe HTML keyed to canonical fields; scalar interpolation escapes text, no row structure.';
 add('GridHtmlRowTemplate',`htmlCells¦Static safe HTML cells by declared field; no nested tables, reserved classes or executable expressions.¦¦htmlCells:{name:'<strong>#: name #</strong>'}
 className¦Optional validated static row classes (up to eight, no xv- prefix).¦undefined¦className:'my-row'`);
-add('GridOptions',`rowTemplate¦Native callback, direct safe single TR static HTML or explicit safe keyed htmlCells for regular data rows.¦undefined¦rowTemplate:({dataItem})=>({cells:{name:dataItem.name}})
-altRowTemplate¦Override regular template for odd logical indexes; callback, direct safe single TR HTML or safe keyed htmlCells.¦undefined¦altRowTemplate:({dataItem})=>({className:'alternate',cells:{name:dataItem.name}})
+add('GridOptions',`rowTemplate¦Native callback, direct safe single TR static HTML or explicit safe keyed htmlCells for regular data rows. Actual colspan coverage must remain contiguous; incompatible cell editing/selection, stacked or pinned columns fall back to native cells.¦undefined¦rowTemplate:({dataItem})=>({cells:{name:dataItem.name}})
+altRowTemplate¦Override regular template for odd logical indexes; callback, direct safe single TR HTML with actual colspan, or safe keyed htmlCells.¦undefined¦altRowTemplate:({dataItem})=>({className:'alternate',cells:{name:dataItem.name}})
 pinnedRowTemplate¦Override regular/alternate template for requested pinned row; callback, direct safe single TR HTML or safe keyed htmlCells.¦undefined¦pinnedRowTemplate:({pinned})=>({className:'pinned-row',cells:{name:String(pinned)}})`);
 add('GridRowTemplateContext',`dataItem¦Detached snapshot of displayed record including pending draft values.¦¦
 id¦Native row ID or null when unavailable.¦¦
