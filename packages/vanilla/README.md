@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.182 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.183 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.182.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.183.tgz
 ```
 
 ```ts
@@ -276,3 +276,5 @@ Alpha.180: ComboBox `valueMode:"field"` hỗ trợ `syncValueAndText` (mặc đ�
 Alpha.181: `await combo.setVerifiedValue(id)` for `valueMode:"field"` loads a verified bounded first page when unbound or filtered, optionally resolves one exact typed ID, and commits silently. Missing/disabled IDs leave prior selection unchanged; `setFieldValue` remains the direct resolver-only path, `setValue` the loaded-ID setter, and custom text uses `text`. Legacy text ComboBox unchanged.
 
 Alpha.182: mapped ComboBox supports `verifyInitialValue:true` with `value` and `whenInitialSelection()`; a pending value remains null until the authoritative bounded selection succeeds; missing or disabled ID stays null. `autoBind:true` does not duplicate initial reads. Exact typed identity and cascade scope preserved; legacy defaults unchanged.
+
+Alpha.183: DropDownList `indexMode:"dropdown"` enables zero-based dropdown positions including optionLabel at position zero and default first selection. `select()` and `select(index|ownedNode|predicate)` use the same positions; deferred unbound selects do not fetch; a predicate is confined to the currently verified nonvirtual page. `dataItem(index)` stays a data index. Legacy default `indexMode:"data"` unchanged, option label remains a null sentinel. Matrix 476 native / 118 partial / 22 N/A.

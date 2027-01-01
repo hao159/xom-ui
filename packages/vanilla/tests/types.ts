@@ -924,3 +924,6 @@ const standardClock:DateTimeFormat='t';void standardClock;
 
 const verifiedInitialCombo=createComboBox("#verified-initial",{valueMode:"field",value:0,verifyInitialValue:true});
 void verifiedInitialCombo.whenInitialSelection();
+
+const positionalDrop=createDropDownList("#position",{indexMode:"dropdown",index:0,optionLabel:"Choose"});
+void positionalDrop.select();

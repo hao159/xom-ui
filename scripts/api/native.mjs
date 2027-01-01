@@ -334,6 +334,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.162'){
   function member(source,m,category,key=m.name){
    if(m.name.startsWith('private'))return;
    if(source==='ChoiceWidget'&&['getFieldValueState','setFieldValue'].includes(m.name)&&c.id!=='combobox')return;
+   if(source==='ChoiceWidget'&&m.name==='setVerifiedValue'&&!['combobox','dropdownlist'].includes(c.id))return;
    const url=`native-alpha/${c.id}/${category}/${key}.html`;
    if(seen.has(url)){const prev=seen.get(url);if(!prev.signature.includes(m.signature))prev.signature+='\n'+m.signature;return}
    const common=source==='InputAppearanceOptions'||source==='InputFieldOptions';
@@ -738,7 +739,7 @@ getItems¦Bản sao danh sách data đã tải/lọc.¦¦console.log(widget.getI
 items¦Actual owned rendered native option elements while open; excludes groups, placeholders, null optionLabel; empty when closed. No network call.¦¦console.log(widget.items());
 dataItems¦Danh sách selected choices đã biết, hoặc dataItems({record:true}) trả bản sao raw record đã xác minh với retainRecords; bỏ qua unresolved, không query server.¦¦console.log(widget.dataItems());
 dataItem¦Projected detached Choice by loaded numeric index, selected item or actual current owned native option element; explicit second {record:true} yields retained verified detached raw record. Stale/foreign returns undefined.¦¦console.log(widget.dataItem(widget.items()[0]));
-select¦Getter current data index or -1; setter loaded index, live owned option node or predicate on complete nonvirtual local source. Silent default, reject stale/disabled/foreign; no remote predicate or fetch-all. Null optionLabel excluded from data indices.¦false¦widget.select(widget.items()[0]);
+select¦Getter current data index or -1; setter loaded index, owned option node or complete nonvirtual local predicate. DropDownList indexMode:dropdown includes optionLabel at zero and permits predicate on the current verified nonvirtual remote view; deferred unbound default no fetch. Silent, reject stale/disabled/foreign, no fetch-all or virtual predicate.¦false¦widget.select(widget.items()[0]);
 text¦Label hiện tại hoặc text freeform; MultiSelect nối labels.¦¦console.log(widget.text());
 search¦Lookup term ngay, không debounce programmatic; open popup.¦¦await widget.search('An');
 focus¦Focus input.¦¦widget.focus();
@@ -1476,7 +1477,9 @@ specs.find(c=>c.id==='combobox').option.push('ComboBoxOptions');
 typeDesc.ChoiceBindingValue='Typed primitive(s), verified projected Choice(s), null, or undefined until verified; not Kendo MVVM.';
 add('ChoiceOptions',`valuePrimitive¦Explicit native model projection via bindingValue: primitive IDs or verified Choice records.¦true¦valuePrimitive:false`);
 add('DropDownListOptions',`
-index¦Explicit initial data index; local grouped, bounded callback, targeted page or verified range; optionLabel not counted. Eager shares first proof.¦none¦index:1
+indexMode¦Native data index default or dropdown position including optionLabel and default first selection.¦data¦indexMode:"dropdown"
+verifyInitialValue¦Enable authoritative typed initial value; await whenInitialSelection.¦false¦verifyInitialValue:true
+index¦Explicit initial index; local grouped, bounded callback, targeted page or verified range. Label included only in dropdown mode. Eager shares first proof.¦none (data), 0 (dropdown)¦index:1
 text¦Temporary display fallback for unresolved typed value; replaced by verified label.¦¦text:'Đang xác minh'
 `);
 add('ComboBoxOptions',`
@@ -2265,7 +2268,8 @@ typeDesc.ComboBoxFieldState='Detached native typed-value snapshot; a provisional
 resultScopes.add('ComboBoxFieldState');
 add('ComboBoxOptions',`valueMode¦Default legacy text mode. For independent typed ID/value and displayed text, use ComboBoxFieldOptions with explicit valueMode:'field'.¦text¦valueMode:'text'`);
 add('ComboBoxFieldOptions',`valueMode¦Explicit field mode returns ChoiceWidget<ChoiceValue|null>, without changing existing text defaults.¦required¦valueMode:'field'
-value¦Verified typed ID, 0 and '' valid; null explicitly clears. Unloaded ID requires explicit paged.resolveValues.¦null¦value:0
+value¦Verified typed ID, 0 and '' valid; null explicitly clears. Unloaded ID requires explicit paged.resolveValues or verifyInitialValue.¦null¦value:0
+verifyInitialValue¦Enable verified initial ID; await whenInitialSelection, pending selection remains null.¦false¦verifyInitialValue:true
 index¦Optional initial index when explicit value is omitted; same verified local/bounded paging semantics.¦-1¦index:1
 text¦Initial custom text or provisional display for an unresolved explicit ID; never a fake value.¦undefined¦text:'Đang xác minh…'
 syncValueAndText¦True commits custom text as scalar string; false retains custom text with null value. Neither creates selected record.¦true¦syncValueAndText:false
@@ -2278,7 +2282,6 @@ text¦Committed displayed label or custom text; pending is provisional.¦¦state
 dataValue¦Exact verified selected ID, including empty string or numeric zero. Missing for custom, empty or pending.¦¦state.dataValue
 pendingValue¦Requested but not yet verified startup ID. Never a submitted value.¦¦state.pendingValue`);
 add('ChoiceWidget',`getFieldValueState¦For ComboBox valueMode:'field' only; returns detached typed identity/text state.¦¦console.log(widget.getFieldValueState());
-verifyInitialValue¦Enable verified initial ID; await whenInitialSelection, pending selection remains null.¦false¦verifyInitialValue:true
 setVerifiedValue¦Mapped ComboBox or DropDownList only: explicit bounded first-page prefetch, widget filter reset, exact typed silent selection.¦¦await widget.setVerifiedValue(98765);
 setFieldValue¦For mapped ComboBox only; silent exact known ID or one bounded explicit resolver call with typed ID, scope/abort fences. False if missing, malformed, cancelled or stale.¦¦await widget.setFieldValue(98765);`);
 

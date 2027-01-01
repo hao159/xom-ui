@@ -58,11 +58,11 @@
       "limits": "Native text/Node callback; group metadata provider-owned; Chromium, not physical phone or all browsers."
     },
     "dropdownlist.configuration.index": {
-      "status": "partial",
-      "file": "tests/choice-initial-index.test.mjs",
-      "test": "initial ComboBox index: one actual callback/page request, exact typed group order and silent first binding on desktop and touch",
-      "assertion": "Actual desktop and touch HTTP callback and targeted page 90000/take 40 initialize typed string zero vs numeric zero and ID 90001; each scope one request, first eager dataBound observes the selected record, deferred no dataBound, zero startup change. Companion local, eager virtual first/far and abort/invalid/timeout tests.",
-      "limits": "Bounded callback result max 10000; explicit index requires blank callback, provider ordering is authoritative within native groups; virtual far eager reads target plus initial viewport without duplicate page. Native text/value contract. DropDownList legacy default no index and null label excluded."
+      "status": "native",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "dropdown position opt-in includes label, defaults first, and selects actual owned option without prefetch or change",
+      "assertion": "Desktop/touch opt-in index 0 first item without label or null label with it, explicit dropdown index2 selects exact string zero, legacy data index0 selects numeric zero; prior far initial index tests retained.",
+      "limits": "Explicit indexMode:dropdown migration. Null sentinel label separate from genuine empty ID; legacy data mode unchanged, provider ordering and bounded selection."
     },
     "combobox.configuration.index": {
       "status": "native",
@@ -1108,11 +1108,11 @@
       "limits": "Explicit record:true and retainRecords required, unresolved skipped; no live model or arbitrary provider records."
     },
     "dropdownlist.methods.select": {
-      "status": "partial",
-      "file": "tests/choice-range.test.mjs",
-      "test": "native choice items expose actual owned rendered options for all four widgets and bounded DOM selection",
-      "assertion": "Actual DOM-selected typed/text value, getter index, local predicate selection, no synthetic change; stale/foreign/disabled/clone rejected. Remote virtual dropdown uses verified far node/index, no additional HTTP, remote predicate rejected.",
-      "limits": "Native text/value contract, no jQuery selector or remote predicate; dropdown null-label data index excludes synthetic optionLabel unlike Kendo."
+      "status": "native",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "dropdown position opt-in includes label, defaults first, and selects actual owned option without prefetch or change",
+      "assertion": "Actual owned label node/index zero, typed numeric and string zero, genuine empty ID index3, silent predicate and no request when deferred unbound. After real HTTP binding current nonvirtual page predicate selects typed string ID with exactly one read. Existing virtual/node regressions retained.",
+      "limits": "Native DOM, not jQuery selector; current nonvirtual verified view only, virtual predicate rejected; explicit indexMode:dropdown; null sentinel distinct from empty ID."
     },
     "dropdownlist.methods.dataItem": {
       "status": "partial",

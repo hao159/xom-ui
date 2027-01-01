@@ -631,7 +631,7 @@ grid.resumeBinding();
 
 - `widget.items()` trả mảng HTMLElement của data options hiện render khi popup mở, bỏ group headers, placeholder, nút retry và synthetic null optionLabel. Closed/loading/error trả rỗng (remote range có entries đã xác minh được trả theo DOM). Không query HTTP. `getItems()` vẫn là detached data Choices.
 - `dataItem(element)` trả projected Choice đã xác minh từ native option thuộc đúng widget; element stale, clone hoặc foreign trả undefined. Sửa dataset không đổi binding.
-- `select()` getter data index hoặc -1 nếu không có selection trong scope hiện tải; `select(index | element | predicate, emit=false)` setter không phát change mặc định. Predicate dành cho complete local nonvirtual; remote chỉ verified loaded node/index, không tải toàn DB. Stale/foreign/disabled bị từ chối, detached old DOM click không chọn item. Native indices vẫn loại synthetic optionLabel (khác cách Kendo đếm null label).
+- `select()` getter data index hoặc -1 nếu không có selection trong scope hiện tải; `select(index | element | predicate, emit=false)` setter không phát change mặc định. Predicate dành cho complete local nonvirtual; remote chỉ verified loaded node/index, không tải toàn DB. Stale/foreign/disabled bị từ chối, detached old DOM click không chọn item. Mặc định data index vẫn loại synthetic optionLabel; DropDownList opt-in indexMode:"dropdown" đếm optionLabel ở index 0 và cho phép predicate trên trang remote nonvirtual đã xác minh, không prefetch khi chưa bind (xem Alpha.183).
 
 ### Native form value overloads (Alpha.81)
 
@@ -1445,3 +1445,5 @@ Grid scrolling: `scrollable:false` expands the current page into normal document
 Alpha.181: `await combo.setVerifiedValue(id)` for `valueMode:"field"` loads a verified bounded first page when unbound or filtered, optionally resolves one exact typed ID, and commits silently. Missing/disabled IDs leave prior selection unchanged; `setFieldValue` remains the direct resolver-only path, `setValue` the loaded-ID setter, and custom text uses `text`. Legacy text ComboBox unchanged.
 
 Alpha.182: mapped ComboBox supports `verifyInitialValue:true` with `value` and `whenInitialSelection()`; a pending value remains null until the authoritative bounded selection succeeds; missing or disabled ID stays null. `autoBind:true` does not duplicate initial reads. Exact typed identity and cascade scope preserved; legacy defaults unchanged.
+
+Alpha.183: DropDownList `indexMode:"dropdown"` enables zero-based dropdown positions including optionLabel at position zero and default first selection. `select()` and `select(index|ownedNode|predicate)` use the same positions; deferred unbound selects do not fetch; a predicate is confined to the currently verified nonvirtual page. `dataItem(index)` stays a data index. Legacy default `indexMode:"data"` unchanged, option label remains a null sentinel. Matrix 476 native / 118 partial / 22 N/A.
