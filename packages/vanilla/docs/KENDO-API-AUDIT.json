@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.170",
+  "version": "0.3.0-alpha.171",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -9,8 +9,8 @@
     "not-applicable": 22
   },
   "evidenceCounts": {
-    "namedTest": 312,
-    "componentSuiteOnly": 282
+    "namedTest": 315,
+    "componentSuiteOnly": 279
   },
   "rows": [
     {
@@ -3787,9 +3787,11 @@
       "component": "dropdownlist",
       "status": "partial",
       "native": "autoBind",
-      "why": "Explicit eager binding; open refreshes, native default false.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Explicit eager binding; opt-in openMode:reuse retains a verified unfiltered first-page binding (including in-flight eager request), no duplicate request/dataBound. Filtered/nonfirst/stale/error/range still reload; native default false and legacy open refresh remain.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-binding.test.mjs :: reuse open mode keeps one verified eager HTTP binding across first open and reopen",
+      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
+      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
     },
     {
       "name": "autoWidth",
@@ -4623,9 +4625,11 @@
       "component": "multiselect",
       "status": "partial",
       "native": "autoBind",
-      "why": "Explicit eager binding; open refreshes, native default false.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Explicit eager binding; opt-in openMode:reuse retains a verified unfiltered first-page binding (including in-flight eager request), no duplicate request/dataBound. Filtered/nonfirst/stale/error/range still reload; native default false and legacy open refresh remain.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-binding.test.mjs :: reuse open mode keeps one verified eager HTTP binding across first open and reopen",
+      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
+      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
     },
     {
       "name": "autoClose",
@@ -6227,9 +6231,11 @@
       "component": "combobox",
       "status": "partial",
       "native": "autoBind",
-      "why": "Explicit eager binding; open refreshes, native default false.",
-      "evidenceLevel": "component-suite-only",
-      "evidence": "tests/widgets3.test.mjs, tests/parity.test.mjs, tests/choice-paging.test.mjs, tests/choice-range.test.mjs, tests/choice-mapper.test.mjs, tests/choice-cascade.test.mjs, tests/choice-adapter.test.mjs, tests/popup-options.test.mjs, tests/adaptive.test.mjs, tests/choice-search.test.mjs, tests/choice-adornments.test.mjs, tests/choice-group.test.mjs"
+      "why": "Explicit eager binding; opt-in openMode:reuse retains a verified unfiltered first-page binding (including in-flight eager request), no duplicate request/dataBound. Filtered/nonfirst/stale/error/range still reload; native default false and legacy open refresh remain.",
+      "evidenceLevel": "named-test",
+      "evidence": "tests/choice-binding.test.mjs :: reuse open mode keeps one verified eager HTTP binding across first open and reopen",
+      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
+      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
     },
     {
       "name": "autoWidth",

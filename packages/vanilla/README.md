@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.170 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.171 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.170.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.171.tgz
 ```
 
 ```ts
@@ -227,3 +227,21 @@ Alpha.151: DatePicker/DateTimePicker and Grid date presets support strict `yy` a
 Alpha.152: [safe explicit schema field aliases](docs/DATA-SCHEMA.md#alpha152--ánh-xạ-tên-trường-api-rõ-ràng-from) for typed model, narrow request DTOs and named query descriptors; no implicit transport writes. Demo `/demo/schema.html?alias=1`.
 
 Alpha.153: [tabbed column menu and global columns toolbar](docs/GRID-COLUMN-MENU.md#alpha153--menu-theo-tab-và-công-cụ-toàn-bảng), multiple visibility changes, bulk loaded auto-fit, base-preserving user-filter clear. Demo `/demo/grid-column-menu.html?tabs=1`.
+
+### Choice: tránh đọc lại khi mở dropdown — Alpha.171
+
+`openMode: 'reuse'` is an opt-in shared Choice behavior. With `autoBind: true`, opening a DropDownList, MultiSelect, AutoComplete or ComboBox while an ordinary eager first-page request is in flight does not abort/restart it. A verified unfiltered first page can also reopen without another read or duplicate `onDataBound`. Example:
+
+```ts
+createDropDownList('#customer', {
+  autoBind: true,
+  openMode: 'reuse',
+  filterPlacement: 'popup',
+  paged: {
+    pageSize: 20,
+    read: (query, signal) => loadCustomers(query, signal)
+  }
+});
+```
+
+Filtered/nonfirst pages, stale source updates, error or canceled requests, pending initial-value/index resolution and remote virtual ranges do not reuse that page. `refresh()` still performs the configured explicit refresh; `openMode: 'refresh'` remains the compatibility default, and the eager/lazy default is unchanged. No implicit fetch-all.

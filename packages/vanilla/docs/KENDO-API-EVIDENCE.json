@@ -2184,6 +2184,27 @@
       "test": "range calendar templates preserve bounds, disabled dates, safe HTML and real touch selection",
       "assertion": "Both desktop and emulated touch actual month calendars show adjacent day within min/max as content, out-of-range as empty and disabled dates as in-range disabled; safe HTML, detached callback, actual selection and datetime time precision verified.",
       "limits": "Legacy adjacent-month policy is default; opt in range. No unrestricted proprietary expressions, asset loading, or unsafe HTML."
+    },
+    "dropdownlist.configuration.autoBind": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "reuse open mode keeps one verified eager HTTP binding across first open and reopen",
+      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
+      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
+    },
+    "multiselect.configuration.autoBind": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "reuse open mode keeps one verified eager HTTP binding across first open and reopen",
+      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
+      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
+    },
+    "combobox.configuration.autoBind": {
+      "status": "partial",
+      "file": "tests/choice-binding.test.mjs",
+      "test": "reuse open mode keeps one verified eager HTTP binding across first open and reopen",
+      "assertion": "Real bounded HTTP on desktop and touch: held eager request stays one through first open, reopen adds zero read/dataBound; filtering and page2 close force blank first page, local typed source replacement invalidates old data, legacy ComboBox still rebinds.",
+      "limits": "Native historical default false/open refresh; opt-in bounded reuse excludes remote logical range and initial selection resolution; no implicit fetch-all."
     }
   }
 }
