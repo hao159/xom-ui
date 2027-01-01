@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.204 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.205 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.204.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.205.tgz
 ```
 
 ```ts
@@ -310,3 +310,7 @@ DropDownList, MultiSelect, AutoComplete and ComboBox accept `dataSource:{data:[{
 ### Alpha.204 — Atomic Choice source replacement and proven bulk reuse
 
 `widget.setDataSource({data:rows})` or `widget.setDataSource({dataSource:{transport:{read:{url:"/items",method:"POST"}},pageSize:20}})` creates a new widget-owned native source while retaining field defaults. Bare `{read:...}` remains the legacy Choice callback; use `{dataSource:{read:...}}` for a native DataSource callback. The candidate is validated before switching ownership; failed or reentrant preflight retires only the candidate and leaves prior selection/proof intact. Actual pending HTTP is canceled, old source retired and stale response ignored. Complete source-wide MultiSelect proof stays valid on a proven unfiltered first-binding reuse, with no extra reads; other close/search/source/revision changes invalidate as before.
+
+### Alpha.205 — Native popup placement anchors
+
+All six native date/choice popup widgets support `popup:{anchor:"#external-anchor",appendTo:"#portal",origin:"bottom right",position:"top right",collision:"fit fit"}`. The alternate anchor is resolved to an exact connected element, controls placement only, and is tracked for layout changes; input, selection, focus and close lifecycle remain owned by the widget. Detachment or invalid modal scope closes/falls back to the original widget placement; no stale selector retarget. Adaptive sheets still use their native viewport layout.

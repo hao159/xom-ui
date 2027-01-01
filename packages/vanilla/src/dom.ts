@@ -39,7 +39,7 @@ export function iconButton(name:string,label:string,fn:()=>void){const b=button(
 let seq=0;export const uid=(prefix='xv')=>`${prefix}-${++seq}`;
 export type PopupPoint = `${'top'|'center'|'bottom'} ${'left'|'center'|'right'}`;
 export type PopupCollision='fit'|'flip'|'fit fit'|'fit flip'|'flip fit'|'flip flip';
-export interface PopupOptions {width?:number;maxHeight?:number;origin?:PopupPoint;position?:PopupPoint;appendTo?:string|HTMLElement;collision?:PopupCollision}
+export interface PopupOptions {width?:number;maxHeight?:number;origin?:PopupPoint;position?:PopupPoint;appendTo?:string|HTMLElement;/** Alternate same-document placement anchor; the widget still owns focus and events. */anchor?:string|HTMLElement;collision?:PopupCollision}
 export type PopupSlideDirection='up'|'down'|'left'|'right';
 type PopupEffectList<E extends string>=E|`${E} ${E}`|`${E} ${E} ${E}`;
 export type PopupOpenEffects=PopupEffectList<'fadeIn'|'zoom:in'|`slideIn:${PopupSlideDirection}`>;
@@ -67,12 +67,23 @@ function resolvePopupTarget(value:string|HTMLElement):HTMLElement {
  if(!(target instanceof HTMLElement)||target.ownerDocument!==document||!target.isConnected||target!==document.body&&(!document.body.contains(target)||target.matches('input,textarea,select,option,img,br,hr,meta,link,script,style,iframe,canvas,video,audio,object,embed,template')))throw new RangeError('Popup appendTo must be a connected container in this document');
  return target
 }
+function resolvePopupAnchor(value:string|HTMLElement):HTMLElement{
+ let target:Element|undefined;
+ if(typeof value==='string'){if(!value.trim()||value.length>256)throw RangeError('Invalid popup anchor selector');const matches=document.querySelectorAll(value);if(matches.length!==1)throw RangeError('Popup anchor must identify exactly one element');target=matches[0]}else target=value;
+ if(!(target instanceof HTMLElement)||target.ownerDocument!==document||!target.isConnected||!document.body.contains(target)||target.matches('script,style,meta,link,template,iframe,object,embed'))throw RangeError('Popup anchor must be a connected element in this document');
+ return target
+}
+function popupPlainOptions(value:unknown,keys:readonly string[]):boolean{
+ if(!value||typeof value!=='object'||Object.getPrototypeOf(value)!==Object.prototype&&Object.getPrototypeOf(value)!==null)return false;
+ return Reflect.ownKeys(value).every(key=>{const d=Object.getOwnPropertyDescriptor(value,key)!;return typeof key==='string'&&keys.includes(key)&&d.enumerable&&'value'in d})
+}
 export function validatePopupOptions(opts:PopupWidgetOptions & {autoWidth?:boolean}){
  const p=opts.popup,a=opts.animation;
  if(opts.adaptiveMode!==undefined&&!['none','auto','always'].includes(opts.adaptiveMode)||[opts.adaptiveTitle,opts.adaptiveSubtitle].some(v=>v!==undefined&&typeof v!=='string'))throw new TypeError('Invalid adaptive popup options');
- if(p!==undefined&&(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!['width','maxHeight','origin','position','appendTo','collision'].includes(k))||[p.width,p.maxHeight].some(v=>v!==undefined&&(!Number.isFinite(v)||v<32||v>10000))||[p.origin,p.position].some(v=>v!==undefined&&(typeof v!=='string'||!pointPattern.test(v)))))throw new RangeError('Invalid popup options');
+ if(p!==undefined&&(!popupPlainOptions(p,['width','maxHeight','origin','position','appendTo','anchor','collision'])||[p.width,p.maxHeight].some(v=>v!==undefined&&(!Number.isFinite(v)||v<32||v>10000))||[p.origin,p.position].some(v=>v!==undefined&&(typeof v!=='string'||!pointPattern.test(v)))))throw new RangeError('Invalid popup options');
  if(p?.collision!==undefined&&(typeof p.collision!=='string'||!collisionPattern.test(p.collision)))throw new RangeError('Invalid popup collision');
  if(p?.appendTo!==undefined)resolvePopupTarget(p.appendTo);
+ if(p?.anchor!==undefined)resolvePopupAnchor(p.anchor);
  if(a!==undefined&&a!==false){if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!['open','close'].includes(k)))throw new RangeError('Invalid popup animation');for(const [name,v] of Object.entries(a)){if(v===false||v===undefined)continue;if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!['duration','effects'].includes(k))||v.duration!==undefined&&(!Number.isFinite(v.duration)||v.duration<0||v.duration>1000) )throw new RangeError('Invalid popup animation effect');popupEffects(v.effects,name==='open'?'open':'close')}}
  if(opts.autoWidth!==undefined&&typeof opts.autoWidth!=='boolean')throw new RangeError('Invalid autoWidth');
 }
@@ -83,7 +94,7 @@ export type PopupCloseReason='api'|'selection'|'keyboard'|'toggle'|'outside'|'ba
 const activePopupAnchors=new Map<HTMLElement,HTMLElement>();
 let adaptiveRelocationDepth=0;
 export class Popup{
- node:HTMLDivElement;private ctl?:AbortController;private onDismiss?:(reason:PopupCloseReason,focusWasInside:boolean)=>void;private beforeDismiss?:(reason:PopupCloseReason)=>boolean;private decidingClose=false;private config?:PopupOptions;private animation?:false|PopupAnimation;private autoWidth=false;private motion?:Animation;private closing=false;private adaptiveMode:AdaptiveMode;private adaptiveContentOnly=false;private adaptiveTitle?:string;private adaptiveSubtitle?:string;private adaptive?:{dialog:HTMLDialogElement;placeholder:HTMLElement;control:HTMLElement;children:Element[];role:string|null;previousFocus:HTMLElement|null};private localRelocating=false;get relocating(){return this.localRelocating||adaptiveRelocationDepth>0}private disposed=false;private suppressedKeydowns=new WeakSet<KeyboardEvent>();private portalHome:HTMLElement;private portalTarget?:HTMLElement;private portalDialog?:Element|null;private portalObserver?:MutationObserver;private portalRaf?:number;private portalStyle=new Map<string,{value:string;priority:string}>();
+ node:HTMLDivElement;private ctl?:AbortController;private onDismiss?:(reason:PopupCloseReason,focusWasInside:boolean)=>void;private beforeDismiss?:(reason:PopupCloseReason)=>boolean;private decidingClose=false;private config?:PopupOptions;private animation?:false|PopupAnimation;private autoWidth=false;private motion?:Animation;private closing=false;private adaptiveMode:AdaptiveMode;private adaptiveContentOnly=false;private adaptiveTitle?:string;private adaptiveSubtitle?:string;private adaptive?:{dialog:HTMLDialogElement;placeholder:HTMLElement;control:HTMLElement;children:Element[];role:string|null;previousFocus:HTMLElement|null};private localRelocating=false;get relocating(){return this.localRelocating||adaptiveRelocationDepth>0}private disposed=false;private suppressedKeydowns=new WeakSet<KeyboardEvent>();private portalHome:HTMLElement;private portalTarget?:HTMLElement;private portalDialog?:Element|null;private portalObserver?:MutationObserver;private portalRaf?:number;private placementAnchor?:HTMLElement;private activePlacementAnchor?:HTMLElement;private placementObserver?:MutationObserver;private placementResize?:ResizeObserver;private placementRaf?:number;private portalStyle=new Map<string,{value:string;priority:string}>();
  /** The owning widget has handled this keystroke. */
  suppressKeydown(event:KeyboardEvent){this.suppressedKeydowns.add(event)}
  get isAdaptive(){return !!this.adaptive}
@@ -111,7 +122,20 @@ export class Popup{
  private leaveAdaptive(restoreFocus=true){
   const state=this.adaptive;if(!state)return;this.adaptive=undefined;const {dialog,placeholder,control,children,role,previousFocus}=state;this.localRelocating=true;adaptiveRelocationDepth++;try{const parent=placeholder.parentElement;if(parent){for(const child of children)parent.insertBefore(child,placeholder);control.append(this.node)}if(role===null)this.node.removeAttribute('role');else this.node.setAttribute('role',role);if(dialog.open)dialog.close();dialog.remove();placeholder.remove();if(restoreFocus){const target=role==='dialog'&&previousFocus&&control.contains(previousFocus)?previousFocus:this.anchor;if(target.isConnected)target.focus({preventScroll:true})}}finally{this.localRelocating=false;adaptiveRelocationDepth--}
  }
- constructor(private anchor:HTMLElement,role?:string,private dismissExempt?:HTMLElement,private positionAnchor?:HTMLElement,opts:PopupWidgetOptions & {autoWidth?:boolean;adaptiveContentOnly?:boolean}={}){validatePopupOptions(opts);if(opts.adaptiveContentOnly!==undefined&&typeof opts.adaptiveContentOnly!=='boolean')throw Error('Invalid adaptiveContentOnly');this.adaptiveContentOnly=opts.adaptiveContentOnly===true;this.adaptiveMode=opts.adaptiveMode??'none';this.adaptiveTitle=opts.adaptiveTitle;this.adaptiveSubtitle=opts.adaptiveSubtitle;this.config=opts.popup&&{...opts.popup};this.animation=opts.animation&&{open:opts.animation.open&&{...opts.animation.open},close:opts.animation.close&&{...opts.animation.close}};this.autoWidth=opts.autoWidth===true;this.node=el('div','xv-popup');this.node.hidden=true;if(role)this.node.setAttribute('role',role);this.node.id=uid('xv-popup');this.portalHome=this.anchor.parentElement!;this.portalHome.append(this.node);if(this.autoWidth)this.node.dataset.xvAutoWidth='true'}
+ constructor(private anchor:HTMLElement,role?:string,private dismissExempt?:HTMLElement,private positionAnchor?:HTMLElement,opts:PopupWidgetOptions & {autoWidth?:boolean;adaptiveContentOnly?:boolean}={}){validatePopupOptions(opts);if(opts.adaptiveContentOnly!==undefined&&typeof opts.adaptiveContentOnly!=='boolean')throw Error('Invalid adaptiveContentOnly');this.adaptiveContentOnly=opts.adaptiveContentOnly===true;this.adaptiveMode=opts.adaptiveMode??'none';this.adaptiveTitle=opts.adaptiveTitle;this.adaptiveSubtitle=opts.adaptiveSubtitle;this.config=opts.popup&&{...opts.popup};this.placementAnchor=opts.popup?.anchor===undefined?undefined:resolvePopupAnchor(opts.popup.anchor);this.animation=opts.animation&&{open:opts.animation.open&&{...opts.animation.open},close:opts.animation.close&&{...opts.animation.close}};this.autoWidth=opts.autoWidth===true;this.node=el('div','xv-popup');this.node.hidden=true;if(role)this.node.setAttribute('role',role);this.node.id=uid('xv-popup');this.portalHome=this.anchor.parentElement!;this.portalHome.append(this.node);if(this.autoWidth)this.node.dataset.xvAutoWidth='true'}
+ private usablePlacementAnchor(target:HTMLElement):boolean{
+  if(!target.isConnected||target.ownerDocument!==document||target.closest('[inert],[hidden]')||target.closest('dialog[open]')!==this.anchor.closest('dialog[open]')||this.node.contains(target))return false;
+  const r=target.getBoundingClientRect();return r.width>0&&r.height>0&&Number.isFinite(r.left)&&Number.isFinite(r.top)
+ }
+ private enterPlacement(){
+  const target=this.placementAnchor;if(!target||!this.usablePlacementAnchor(target))return;
+  this.activePlacementAnchor=target;
+  const changed=()=>{if(!this.activePlacementAnchor)return;if(!this.anchor.isConnected||!this.usablePlacementAnchor(target)){this.hide(true);return}if(this.placementRaf===undefined)this.placementRaf=requestAnimationFrame(()=>{this.placementRaf=undefined;if(this.open&&this.activePlacementAnchor===target)this.position()})};
+  this.placementObserver=new MutationObserver(changed);const visited=new Set<Node>();
+  for(const first of [target,this.anchor])for(let current:HTMLElement|null=first;current&&!visited.has(current)&&visited.size<128;current=current.parentElement){visited.add(current);this.placementObserver.observe(current,{childList:true,attributes:true,attributeFilter:['style','class','hidden','open','inert']})}
+  this.placementResize=new ResizeObserver(changed);this.placementResize.observe(target)
+ }
+ private leavePlacement(){this.activePlacementAnchor=undefined;this.placementObserver?.disconnect();this.placementObserver=undefined;this.placementResize?.disconnect();this.placementResize=undefined;if(this.placementRaf!==undefined)cancelAnimationFrame(this.placementRaf);this.placementRaf=undefined}
  private enterPortal(){
   if(this.config?.appendTo===undefined)return;
   let target:HTMLElement;try{target=resolvePopupTarget(this.config.appendTo)}catch{return}
@@ -179,7 +203,7 @@ export class Popup{
   // popup DOM, without raising unrelated overlays.
   let depth=0;for(let node=this.anchor.parentElement;node;node=node.parentElement)if(node.matches('[data-xv-interactive-adornment=true]'))depth++;
   if(depth)this.node.style.zIndex=String(5000+Math.min(depth,8));else this.node.style.removeProperty('z-index');
-  if(this.shouldAdapt()){try{this.enterAdaptive()}catch(error){this.node.hidden=true;throw error}}else this.enterPortal();
+  if(this.shouldAdapt()){try{this.enterAdaptive()}catch(error){this.node.hidden=true;throw error}}else{this.enterPortal();this.enterPlacement()}
   this.position();this.motion=this.animate('open');this.ctl=new AbortController();const signal=this.ctl.signal;activePopupAnchors.set(this.node,this.anchor);
   const dialog=this.adaptive?.dialog;
   if(dialog){
@@ -188,8 +212,8 @@ export class Popup{
    dialog.addEventListener('pointerdown',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.hide(false,'backdrop')},{signal});
    window.addEventListener('resize',()=>{if(!this.shouldAdapt())this.hide(true);else this.position()},{signal});window.visualViewport?.addEventListener('resize',()=>this.position(),{signal});window.visualViewport?.addEventListener('scroll',()=>this.position(),{signal});
   }else{
-   document.addEventListener('pointerdown',e=>{if(!(e.target instanceof Node)||this.node.contains(e.target)||this.anchor.contains(e.target)||this.dismissExempt?.contains(e.target)||this.ownsAdornedTarget(e.target))return;this.hide(false,'outside');if(this.open&&this.beforeDismiss)e.preventDefault()},{capture:true,signal});
-   document.addEventListener('scroll',e=>{if(e.target instanceof Node&&this.node.contains(e.target))return;if(e.target instanceof Element&&!e.target.contains(this.anchor)&&!(this.portalTarget&&e.target.contains(this.portalTarget)))return;this.hide(true)},{capture:true,signal});
+   document.addEventListener('pointerdown',e=>{if(!(e.target instanceof Node)||this.node.contains(e.target)||this.anchor.contains(e.target)||this.dismissExempt?.contains(e.target)||this.activePlacementAnchor!==document.body&&this.activePlacementAnchor?.contains(e.target)||this.ownsAdornedTarget(e.target))return;this.hide(false,'outside');if(this.open&&this.beforeDismiss)e.preventDefault()},{capture:true,signal});
+   document.addEventListener('scroll',e=>{if(e.target instanceof Node&&this.node.contains(e.target))return;if(e.target instanceof Element&&!e.target.contains(this.anchor)&&!(this.portalTarget&&e.target.contains(this.portalTarget))&&!(this.activePlacementAnchor&&e.target.contains(this.activePlacementAnchor)))return;this.hide(true)},{capture:true,signal});
    window.addEventListener('resize',()=>this.hide(true),{signal});
   }
   const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&this.open&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&!this.suppressedKeydowns.has(e)&&!this.ownsAdornedTarget(e.target,true)){e.preventDefault();e.stopPropagation();this.hide(false,'keyboard');if(!dialog)this.anchor.focus()}};if(dialog)dialog.addEventListener('keydown',escape,{signal});else document.addEventListener('keydown',escape,{signal});
@@ -202,7 +226,7 @@ export class Popup{
   return overflow(flipped)<overflow(start)?flipped:start
  }
  position(){if(this.adaptive){const viewport=window.visualViewport,dialog=this.adaptive.dialog;if(viewport){dialog.style.setProperty('--xv-adaptive-height',Math.max(1,viewport.height)+'px');dialog.style.setProperty('--xv-adaptive-bottom',Math.max(0,window.innerHeight-viewport.offsetTop-viewport.height)+'px')}return}
-  const r=(this.positionAnchor??this.anchor).getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,p=this.config,frame=this.portalFrame(),sx=frame?.sx??1,sy=frame?.sy??1;
+  const r=(this.activePlacementAnchor??this.positionAnchor??this.anchor).getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,p=this.config,frame=this.portalFrame(),sx=frame?.sx??1,sy=frame?.sy??1;
   const limit=Math.max(1,vw-16);this.node.style.minWidth=`${Math.min(p?.width??r.width,limit)/sx}px`;this.node.style.maxWidth=`${limit/sx}px`;
   // The implicit anchored layout must fit the actual popup, including the
   // 4px gap and 8px viewport margin; a 260px minimum does not imply that a
@@ -224,7 +248,7 @@ export class Popup{
   }
   this.node.style.top=`${(top-(frame?.top??0))/sy}px`;this.node.style.left=`${(left-(frame?.left??0))/sx}px`
  }
- hide(immediate=false,reason:PopupCloseReason='api'){if(!immediate&&this.open&&this.beforeDismiss){if(this.decidingClose)return;this.decidingClose=true;try{if(!this.beforeDismiss(reason))return}finally{this.decidingClose=false}}activePopupAnchors.delete(this.node);if(!this.open){if(immediate&&this.closing){this.motion?.cancel();this.closing=false;this.node.hidden=true;this.restorePortal()}return}const focusWasInside=this.node.contains(document.activeElement),focusPortal=!!this.portalTarget&&reason!=='outside'&&focusWasInside;this.ctl?.abort();this.ctl=undefined;this.motion?.cancel();this.node.inert=true;this.closing=true;
+ hide(immediate=false,reason:PopupCloseReason='api'){if(!immediate&&this.open&&this.beforeDismiss){if(this.decidingClose)return;this.decidingClose=true;try{if(!this.beforeDismiss(reason))return}finally{this.decidingClose=false}}activePopupAnchors.delete(this.node);this.leavePlacement();if(!this.open){if(immediate&&this.closing){this.motion?.cancel();this.closing=false;this.node.hidden=true;this.restorePortal()}return}const focusWasInside=this.node.contains(document.activeElement),focusPortal=!!this.portalTarget&&reason!=='outside'&&focusWasInside;this.ctl?.abort();this.ctl=undefined;this.motion?.cancel();this.node.inert=true;this.closing=true;
   if(this.adaptive){this.node.hidden=true;this.leaveAdaptive(!this.disposed);this.closing=false;this.onDismiss?.(reason,focusWasInside);return}
   const motion=immediate?undefined:this.animate('close');this.motion=motion;if(motion){motion.finished.then(()=>{if(this.motion===motion&&this.closing){this.node.hidden=true;this.closing=false;this.restorePortal()}},()=>{})}else{this.node.hidden=true;this.closing=false;this.restorePortal()}if(focusPortal&&!this.disposed&&this.anchor.isConnected&&!(this.anchor instanceof HTMLInputElement&&this.anchor.disabled))this.anchor.focus({preventScroll:true});this.onDismiss?.(reason,focusWasInside)
  }
