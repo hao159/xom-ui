@@ -849,6 +849,15 @@ this.input.addEventListener('focus',()=>{if(this.pop.adaptiveAvailable&&!this.po
   if(needsRead){this.delay.cancel();this.input.value='';this.acceptedInput='';this.acceptedCaret=0;void this.requestChoices('',0)}
  }
  private fieldMode(){return this.mode==='combo'&&this.opts.valueMode==='field'}
+ /** Set mapped ComboBox custom-text policy without changing a verified item. */
+ setSyncValueAndText(this:ChoiceWidget<ChoiceValue|null>,sync:boolean):void{
+  if(!this.fieldMode())throw TypeError('syncValueAndText requires ComboBox valueMode:field');
+  if(typeof sync!=='boolean')throw TypeError('Invalid syncValueAndText');
+  if(this.destroyed)throw Error('Choice disposed');
+  if(this.opts.syncValueAndText===sync)return;
+  this.opts={...this.opts,syncValueAndText:sync};
+  if(this.fieldKind==='custom')this.commitMappedText(this.fieldText,false,'programmatic')
+ }
  /** Actual committed typed view; a provisional label never becomes a value. */
  getFieldValueState():ComboBoxFieldState{
   if(!this.fieldMode())throw TypeError('Mapped value state requires ComboBox valueMode:field');
@@ -1692,4 +1701,4 @@ export function createMultiSelect(host:Host,opts:MultiSelectOptions={}):ChoiceWi
 export function createAutoComplete(host:Host,opts:AutoCompleteOptions={}):ChoiceWidget<string>{if(opts.value!==undefined&&typeof opts.value!=='string')throw TypeError('Invalid initial AutoComplete value');return new ChoiceWidget(host,'autocomplete',opts,opts.value??'')}
 export function createComboBox(host:Host,opts:ComboBoxFieldOptions):ChoiceWidget<ChoiceValue|null>;
 export function createComboBox(host:Host,opts?:ComboBoxOptions):ChoiceWidget<string>;
-export function createComboBox(host:Host,opts:ComboBoxOptions|ComboBoxFieldOptions={}):ChoiceWidget<any>{return opts.valueMode==='field'?new ChoiceWidget<ChoiceValue|null>(host,'combo',opts,opts.value??null):new ChoiceWidget<string>(host,'combo',opts,opts.value??'')}
+export function createComboBox(host:Host,opts:ComboBoxOptions|ComboBoxFieldOptions={}):ChoiceWidget<any>{return opts.valueMode==='field'?new ChoiceWidget<ChoiceValue|null>(host,'combo',opts,opts.value??null):new ChoiceWidget<string>(host,'combo',opts,opts.value??(opts.autoBind===true?'':opts.text??''))}

@@ -79,11 +79,11 @@
       "limits": "Caller supplies actual ID; text alone is placeholder, no unbounded lookup."
     },
     "combobox.configuration.text": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-field-value.test.mjs",
-      "test": "Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
-      "assertion": "Provisional label visible while pending; null value, absent form and dataItem. Exact verified result replaces initial display, late/cancelled proof cannot commit.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "test": "mapped ComboBox sync policy preserves custom text or exact selected ID and deferred text initializes without reads",
+      "assertion": "Deferred autoBind false shows initial text without network; explicit committed value takes precedence, independent mapped provisional behavior tested in existing binding suite.",
+      "limits": "Native field or text mode; no proprietary MVVM."
     },
     "dropdownlist.configuration.valuePrimitive": {
       "status": "partial",
@@ -114,11 +114,11 @@
       "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
     },
     "combobox.configuration.syncValueAndText": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-field-value.test.mjs",
-      "test": "Typed field ComboBox real desktop and mobile: exact IDs, no fake model, actual form, custom and cascade",
-      "assertion": "Actual desktop and touch typed selection 0 / string 0 / empty ID; user custom true commits string and false null with text, no fake object, native FormData excludes null and draft.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "test": "mapped ComboBox sync policy preserves custom text or exact selected ID and deferred text initializes without reads",
+      "assertion": "Actual keyboard/touch custom text default commits scalar; false removes scalar and FormData yet retains text, true restores silently, selected typed 0 or string 0 survives; no duplicate change.",
+      "limits": "Explicit native valueMode:field migration, legacy text getter preserved."
     },
     "autocomplete.configuration.separator": {
       "status": "native",

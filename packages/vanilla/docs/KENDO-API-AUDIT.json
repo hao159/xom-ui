@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.179",
+  "version": "0.3.0-alpha.180",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 470,
-    "partial": 124,
+    "native": 472,
+    "partial": 122,
     "gap": 0,
     "not-applicable": 22
   },
@@ -6650,13 +6650,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/syncvalueandtext",
       "component": "combobox",
-      "status": "partial",
-      "native": "syncValueAndText / valueMode:'field' / bindingValue",
-      "why": "Opt-in true custom text scalar, false null typed value while retaining text; verified selection independent. Legacy text value unchanged.",
+      "status": "native",
+      "native": "valueMode:field / syncValueAndText / setSyncValueAndText",
+      "why": "Mapped ComboBox native default true commits custom text as value; false clears only selected scalar retaining text. Direct live policy changes silent and preserve verified selected ID. Legacy text-mode getter retained.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-field-value.test.mjs :: Typed field ComboBox real desktop and mobile: exact IDs, no fake model, actual form, custom and cascade",
-      "assertion": "Actual desktop and touch typed selection 0 / string 0 / empty ID; user custom true commits string and false null with text, no fake object, native FormData excludes null and draft.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "evidence": "tests/choice-field-value.test.mjs :: mapped ComboBox sync policy preserves custom text or exact selected ID and deferred text initializes without reads",
+      "assertion": "Actual keyboard/touch custom text default commits scalar; false removes scalar and FormData yet retains text, true restores silently, selected typed 0 or string 0 survives; no duplicate change.",
+      "limits": "Explicit native valueMode:field migration, legacy text getter preserved."
     },
     {
       "name": "headerTemplate",
@@ -6689,13 +6689,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/text",
       "component": "combobox",
-      "status": "partial",
-      "native": "text / valueMode:'field'",
-      "why": "Provisional display for unverified ID in field mode, no submitted value; old initial text contract remains.",
+      "status": "native",
+      "native": "text / autoBind:false",
+      "why": "Explicit deferred display text with no initial read, explicit value precedence; mapped mode provisional label never becomes verified ID. Native empty default.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-field-value.test.mjs :: Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
-      "assertion": "Provisional label visible while pending; null value, absent form and dataItem. Exact verified result replaces initial display, late/cancelled proof cannot commit.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "evidence": "tests/choice-field-value.test.mjs :: mapped ComboBox sync policy preserves custom text or exact selected ID and deferred text initializes without reads",
+      "assertion": "Deferred autoBind false shows initial text without network; explicit committed value takes precedence, independent mapped provisional behavior tested in existing binding suite.",
+      "limits": "Native field or text mode; no proprietary MVVM."
     },
     {
       "name": "value",
