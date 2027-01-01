@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.227",
+  "version": "0.3.0-alpha.228",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -2238,11 +2238,11 @@
       "component": "datasource",
       "status": "partial",
       "native": "add(row,{model:true}) / insert(index,row,{model:true})",
-      "why": "Native modelAccess() append/indexed local insertion returns exact new model including unique ID-less occurrence in simple local source, with UID/index/edit/remove. Typed schema defaults and stale retirement preserved. Reentrant replacement never returns wrong model; remote ordinary/batch legacy snapshot return retained.",
+      "why": "Native modelAccess() append/indexed local insertion returns exact new model including unique ID-less occurrence in simple local source, with UID/index/edit/remove. Typed schema defaults and stale retirement preserved. Reentrant replacement never returns wrong model. Ordinary HTTP append returns only receipt-bound model captured from verified page, with exact uncertain retry; no fabricated off-page or failed/superseded record. Remote indexed insertion and model-returning atomic batch drafts still unsupported.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/datasource-lookup.test.mjs :: native model insert append remove exact ID-less occurrences and typed defaults on desktop touch with HTTP guard",
-      "assertion": "Actual desktop/touch append and indexed insert yield exact opaque no-ID model or source-owned typed model, equal records remain separate; exact UID/index, same-ID typed distinction, schema default, removal/retirement, reentrant replacement, invalid/accessor and protected/remote guards. Legacy typed model insertion remains supported.",
-      "limits": "Remote positional insertion, remote model-returning batch draft and protected ID-less records not supported; no legacy ObservableObject."
+      "evidence": "tests/http-crud.test.mjs :: native model append captures authoritative HTTP create and exact retry without off-page or stale handle on desktop touch",
+      "assertion": "Actual desktop/touch ordinary HTTP explicit and server-generated create, committed receipt and exact refreshed page capture before callbacks, byte-identical uncertain retry, no phantom off-page/failed/superseded handle or extra lookup. Companion datasource-lookup test verifies exact ID-less append/indexed insert, UID/index/edit/remove, defaults, reentrant replacement and protected scope.",
+      "limits": "Remote positional insertion and model-returning atomic batch drafts not supported; no proprietary ObservableObject."
     },
     {
       "name": "online",

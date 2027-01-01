@@ -1847,9 +1847,10 @@ getByUid¦Exact opaque UID including unique unidentified rows; source scope only
 indexOf¦Canonical index of exact owned live model, no foreign or retired reference.
 data¦Full local or verified remote loaded native model collection, including server group structure.
 view¦Current page model collection, with grouped page leaves and detached group metadata.
-add¦Append and return exact new native model, including ID-less simple local records.
+add¦Append and return exact new native model, including ID-less simple local records or receipt-bound ordinary HTTP create in the verified page.
 insert¦Zero-based canonical local insertion; return exact native model, no synthetic business ID.
-remove¦Remove exact owned model; unique ID-less only on simple local sources.`);
+remove¦Remove exact owned model; unique ID-less only on simple local sources.
+retryCreate¦Explicit retry of uncertain HTTP create, same immutable request; returns verified loaded model or undefined.`);
 typeDesc.NativeModelGroup='Detached native group metadata with actual page or server collection model leaves.';
 add('NativeModelGroup',`field¦Canonical group field.
 value¦Detached group value.

@@ -132,3 +132,7 @@ the callback must use an idempotent destination and must not mutate its external
 routing between retries. It is impossible to freeze a closure or verify a custom
 callback's external side effects. Only validated receipts establish outcomes.
 OData remains HTTP-only. This is not legacy jQuery jqXHR compatibility.
+
+### Alpha.228 native model result
+
+Use `await source.modelAccess().add(fields)` to receive the exact source-owned native RecordHandle only when the matching committed create receipt is followed by a verified page containing its typed ID. Off-page or failed/superseded refresh returns undefined. For an uncertain create only, `await source.modelAccess().retryCreate()` repeats the original request and captures the verified current model if available; ordinary `retryMutation()` remains unchanged. No automatic retry, page change, or extra lookup request.

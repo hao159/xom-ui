@@ -2166,10 +2166,10 @@
     },
     "datasource.methods.insert": {
       "status": "partial",
-      "file": "tests/datasource-lookup.test.mjs",
-      "test": "native model insert append remove exact ID-less occurrences and typed defaults on desktop touch with HTTP guard",
-      "assertion": "Actual desktop/touch append and indexed insert yield exact opaque no-ID model or source-owned typed model, equal records remain separate; exact UID/index, same-ID typed distinction, schema default, removal/retirement, reentrant replacement, invalid/accessor and protected/remote guards. Legacy typed model insertion remains supported.",
-      "limits": "Remote positional insertion, remote model-returning batch draft and protected ID-less records not supported; no legacy ObservableObject."
+      "file": "tests/http-crud.test.mjs",
+      "test": "native model append captures authoritative HTTP create and exact retry without off-page or stale handle on desktop touch",
+      "assertion": "Actual desktop/touch ordinary HTTP explicit and server-generated create, committed receipt and exact refreshed page capture before callbacks, byte-identical uncertain retry, no phantom off-page/failed/superseded handle or extra lookup. Companion datasource-lookup test verifies exact ID-less append/indexed insert, UID/index/edit/remove, defaults, reentrant replacement and protected scope.",
+      "limits": "Remote positional insertion and model-returning atomic batch drafts not supported; no proprietary ObservableObject."
     },
     "datepicker.configuration.month": {
       "status": "native",

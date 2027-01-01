@@ -53,7 +53,7 @@ export interface PushUpdateOptions{/** Explicitly append unknown stable IDs. Def
 export interface DataSourceEventMap<T extends object>{change:{action:DataSourceChangeAction;snapshot:DataSnapshot<T>};error:{kind:DataSourceRequestKind;requestId:number;error:Error};requestStart:DataSourceRequestStart<T>;requestEnd:DataSourceRequestEnd<T>;sync:{remote:boolean;operations:number;requestId?:string};push:DataSourcePushEvent<T>}
 type SourceEventType=keyof DataSourceEventMap<object>;
 type RequestToken<T>={requestId:number;kind:DataSourceRequestKind;query:Query<T>;signal:AbortSignal;abort:()=>void;ended:boolean;outcome?:DataSourceRequestOutcome;sent?:boolean;cancelTransport?:()=>void};
-type QueryRun<T>={revision?:number;signal?:AbortSignal;token?:RequestToken<T>};
+type QueryRun<T>={revision?:number;signal?:AbortSignal;token?:RequestToken<T>;capture?:()=>void};
 export type OfflineDataState='create'|'update'|'destroy';
 export type OfflineDataRecord<T extends object>=T&{__state__?:OfflineDataState};
 export interface OfflineStorageAdapter{getItem():string|null;setItem(value:string):void;removeItem?():void}
@@ -109,7 +109,7 @@ export interface DataSourceModelAccess<T extends object>{
  getByUid(uid:string):NativeModelHandle<T>|undefined;indexOf(record:NativeModelHandle<T>):number;
  data():NativeModelHandle<T>[]|NativeModelGroup<T>[];view():NativeModelHandle<T>[]|NativeModelGroup<T>[];
  add(row:Partial<T>):Promise<NativeModelHandle<T>|undefined>;insert(index:number,row:Partial<T>):Promise<NativeModelHandle<T>|undefined>;
- remove(record:NativeModelHandle<T>):Promise<DataSnapshot<T>>;
+ remove(record:NativeModelHandle<T>):Promise<DataSnapshot<T>>;retryCreate():Promise<RecordHandle<T>|undefined>;
 }
 
 export function recordModelRequested(options:DataRecordLookupOptions|undefined):boolean{
@@ -1053,7 +1053,7 @@ export class DataSource<T extends object>{
  if(complete){this.completeRows=undefined;this.completeRevision=undefined;this.completeWireKey=undefined;this.completeAggregates=undefined;this.completeGroups=undefined;this.groupTree=[];}
  this.set(complete?{data:[],total:0,groups:undefined,groupPage:undefined,recordTotal:undefined,aggregates:undefined,revision:undefined,loading:true,settled:false,error:null}:{loading:true,settled:false,error:null},'loading');try{
  let loaded:ReadResult<T>|undefined,response:ReadResult<T>&Pick<DataSnapshot<T>,'groupPage'|'recordTotal'>;
- if(complete){loaded=await this.readComplete(wire,ctl.signal);if(id!==this.revision||ctl.signal.aborted||this.disposed){this.endRequest(token,'aborted');return this.snapshot}response=this.completeResult(loaded.data,q,loaded.revision,loaded.aggregates,loaded.groups,restoredComplete);if(id===this.revision&&!ctl.signal.aborted&&!this.disposed&&q.offset>0&&q.offset>=response.total){this.q.offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;response=this.completeResult(loaded.data,this.q,loaded.revision,loaded.aggregates,loaded.groups)}}else response=await this.readWindowQuery(q,ctl.signal);if((this.remoteBatchEnabled||this.transportMutationEnabled||action==='push')&&id===this.revision&&!this.disposed&&!ctl.signal.aborted&&q.offset>0&&q.offset>=response.total){const offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;this.q.offset=offset;response=await this.readWindowQuery({...q,offset},ctl.signal)}if(id===this.revision&&!this.disposed&&!ctl.signal.aborted){if(loaded){this.completeRows=loaded.data;this.completeRevision=loaded.revision;this.completeWireKey=wireKey;this.completeAggregates=loaded.aggregates;this.completeGroups=loaded.groups}this.state={...this.state,data:response.data,total:response.total,aggregates:response.aggregates,groups:response.groups,groupPage:response.groupPage,recordTotal:response.recordTotal,revision:response.revision,loading:false,settled:true,error:null,query:clone(this.q)};this.reconcileLookup();if(this.offlineStorageEnabled){this.cacheVerifiedPage(this.q,response);if(id===this.revision&&!this.disposed)this.state={...this.state,offline:false,cachedAt:undefined,offlineStorageError:this.offlineIssue}}this.endRequest(token,'success');if(id===this.revision&&!this.disposed){this.emit(action);if(id===this.revision&&!this.disposed)this.notifyGroupExpansionCommitted(onGroupExpansionCommitted)}}else this.endRequest(token,'aborted')}catch(e){if(id===this.revision&&!ctl.signal.aborted&&!this.disposed){const error=e instanceof Error?e:new Error(String(e));this.groupTree=[];this.state={...this.state,data:[],total:0,aggregates:undefined,groups:undefined,groupPage:undefined,recordTotal:undefined,revision:undefined,loading:false,settled:false,error,query:clone(this.q)};this.reconcileLookup();this.endRequest(token,'error',error);if(id===this.revision&&!this.disposed)this.emit('error')}else this.endRequest(token,'aborted')}return this.snapshot}
+ if(complete){loaded=await this.readComplete(wire,ctl.signal);if(id!==this.revision||ctl.signal.aborted||this.disposed){this.endRequest(token,'aborted');return this.snapshot}response=this.completeResult(loaded.data,q,loaded.revision,loaded.aggregates,loaded.groups,restoredComplete);if(id===this.revision&&!ctl.signal.aborted&&!this.disposed&&q.offset>0&&q.offset>=response.total){this.q.offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;response=this.completeResult(loaded.data,this.q,loaded.revision,loaded.aggregates,loaded.groups)}}else response=await this.readWindowQuery(q,ctl.signal);if((this.remoteBatchEnabled||this.transportMutationEnabled||action==='push')&&id===this.revision&&!this.disposed&&!ctl.signal.aborted&&q.offset>0&&q.offset>=response.total){const offset=response.total?Math.floor((response.total-1)/q.take)*q.take:0;this.q.offset=offset;response=await this.readWindowQuery({...q,offset},ctl.signal)}if(id===this.revision&&!this.disposed&&!ctl.signal.aborted){if(loaded){this.completeRows=loaded.data;this.completeRevision=loaded.revision;this.completeWireKey=wireKey;this.completeAggregates=loaded.aggregates;this.completeGroups=loaded.groups}this.state={...this.state,data:response.data,total:response.total,aggregates:response.aggregates,groups:response.groups,groupPage:response.groupPage,recordTotal:response.recordTotal,revision:response.revision,loading:false,settled:true,error:null,query:clone(this.q)};this.reconcileLookup();if(run?.capture)run.capture();if(this.offlineStorageEnabled){this.cacheVerifiedPage(this.q,response);if(id===this.revision&&!this.disposed)this.state={...this.state,offline:false,cachedAt:undefined,offlineStorageError:this.offlineIssue}}this.endRequest(token,'success');if(id===this.revision&&!this.disposed){this.emit(action);if(id===this.revision&&!this.disposed)this.notifyGroupExpansionCommitted(onGroupExpansionCommitted)}}else this.endRequest(token,'aborted')}catch(e){if(id===this.revision&&!ctl.signal.aborted&&!this.disposed){const error=e instanceof Error?e:new Error(String(e));this.groupTree=[];this.state={...this.state,data:[],total:0,aggregates:undefined,groups:undefined,groupPage:undefined,recordTotal:undefined,revision:undefined,loading:false,settled:false,error,query:clone(this.q)};this.reconcileLookup();this.endRequest(token,'error',error);if(id===this.revision&&!this.disposed)this.emit('error')}else this.endRequest(token,'aborted')}return this.snapshot}
  private async executeGroupedPage(q:Query<T>,id:number,ctl:AbortController,action:DataSourceChangeAction,onGroupExpansionCommitted?:()=>void,run?:QueryRun<T>):Promise<DataSnapshot<T>>{
   const verifier=this.groupedPageVerifier!,token=this.startRequest('read',q,ctl.signal),current=()=>id===this.revision&&!this.disposed&&!ctl.signal.aborted;if(run)run.token=token;
   if(token.ended||!current()){if(!token.ended)this.endRequest(token,'aborted');if(id===this.revision&&!this.disposed){this.pendingGroupExpansion=undefined;this.pendingGroupRestore=false;if(!this.state.settled||JSON.stringify(this.state.query)!==JSON.stringify(q))this.set({data:[],total:0,aggregates:undefined,groups:undefined,groupPage:undefined,recordTotal:undefined,revision:undefined,loading:false,settled:false,error:null},action)}return this.snapshot}
@@ -1178,7 +1178,7 @@ export class DataSource<T extends object>{
  }
  /** Stable native model-mode view. Ordinary detached lookups are unchanged. */
  modelAccess():DataSourceModelAccess<T>{
-  this.check();return this.modelAccessView??=Object.freeze({get:(id:RowId)=>this.get(id,{model:true}),at:(index:number)=>this.at(index,{model:true,unidentified:true}),getByUid:(uid:string)=>this.nativeModelByUid(uid),indexOf:(record:NativeModelHandle<T>)=>this.nativeModelIndex(record),data:()=>this.nativeModelCollection(false),view:()=>this.nativeModelCollection(true),add:(row:Partial<T>)=>this.insertNativeModel(undefined,row),insert:(index:number,row:Partial<T>)=>this.insertNativeModel(index,row),remove:(record:NativeModelHandle<T>)=>this.removeNativeModel(record)})
+  this.check();return this.modelAccessView??=Object.freeze({get:(id:RowId)=>this.get(id,{model:true}),at:(index:number)=>this.at(index,{model:true,unidentified:true}),getByUid:(uid:string)=>this.nativeModelByUid(uid),indexOf:(record:NativeModelHandle<T>)=>this.nativeModelIndex(record),data:()=>this.nativeModelCollection(false),view:()=>this.nativeModelCollection(true),add:(row:Partial<T>)=>this.insertNativeModel(undefined,row),insert:(index:number,row:Partial<T>)=>this.insertNativeModel(index,row),remove:(record:NativeModelHandle<T>)=>this.removeNativeModel(record),retryCreate:()=>this.retryNativeCreate()})
  }
  private unidentifiedRecord(initial:T):UnidentifiedRecordHandle<T>|undefined{
   this.refreshLookupIndex();if(this.duplicateNoId.has(initial)||this.lookupNoId.get(initial)===undefined)return undefined;
@@ -1202,15 +1202,27 @@ export class DataSource<T extends object>{
  private canWriteUnidentified(){return !this.disposed&&this.onlineState&&!this.isPushRefreshing()&&!this.remote&&!this.batchEnabled&&!this.autoSync&&!this.inPlaceSort&&!this.model?.hasModel}
  /** Native local model mutation: ID-less records are exact opaque occurrences, not synthetic IDs. */
  private async insertNativeModel(index:number|undefined,input:Partial<T>):Promise<NativeModelHandle<T>|undefined>{
-  this.check();if(this.remote)throw Error('Native model insert requires local source');if(!this.onlineState||this.journal||this.isPushRefreshing())throw Error('Native model insert requires online source');
+  this.check();if(this.remote&&(index!==undefined||!this.transportMutators.create))throw Error('Native model insert requires local source or configured HTTP append');if(!this.onlineState||this.journal||this.isPushRefreshing())throw Error('Native model insert requires online source');
   if(!recordObject(input))throw Error('Invalid native insert record');const source=this.source,revision=this.revision,query=this.q,copy=snapshotWireValue(input) as T;
   const position=index===undefined?source.length:index;if(!Number.isSafeInteger(position)||position<0||position>source.length)throw Error('Invalid indexed insert');
   if(this.disposed||this.source!==source||this.revision!==revision||this.q!==query)throw Error('DataSource changed during insert validation');
+  if(this.remote)return this.captureNativeCreate(capture=>this.remoteMutation('create',copy,undefined,capture));
   const value=getField(copy,this.idField);if(this.id(copy)!==undefined||this.model?.hasModel)return this.insert(position,copy,{model:true});
   if(value!==undefined&&value!==null||!this.canWriteUnidentified())throw Error('Unidentified insert requires simple local source and absent or null identity');
   if(this.disposed||this.source!==source||this.revision!==revision||this.q!==query)throw Error('DataSource changed during insert validation');
   const next=[...source];next.splice(position,0,copy);this.source=next;const created=this.unidentifiedRecord(copy);
   const result=await this.performRead('mutation');return result.settled&&created?.available?created:undefined
+ }
+ /** The callback is internal and captures the authoritative row before external change/requestEnd events.
+  * A committed receipt alone never constructs a model or changes page/query scope. */
+ private async captureNativeCreate(start:(capture:(receipt:TransportMutationReceipt)=>void)=>Promise<DataSnapshot<T>>):Promise<RecordHandle<T>|undefined>{
+  let created:RecordHandle<T>|undefined;
+  const result=await start(receipt=>{if(receipt.status==='committed'&&stableMutationId(receipt.id))created=this.record(receipt.id)});
+  return !this.disposed&&result.settled&&!result.error&&created?.available?created:undefined
+ }
+ private retryNativeCreate():Promise<RecordHandle<T>|undefined>{
+  this.check();if(!this.onlineState||this.mutationState.phase!=='uncertain'||this.mutationState.kind!=='create'||!this.mutationAttempt||this.mutationTask)throw Error('No uncertain HTTP create available to retry');
+  return this.captureNativeCreate(capture=>this.sendMutation(true,capture))
  }
  private removeNativeModel(record:NativeModelHandle<T>):Promise<DataSnapshot<T>>{
   this.check();const index=this.nativeModelIndex(record);if(index<0)throw Error('Invalid or unavailable record reference');
@@ -1375,7 +1387,7 @@ export class DataSource<T extends object>{
  hasTransportMutation(kind:TransportMutationKind){return !!this.transportMutators[kind]}
  getMutationState():TransportMutationState{this.check();return {...this.mutationState}}
  getLastMutationReceipt():VerifiedMutationReceipt|undefined{this.check();return this.lastMutationReceipt?clone(this.lastMutationReceipt):undefined}
- private remoteMutation(kind:TransportMutationKind,input:Partial<T>|RowId,patch?:Partial<T>):Promise<DataSnapshot<T>>{
+ private remoteMutation(kind:TransportMutationKind,input:Partial<T>|RowId,patch?:Partial<T>,capture?:(receipt:TransportMutationReceipt)=>void):Promise<DataSnapshot<T>>{
   this.check();if(this.isPushRefreshing())throw Error('Wait for active push refresh before mutating');if(!this.onlineState||!this.state.settled||this.state.loading||this.state.error)throw Error('HTTP CRUD requires a settled online page');
   if(this.mutationState.phase!=='idle'||this.mutationTask)throw Error('Resolve previous HTTP mutation first');
   const prepare=this.transportMutators[kind];if(!prepare)throw Error('HTTP '+kind+' is not configured');
@@ -1386,9 +1398,9 @@ export class DataSource<T extends object>{
   else{if(!stableMutationId(input))throw Error('Invalid row identity');id=input;previous=this.get(input)??null;if(!previous)throw Error('HTTP mutation requires a loaded unique record');if(kind==='update'){if(!recordObject(patch))throw Error('Invalid patch');row=this.model?this.model.update(previous,patch).row:{...previous,...clone(patch)};if(this.id(row as T)!==id)throw Error('Row identity cannot change')}}
   if(id!==null&&!stableMutationId(id)||id===null&&(kind!=='create'||!this.generatedIdentityCreate))throw Error('Missing stable row identity');
   const requestId=Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-  this.mutationAttempt=prepare({requestId,kind,id:id as RowId|null,row,previous});if(id===null)this.mutationAttempt.knownIds=new Set(this.state.data.flatMap(row=>{const id=this.id(row);return id===undefined?[]:[id]}));return this.sendMutation(false)
+  this.mutationAttempt=prepare({requestId,kind,id:id as RowId|null,row,previous});if(id===null)this.mutationAttempt.knownIds=new Set(this.state.data.flatMap(row=>{const id=this.id(row);return id===undefined?[]:[id]}));return this.sendMutation(false,capture)
  }
- private sendMutation(retry:boolean):Promise<DataSnapshot<T>>{
+ private sendMutation(retry:boolean,capture?:(receipt:TransportMutationReceipt)=>void):Promise<DataSnapshot<T>>{
   const attempt=this.mutationAttempt!;const {requestId,kind,id}=attempt.request,ctl=new AbortController();this.mutationController=ctl;
   this.mutationState={phase:'sending',requestId,kind,id};const task=Promise.resolve().then(async()=>{
    const token=this.startRequest('sync',this.query,ctl.signal);if(token.ended){this.mutationState=retry?{phase:'uncertain',requestId,kind,id}:{phase:'idle'};if(!retry)this.mutationAttempt=undefined;this.emit('sync');throw Error('HTTP mutation canceled before sending')}
@@ -1399,7 +1411,7 @@ export class DataSource<T extends object>{
    if(receipt.status!=='committed'){const err=Error(receipt.status==='conflict'?'Server reported a conflict':'Server rejected the mutation');this.mutationState={phase:receipt.status,requestId,kind,id,message:err.message};this.revision++;this.request?.abort();this.request=undefined;this.set({data:[],total:0,groups:undefined,aggregates:undefined,revision:undefined,settled:false,loading:false,error:err},'sync');this.endRequest(token,receipt.status,err);throw err}
    // Receipt is final, even if subsequent read fails. Never resend a confirmed mutation.
    this.mutationAttempt=undefined;this.mutationState={phase:'idle'};if(kind==='destroy'&&stableMutationId(id))this.retireUid(id);
-   this.endRequest(token,'success');this.fire('sync',{remote:true,operations:1,requestId});if(this.disposed)throw Error('DataSource disposed after verified commit');return this.performRead('sync');
+   this.endRequest(token,'success');this.fire('sync',{remote:true,operations:1,requestId});if(this.disposed)throw Error('DataSource disposed after verified commit');return this.performRead('sync',undefined,capture?{capture:()=>capture(receipt)}:undefined);
   });this.mutationTask=task;this.emit('sync');void task.finally(()=>{if(this.mutationTask===task){this.mutationTask=undefined;this.mutationController=undefined;if(!this.disposed)this.emit('sync')}}).catch(()=>{});return task
  }
  retryMutation():Promise<DataSnapshot<T>>{this.check();if(!this.onlineState||this.mutationState.phase!=='uncertain'||!this.mutationAttempt||this.mutationTask)throw Error('No uncertain HTTP mutation available to retry');return this.sendMutation(true)}

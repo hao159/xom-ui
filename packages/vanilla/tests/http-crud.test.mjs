@@ -70,3 +70,27 @@ test('native record reference remove actual HTTP receipt and loaded page ownersh
  const d=await(await fetch(url+'/api/native-crud/diagnostics')).json();assert.equal(d.writes,2);
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('native model append captures authoritative HTTP create and exact retry without off-page or stale handle on desktop touch', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;try{b=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+  const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1200,height:800},isMobile:mobile,hasTouch:mobile});const errors=[],writes=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().endsWith('/api/native-crud/mutation'))writes.push({body:r.postDataJSON(),requestId:r.headers()['idempotency-key']})});await p.goto(url+'/demo/http-crud.html');await p.waitForFunction(()=>crudDemo.ds.snapshot.settled);
+  await p.evaluate(async mobile=>{const {DataSource}=await import('/dist/index.js');crudDemo.grid.destroy();crudDemo.ds.dispose();const root='/api/native-crud/',host=document.createElement('div'),button=document.createElement('button'),output=document.createElement('output');host.id='model228';button.textContent='Create confirmed model';host.append(button,output);document.querySelector('main').prepend(host);
+   const schema={model:{id:'id',fields:{id:{type:'number',required:true,readOnly:true},name:{type:'string',required:true},amount:{type:'number',required:true}}}},sort=[{field:'id',dir:'desc'}],events=[],m={fail:false};const make=generated=>new DataSource({schema,sort,pageSize:5,transport:{read:{url:()=>root+'read'+(m.fail?'?fail=1':''),method:'POST'},create:{url:root+'mutation',...(generated?{serverGeneratedId:true}:{})}},events:{requestEnd:e=>events.push([e.kind,e.outcome])}});
+   m.ds=make(false);m.make=make;m.events=events;await m.ds.read();button.onclick=async()=>{m.handle=await m.ds.modelAccess().add({id:mobile?10000:900,name:'Confirmed',amount:17});output.textContent=m.handle?.get('name')??'Unavailable'};
+   window.model228=m;
+  },mobile);
+  const button=p.getByRole('button',{name:'Create confirmed model'});await (mobile?button.tap():button.click());await p.locator('#model228 output').getByText('Confirmed',{exact:true}).waitFor();
+  const local=await p.evaluate(async()=>{const m=model228,ds=m.ds,a=ds.modelAccess(),h=m.handle;const same=h===a.get(h.id)&&h===a.getByUid(h.uid)&&a.indexOf(h)>=0&&h.get('amount')===17&&ds.getLastMutationReceipt().id===h.id;const events=m.events.slice();let denied=0;try{await a.insert(0,{id:345,name:'No positional',amount:1})}catch{denied++}try{await a.retryCreate()}catch{denied++}ds.dispose();return {same,events,denied}});assert.deepEqual(local,{same:true,events:[['read','success'],['sync','success'],['read','success']],denied:2});
+  const remote=await p.evaluate(async()=>{const m=model228,ds=m.make(true),a=ds.modelAccess();m.ds=ds;await ds.read();const generated=await a.add({name:'Generated',amount:8});const first=ds.getLastMutationReceipt(),same=generated===a.get(first.id)&&generated.get('name')==='Generated';let uncertain=false;try{await a.add({name:'lost receipt',amount:9})}catch(e){uncertain=String(e).includes('uncertain')}const attempt=ds.getMutationState().requestId,hidden=!ds.snapshot.settled;const retried=await a.retryCreate();const retry=ds.getLastMutationReceipt().requestId===attempt&&retried===a.get(ds.getLastMutationReceipt().id)&&retried.get('name')==='lost receipt';
+   await ds.sort([{field:'id',dir:'asc'}]);const off=await a.add({name:'Off page',amount:6}),receipt=ds.getLastMutationReceipt(),offPage=off===undefined&&receipt.status==='committed'&&a.get(receipt.id)===undefined&&ds.page()===1;
+   await ds.sort([{field:'id',dir:'desc'}]);m.fail=true;const failed=await a.add({name:'Committed refresh fail',amount:5}),failClosed=failed===undefined&&!ds.snapshot.settled&&ds.getLastMutationReceipt().status==='committed'&&ds.getMutationState().phase==='idle';m.fail=false;await ds.read();
+   // Exact read-end barrier changes the scope after the authoritative state commits.
+   let pending,armed=false;const offEnd=ds.on('requestEnd',e=>{if(e.kind==='sync'&&e.outcome==='success')armed=true;else if(armed&&e.kind==='read'&&e.outcome==='success'&&!pending){armed=false;pending=ds.page(2)}});
+   const stale=await a.add({name:'Superseded scope',amount:4});offEnd();await pending;const staleClosed=stale===undefined&&ds.page()===2&&a.get(ds.getLastMutationReceipt().id)===undefined;ds.dispose();return {same,uncertain,hidden,retry,offPage,failClosed,staleClosed};
+  });assert.deepEqual(remote,{same:true,uncertain:true,hidden:true,retry:true,offPage:true,failClosed:true,staleClosed:true});
+  assert.equal(writes.length,7);assert.deepEqual(writes[2],writes[3]);assert(writes.every(w=>w.requestId===w.body.requestId));assert.deepEqual(errors,[]);await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha228-create-'+(mobile?'touch':'desktop')+'.png'});await p.close();
+ }
+ const diag=await(await fetch(url+'/api/native-crud/diagnostics')).json();assert.equal(diag.writes,12);assert.equal(diag.receipts,12);
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
