@@ -1455,3 +1455,5 @@ Alpha.185: the explicit raw binding path also supports AutoComplete and ComboBox
 Alpha.186: AutoComplete/ComboBox `suggest:true, suggestMode:"commit"` immediately commits the first enabled verified matching prefix (mapped ComboBox exact typed selected ID), while selecting the completion suffix for continued typing. Active token preserves following tokens; stale reads and nonprefix matches never commit. Automatic commit is silent for change callbacks; native binding observes the committed value. Default `suggestMode:"preview"` preserves old uncommitted suggestion behavior. Matrix 482 native / 112 partial / 22 N/A.
 
 Choice openMode: "reuse" includes the verified unfiltered first revisioned range (see CHOICE-BINDING.md).
+
+DropDownList optionLabelMode: "whenData" supports a data-aware mapped empty label; actual null sentinel is always distinct from a genuine empty business ID.

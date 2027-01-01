@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.188 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.189 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.188.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.189.tgz
 ```
 
 ```ts
@@ -244,7 +244,7 @@ createDropDownList('#customer', {
 });
 ```
 
-Filtered/nonfirst pages, stale source updates, error or canceled requests, pending initial-value/index resolution and remote virtual ranges do not reuse that page. `refresh()` still performs the configured explicit refresh; `openMode: 'refresh'` remains the compatibility default, and the eager/lazy default is unchanged. No implicit fetch-all.
+Alpha.188 also retains the first fully verified unfiltered revisioned range. Filtered/nonfirst pages and far ranges, stale source updates, error or canceled requests, pending initial-value/index resolution and pending ranges with a selected-value locator are not reused. `refresh()` still performs the configured explicit refresh; `openMode: 'refresh'` remains the compatibility default, and the eager/lazy default is unchanged. No implicit fetch-all.
 
 ### Initial choice records (Alpha.172)
 MultiSelect accepts a typed ID array or mapped records in `value`, including an unbound remote source. Initial labels are display hints and are never surfaced as verified data items. A bounded resolver replaces hints with authoritative labels. AutoComplete accepts an initial string (default empty).

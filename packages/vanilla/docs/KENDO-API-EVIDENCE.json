@@ -128,11 +128,11 @@
       "limits": "No CSV-style escaping/quote grammar; list selection appends delimiter at end, preview/Tab does not; Chromium fixture only."
     },
     "dropdownlist.configuration.optionLabel": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-label-model.test.mjs",
-      "test": "mapped empty label and value template receive detached models; null, numeric zero, string zero and empty business ID stay distinct on desktop and touch",
-      "assertion": "Actual desktop/touch: configured model code empty or zero stays presentation metadata while selected numeric 0, string 0, empty string and null are distinct. Veto, 100k remote record selection and no implicit record or extra ID.",
-      "limits": "Native callback text/validated inert DOM, detached bounded plain model, fixed null sentinel outside record indices; no arbitrary HTML/eval, Kendo raw model, remote raw model or default empty/index parity."
+      "test": "data-aware option label is an available detached model only in verified nonempty views",
+      "assertion": "Actual desktop/touch local empty then populated, exact empty business ID and null label distinct, selected raw label object detached; bounded HTTP initial 100k, zero filtered results hide label, one verified result restores it, index zero only when available. Existing mapped template and Grid tests retained.",
+      "limits": "Explicit native optionLabelMode:whenData/indexMode:dropdown migration; null sentinel maps to empty label, not a genuine empty ID; detached model rather than proprietary live object; legacy default always."
     },
     "dropdownlist.configuration.optionLabelTemplate": {
       "status": "partial",

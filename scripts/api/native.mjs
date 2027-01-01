@@ -334,7 +334,7 @@ export function nativeCatalog(files,version='0.3.0-alpha.162'){
   function member(source,m,category,key=m.name){
    if(m.name.startsWith('private'))return;
    if(source==='ChoiceWidget'&&['getFieldValueState','setFieldValue'].includes(m.name)&&c.id!=='combobox')return;
-   if(source==='ChoiceWidget'&&m.name==='setVerifiedValue'&&!['combobox','dropdownlist'].includes(c.id))return;
+   if(source==='ChoiceWidget'&&['setVerifiedValue','setText'].includes(m.name)&&!['combobox','dropdownlist'].includes(c.id))return;
    if(source==='ChoiceOptions'&&m.name==='suggestMode'&&!['combobox','autocomplete'].includes(c.id))return;
    const url=`native-alpha/${c.id}/${category}/${key}.html`;
    if(seen.has(url)){const prev=seen.get(url);if(!prev.signature.includes(m.signature))prev.signature+='\n'+m.signature;return}
@@ -1122,7 +1122,8 @@ autoLocate¦Locate dropdown/multi selected ID when popup opens, only under empty
 add('ChoiceLocateResult',`index¦Logical zero-based index or null if not present.
 revision¦Same revision as query.`);
 add('ChoiceRangeState',`locating¦Selected-index mapping/verification pending.`);
-add('ChoiceOptions',`autoBind¦Explicit eager bind on init; open refreshes.¦false¦autoBind:true
+add('ChoiceOptions',`autoBind¦Explicit eager bind on init; open refreshes by default or reuses a verified first view with openMode reuse.¦false¦autoBind:true
+openMode¦Refresh default or explicit reuse of verified unfiltered first page/range; eager pending range without locator continues, settled first revisioned viewport retained; filtered/far/pending/error on close invalidates.¦refresh¦openMode:"reuse"
 clearButton¦Show clear action for nonempty selection.¦false¦clearButton:true
 downArrow¦Show arrow; input click opens if hidden.¦true¦downArrow:false
 inputMode¦Native keyboard mode.¦¦inputMode:'search'
@@ -1438,11 +1439,12 @@ tagMode¦Single count or multiple individual tags.¦multiple¦tagMode:'single'
 `);
 add('DropDownListOptions',`
 optionLabel¦String, legacy label, or bounded mapped model; fixed actual null independent of modelValue and data indices.¦¦optionLabel:{label:'Chưa chọn',value:0}
+optionLabelMode¦Explicit whenData only shows label in verified nonempty views and exposes detached selected label model with dataItem record:true. Legacy always default.¦always¦optionLabelMode:'whenData'
 optionLabelTemplate¦Literal text, validated inert Node or typed label context callback with view and detached model.¦¦optionLabelTemplate:c=>c.label
 valueTemplate¦Literal text/validated inert Node or projected Choice plus kind/value/model callback; mapped empty label uses model metadata but actual value null.¦¦valueTemplate:(item,c)=>c.kind==='optionLabel'?item.label:item.label
 `);
 
-add('ChoiceWidget',`getOptionLabel¦Detached configured option-label context; undefined without it; never a dataItem or business ID.¦¦widget.getOptionLabel();`);
+add('ChoiceWidget',`getOptionLabel¦Detached configured option-label context; undefined without it. Native whenData mode exposes a detached model through dataItem record:true, not a business ID.¦¦widget.getOptionLabel();`);
 add('ChoiceOptionLabelContext',`label¦Display label.
 value¦Actual null empty selection.
 modelValue¦Mapped label's model value as display metadata only.

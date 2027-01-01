@@ -123,3 +123,23 @@ test('shared boolean empty label sends exact real remote filter and clear reques
  await open(widget,false);await option(widget,'Mọi trạng thái').click();await p.waitForFunction(()=>remoteBool.ds.snapshot.settled&&remoteBool.ds.snapshot.total===100000);
  assert.equal(await p.evaluate(()=>remoteBool.ds.query.filter),null);const http=requests.filter(r=>r.path==='/api/orders');assert.equal(http.length,3);assert.deepEqual(http.map(r=>r.body.filter),[null,falseFilter,null]);assert(http.every(r=>r.body.take===8&&r.body.offset===0));assert.equal(requests.length,http.length)
 }));
+
+test('data-aware option label is an available detached model only in verified nonempty views',{timeout:120000},async()=>{
+ for(const mobile of [false,true])await run(mobile,async(p,requests)=>{
+  await p.evaluate(async()=>{const x=await import('/dist/index.js');const host=id=>{const h=document.createElement('div');h.id=id;document.body.append(h);return h};
+   const model={value:'',label:'Chưa có lựa chọn',details:{note:'Empty'}};
+   const local=x.createDropDownList(host('dataAwareLocal'),{items:[],optionLabel:model,optionLabelMode:'whenData',indexMode:'dropdown',adaptiveMode:'auto'});
+   const remote=x.createDropDownList(host('dataAwareRemote'),{optionLabel:model,optionLabelMode:'whenData',indexMode:'dropdown',adaptiveMode:'auto',paged:{pageSize:20,read:async(q,signal)=>(await fetch('/api/choices?'+new URLSearchParams({term:q.term,offset:q.offset,take:q.take,filter:q.filter}),{signal})).json()}});
+   window.dataAware={local,remote,model}
+  });
+  const local=p.locator('#dataAwareLocal'),remote=p.locator('#dataAwareRemote');
+  await open(local,mobile);assert.equal(await option(local,'Chưa có lựa chọn').count(),0);assert.equal(await p.evaluate(()=>dataAware.local.select()),-1);assert.equal(await p.evaluate(()=>dataAware.local.dataItem(undefined,{record:true})),undefined);await p.evaluate(()=>dataAware.local.close());
+  await p.evaluate(()=>dataAware.local.setItems([{value:'',label:'Real empty ID'},{value:0,label:'Zero'}]));await open(local,mobile);await option(local,'Chưa có lựa chọn').waitFor();assert.equal(await p.evaluate(()=>dataAware.local.select()),0);
+  const detached=await p.evaluate(()=>{const m=dataAware.local.dataItem(undefined,{record:true});m.details.note='mutated';return dataAware.local.dataItem(undefined,{record:true})});assert.equal(detached.details.note,'Empty');
+  await activate(option(local,'Real empty ID'),mobile);assert.equal(await p.evaluate(()=>dataAware.local.value()),'');await open(local,mobile);await activate(option(local,'Chưa có lựa chọn'),mobile);assert.equal(await p.evaluate(()=>dataAware.local.value()),null);
+  await open(remote,mobile);await p.waitForFunction(()=>dataAware.remote.getPageState().settled);assert.equal(await option(remote,'Chưa có lựa chọn').count(),1);
+  await p.evaluate(()=>dataAware.remote.search('NoSuchChoiceXYZ'));await p.waitForFunction(()=>dataAware.remote.getPageState().settled&&dataAware.remote.getPageState().total===0);assert.equal(await option(remote,'Chưa có lựa chọn').count(),0);assert.equal(await p.evaluate(()=>dataAware.remote.select()),-1);
+  await p.evaluate(()=>dataAware.remote.search('099999'));await p.waitForFunction(()=>dataAware.remote.getPageState().settled&&dataAware.remote.getPageState().total===1);await option(remote,'Chưa có lựa chọn').waitFor();assert.equal(await p.evaluate(()=>dataAware.remote.select()),0);assert.equal(await p.evaluate(()=>dataAware.remote.dataItem(undefined,{record:true}).details.note),'Empty');await activate(option(remote,'Chưa có lựa chọn'),mobile);assert.equal(await p.evaluate(()=>dataAware.remote.value()),null);
+  assert(requests.every(r=>r.path==='/api/choices'&&Number(r.query.take)<=20))
+ });
+});
