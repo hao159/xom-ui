@@ -106,6 +106,7 @@ export interface DateKeydownEvent {
 /** Calendar footer actions are safe native buttons, not interpreted HTML. */
 export type DateFooterAction={label:string;days:number;date?:never;clear?:never}|{label:string;date:Date;days?:never;clear?:never}|{label:string;clear:true;days?:never;date?:never};
 export interface DateFooterActions{actions:readonly DateFooterAction[]}
+export type DateOptionsPatch=InputFieldPatch & {min?:Date|null;max?:Date|null;firstDayOfWeek?:number;weekNumber?:boolean;month?:CalendarTemplates|null;messages?:DateMessages|null;footer?:DateOptions['footer']|null;dates?:readonly Date[]|null;disableDates?:readonly Date[]|null};
 export interface DateOptions extends PopupWidgetOptions,InputFieldOptions {componentType?:DateComponentType;dateInput?:boolean;autoCorrectParts?:boolean;autoAdjust?:boolean;autoFill?:boolean;value?:Date|null;min?:Date;max?:Date;format?:DateFormat;/** Inclusive end of the 100-year yy input window; default 2029. */twoDigitYearMax?:number;onOpening?:(this:DatePicker,event:WidgetOpeningEvent<DatePicker>)=>boolean|void;onClosing?:(this:DatePicker,event:WidgetClosingEvent<DatePicker>)=>boolean|void;onOpen?:(this:DatePicker,event:DatePopupEvent)=>void;onClose?:(this:DatePicker,event:DatePopupEvent)=>void;onChange?:(this:DatePicker,value:Date|null,event:DateChangeEvent)=>void;allowEmpty?:boolean;culture?:string;firstDayOfWeek?:number;disableDates?:((date:Date)=>boolean)|readonly Date[];parseFormats?:readonly DateFormat[];messages?:DateMessages;weekNumber?:boolean;dates?:readonly Date[];month?:CalendarTemplates;footer?:boolean|string|((today:Date)=>string|Node)|DateFooterActions;start?:CalendarView;depth?:CalendarView;ARIATemplate?:(date:Date)=>string;onKeyDown?:(this:DatePicker,event:KeyboardEvent,context:DateKeydownEvent)=>boolean|void;onKendoKeydown?:(this:DatePicker,event:DateKeydownEvent)=>boolean|void}
 export interface DateTimeOptions extends DateOptions {interval?:number|DateInterval;timeInterval?:number;timeFormat?:DateTimeFormat;startTime?:Date;endTime?:Date}
 const pad=(n:number)=>String(n).padStart(2,'0');
@@ -499,8 +500,42 @@ export class DatePicker implements ValidatedValueWidget<Date|null>,FieldConfigur
   this.input.disabled=disabled;this.input.readOnly=readOnly;this.toggleButton.disabled=disabled||readOnly;if(this.timeButton)this.timeButton.disabled=disabled||readOnly;
   if(disabled||readOnly)this.pop.hide(true);if(!this.events.signal.aborted)this.pop.refreshFieldPresentation(this.element)
  }
- /** Kendo-style name for the explicitly supported shared field-only subset. */
- setOptions(patch:InputFieldPatch):void{this.setFieldOptions(patch)}
+ /**
+  * Atomically validate live shared field and calendar presentation/bounds.
+  * Undefined leaves a member unchanged, null clears nullable options.
+  * Format, initial value and callback lifecycle still require a new instance.
+  */
+ setOptions(patch:DateOptionsPatch):void{
+  if(this.events.signal.aborted)throw Error('DatePicker disposed');
+  if(!patch||typeof patch!=='object'||Array.isArray(patch)||Object.getPrototypeOf(patch)!==Object.prototype&&Object.getPrototypeOf(patch)!==null)throw TypeError('Invalid date options patch');
+  const field:InputFieldPatch={},next={...this.opts},special=new Set(this.special),excluded=new Set(this.excluded);let firstDay=this.firstDay,changed=false;
+  const bound=(v:unknown)=>{if(v===null)return undefined;if(!(v instanceof Date)||!Number.isFinite(Date.prototype.getTime.call(v)))throw RangeError('Invalid date bound');return new Date(Date.prototype.getTime.call(v))};
+  const days=(v:unknown)=>{if(v===null)return [];if(!Array.isArray(v)||v.length>10000)throw TypeError('Invalid live dates');return v.map(d=>{const value=bound(d);if(!value)throw TypeError('Invalid live date');return value})};
+  for(const key of Reflect.ownKeys(patch)){
+   const d=Object.getOwnPropertyDescriptor(patch,key);if(typeof key!=='string'||!d||!('value'in d))throw TypeError('Invalid date option');const v=d.value;if(v===undefined)continue;
+   switch(key){
+    case 'min':case 'max':next[key]=bound(v);changed=true;break;
+    case 'firstDayOfWeek':if(!Number.isInteger(v)||v<0||v>6)throw RangeError('Invalid firstDayOfWeek');firstDay=v;changed=true;break;
+    case 'weekNumber':if(typeof v!=='boolean')throw TypeError('Invalid weekNumber');next.weekNumber=v;changed=true;break;
+    case 'month':next.month=snapshotCalendarTemplates(v??undefined);changed=true;break;
+    case 'messages':next.messages=snapshotDateMessages(v??undefined);changed=true;break;
+    case 'footer':next.footer=dateFooter(v??undefined);changed=true;break;
+    case 'dates':next.dates=days(v);special.clear();for(const date of next.dates)special.add(+day(date));changed=true;break;
+    case 'disableDates':next.disableDates=days(v);excluded.clear();for(const date of next.disableDates)excluded.add(+day(date));changed=true;break;
+    default:Object.defineProperty(field,key,{value:v,enumerable:true});
+   }
+  }
+  mergeFieldOptions(this.getFieldOptions(),field); // Validate before any state or DOM changes.
+  if(!changed){this.setFieldOptions(field);return}
+  if(next.min&&next.max&&(this.datetime?next.min>next.max:day(next.min)>day(next.max)))throw RangeError('Invalid date bounds');
+  const current=this.current;
+  if(current){const value=this.datetime?current:day(current),min=next.min&&(this.datetime?next.min:day(next.min)),max=next.max&&(this.datetime?next.max:day(next.max));if(min&&value<min||max&&value>max||excluded.has(+day(current)))throw RangeError('Current date outside new bounds')}
+  this.opts=next;this.special=special;this.excluded=excluded;this.firstDay=firstDay;
+  if(this.opts.min&&this.cursor<this.opts.min)this.cursor=new Date(this.opts.min);
+  if(this.opts.max&&this.cursor>this.opts.max)this.cursor=new Date(this.opts.max);
+  this.setFieldOptions(field);
+  if(!this.events.signal.aborted&&this.pop.open){this.render();this.reflectDatePopup()}
+ }
  enable(value=true){this.disabled=!value;this.input.disabled=!value;this.toggleButton.disabled=this.disabled||this.readOnly;if(this.timeButton)this.timeButton.disabled=this.toggleButton.disabled;if(!value)this.pop.hide(true)}
  setReadonly(value=true){this.readOnly=value;this.input.readOnly=value;this.toggleButton.disabled=this.disabled||value;if(this.timeButton)this.timeButton.disabled=this.toggleButton.disabled;if(value)this.pop.hide(true)}
  readonly(value=true){this.setReadonly(value)}

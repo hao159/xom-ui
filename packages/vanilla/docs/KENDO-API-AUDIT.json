@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.169",
+  "version": "0.3.0-alpha.170",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -3004,11 +3004,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "setOptions / setFieldOptions / setBounds / enable / setReadonly",
-      "why": "Actual atomic live shared field patch with detached snapshot, appearance/text/disabled/readonly, null reset, retains current value/draft and actual popup. Not all Date options, no widget recreation or original initial-value reset.",
+      "why": "Atomic live shared field and calendar options patch: min/max, firstDayOfWeek, weekNumber, month templates, messages, footer, special dates and disabled date arrays. Full structural validation before state publication; current date cannot become invalid; open calendar rerenders without input remount or open/close/change events. Format, initial value, disable callback and lifecycle changes remain partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/live-fields.test.mjs :: Live shared field patch preserves exact widget, draft and value, adaptive title and atomic validation on desktop and touch",
-      "assertion": "Real same adaptive dialog and input after valid appearance/label patch; exact current civil date or datetime retained, invalid mixed patches leave all fields unchanged, forced readonly closes and no committed change.",
-      "limits": "Only shared field patch, not all Date options or Kendo initial-value reset/recreation semantics."
+      "evidence": "tests/date-options.test.mjs :: live date setOptions validates entire patch and updates the open calendar without remounting",
+      "assertion": "Actual desktop/touch DateTimePicker shared DatePicker class, preserves exact original epoch ms and input identity; invalid bounds, disable selected day, unsafe template, accessor and invalid first day fail atomically; new calendar markup, messages, disabled/special dates and bounds apply while open without fake events; explicit null clears and actual new selection preserves milliseconds.",
+      "limits": "No dynamic format or value/callback replacement; caller presentation callback exceptions not transactional. Desktop/touch emulation, not physical phone."
     },
     {
       "name": "value",
@@ -3580,11 +3580,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "setOptions / setFieldOptions / setBounds / enable / setReadonly",
-      "why": "Actual atomic live shared field patch with detached snapshot, appearance/text/disabled/readonly, null reset, retains current value/draft and actual popup. Not all Date options, no widget recreation or original initial-value reset.",
+      "why": "Atomic live shared field and calendar options patch: min/max, firstDayOfWeek, weekNumber, month templates, messages, footer, special dates and disabled date arrays. Full structural validation before state publication; current date cannot become invalid; open calendar rerenders without input remount or open/close/change events. Format, initial value, disable callback and lifecycle changes remain partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/live-fields.test.mjs :: Live shared field patch preserves exact widget, draft and value, adaptive title and atomic validation on desktop and touch",
-      "assertion": "Real same adaptive dialog and input after valid appearance/label patch; exact current civil date or datetime retained, invalid mixed patches leave all fields unchanged, forced readonly closes and no committed change.",
-      "limits": "Only shared field patch, not all Date options or Kendo initial-value reset/recreation semantics."
+      "evidence": "tests/date-options.test.mjs :: live date setOptions validates entire patch and updates the open calendar without remounting",
+      "assertion": "Actual desktop/touch DateTimePicker shared DatePicker class, preserves exact original epoch ms and input identity; invalid bounds, disable selected day, unsafe template, accessor and invalid first day fail atomically; new calendar markup, messages, disabled/special dates and bounds apply while open without fake events; explicit null clears and actual new selection preserves milliseconds.",
+      "limits": "No dynamic format or value/callback replacement; caller presentation callback exceptions not transactional. Desktop/touch emulation, not physical phone."
     },
     {
       "name": "toggle",

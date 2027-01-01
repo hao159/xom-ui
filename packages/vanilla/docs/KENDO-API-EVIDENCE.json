@@ -1774,17 +1774,17 @@
     },
     "datepicker.methods.setOptions": {
       "status": "partial",
-      "file": "tests/live-fields.test.mjs",
-      "test": "Live shared field patch preserves exact widget, draft and value, adaptive title and atomic validation on desktop and touch",
-      "assertion": "Real same adaptive dialog and input after valid appearance/label patch; exact current civil date or datetime retained, invalid mixed patches leave all fields unchanged, forced readonly closes and no committed change.",
-      "limits": "Only shared field patch, not all Date options or Kendo initial-value reset/recreation semantics."
+      "file": "tests/date-options.test.mjs",
+      "test": "live date setOptions validates entire patch and updates the open calendar without remounting",
+      "assertion": "Actual desktop/touch DateTimePicker shared DatePicker class, preserves exact original epoch ms and input identity; invalid bounds, disable selected day, unsafe template, accessor and invalid first day fail atomically; new calendar markup, messages, disabled/special dates and bounds apply while open without fake events; explicit null clears and actual new selection preserves milliseconds.",
+      "limits": "No dynamic format or value/callback replacement; caller presentation callback exceptions not transactional. Desktop/touch emulation, not physical phone."
     },
     "datetimepicker.methods.setOptions": {
       "status": "partial",
-      "file": "tests/live-fields.test.mjs",
-      "test": "Live shared field patch preserves exact widget, draft and value, adaptive title and atomic validation on desktop and touch",
-      "assertion": "Real same adaptive dialog and input after valid appearance/label patch; exact current civil date or datetime retained, invalid mixed patches leave all fields unchanged, forced readonly closes and no committed change.",
-      "limits": "Only shared field patch, not all Date options or Kendo initial-value reset/recreation semantics."
+      "file": "tests/date-options.test.mjs",
+      "test": "live date setOptions validates entire patch and updates the open calendar without remounting",
+      "assertion": "Actual desktop/touch DateTimePicker shared DatePicker class, preserves exact original epoch ms and input identity; invalid bounds, disable selected day, unsafe template, accessor and invalid first day fail atomically; new calendar markup, messages, disabled/special dates and bounds apply while open without fake events; explicit null clears and actual new selection preserves milliseconds.",
+      "limits": "No dynamic format or value/callback replacement; caller presentation callback exceptions not transactional. Desktop/touch emulation, not physical phone."
     },
     "dropdownlist.fields.filterInput": {
       "status": "native",

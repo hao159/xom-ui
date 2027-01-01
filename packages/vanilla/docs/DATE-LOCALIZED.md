@@ -130,3 +130,21 @@ createDatePicker('#due', {
 ```
 
 `month.html` compiles through the shared native safe structural HTML subset before mounting. Scalar interpolation is text, not executable JavaScript; unknown/unsafe elements and attributes, accessor config and conflicting callback+HTML slots are rejected. Callbacks still return literal text or cloned Nodes. Actual disabled and selected state remains owned by the calendar; arbitrary Kendo expression templates remain partial. See [official month API](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/month).
+
+### Live calendar options — Alpha.170
+
+`DatePicker.setOptions` and `DateTimePicker.setOptions` now accept `DateOptionsPatch` alongside the shared input options. You can change both bounds together, first day of week, week numbers, templates, messages, footer, special dates and arrays of disabled dates without destroying the input. For example:
+
+```ts
+picker.setOptions({
+  min: new Date(2028, 1, 1),
+  max: new Date(2028, 1, 20),
+  firstDayOfWeek: 0,
+  weekNumber: true,
+  disableDates: [new Date(2028, 1, 12)],
+  messages: { calendar: 'Lịch giao hàng' },
+  size: 'large'
+});
+```
+
+All own data properties are validated before state changes. Invalid/contradictory bounds or excluding the committed date rejects the patch, including simultaneous appearance changes. Dates are cloned; null removes an applicable setting. Existing value, input, draft and popup lifecycle are retained. Format, initial value, changing callbacks and dynamic disableDates functions are outside this partial method; use a new instance for those. Application callback failures during rendering are not contractual rollback points.

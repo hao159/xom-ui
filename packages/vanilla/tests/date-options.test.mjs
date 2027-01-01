@@ -124,3 +124,19 @@ test('range calendar templates preserve bounds, disabled dates, safe HTML and re
  }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('live date setOptions validates entire patch and updates the open calendar without remounting', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;
+ try{b=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true});for(const touch of [false,true]){
+  const p=await b.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:900},isMobile:touch,hasTouch:touch,timezoneId:'Asia/Ho_Chi_Minh'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+  await p.evaluate(async()=>{const x=await import('/dist/index.js');document.body.replaceChildren();const host=document.createElement('div');host.style.cssText='width:min(330px,100%);padding:8px';document.body.append(host);let changes=0,opens=0,closes=0;const date=x.createDateTimePicker(host,{value:new Date(2028,1,10,8,30,15,123),adaptiveMode:'auto',onChange:()=>changes++,onOpen:()=>opens++,onClose:()=>closes++});date.open();window.liveCalendar={date,input:date.input,orig:date.value().getTime(),counts:()=>[changes,opens,closes]};});
+  const cal=p.locator('.xv-calendar:visible');await cal.waitFor();const day=d=>cal.locator('.xv-day[data-date="'+d+'"]');
+  const invalid=await p.evaluate(()=>{const d=liveCalendar.date;let rejected=0,reads=0;for(const patch of [{min:new Date(2028,1,11),label:'nope'},{disableDates:[new Date(2028,1,10)],weekNumber:true},{firstDayOfWeek:7,placeholder:'bad'},{month:{html:{content:'<script>alert(1)</script>'}}},{get weekNumber(){reads++;return true}}])try{d.setOptions(patch)}catch{rejected++}return{rejected,reads,min:d.min(),label:d.input.getAttribute('aria-label'),unchanged:d.value().getTime()===liveCalendar.orig,counts:liveCalendar.counts()}});
+  assert.deepEqual(invalid,{rejected:5,reads:0,min:undefined,label:'Ngày giờ',unchanged:true,counts:[0,1,0]});assert.equal(await cal.locator('.xv-week-number').count(),0);
+  await p.evaluate(()=>{const d=liveCalendar.date,min=new Date(2028,1,1),disabled=new Date(2028,1,12);d.setOptions({min,max:new Date(2028,1,20,9),firstDayOfWeek:0,weekNumber:true,disableDates:[disabled],dates:[new Date(2028,1,15)],month:{cellMode:'range',html:{content:'<b>#= value #</b>',empty:'<small>•</small>'}},messages:{calendar:'Lịch giao hàng',week:'W'},footer:{actions:[{label:'Ngày 15',date:new Date(2028,1,15)}]},label:'Thời hạn',size:'large'});min.setFullYear(2030);disabled.setFullYear(2030)});
+  assert.equal(await cal.getAttribute('aria-label'),'Lịch giao hàng');assert.equal(await cal.locator('.xv-week-number').count(),6);assert(await day('2028-02-12').isDisabled());assert(await day('2028-02-21').isDisabled());assert.equal(await day('2028-02-15').locator('b').textContent(),'15');assert(await day('2028-02-15').evaluate(n=>n.classList.contains('xv-special-day')));
+  assert.deepEqual(await p.evaluate(()=>[liveCalendar.date.input===liveCalendar.input,liveCalendar.date.value().getTime()===liveCalendar.orig,liveCalendar.date.min().getFullYear(),liveCalendar.counts()]),[true,true,2028,[0,1,0]]);
+  await p.evaluate(()=>liveCalendar.date.setOptions({disableDates:null,dates:null,min:null,max:null,month:null,footer:false,weekNumber:false,messages:null,label:null}));assert.equal(await cal.locator('.xv-week-number').count(),0);assert.equal(await day('2028-02-12').isEnabled(),true);assert.equal(await day('2028-02-15').locator('b').count(),0);assert.equal(await p.evaluate(()=>liveCalendar.date.input===liveCalendar.input),true);
+  const click=l=>touch?l.tap():l.click();await click(day('2028-02-12'));assert.equal(await p.evaluate(()=>liveCalendar.date.value().getDate()),12);assert.equal(await p.evaluate(()=>liveCalendar.date.value().getMilliseconds()),123);assert.deepEqual(errors,[]);await p.close()
+ }}finally{await b?.close();await new Promise(r=>server.close(r))}
+});
