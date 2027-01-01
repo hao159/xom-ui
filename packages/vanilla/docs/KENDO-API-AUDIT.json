@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.198",
+  "version": "0.3.0-alpha.199",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -5110,12 +5110,12 @@
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/selectall",
       "component": "multiselect",
       "status": "partial",
-      "native": "selectAll / selectAllLoaded",
-      "why": "Sticky accessible checked/mixed header, explicit eligible loaded items only, no fetch-all; scoped/capped remote selection differs.",
+      "native": "selectAll / selectAllLoaded / selectAllSource",
+      "why": "Sticky accessible checked/mixed header; opt-in complete local source-wide selection ignores text filter, preserves cascade and caps. Remote remains loaded-only or explicit application selection; no fetch-all.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-bulk-event.test.mjs :: MultiSelect selectAllChange is an atomic cancellable loaded-scope header event on desktop and touch",
-      "assertion": "Actual desktop/touch header activation with checked/sender/this, frozen pre-event, veto/custom handling; mixed/checked/unchecked and keyboard focus, typed ID, atomic item veto, stale source/reentry, cap, bounded 100k HTTP page and far range; no phantom selection or extra provider requests.",
-      "limits": "Native loaded eligible scope, bounded operation max 2000 and remote selected cap 200 including off-page IDs, never fetch-all; config remains partial. Canonical header event only; legacy post callback preserved. No physical mobile/cross-engine claim."
+      "evidence": "tests/choice-bulk-event.test.mjs :: MultiSelect complete local source scope selects filtered-out typed IDs atomically on desktop and touch",
+      "assertion": "Actual filtered popup selects all eligible typed IDs including filtered-out values, honors veto, and preserves loaded-only direct method.",
+      "limits": "Source-wide local complete only; remote explicit application selection, no implicit loading."
     },
     {
       "name": "size",

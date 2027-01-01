@@ -1141,6 +1141,7 @@ tagTemplate¦Selected Choice Node/text renderer.¦¦tagTemplate:item=>item.label
 onDeselect¦Cancellable explicit deselect callback.¦¦onDeselect:item=>item.value!==1
 checkboxes¦Show native checkmark in options.¦false¦checkboxes:true
 selectAll¦Show sticky loaded-scope bulk header, checked/mixed state with checkboxes, never fetch all.¦false¦selectAll:true
+selectAllScope¦Source selects all eligible complete local items despite filtering; loaded default preserved.¦loaded¦selectAllScope:"source"
 selectAllChange¦Canonical cancellable header activation before default selection; sender and this are the MultiSelect, checked, explicit loaded scope/count, default availability.¦¦selectAllChange(e){if(!e.defaultAvailable)e.preventDefault()}
 onSelectAllChange¦Legacy post-commit loaded scope bulk event; direct selectAllLoaded also emits this, not the pre-event.¦¦onSelectAllChange:e=>console.log(e.ids)`);
 add('ChoiceMessages',`noData¦Empty message.
@@ -1154,7 +1155,7 @@ pageNext¦Next page button.
 selectAll¦Custom select header label; loaded count appended.`);
 add('ChoiceSelectAllChangeEvent',`sender¦Actual MultiSelect instance.
 checked¦Requested next checked state before mutation.
-scope¦Always loaded; no fetch-all.
+scope¦Loaded or complete source; no implicit fetch-all.
 loadedCount¦Number of eligible loaded items.
 selectedCount¦Number of eligible loaded items already selected.
 defaultAvailable¦Whether bounded default operation is allowed.
@@ -1166,7 +1167,8 @@ loadedCount¦Eligible loaded options count.`);
 add('ChoiceWidget',`locateSelected¦Locate verified selected ID in open logical empty query, no value change.¦¦await widget.locateSelected();
 clear¦Explicit clear action, respects readonly and multi veto.¦¦widget.clear();
 deselect¦Multi selected ID removal with veto.¦¦widget.deselect(1);
-selectAllLoaded¦Select/deselect eligible currently loaded choices, never whole remote dataset.¦¦widget.selectAllLoaded(true);`);
+selectAllLoaded¦Select/deselect eligible currently loaded choices, never whole remote dataset.¦¦widget.selectAllLoaded(true);
+selectAllSource¦Select/deselect eligible complete local source, regardless of filter; bounded atomic operation.¦¦widget.selectAllSource(true);`);
 
 // Alpha.15 cascading native choices and raw local metadata.
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceCascadeFilter','ChoiceCascadeEvent');

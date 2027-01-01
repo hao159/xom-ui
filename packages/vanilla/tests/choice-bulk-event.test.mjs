@@ -53,3 +53,19 @@ test('MultiSelect selectAllChange is an atomic cancellable loaded-scope header e
  }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+test('MultiSelect complete local source scope selects filtered-out typed IDs atomically on desktop and touch',{timeout:120000},async()=>{
+ const {server,url}=await startServer();let browser;
+ try{browser=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+  const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile});await p.goto(url+'/demo/choices.html');
+  await p.evaluate(async()=>{const x=await import('/dist/index.js'),host=document.createElement('div');document.querySelector('main').replaceChildren(host);host.id='complete';host.style.maxWidth='400px';window.c={events:[],veto:false};c.w=x.createMultiSelect(host,{items:[{value:1,label:'Apples'},{value:'1',label:'Oranges'},{value:3,label:'Disabled',disabled:true},{value:4,label:'Banana'}],value:[1],checkboxes:true,selectAll:true,selectAllScope:'source',debounceMs:20,selectAllChange:e=>{c.events.push([e.scope,e.loadedCount,e.selectedCount,e.defaultAvailable]);if(c.veto)e.preventDefault()}})});
+  const h=p.locator('#complete'),input=h.locator('input.xv-input'),header=h.locator('.xv-choice-bulk button'),act=l=>mobile?l.tap():l.click();
+  await act(h.getByRole('button',{name:'Mở danh sách'}));await header.waitFor();await input.fill('Orange');await h.getByRole('option',{name:'Oranges',exact:true}).waitFor();
+  assert.equal(await h.getByRole('option',{name:'Apples',exact:true}).count(),0);assert.equal(await header.getAttribute('aria-checked'),'mixed');
+  await p.evaluate(()=>c.veto=true);await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[1]);await p.evaluate(()=>c.veto=false);await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[1,'1',4]);assert.equal(await header.getAttribute('aria-checked'),'true');
+  await p.screenshot({path:'artifacts/alpha199-source-'+(mobile?'touch':'desktop')+'.png'});await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[]);assert.deepEqual(await p.evaluate(()=>c.events),[['source',3,1,true],['source',3,1,true],['source',3,3,true]]);
+  assert(await p.evaluate(()=>c.w.selectAllLoaded(true)));assert.deepEqual(await p.evaluate(()=>c.w.value()),['1']);assert(await p.evaluate(()=>c.w.selectAllSource(true)));assert.deepEqual(await p.evaluate(()=>c.w.value()),['1',1,4]);await p.close()
+ }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});

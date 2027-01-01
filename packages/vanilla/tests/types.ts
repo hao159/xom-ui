@@ -484,7 +484,7 @@ createNumericTextBox('#bad-factor',{factor:'2.5'});
 
 import type {ChoiceSelectAllChangeEvent} from '../dist/index.js';
 createMultiSelect('#bulk-event',{selectAll:true,checkboxes:true,selectAllChange(e:ChoiceSelectAllChangeEvent){
- const checked:boolean=e.checked, scope:'loaded'=e.scope; this.value(); e.sender.value(); if(!e.defaultAvailable)e.preventDefault(); void checked; void scope;
+ const checked:boolean=e.checked, scope:'loaded'|'source'=e.scope; this.value(); e.sender.value(); if(!e.defaultAvailable)e.preventDefault(); void checked; void scope;
 },onSelectAllChange(e){e.ids.map(String)}});
 
 import type {GridRowReorderEvent} from '../dist/index.js';

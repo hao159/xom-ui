@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.198 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.199 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.198.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.199.tgz
 ```
 
 ```ts
@@ -286,3 +286,7 @@ Alpha.185: the explicit raw binding path also supports AutoComplete and ComboBox
 Alpha.186: AutoComplete/ComboBox `suggest:true, suggestMode:"commit"` immediately commits the first enabled verified matching prefix (mapped ComboBox exact typed selected ID), while selecting the completion suffix for continued typing. Active token preserves following tokens; stale reads and nonprefix matches never commit. Automatic commit is silent for change callbacks; native binding observes the committed value. Default `suggestMode:"preview"` preserves old uncommitted suggestion behavior. Matrix 482 native / 112 partial / 22 N/A.
 
 Alpha.190–192: NumericTextBox, AutoComplete, ComboBox and MultiSelect support explicit native prefix/suffix SVG snippets and native structural HTML migration via templateMode: 'html', including static/callback strings. Existing literal and trusted interactive DOM defaults are unchanged. See API.md.
+
+### Alpha.199 — MultiSelect source-wide bulk selection
+
+Opt in with `selectAll: true, selectAllScope: "source"` to select every eligible item in the complete current local source (including filtered-out items). Typed IDs, disabled items, cascade scope, selection cap, per-item veto and atomic selection remain enforced. The original loaded-scope behavior and `selectAllLoaded()` remain unchanged. `selectAllSource()` is bounded; remote source-wide selection is not inferred or fetched.
