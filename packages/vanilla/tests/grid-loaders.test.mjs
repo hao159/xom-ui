@@ -83,3 +83,28 @@ test('localized native Grid grouping detail header select clear filter and AI st
   await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha195-messages-'+(mobile?'touch':'desktop')+'.png'});await p.close()
  }}finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('actual initial ResizeObserver delivery keeps current body context menu while real geometry and binding changes retire it', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;try{b=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+  const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1200,height:800},isMobile:mobile,hasTouch:mobile}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  // Hold only the real native observer delivery for this Grid. No invented entries,
+  // dimensions or callbacks: the browser's original callback runs at release.
+  await p.addInitScript(()=>{const Native=window.ResizeObserver;window.menuResizeGate={creating:false,released:false,held:[],entries:[]};window.ResizeObserver=class extends Native{constructor(fn){const capture=menuResizeGate.creating;super((entries,observer)=>{if(capture){menuResizeGate.entries.push(...entries.map(e=>({target:e.target.className,width:e.contentRect.width,height:e.contentRect.height})));if(!menuResizeGate.released){menuResizeGate.held.push(()=>fn(entries,observer));return}}fn(entries,observer)})}}});
+  await p.goto(url+'/demo/grid-loaders.html');await p.waitForFunction(()=>window.loaderDemo);
+  await p.evaluate(async()=>{const {createGrid}=await import('/dist/index.js');loaderDemo.grid.destroy();const m={reads:0};menuResizeGate.creating=true;try{m.g=createGrid('#grid',{dataSource:{pageSize:5,read:async(q,signal)=>{m.reads++;const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal});return r.json()}},columns:[{field:'id',width:90,type:'number'},{field:'customer',width:150}],height:220,groupPanel:true,selectable:true,contextMenu:{body:['select']},detailTemplate:()=> 'Details',messages:{commands:{select:'Pick record'}}})}finally{menuResizeGate.creating=false}window.menuResize=m});
+  await p.waitForFunction(()=>menuResizeGate.held.length>0&&menuResize.g.dataSource.snapshot.settled&&menuResize.g.items()[0]?.dataset.rowId==='1');
+  const before=await p.evaluate(()=>{const {g}=menuResize,scroll=g.element.querySelector('.xv-grid-scroll'),row=g.items()[0];menuResize.anchor=row;return {opened:g.openContextMenu(row.querySelector('td[data-field=id]')),rect:[scroll.clientWidth,scroll.clientHeight],entries:menuResizeGate.entries,reads:menuResize.reads}});
+  assert.equal(before.opened,true);assert.equal(before.reads,1);assert(before.entries.some(e=>e.target==='xv-grid-scroll'&&e.width===before.rect[0]&&e.height===before.rect[1]));
+  const menu=p.locator('.xv-grid').getByRole('menuitem',{name:'Pick record',exact:true});await menu.waitFor();
+  const after=await p.evaluate(async()=>{menuResizeGate.released=true;for(const callback of menuResizeGate.held.splice(0))callback();await new Promise(requestAnimationFrame);const {g}=menuResize,scroll=g.element.querySelector('.xv-grid-scroll');return {same:g.items()[0]===menuResize.anchor,connected:menuResize.anchor.isConnected,rect:[scroll.clientWidth,scroll.clientHeight],reads:menuResize.reads,settled:g.dataSource.snapshot.settled}});
+  assert.deepEqual(after,{same:true,connected:true,rect:before.rect,reads:1,settled:true});await menu.waitFor();await (mobile?menu.tap():menu.click());assert.deepEqual(await p.evaluate(()=>menuResize.g.getSelection()),[1]);
+  // A genuine size change must still discard the old owner/menu; no stale target
+  // survives geometry or source binding changes and there is no extra read.
+  const changed=await p.evaluate(()=>{const {g}=menuResize,row=g.items()[0],scroll=g.element.querySelector('.xv-grid-scroll');menuResize.anchor=row;const opened=g.openContextMenu(row.querySelector('td[data-field=id]'));scroll.style.height='180px';return {opened,reads:menuResize.reads}});assert.deepEqual(changed,{opened:true,reads:1});
+  await p.waitForFunction(()=>menuResizeGate.entries.some(e=>e.target==='xv-grid-scroll'&&e.height===180)&&!menuResize.anchor.isConnected&&!menuResize.g.element.querySelector('[role=menuitem]'));assert.equal(await p.evaluate(()=>menuResize.reads),1);
+  const filtering=await p.evaluate(()=>{const {g}=menuResize,row=g.items()[0];menuResize.anchor=row;const opened=g.openContextMenu(row.querySelector('td[data-field=id]'));g.setColumnFilter('id',{field:'id',operator:'eq',value:1});return opened});assert.equal(filtering,true);
+  await p.waitForFunction(()=>menuResize.g.dataSource.snapshot.settled&&menuResize.g.dataSource.total()===1&&!menuResize.anchor.isConnected&&!menuResize.g.element.querySelector('[role=menuitem]'));assert.equal(await p.evaluate(()=>menuResize.reads),2);assert.deepEqual(errors,[]);await p.close();
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

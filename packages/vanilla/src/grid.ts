@@ -189,7 +189,7 @@ export interface GridContextNamedItem<T extends object> extends GridContextItemB
 export interface GridContextSubmenu<T extends object> extends GridContextItemBase<T>{items:readonly GridContextMenuItem<T>[];action?:never;command?:never}
 export type GridContextMenuItem<T extends object>=GridContextCommand|GridContextCustomItem<T>|GridContextNamedItem<T>|GridContextSubmenu<T>;
 interface ContextPanel{menu:HTMLElement;path:readonly string[];trigger?:HTMLButtonElement;drill:boolean;ctl:AbortController}
-interface ContextSession<T extends object>{context:GridContextTarget<T>;panels:ContextPanel[];ctl:AbortController;epoch:number;source:number;query:string;focus:HTMLElement;anchorButton?:HTMLElement;invoking:boolean;rtl:boolean}
+interface ContextSession<T extends object>{context:GridContextTarget<T>;panels:ContextPanel[];ctl:AbortController;epoch:number;source:number;query:string;focus:HTMLElement;anchorButton?:HTMLElement;invoking:boolean;rtl:boolean;viewportKey:string}
 export interface GridContextMenuEvent<T extends object> extends GridContextTarget<T>{preventDefault:()=>void}
 export interface GridContextMenuSelectEvent<T extends object> extends GridContextMenuEvent<T>{name:string;/** Alias target; omitted for legacy direct items. */command?:string}
 export interface GridContextMenuOptions<T extends object>{head?:false|readonly GridContextMenuItem<T>[];body?:false|readonly GridContextMenuItem<T>[];/** Opt in to actions on group-panel chips. true uses the default move commands. */groups?:boolean|readonly GridContextMenuItem<T>[];/** Scoped named handlers, no global registry or source-code strings. */commands?:Readonly<Record<string,GridContextCommandHandler<T>>>;/** Legacy default false; true makes copySelection include headers. */copySelectionHeaders?:boolean;open?:(event:GridContextMenuEvent<T>)=>boolean|void;close?:(event:GridContextMenuEvent<T>)=>boolean|void;select?:(event:GridContextMenuSelectEvent<T>)=>boolean|void;activate?:(context:GridContextTarget<T>)=>void;deactivate?:(context:GridContextTarget<T>)=>void}
@@ -840,6 +840,10 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   if(panel.drill){const back=button('Quay lại',()=>{if(this.contextCurrent(session))this.closeContextPanels(session,from,true)},'xv-menu-action xv-context-action xv-context-back');back.setAttribute('role','menuitem');back.tabIndex=-1;back.prepend(icon(session.rtl?'right':'left'));panel.menu.prepend(back);const rect=parent.menu.getBoundingClientRect();this.positionContextPanel(panel,{x:rect.left,y:rect.top},trigger,session.rtl,true)}
   this.contextVisibility(session);this.focusContextItem(panel);this.contextNotice(this.contextConfig?.activate,context)
  }
+ /** Viewport geometry when the context menu was positioned. An initial or
+  * redundant ResizeObserver delivery with identical geometry cannot invalidate
+  * an otherwise current record anchor. Real changes and source epochs still do. */
+ private contextViewportKey(){const r=this.scroll.getBoundingClientRect();return [r.left,r.top,r.width,r.height,this.scroll.clientWidth,this.scroll.clientHeight,this.scroll.scrollLeft,this.scroll.scrollTop].join(':')}
  /** Open the native context menu for an owned rendered header, record or
   * opt-in group chip, optionally at a viewport point. */
  openContextMenu(target:HTMLElement,point?:{x:number;y:number}):boolean{
@@ -847,7 +851,7 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   if(point&&(!Number.isFinite(point.x)||!Number.isFinite(point.y)))throw Error('Invalid context menu point');
   const defaults:readonly GridContextCommand[]=context.area==='head'?['sortAsc','sortDesc','clearSort','separator','columnMenu','autoFit','separator','exportCSV','exportExcel','exportPDF']:context.area==='groups'?['moveGroupPrevious','moveGroupNext']:['select','edit','destroy','create','separator','copySelection',...(opts.copySelectionHeaders?['copySelectionNoHeaders' as const]:[]),'reorderRow','highlight','clearHighlight','separator','exportCSV','exportExcel','exportPDF'];
   const focus=target.tabIndex>=0||target.hasAttribute('tabindex')?target:context.area==='head'?context.target.querySelector<HTMLElement>('.xv-column-label')??context.target:context.area==='groups'?context.target.querySelector<HTMLElement>('.xv-group-context,.xv-group-sort')??context.target:context.target.closest<HTMLElement>('tr[data-row-key]')??context.target;
-  const session:ContextSession<T>={context,panels:[],ctl:new AbortController(),epoch:this.cellEpoch,source:this.sourceEpoch,query:fingerprint(this.dataSource.query),focus,anchorButton:target.classList.contains('xv-group-context')?target:undefined,invoking:false,rtl:getComputedStyle(this.element).direction==='rtl'};
+  const session:ContextSession<T>={context,panels:[],ctl:new AbortController(),epoch:this.cellEpoch,source:this.sourceEpoch,query:fingerprint(this.dataSource.query),focus,anchorButton:target.classList.contains('xv-group-context')?target:undefined,invoking:false,rtl:getComputedStyle(this.element).direction==='rtl',viewportKey:this.contextViewportKey()};
   let root:ContextPanel;try{root=this.buildContextPanel(session,Array.isArray(own)?own:defaults,[],Array.isArray(own)||context.area==='groups');session.panels.push(root)}
   catch(error){session.ctl.abort();this.report(error);return false}
   if(!root.menu.querySelector('button')||!this.contextIntent(opts.open,context)||!this.contextCurrent(session,false)||!this.dismissContext(false)||!this.contextCurrent(session,false)){session.ctl.abort();root.ctl.abort();return false}
@@ -962,7 +966,9 @@ if(!this.columnModel.length||!this.columnModel.some(c=>!c.hidden))throw new Erro
   // A real binding/layout change already queued by schedule() still draws;
   // active reorder pointer drops retain their conservative cancellation.
   const stableRowSizing=this.rowsResizable()&&!this.snapshot.query.group.length&&!this.snapshot.groupPage&&this.snapshot.settled&&!this.snapshot.loading&&!this.snapshot.error&&!this.bindingDeferred&&!this.bindingPaused;
-  if(!(this.canReorderRows()||stableRowSizing)||!this.body.querySelector(':scope > tr[data-row-key]')){this.schedule();return}
+  const context=this.contextSession;
+  const stableContext=!!context&&context.context.area==='body'&&!this.isVirtual&&!this.raf&&!this.snapshot.query.group.length&&!this.snapshot.groupPage&&this.snapshot.settled&&!this.snapshot.loading&&!this.snapshot.error&&!this.bindingDeferred&&!this.bindingPaused&&context.viewportKey===this.contextViewportKey()&&this.contextCurrent(context);
+  if(!(this.canReorderRows()||stableRowSizing||stableContext)||!this.body.querySelector(':scope > tr[data-row-key]')){this.schedule();return}
   const pointerDrop=this.layoutDrag?.kind==='row'||this.keyedItems().some(row=>row.hasAttribute('data-xv-drop'));
   if(pointerDrop){this.schedule();return}
   if(this.raf)return;

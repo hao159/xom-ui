@@ -92,3 +92,7 @@ const disableReports=enableGridReports(grid);
 - Native per-item disabled callback trên alias được kiểm tra lại trước chọn và sau veto/close; quyền server vẫn do app xử lý. Không phát actual command khi veto, stale, provider mất hoặc selection không còn khớp.
 - Demo **Công cụ**, `/demo/grid-context.html?tools=1`: bấm Bật báo cáo để đăng ký report, dùng nút Menu ô đầu trên touch. Test real Chromium: exact clipboard bytes cho typed IDs, formula và header/no header; XLSX parse ZIP/XML độc lập, PDF đọc bằng pdftotext; actual row selected block, keyboard, veto, cross-source reject; remote 100k over-limit all không đọc thêm, page PDF có dữ liệu đúng; registry invalid/snapshot, SVG safety, disable và unregister. Các fixture A144 và report/clipboard/row transfer cũ vẫn chạy.
 - Toàn bộ các tên công cụ được liệt kê đều có native implementation dưới điều kiện capability tương ứng. Audit `contextMenu` vẫn partial: khác default copy header (explicit opt-in), native registry thay framework Kendo, không remote row reorder hay executable template/long press.
+
+### Viewport observer lifecycle
+
+An already-open, current body context menu on a settled ordinary flat page retains its exact owned row across a redundant initial ResizeObserver notification when the opening viewport geometry is unchanged and no binding paint is pending. Actual geometry changes, scrolling and source/query invalidation continue to retire the old menu/anchor. This prevents the initial menu from disappearing before its command can be used, without extending the lifetime of stale records.
