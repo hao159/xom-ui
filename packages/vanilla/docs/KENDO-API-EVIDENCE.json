@@ -135,18 +135,18 @@
       "limits": "Explicit native optionLabelMode:whenData/indexMode:dropdown migration; null sentinel maps to empty label, not a genuine empty ID; detached model rather than proprietary live object; legacy default always."
     },
     "dropdownlist.configuration.optionLabelTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-label-model.test.mjs",
-      "test": "mapped empty label and value template receive detached models; null, numeric zero, string zero and empty business ID stay distinct on desktop and touch",
-      "assertion": "Actual popup and closed mapped label show detached context; static markup string remains literal, label snapshot mutation has no effect, real null selection veto/clear. Companion preflight/active markup tests.",
-      "limits": "Native callback text/validated inert DOM, detached bounded plain model, fixed null sentinel outside record indices; no arbitrary HTML/eval, Kendo raw model, remote raw model or default empty/index parity."
+      "test": "complete direct option label and value presentations retain exact raw typed data and shared Grid HTTP on desktop touch",
+      "assertion": "Actual desktop/touch direct raw mapped option label and projected callback HTML in option/closed view; exact detached model, independent actual null vs numeric0/string0/empty business, mutation isolation, inert/invalid preflight. Shared Grid direct raw preset renders actual mapped label and exact real HTTP filter/clear without sentinel predicate.",
+      "limits": "Native explicit literal/inert Node/{html}/{record:true,html|render} or typed callback; detached actual native mapped/projected/primitive data as available. Unresolved raw value falls back, no fabricated mutable remote model, no arbitrary executable/proprietary expressions or assets. Emulated touch."
     },
     "dropdownlist.configuration.valueTemplate": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-label-model.test.mjs",
-      "test": "mapped empty label and value template receive detached models; null, numeric zero, string zero and empty business ID stay distinct on desktop and touch",
-      "assertion": "Actual selected item displays detached retained local record, mapped null label uses same model metadata with context.value null, remote projected row has no raw model. Companion reentrant renderer/source change avoids stale output and Grid optional/required/boolean conditions.",
-      "limits": "Native callback text/validated inert DOM, detached bounded plain model, fixed null sentinel outside record indices; no arbitrary HTML/eval, Kendo raw model, remote raw model or default empty/index parity."
+      "test": "complete direct option label and value presentations retain exact raw typed data and shared Grid HTTP on desktop touch",
+      "assertion": "Actual desktop/touch direct raw renderer and explicit safe HTML selected value, exact typed source IDs and detached raw data/mapped null model, verified remote 100k selected label resolver bounded <=20, source snapshot untouched and no fake model; projected markup escaping and shared Grid boolean filter exact HTTP3 requests.",
+      "limits": "Native explicit literal/inert Node/{html}/{record:true,html|render} or typed callback; detached actual native mapped/projected/primitive data as available. Unresolved raw value falls back, no fabricated mutable remote model, no arbitrary executable/proprietary expressions or assets. Emulated touch."
     },
     "multiselect.configuration.summarizeAfter": {
       "status": "native",
@@ -2060,11 +2060,11 @@
       "limits": "Native explicit literal/Node/{html}/{record:true,html|render}; raw record descriptor opts into detached retention, provider projection data only if verified, no fabricated mutable remote model, no proprietary executable expressions or unrestricted markup. Emulated touch; not physical device/cross-engine."
     },
     "multiselect.configuration.tagTemplate": {
-      "status": "partial",
-      "file": "tests/choice-adapter.test.mjs",
-      "test": "Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
-      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+      "status": "native",
+      "file": "tests/choice-adornments.test.mjs",
+      "test": "complete native tagTemplate multiple and single summary data on desktop touch with bounded HTTP and large selection",
+      "assertion": "Actual desktop/touch direct multiple raw tag and explicit single summary values, exact typed IDs, lazy detached dataItems snapshots and mutation isolation; local filter and exact caret, current/max totals across same source shrink; actual bounded HTTP100k unfiltered total, filtered1000 total/20 loaded view and one-result view, selected records retained and source rebind clears old raw scope/max; actual 100k selectAllSource one summary node, no individual chips, existing owned expansion/removal. Legacy tests retained.",
+      "limits": "Native {single,multiple?} explicit custom summary keeps old single count/expansion; dataItems lazy detached array in value order with undefined unresolved positions (never fabricate), currentTotal unknown null until verified, filtered remote loaded view count, max verified provider total for current scope. Safe static scalar HTML paths or callback; no commercial executable template grammar, no unbounded provider read."
     },
     "multiselect.methods.dataItems": {
       "status": "native",

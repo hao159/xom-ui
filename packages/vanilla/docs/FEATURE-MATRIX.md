@@ -410,3 +410,5 @@ Alpha.216: native committed push event (524 native/70 partial/22 N/A); explicit 
 Alpha.217: native groupTemplate across DropDownList/MultiSelect/AutoComplete/ComboBox (528 native/66 partial/22 N/A), direct safe static HTML and callback result, frozen typed scalar context, actual ordinary/virtual group and fixed header; safe reentrant paint and HTTP100k bounded geometry, legacy literals preserved.
 
 Alpha.218: native item/template across all four Choice widgets (532 native/62 partial/22 N/A), direct literal/inert Node/safe HTML and explicit raw descriptor/callback with verified detached data and primitive type, actual bounded HTTP and safe source rebind, existing projected callback unchanged.
+
+Alpha.219: native MultiSelect tagTemplate and DropDownList optionLabelTemplate/valueTemplate (535 native/59 partial/22 N/A), exact direct raw/HTML presentation, lazy detached single summary dataItems/values/currentTotal/maxTotal, actual 100k bounded summary, safe scope and caret, Grid direct presets and real HTTP typed filter. No fabricated raw records or executable proprietary grammar.

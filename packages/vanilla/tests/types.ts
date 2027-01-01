@@ -995,3 +995,12 @@ createMultiSelect("#item-template",{dataSource:[{id:1,name:"One"}],dataTextField
 createDropDownList("#item-template",{items:[{value:1,label:"One"}],template:directItem});
 // @ts-expect-error one raw mode only
 const badRawTemplate:ChoiceRecordPresentation={record:true,html:"<b>x</b>",render:()=>"x"};void badRawTemplate;
+
+// Alpha.219 direct native tag summary and mapped label/value presentation.
+import type {ChoiceTagSummaryContext,ChoiceTagPresentation,ChoiceDataPresentation} from "../dist/index.js";
+const directTag:ChoiceTagPresentation={single:(ctx:ChoiceTagSummaryContext)=>{const ids:readonly (string|number)[]=ctx.values;void ids;return {html:"<b>#: currentTotal # / #: maxTotal #</b>"}},multiple:rawItem};
+createMultiSelect("#tag-template",{items:[{value:1,label:"One"}],tagMode:"single",tagTemplate:directTag});
+const rawValue:ChoiceDataPresentation<ChoiceValueTemplateContext>={record:true,render(data,ctx){void ctx.data;return String(data)}};
+createDropDownList("#label-template",{optionLabel:"None",optionLabelTemplate:{html:"<b>#: data #</b>"},valueTemplate:rawValue});
+// @ts-expect-error single summary callback has typed context, not string
+const badSingleTag:ChoiceTagPresentation={single:(value:string)=>value};void badSingleTag;

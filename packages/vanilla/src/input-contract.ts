@@ -375,6 +375,11 @@ export function snapshotChoicePresentationTemplate<T extends ChoiceOptionLabelTe
  if(typeof value==='function')return value;
  if(typeof value==='string'){if(value.length>32768)throw RangeError('Choice presentation text exceeds bounds');return value}
  if(value instanceof Node)return cloneChoicePresentation(value) as T;
+ if(value&&typeof value==='object'&&!Array.isArray(value)&&[Object.prototype,null].includes(Object.getPrototypeOf(value))){const keys=Reflect.ownKeys(value),html=Object.getOwnPropertyDescriptor(value,'html'),record=Object.getOwnPropertyDescriptor(value,'record'),render=Object.getOwnPropertyDescriptor(value,'render');
+  if(record){if(keys.length!==2||!record.enumerable||!('value'in record)||record.value!==true||!!html===!!render)throw TypeError('Invalid raw choice presentation');if(render){if(!render.enumerable||!('value'in render)||typeof render.value!=='function')throw TypeError('Invalid raw choice renderer');return Object.freeze({record:true,render:render.value}) as T}}
+  else if(keys.length!==1||!html)throw TypeError('Invalid explicit choice HTML presentation');
+  if(!html?.enumerable||!('value'in html)||typeof html.value!=='string')throw TypeError('Invalid explicit choice HTML presentation');cloneChoicePresentation(safeHtmlTemplate(html.value)());return Object.freeze({...(record?{record:true}:{}),html:html.value}) as T
+ }
  throw TypeError('Invalid choice presentation template')
 }
 /** Grid and standalone use the same projection and detached template contract. */

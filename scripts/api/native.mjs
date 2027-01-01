@@ -1145,7 +1145,7 @@ noDataTemplate¦Safe empty content.¦¦noDataTemplate:'No results'
 template¦Projected Choice renderer returning Node/text or explicit HTML result; direct literal, inert Node, safe HTML or raw data item descriptor.¦¦template:item=>item.label
 itemTemplate¦Alternative name, exclusive with template; direct literal, inert Node, safe HTML or raw data item descriptor.¦¦itemTemplate:item=>item.label`);
 add('MultiSelectOptions',`autoClose¦Close after successful list select/deselect.¦false¦autoClose:true
-tagTemplate¦Selected Choice Node/text renderer.¦¦tagTemplate:item=>item.label
+tagTemplate¦Selected Choice Node/text renderer, direct HTML/raw per-item or explicit single summary descriptor with verified totals and dataItems.¦¦tagTemplate:item=>item.label
 onDeselect¦Cancellable explicit deselect callback.¦¦onDeselect:item=>item.value!==1
 checkboxes¦Show native checkmark in options.¦false¦checkboxes:true
 selectAll¦Show sticky native bulk header, checked/mixed state with checkboxes; default loaded scope, opt-in verified source scope.¦false¦selectAll:true
@@ -1439,9 +1439,9 @@ add('ChoiceMessages',`minLength¦Message when the search term is below configure
 
 // Alpha.25 choice adornments, summary and null/selected templates.
 for(const c of specs.filter(c=>['dropdownlist','multiselect','autocomplete','combobox'].includes(c.id)))c.types.push('ChoiceAdornment','ChoiceAdornmentIcon');
-specs.find(c=>c.id==='dropdownlist').types.push('ChoiceOptionLabel','ChoiceOptionLabelContext','ChoiceOptionLabelTemplateContext','ChoiceOptionLabelTemplate','ChoiceValueTemplateContext','ChoiceValueTemplate','ChoicePresentationOptions');
-specs.find(c=>c.id==='grid').types.push('GridChoiceInputOptions','ChoicePresentationOptions');
-Object.assign(typeDesc,{ChoiceAdornment:'Shared InputAdornment for Choice fields; decorative by default, explicit interactive DOM factory.',ChoiceAdornmentIcon:'Native SVG icon names.',ChoiceOptionLabel:'String, legacy {label}, or bounded mapped plain record. The actual empty selection remains null.',ChoiceOptionLabelContext:'Detached configured label, canonical null value, metadata modelValue and model.',ChoiceOptionLabelTemplateContext:'Detached label context and option/value view.',ChoiceOptionLabelTemplate:'Literal text, validated inert Node or typed label context callback.',ChoiceValueTemplateContext:'Actual committed value and kind; retained local model, mapped label model or null.',ChoiceValueTemplate:'Literal text, validated inert Node or callback of projected Choice with contextual model.',ChoicePresentationOptions:'Shared native safe option label and display templates, no source or value injection.',GridChoiceInputOptions:'Shared ChoicePresentationOptions for item/boolean editors and native boolean filters.'});
+specs.find(c=>c.id==='dropdownlist').types.push('ChoiceOptionLabel','ChoiceOptionLabelContext','ChoiceOptionLabelTemplateContext','ChoiceOptionLabelTemplate','ChoiceValueTemplateContext','ChoiceValueTemplate','ChoicePresentationOptions','ChoiceDataPresentation');
+specs.find(c=>c.id==='grid').types.push('GridChoiceInputOptions','ChoicePresentationOptions','ChoiceDataPresentation','ChoiceHtmlPresentation');
+Object.assign(typeDesc,{ChoiceAdornment:'Shared InputAdornment for Choice fields; decorative by default, explicit interactive DOM factory.',ChoiceAdornmentIcon:'Native SVG icon names.',ChoiceOptionLabel:'String, legacy {label}, or bounded mapped plain record. The actual empty selection remains null.',ChoiceOptionLabelContext:'Detached configured label, canonical null value, metadata modelValue and model.',ChoiceOptionLabelTemplateContext:'Detached label context and option/value view, actual string or mapped data.',ChoiceOptionLabelTemplate:'Literal text, validated inert Node, explicit safe HTML, raw data descriptor or typed label callback.',ChoiceValueTemplateContext:'Actual committed value and kind; retained verified model, mapped label or actual primitive, unresolved data undefined.',ChoiceValueTemplate:'Literal text, validated inert Node, explicit safe HTML, raw data descriptor or projected callback with contextual model.',ChoicePresentationOptions:'Shared native safe option label and display templates, no source or value injection.',GridChoiceInputOptions:'Shared ChoicePresentationOptions for item/boolean editors and native boolean filters.'});
 add('ChoiceOptions',`
 prefixOptions¦Shared native InputAdornment before input; text/icon, legacy decorative clone or explicit interactive DOM factory.¦¦prefixOptions:{icon:'search'}
 suffixOptions¦Shared native InputAdornment after input; optional owned child and lifecycle.¦¦suffixOptions:{text:'món',separator:false}
@@ -1452,13 +1452,13 @@ template¦Text/Node or callback of text/Node. Cloned decorative content.
 separator¦Border between adornment and input.¦true`);
 add('MultiSelectOptions',`
 summarizeAfter¦0–10000 or null; first N chips plus overflow count, expandable.¦null¦summarizeAfter:2
-tagMode¦Single count or multiple individual tags.¦multiple¦tagMode:'single'
+tagMode¦Single count or multiple individual tags; explicit single tag presentation supports custom selected data/totals.¦multiple¦tagMode:'single'
 `);
 add('DropDownListOptions',`
 optionLabel¦String, legacy label, or bounded mapped model; fixed actual null independent of modelValue and data indices.¦¦optionLabel:{label:'Chưa chọn',value:0}
 optionLabelMode¦Explicit whenData only shows label in verified nonempty views and exposes detached selected label model with dataItem record:true. Legacy always default.¦always¦optionLabelMode:'whenData'
-optionLabelTemplate¦Literal text, validated inert Node or typed label context callback with view and detached model.¦¦optionLabelTemplate:c=>c.label
-valueTemplate¦Literal text/validated inert Node or projected Choice plus kind/value/model callback; mapped empty label uses model metadata but actual value null.¦¦valueTemplate:(item,c)=>c.kind==='optionLabel'?item.label:item.label
+optionLabelTemplate¦Literal text, validated inert Node or typed label context callback with view and detached model; explicit HTML/raw string or mapped label data.¦¦optionLabelTemplate:c=>c.label
+valueTemplate¦Literal text/validated inert Node or projected Choice plus kind/value/model callback; direct HTML/raw exact verified data item, mapped empty label actual null.¦¦valueTemplate:(item,c)=>c.kind==='optionLabel'?item.label:item.label
 `);
 
 add('ChoiceWidget',`getOptionLabel¦Detached configured option-label context; undefined without it. Native whenData mode exposes a detached model through dataItem record:true, not a business ID.¦¦widget.getOptionLabel();`);
@@ -1466,7 +1466,8 @@ add('ChoiceOptionLabelContext',`label¦Display label.
 value¦Actual null empty selection.
 modelValue¦Mapped label's model value as display metadata only.
 model¦Detached bounded model or null.`);
-add('ChoiceOptionLabelTemplateContext',`view¦Option row or closed value; model and null selection from ChoiceOptionLabelContext.`);
+add('ChoiceOptionLabelTemplateContext',`view¦Option row or closed value; model and null selection from ChoiceOptionLabelContext.
+data¦Actual detached string or mapped option label model.`);
 add('ChoiceValueTemplateContext',`kind¦item, optionLabel or unresolved.
 value¦Actual committed typed ID or null.
 model¦Detached retained local model, configured label model or null.`);
@@ -2446,3 +2447,15 @@ add('ChoiceHtmlPresentation',`html¦Explicit bounded structural HTML, no scripts
 add('ChoiceGroupTemplateContext',`group¦Exact typed group scalar.
 label¦Native fallback group label.
 kind¦Ordinary group/boundary or fixed current group.`);
+
+specs.find(c=>c.id==='multiselect').types.push('ChoiceTagSummaryContext','ChoiceTagSummaryTemplate','ChoiceTagPresentation','ChoiceTagPresentationTemplate');
+Object.assign(typeDesc,{ChoiceTagSummaryContext:'Exact selected values and lazy detached dataItems, verified currentTotal and scope maxTotal.',ChoiceTagSummaryTemplate:'Literal/inert Node/explicit HTML or callback with complete native single-tag context.',ChoiceTagPresentation:'Explicit single summary template plus optional multiple per-item presentation.',ChoiceTagPresentationTemplate:'Native per-item template or explicit single summary.',ChoiceDataPresentation:'Explicit raw data descriptor with one safe HTML or detached-data renderer; no fabricated unresolved row.'});
+add('ChoiceTagSummaryContext',`values¦Frozen exact selected IDs in selection order.
+dataItems¦Lazy detached selected raw objects/primitives/projected items; unresolved positions undefined.
+currentTotal¦Verified current total; filtered remote loaded view count, null until verified.
+maxTotal¦Maximum verified total reached in current source/cascade scope.
+resolvedCount¦Number of selected items with verified raw data.
+selectionCount¦Exact selected IDs count.`);
+add('ChoiceTagPresentation',`single¦Explicit single summary template, used while collapsed.
+multiple¦Optional native expanded individual tag renderer.`);
+add('ChoiceValueTemplateContext',`data¦Actual detached raw item/primitive or label when known; undefined if unresolved.`);

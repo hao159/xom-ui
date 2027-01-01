@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.218",
+  "version": "0.3.0-alpha.219",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 532,
-    "partial": 62,
+    "native": 535,
+    "partial": 59,
     "gap": 0,
     "not-applicable": 22
   },
@@ -4105,13 +4105,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/optionlabeltemplate",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "optionLabelTemplate",
-      "why": "Literal text, bounded inert Node or typed detached label model and view callback in fixed option/closed presentation; no Kendo HTML/eval. Additive explicit bounded safeHtmlTemplate and htmlTemplates presentation slot; both simple field interpolations escape text, no executable expressions or unrestricted HTML. Actual desktop/touch and bounded HTTP test in choice-header.test.mjs.",
+      "status": "native",
+      "native": "optionLabelTemplate / ChoiceDataPresentation",
+      "why": "Literal text, inert Node, explicit safe HTML or typed callback including detached actual label data; optional raw descriptor gets exact string/mapped option label with native option/closed view, independent real null and typed zero/empty IDs. Grid preset reuse, no arbitrary executable HTML.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-label-model.test.mjs :: mapped empty label and value template receive detached models; null, numeric zero, string zero and empty business ID stay distinct on desktop and touch",
-      "assertion": "Actual popup and closed mapped label show detached context; static markup string remains literal, label snapshot mutation has no effect, real null selection veto/clear. Companion preflight/active markup tests.",
-      "limits": "Native callback text/validated inert DOM, detached bounded plain model, fixed null sentinel outside record indices; no arbitrary HTML/eval, Kendo raw model, remote raw model or default empty/index parity."
+      "evidence": "tests/choice-label-model.test.mjs :: complete direct option label and value presentations retain exact raw typed data and shared Grid HTTP on desktop touch",
+      "assertion": "Actual desktop/touch direct raw mapped option label and projected callback HTML in option/closed view; exact detached model, independent actual null vs numeric0/string0/empty business, mutation isolation, inert/invalid preflight. Shared Grid direct raw preset renders actual mapped label and exact real HTTP filter/clear without sentinel predicate.",
+      "limits": "Native explicit literal/inert Node/{html}/{record:true,html|render} or typed callback; detached actual native mapped/projected/primitive data as available. Unresolved raw value falls back, no fabricated mutable remote model, no arbitrary executable/proprietary expressions or assets. Emulated touch."
     },
     {
       "name": "readonly",
@@ -4177,13 +4177,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/dropdownlist/configuration/valuetemplate",
       "component": "dropdownlist",
-      "status": "partial",
-      "native": "valueTemplate",
-      "why": "Literal text, bounded inert Node or projected Choice plus detached kind/value/model context; mapped option label can render closed with actual null selection, retained local model only, no raw remote lookup or Kendo HTML/eval. Additive explicit bounded safeHtmlTemplate and htmlTemplates presentation slot; both simple field interpolations escape text, no executable expressions or unrestricted HTML. Actual desktop/touch and bounded HTTP test in choice-header.test.mjs.",
+      "status": "native",
+      "native": "valueTemplate / ChoiceDataPresentation",
+      "why": "Literal text, inert Node, explicit safe HTML or projected callback with detached kind/value/model/data; explicit raw descriptor auto-retains exact selected local/verified bounded HTTP data item, mapped option label remains real null, unresolved fallback no fake record. Grid preset reuse and typed ID preserved.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-label-model.test.mjs :: mapped empty label and value template receive detached models; null, numeric zero, string zero and empty business ID stay distinct on desktop and touch",
-      "assertion": "Actual selected item displays detached retained local record, mapped null label uses same model metadata with context.value null, remote projected row has no raw model. Companion reentrant renderer/source change avoids stale output and Grid optional/required/boolean conditions.",
-      "limits": "Native callback text/validated inert DOM, detached bounded plain model, fixed null sentinel outside record indices; no arbitrary HTML/eval, Kendo raw model, remote raw model or default empty/index parity."
+      "evidence": "tests/choice-label-model.test.mjs :: complete direct option label and value presentations retain exact raw typed data and shared Grid HTTP on desktop touch",
+      "assertion": "Actual desktop/touch direct raw renderer and explicit safe HTML selected value, exact typed source IDs and detached raw data/mapped null model, verified remote 100k selected label resolver bounded <=20, source snapshot untouched and no fake model; projected markup escaping and shared Grid boolean filter exact HTTP3 requests.",
+      "limits": "Native explicit literal/inert Node/{html}/{record:true,html|render} or typed callback; detached actual native mapped/projected/primitive data as available. Unresolved raw value falls back, no fabricated mutable remote model, no arbitrary executable/proprietary expressions or assets. Emulated touch."
     },
     {
       "name": "text",
@@ -5034,13 +5034,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/multiselect/configuration/tagtemplate",
       "component": "multiselect",
-      "status": "partial",
-      "native": "tagTemplate",
-      "why": "Native text/Node selected Choice plus retained native record context; existing remove control remains owned. Additive explicit bounded safeHtmlTemplate and htmlTemplates presentation slot; both simple field interpolations escape text, no executable expressions or unrestricted HTML. Actual desktop/touch and bounded HTTP test in choice-header.test.mjs.",
+      "status": "native",
+      "native": "tagTemplate / ChoiceTagPresentation / ChoiceTagSummaryContext",
+      "why": "Native per-item direct literal/inert Node/HTML or detached raw renderer; explicit single summary presentation includes exact selected values, lazy detached dataItems, verified currentTotal/maxTotal with loaded filtered view and scope reset; actual 100k bounded summary, remove controls and legacy expansion remain owned.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-adapter.test.mjs :: Retained native remote record templates are typed, bounded and scoped to verified choices",
-      "assertion": "Actual desktop/touch verified 100k-row HTTP source and local mapped typed IDs, detached record mutations cannot alter displayed Choice, remote page/range/selected resolver metadata retained and evicted correctly, typed cascade and gated source discard old records. All four widget item/template contexts plus MultiSelect tags and DropDownList value model.",
-      "limits": "Opt-in retainRecords native DataSource; direct projected callbacks do not supply raw records. Safe text/native Node, no Kendo proprietary HTML grammar or observable object. No unbounded reads."
+      "evidence": "tests/choice-adornments.test.mjs :: complete native tagTemplate multiple and single summary data on desktop touch with bounded HTTP and large selection",
+      "assertion": "Actual desktop/touch direct multiple raw tag and explicit single summary values, exact typed IDs, lazy detached dataItems snapshots and mutation isolation; local filter and exact caret, current/max totals across same source shrink; actual bounded HTTP100k unfiltered total, filtered1000 total/20 loaded view and one-result view, selected records retained and source rebind clears old raw scope/max; actual 100k selectAllSource one summary node, no individual chips, existing owned expansion/removal. Legacy tests retained.",
+      "limits": "Native {single,multiple?} explicit custom summary keeps old single count/expansion; dataItems lazy detached array in value order with undefined unresolved positions (never fabricate), currentTotal unknown null until verified, filtered remote loaded view count, max verified provider total for current scope. Safe static scalar HTML paths or callback; no commercial executable template grammar, no unbounded provider read."
     },
     {
       "name": "tagMode",
