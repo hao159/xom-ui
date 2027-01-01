@@ -2166,10 +2166,10 @@
     },
     "datasource.methods.insert": {
       "status": "partial",
-      "file": "tests/record-handle.test.mjs",
-      "test": "one native model handle across DataSource collection, grouped view, indexes, UID and insert/add with strict stale identity",
-      "assertion": "Append and indexed insertion return exact typed native handle, schema numeric normalization, batch dirty/cancel and reentrant replacement invalidation.",
-      "limits": "Model-returning path local only; remote append retains existing snapshot APIs. No unverified remote handle."
+      "file": "tests/datasource-lookup.test.mjs",
+      "test": "native model insert append remove exact ID-less occurrences and typed defaults on desktop touch with HTTP guard",
+      "assertion": "Actual desktop/touch append and indexed insert yield exact opaque no-ID model or source-owned typed model, equal records remain separate; exact UID/index, same-ID typed distinction, schema default, removal/retirement, reentrant replacement, invalid/accessor and protected/remote guards. Legacy typed model insertion remains supported.",
+      "limits": "Remote positional insertion, remote model-returning batch draft and protected ID-less records not supported; no legacy ObservableObject."
     },
     "datepicker.configuration.month": {
       "status": "native",

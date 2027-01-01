@@ -1846,7 +1846,10 @@ at¦Zero-based native model lookup, including unique no-ID records.
 getByUid¦Exact opaque UID including unique unidentified rows; source scope only.
 indexOf¦Canonical index of exact owned live model, no foreign or retired reference.
 data¦Full local or verified remote loaded native model collection, including server group structure.
-view¦Current page model collection, with grouped page leaves and detached group metadata.`);
+view¦Current page model collection, with grouped page leaves and detached group metadata.
+add¦Append and return exact new native model, including ID-less simple local records.
+insert¦Zero-based canonical local insertion; return exact native model, no synthetic business ID.
+remove¦Remove exact owned model; unique ID-less only on simple local sources.`);
 typeDesc.NativeModelGroup='Detached native group metadata with actual page or server collection model leaves.';
 add('NativeModelGroup',`field¦Canonical group field.
 value¦Detached group value.
@@ -1864,7 +1867,7 @@ toJSON¦Detached current row.
 set¦Validated local nonidentity top-level field update; remote/protected is read-only.
 patch¦Validated local partial update.
 subscribe¦Observe initial/source change states; returns unsubscribe.`);
-add('DataSource',`modelAccess¦Stable native model view; get(id), at(index), collections, UID and canonical index, no fetch.¦¦const models=ds.modelAccess();
+add('DataSource',`modelAccess¦Stable native model view; get(id), at(index), collections, UID and canonical index, plus native add/insert/remove. No implicit lookup fetch.¦¦const models=ds.modelAccess();
 projectionModel¦Resolve exact whole detached record to current source native handle. Remote requires same authoritative revision, committed loaded typed ID and no draft; local unidentified requires exact canonical index.¦¦ds.projectionModel(row,{revision:ds.snapshot.revision});`);
 add('RecordHandle',`snapshot¦Detached state of a record with available/dirty/new/touched fields; no remote fetch.
 get¦Read safe own-property path from current row/draft; unavailable handle throws.

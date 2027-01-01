@@ -133,3 +133,28 @@ test('native model access collection and group page retains exact ID-less UID id
  }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('native model insert append remove exact ID-less occurrences and typed defaults on desktop touch with HTTP guard', {timeout:120000},async()=>{
+ const {server,url}=await startServer();let b;try{b=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+  const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1200,height:800},isMobile:mobile,hasTouch:mobile});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'/demo/datasource-lookup.html');await p.waitForFunction(()=>window.lookupDemo);
+  await p.evaluate(async()=>{const {DataSource}=await import('/dist/index.js');lookupDemo.grid.destroy();lookupDemo.ds.dispose();const host=document.createElement('div'),insert=document.createElement('button'),remove=document.createElement('button'),output=document.createElement('output');host.id='insert227';insert.textContent='Insert exact model';remove.textContent='Remove exact model';host.append(insert,remove,output);document.querySelector('main').prepend(host);
+   const ds=new DataSource({data:[{name:'Duplicate value'},{id:0,name:'Number'},{name:'Duplicate value'}],pageSize:2});const access=ds.modelAccess(),first=access.at(0),last=access.at(2);let created;insert.onclick=async()=>{created=await access.insert(1,{name:'Duplicate value'});window.insert227.created=created;output.textContent='Inserted at '+access.indexOf(created)};remove.onclick=async()=>{await access.remove(created);output.textContent='Removed: '+(!created.available)};
+   window.insert227={ds,access,first,last,reads:0};
+  });
+  const press=async l=>mobile?l.tap():l.click();await press(p.getByRole('button',{name:'Insert exact model'}));await p.locator('#insert227 output').getByText('Inserted at 1').waitFor();
+  const inserted=await p.evaluate(()=>{const {ds,access,first,last,created}=insert227;return access.data().length===4&&created.id===undefined&&created!==first&&created!==last&&access.at(1)===created&&access.getByUid(created.uid)===created&&access.indexOf(last)===3&&ds.at(1).id===undefined});assert(inserted);
+  await press(p.getByRole('button',{name:'Remove exact model'}));await p.locator('#insert227 output').getByText('Removed: true').waitFor();
+  const local=await p.evaluate(async()=>{const {ds,access,first,last,created}=insert227;const removed=access.data().length===3&&access.at(0)===first&&access.at(2)===last&&access.indexOf(created)===-1&&access.getByUid(created.uid)===undefined;
+   const appended=await access.add({name:'Appended',id:null});const same=appended===access.at(3)&&appended.id===undefined&&appended.get('name')==='Appended';await appended.set('name','Edited');const edited=appended.get('name')==='Edited';const typed=await access.insert(0,{id:'0',name:'String'});const separate=typed===access.get('0')&&typed!==access.get(0)&&access.indexOf(first)===1;
+   let denied=0,invoked=0;for(const value of [()=>access.insert(-1,{name:'Bad'}),()=>access.insert(99,{name:'Bad'}),()=>access.add({get name(){invoked++;return 'Bad'}}),()=>access.add({id:0}),()=>access.remove(created),()=>access.remove({get uid(){invoked++;return first.uid}})])try{await value()}catch{denied++}
+   const {DataSource}=await import('/dist/index.js');const schema=new DataSource({data:[],schema:{model:{id:'id',fields:{id:{type:'number',defaultValue:7},name:{type:'string',defaultValue:'Default'}}}}});const model=await schema.modelAccess().add({});const defaults=model===schema.modelAccess().get(7)&&model.get('name')==='Default';schema.dispose();
+   const batch=new DataSource({data:[{name:'Existing'}],batch:true});try{await batch.modelAccess().add({name:'Denied'})}catch{denied++}try{await batch.modelAccess().remove(batch.modelAccess().at(0))}catch{denied++}const noBatch=batch.data().length===1&&!batch.hasChanges();batch.dispose();
+   const replaced=new DataSource({data:[{name:'A'}]});let off;off=replaced.on('change',event=>{if(event.action==='mutation'){off();void replaced.replace([{name:'Replacement'}])}});const stale=await replaced.modelAccess().add({name:'Original'});const reentrant=stale===undefined&&replaced.at(0).name==='Replacement';replaced.dispose();
+   return {removed,same,edited,separate,denied,invoked,defaults,noBatch,reentrant}
+  });assert.deepEqual(local,{removed:true,same:true,edited:true,separate:true,denied:8,invoked:0,defaults:true,noBatch:true,reentrant:true});
+  const remote=await p.evaluate(async()=>{const {DataSource}=await import('/dist/index.js'),m=insert227;const ds=new DataSource({pageSize:5,read:async(q,signal)=>{m.reads++;const result=await(await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal})).json();return {...result,data:result.data.map(({id,...row},i)=>i===0?row:{id,...row})}}});await ds.read();const a=ds.modelAccess();let denied=0;for(const fn of [()=>a.add({name:'Denied'}),()=>a.insert(0,{name:'Denied'}),()=>a.remove(a.at(0))])try{await fn()}catch{denied++}const untouched=ds.snapshot.settled&&ds.snapshot.data.length===5&&m.reads===1;ds.dispose();return {denied,untouched}});assert.deepEqual(remote,{denied:3,untouched:true});
+  assert.deepEqual(errors,[]);await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha227-insert-'+(mobile?'touch':'desktop')+'.png'});await p.close();
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

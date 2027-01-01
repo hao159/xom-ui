@@ -108,6 +108,8 @@ export interface DataSourceModelAccess<T extends object>{
  get(id:RowId):RecordHandle<T>|undefined;at(index:number):NativeModelHandle<T>|undefined;
  getByUid(uid:string):NativeModelHandle<T>|undefined;indexOf(record:NativeModelHandle<T>):number;
  data():NativeModelHandle<T>[]|NativeModelGroup<T>[];view():NativeModelHandle<T>[]|NativeModelGroup<T>[];
+ add(row:Partial<T>):Promise<NativeModelHandle<T>|undefined>;insert(index:number,row:Partial<T>):Promise<NativeModelHandle<T>|undefined>;
+ remove(record:NativeModelHandle<T>):Promise<DataSnapshot<T>>;
 }
 
 export function recordModelRequested(options:DataRecordLookupOptions|undefined):boolean{
@@ -1176,14 +1178,14 @@ export class DataSource<T extends object>{
  }
  /** Stable native model-mode view. Ordinary detached lookups are unchanged. */
  modelAccess():DataSourceModelAccess<T>{
-  this.check();return this.modelAccessView??=Object.freeze({get:(id:RowId)=>this.get(id,{model:true}),at:(index:number)=>this.at(index,{model:true,unidentified:true}),getByUid:(uid:string)=>this.nativeModelByUid(uid),indexOf:(record:NativeModelHandle<T>)=>this.nativeModelIndex(record),data:()=>this.nativeModelCollection(false),view:()=>this.nativeModelCollection(true)})
+  this.check();return this.modelAccessView??=Object.freeze({get:(id:RowId)=>this.get(id,{model:true}),at:(index:number)=>this.at(index,{model:true,unidentified:true}),getByUid:(uid:string)=>this.nativeModelByUid(uid),indexOf:(record:NativeModelHandle<T>)=>this.nativeModelIndex(record),data:()=>this.nativeModelCollection(false),view:()=>this.nativeModelCollection(true),add:(row:Partial<T>)=>this.insertNativeModel(undefined,row),insert:(index:number,row:Partial<T>)=>this.insertNativeModel(index,row),remove:(record:NativeModelHandle<T>)=>this.removeNativeModel(record)})
  }
  private unidentifiedRecord(initial:T):UnidentifiedRecordHandle<T>|undefined{
   this.refreshLookupIndex();if(this.duplicateNoId.has(initial)||this.lookupNoId.get(initial)===undefined)return undefined;
   const existing=this.unidentifiedHandles.get(initial);if(existing)return existing;
   let row=initial;
   const uid=this.allocateRecordUid(),available=()=>{if(this.disposed||!this.currentLookupRows())return false;this.refreshLookupIndex();return this.unidentifiedHandles.get(row)===handle&&!this.duplicateNoId.has(row)&&this.lookupNoId.get(row)!==undefined&&this.id(row)===undefined};
-  const writable=()=>available()&&this.onlineState&&!this.isPushRefreshing()&&!this.remote&&!this.batchEnabled&&!this.autoSync&&!this.inPlaceSort&&!this.model?.hasModel;
+  const writable=()=>available()&&this.canWriteUnidentified();
   const state=():UnidentifiedRecordState<T>=>{const found=available();return {id:undefined,uid,available:found,row:found?clone(row):null,writable:found&&writable()}};
   const current=()=>{if(!available())throw Error('Unidentified record unavailable or retired');return row};
   const patch=(values:Partial<T>)=>{if(!writable())throw Error('Unidentified record is read-only or unavailable');if(!recordObject(values))throw Error('Invalid unidentified record patch');
@@ -1196,6 +1198,26 @@ export class DataSource<T extends object>{
   };
   const handle:UnidentifiedRecordHandle<T>=Object.freeze({id:undefined,uid,get available(){return available()},get writable(){return writable()},snapshot:state,get:(field:Path<T>)=>{safeKey(field);return clone(getField(current(),field)) as any},toJSON:()=>clone(current()),set:(field:Path<T>,value:unknown)=>patch({[field]:value} as Partial<T>),patch,subscribe:(listener:(state:UnidentifiedRecordState<T>,action:DataSourceChangeAction|'initial')=>void)=>{if(typeof listener!=='function')throw Error('Invalid record listener');this.check();const off=this.on('change',e=>listener(state(),e.action));try{listener(state(),'initial')}catch(e){this.listenerFailure(e)}return off}});
   this.unidentifiedHandles.set(initial,handle);this.unidentifiedByUid.set(uid,initial);this.unidentifiedUidByHandle.set(handle,uid);return handle
+ }
+ private canWriteUnidentified(){return !this.disposed&&this.onlineState&&!this.isPushRefreshing()&&!this.remote&&!this.batchEnabled&&!this.autoSync&&!this.inPlaceSort&&!this.model?.hasModel}
+ /** Native local model mutation: ID-less records are exact opaque occurrences, not synthetic IDs. */
+ private async insertNativeModel(index:number|undefined,input:Partial<T>):Promise<NativeModelHandle<T>|undefined>{
+  this.check();if(this.remote)throw Error('Native model insert requires local source');if(!this.onlineState||this.journal||this.isPushRefreshing())throw Error('Native model insert requires online source');
+  if(!recordObject(input))throw Error('Invalid native insert record');const source=this.source,revision=this.revision,query=this.q,copy=snapshotWireValue(input) as T;
+  const position=index===undefined?source.length:index;if(!Number.isSafeInteger(position)||position<0||position>source.length)throw Error('Invalid indexed insert');
+  if(this.disposed||this.source!==source||this.revision!==revision||this.q!==query)throw Error('DataSource changed during insert validation');
+  const value=getField(copy,this.idField);if(this.id(copy)!==undefined||this.model?.hasModel)return this.insert(position,copy,{model:true});
+  if(value!==undefined&&value!==null||!this.canWriteUnidentified())throw Error('Unidentified insert requires simple local source and absent or null identity');
+  if(this.disposed||this.source!==source||this.revision!==revision||this.q!==query)throw Error('DataSource changed during insert validation');
+  const next=[...source];next.splice(position,0,copy);this.source=next;const created=this.unidentifiedRecord(copy);
+  const result=await this.performRead('mutation');return result.settled&&created?.available?created:undefined
+ }
+ private removeNativeModel(record:NativeModelHandle<T>):Promise<DataSnapshot<T>>{
+  this.check();const index=this.nativeModelIndex(record);if(index<0)throw Error('Invalid or unavailable record reference');
+  const owner=recordHandleOwners.get(record);if(owner)return this.remove(record as RecordHandle<T>);
+  if(!this.canWriteUnidentified())throw Error('Unidentified remove requires simple local source');
+  const uid=this.unidentifiedUidByHandle.get(record)!,row=this.unidentifiedByUid.get(uid)!;if(this.source[index]!==row||this.unidentifiedHandles.get(row)!==record)throw Error('Unidentified record unavailable');
+  const next=[...this.source];next.splice(index,1);this.source=next;this.unidentifiedHandles.delete(row);this.unidentifiedByUid.delete(uid);return this.performRead('mutation')
  }
  private nativeModelByUid(uid:string):NativeModelHandle<T>|undefined{
   this.check();if(typeof uid!=='string'||!this.currentLookupRows())return undefined;this.refreshLookupIndex();

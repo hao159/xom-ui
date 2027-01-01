@@ -1018,3 +1018,5 @@ const directItemMapper:import('../dist/index.js').ChoiceVirtualValueMapper=async
 const invalidVirtualMode:import('../dist/index.js').ChoiceVirtualConfiguration={mapValueTo:'row'};void invalidVirtualMode;
 
 const collection226=source.modelAccess();collection226.data();collection226.view();if(any196){collection226.getByUid(any196.uid);collection226.indexOf(any196);}
+
+void collection226.add({name:'New'}).then(model=>{if(model)void collection226.remove(model)});void collection226.insert(0,{name:'New'});
