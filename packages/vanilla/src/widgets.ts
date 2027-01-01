@@ -1695,7 +1695,21 @@ this.input.addEventListener('focus',()=>{if(this.pop.adaptiveAvailable&&!this.po
   this.validateTextSetter(value);this.cancelInitialIndex();
   const candidate=this.textCandidate(value),provider=this.opts.paged;
   if(candidate!==undefined&&(!provider||value===''||this.mode==='dropdown'&&this.optionLabelText===value||this.mode==='combo'&&this.opts.autoBind===false&&!this.boundOnce)){this.commitTextSetter(value,candidate);return true}
-  if(!provider)return false;
+  if(!provider){
+   const reader=this.opts.read;if(!reader)return false;
+   const ctl=new AbortController();this.initialIndexCtl=ctl;
+   const epoch=this.requestId,commit=this.valueCommitEpoch,state=this.state,selected=this.selectedTextId,disabled=this.disabled,readOnly=this.readOnly,cascade=this.getCascadeFilter();
+   const current=()=>!this.destroyed&&!this.cascadeBlocked&&this.initialIndexCtl===ctl&&!ctl.signal.aborted&&this.requestId===epoch&&this.valueCommitEpoch===commit&&this.state===state&&this.selectedTextId===selected&&this.disabled===disabled&&this.readOnly===readOnly&&this.opts.read===reader;
+   try{
+    const raw=await this.readInitialBounded(ctl.signal,signal=>reader(value,signal,cascade?{...cascade}:undefined),'Exact choice text');
+    if(!current())return false;
+    if(!Array.isArray(raw)||raw.length>INITIAL_LOOKUP_LIMIT)throw RangeError('Exact choice text requires a bounded callback result (max 10000)');
+    const matches=validatedChoices(raw).filter(item=>item.label===value);
+    if(matches.length>1||matches[0]?.disabled||this.mode==='dropdown'&&!matches.length)return false;
+    this.initialIndexCtl=undefined;this.commitTextSetter(value,matches[0]??null);return true
+   }catch(error){if(current())this.reportChoice(error);return false}
+   finally{if(this.initialIndexCtl===ctl)this.initialIndexCtl=undefined}
+  }
   const ctl=new AbortController();this.initialIndexCtl=ctl;
   const epoch=this.requestId,state=this.state,selected=this.selectedTextId,disabled=this.disabled,readOnly=this.readOnly;
   const q:ChoiceQuery={...this.query(value,0),term:value,filter:'eq',ignoreCase:false};

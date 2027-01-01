@@ -741,7 +741,8 @@ items¦Actual owned rendered native option elements while open; excludes groups,
 dataItems¦Danh sách selected choices đã biết, hoặc dataItems({record:true}) trả bản sao raw record đã xác minh với retainRecords; bỏ qua unresolved, không query server.¦¦console.log(widget.dataItems());
 dataItem¦Projected detached Choice by loaded numeric index, selected item or actual current owned native option element; explicit second {record:true} yields retained verified detached raw record. Stale/foreign returns undefined.¦¦console.log(widget.dataItem(widget.items()[0]));
 select¦Getter current data index or -1; setter loaded index, owned option node or complete nonvirtual local predicate. DropDownList indexMode:dropdown includes optionLabel at zero and permits predicate on the current verified nonvirtual remote view; deferred unbound default no fetch. Silent, reject stale/disabled/foreign, no fetch-all or virtual predicate.¦false¦widget.select(widget.items()[0]);
-text¦Label hiện tại hoặc text freeform; MultiSelect nối labels.¦¦console.log(widget.text());
+text¦Committed label or custom text; DropDownList and ComboBox also support a silent exact known text setter. MultiSelect joins labels.¦¦console.log(widget.text());
+setText¦Silent bounded asynchronous exact text migration for DropDownList/ComboBox; paged query or unresolved callback, typed identity, duplicate/disabled rejected, custom ComboBox only, unbound ComboBox no read.¦¦await widget.setText("Hà Nội");
 search¦Lookup term ngay, không debounce programmatic; open popup.¦¦await widget.search('An');
 focus¦Focus input.¦¦widget.focus();
 isOpen¦True nếu popup đang mở.¦¦console.log(widget.isOpen());

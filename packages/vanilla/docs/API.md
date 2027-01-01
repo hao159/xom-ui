@@ -953,7 +953,7 @@ createDropDownList('#customer', {
 Public migration references: [Popup appendTo](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/popup/configuration/appendto), [Popup collision](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/popup/configuration/collision). The native widget popup is still not the full standalone Kendo Popup option surface or every transform/clipping scenario; audit remains partial where necessary.
 
 
-DropDownList/ComboBox committed text: `text()`, `text(label)` (silent exact local/known setter), and bounded async `setText(label): Promise<boolean>`. See [choice binding and exact lookup](CHOICE-BINDING.md).
+DropDownList/ComboBox committed text: `text()`, `text(label)` (silent exact local/known setter), and bounded async `setText(label): Promise<boolean>` for paged and unresolved callback lookup. See [choice binding and exact lookup](CHOICE-BINDING.md).
 
 
 Logical group paging state persistence: `GridState.expandedGroups` (optional version-1 field); `DataSource.setQuery(query,{expandedGroups})` verifies the exact requested projection. See [Group paging restore and proof](GROUP-PAGING.md).

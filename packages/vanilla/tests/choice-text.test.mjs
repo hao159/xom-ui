@@ -73,3 +73,35 @@ test('exact choice text setters preserve typed identity, unbound custom text and
   }
  }finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('bounded callback exact text resolves off-list typed identity and rejects ambiguous, disabled and stale results',async()=>{
+ const {server,url}=await startServer();let browser;
+ try{browser=await launch();
+  for(const mobile of [false,true]){
+   const p=await browser.newPage(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:900}});
+   await p.goto(url+'/demo/choice-search.html');
+   const result=await p.evaluate(async()=>{
+    const x=await import('/dist/index.js');document.querySelector('main').replaceChildren();
+    const host=()=>{const n=document.createElement('div');document.querySelector('main').append(n);return n};
+    const requests=[],changes=[],errors=[];let release,started;
+    const read=async term=>{requests.push(term);if(term==='Mặt hàng 090001'){const r=await fetch('/api/choices?'+new URLSearchParams({term,offset:'0',take:'20',filter:'eq',ignoreCase:'false'}));if(!r.ok)throw Error('HTTP failed');return (await r.json()).items}if(term==='Late'){started?.();await new Promise(r=>release=r);return [{value:9,label:'Late'}]}
+      if(term==='Two')return [{value:0,label:'Twofold'},{value:'0',label:'Two'}];
+      if(term==='Duplicate')return [{value:1,label:term},{value:2,label:term}];
+      if(term==='Disabled')return [{value:3,label:term,disabled:true}];
+      if(term==='Too many')return Array.from({length:10001},(_,i)=>({value:i,label:term}));
+      return []};
+    const d=x.createDropDownList(host(),{read,onChange:v=>changes.push(v),onError:e=>errors.push(e.message)});
+    const c=x.createComboBox(host(),{read,valueMode:'field',autoBind:true,onChange:v=>changes.push(v)});
+    const lazy=x.createComboBox(host(),{read,valueMode:'field',autoBind:false});
+    await c.search('');c.close();
+    const http=await d.setText('Mặt hàng 090001'),httpId=d.value();const good=await d.setText('Two'),id=d.value(),dupe=await d.setText('Duplicate'),bad=await d.setText('Disabled'),absent=await d.setText('Missing'),oversize=await d.setText('Too many');
+    const exact=await c.setText('Two'),comboId=c.value(),custom=await c.setText('My label'),customValue=c.value();
+    const before=requests.length,lazyOk=await lazy.setText('Two'),lazyRead=requests.length-before;
+    const begun=new Promise(r=>started=r),late=d.setText('Late');await begun;d.setValue(null);release();const stale=await late;
+    return {http,httpId,good,id,dupe,bad,absent,oversize,exact,comboId,custom,customValue,lazyOk,lazyRead,stale,final:d.value(),changes,errors}
+   });
+   assert.deepEqual({...result,errors:undefined},{http:true,httpId:90001,good:true,id:'0',dupe:false,bad:false,absent:false,oversize:false,exact:true,comboId:'0',custom:true,customValue:'My label',lazyOk:true,lazyRead:0,stale:false,final:null,changes:[],errors:undefined});
+   assert(result.errors.some(x=>x.includes('max 10000')));await p.close();
+  }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});
