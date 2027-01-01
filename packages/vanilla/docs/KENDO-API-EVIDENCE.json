@@ -1997,11 +1997,11 @@
       "limits": "Bounded Gregorian date grammar, Latin numeric digits; browser Intl names with supported locale, no timezone, non-Gregorian, arbitrary standard patterns or localized segmented mask."
     },
     "combobox.configuration.value": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/choice-field-value.test.mjs",
-      "test": "Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
-      "assertion": "Pending ID 98765 has no fake value/form; one exact wire request proves selected ID, numeric/string 1 and missing, disabled, stale, callback ignored-abort, rebind and destroy rejected.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "test": "mapped ComboBox opt-in verified initial value binds once and distinguishes null, disabled and exact typed IDs",
+      "assertion": "Desktop and touch actual HTTP first read 20, one startup query; pending null no fabricated item, exact number/string/empty ID, disabled or missing leaves null, silent initial scoped cascade.",
+      "limits": "Explicit native field mode + verifyInitialValue, bounded first page and resolver; legacy text mode preserved, no proprietary MVVM."
     },
     "combobox.configuration.virtual": {
       "status": "partial",

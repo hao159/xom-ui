@@ -376,3 +376,5 @@ Alpha.161 — legacy Grid mobile boolean/phone and shared forced adaptive bottom
 Alpha.162 — six shared native popup animation configurations support composable fade/zoom/directional slide, bounded timing, verified geometry/reopen, reduced motion and safe rejection. Matrix 447 native / 147 partial / 22 N/A. Adaptive closing remains synchronous, no arbitrary proprietary effect engine.
 
 Alpha.181: `await combo.setVerifiedValue(id)` for `valueMode:"field"` loads a verified bounded first page when unbound or filtered, optionally resolves one exact typed ID, and commits silently. Missing/disabled IDs leave prior selection unchanged; `setFieldValue` remains the direct resolver-only path, `setValue` the loaded-ID setter, and custom text uses `text`. Legacy text ComboBox unchanged.
+
+Alpha.182: mapped ComboBox supports `verifyInitialValue:true` with `value` and `whenInitialSelection()`; a pending value remains null until the authoritative bounded selection succeeds; missing or disabled ID stays null. `autoBind:true` does not duplicate initial reads. Exact typed identity and cascade scope preserved; legacy defaults unchanged.

@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.181",
+  "version": "0.3.0-alpha.182",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 473,
-    "partial": 121,
+    "native": 474,
+    "partial": 120,
     "gap": 0,
     "not-applicable": 22
   },
@@ -6702,13 +6702,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/combobox/configuration/value",
       "component": "combobox",
-      "status": "partial",
-      "native": "valueMode:'field' / value / setFieldValue",
-      "why": "Opt-in verified typed ID, null versus real empty/zero; explicit one-ID provider, native form. Legacy text default remains and no implicit callback prefetch.",
+      "status": "native",
+      "native": "valueMode:field / value / verifyInitialValue / whenInitialSelection()",
+      "why": "Opt-in verified typed ID initial binding uses bounded authoritative first page and exact off-page resolver; pending null/no fake record or form, one eager read, exact empty ID, silent. Legacy direct ID resolver behavior preserved.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-field-value.test.mjs :: Mapped remote exact one-ID read, real HTTP mapper, typed collision and no fetch-all; unverified and stale results never commit",
-      "assertion": "Pending ID 98765 has no fake value/form; one exact wire request proves selected ID, numeric/string 1 and missing, disabled, stale, callback ignored-abort, rebind and destroy rejected.",
-      "limits": "Opt-in valueMode:'field'; legacy value() default text unchanged; no Kendo MVVM or implicit callback prefetch; Chromium viewport tests, not physical devices."
+      "evidence": "tests/choice-field-value.test.mjs :: mapped ComboBox opt-in verified initial value binds once and distinguishes null, disabled and exact typed IDs",
+      "assertion": "Desktop and touch actual HTTP first read 20, one startup query; pending null no fabricated item, exact number/string/empty ID, disabled or missing leaves null, silent initial scoped cascade.",
+      "limits": "Explicit native field mode + verifyInitialValue, bounded first page and resolver; legacy text mode preserved, no proprietary MVVM."
     },
     {
       "name": "valuePrimitive",

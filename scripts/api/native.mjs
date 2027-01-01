@@ -2278,6 +2278,7 @@ text¦Committed displayed label or custom text; pending is provisional.¦¦state
 dataValue¦Exact verified selected ID, including empty string or numeric zero. Missing for custom, empty or pending.¦¦state.dataValue
 pendingValue¦Requested but not yet verified startup ID. Never a submitted value.¦¦state.pendingValue`);
 add('ChoiceWidget',`getFieldValueState¦For ComboBox valueMode:'field' only; returns detached typed identity/text state.¦¦console.log(widget.getFieldValueState());
+verifyInitialValue¦Enable verified initial ID; await whenInitialSelection, pending selection remains null.¦false¦verifyInitialValue:true
 setVerifiedValue¦Mapped ComboBox or DropDownList only: explicit bounded first-page prefetch, widget filter reset, exact typed silent selection.¦¦await widget.setVerifiedValue(98765);
 setFieldValue¦For mapped ComboBox only; silent exact known ID or one bounded explicit resolver call with typed ID, scope/abort fences. False if missing, malformed, cancelled or stale.¦¦await widget.setFieldValue(98765);`);
 

@@ -921,3 +921,6 @@ createDatePicker('#short-date',{format:'d',parseFormats:['D'],dateInput:true,cul
 createDateTimePicker('#combined-date',{format:'G',parseFormats:['g','yyyy-MM-dd HH:mm:ss'],culture:'en-US'});
 createDateTimePicker('#locale-clock',{format:'d',timeFormat:'T',culture:'de-DE'});
 const standardClock:DateTimeFormat='t';void standardClock;
+
+const verifiedInitialCombo=createComboBox("#verified-initial",{valueMode:"field",value:0,verifyInitialValue:true});
+void verifiedInitialCombo.whenInitialSelection();
