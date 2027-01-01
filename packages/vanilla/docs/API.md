@@ -1469,3 +1469,5 @@ Set prefixOptions.template or suffixOptions.template to an explicit object with 
 ### Alpha.192: explicit HTML migration for prefix and suffix
 
 For NumericTextBox, AutoComplete, ComboBox and MultiSelect, a literal structural HTML string (or a callback returning a string) can be passed with templateMode: 'html'. Icon accepts original names, outline/solid/duotone descriptors, validated SVG DOM, or bounded SVG snippets. Separator defaults to true; false removes it. The default string mode is still literal text. templateMode cannot be mixed with htmlTemplate, text or render. Use render(ctx) with a fresh detached native DOM node for interactive actions and owned native child widgets. HTML is bounded and allowlisted, not a proprietary expression interpreter. No commercial icon registry.
+
+**Alpha.202: native Grid binding ownership.** `dataSource:{data:rows,pageSize:20}` and `dataSource:{transport:{read:{url:"/orders",method:"POST"}},pageSize:20}` create a Grid-owned native source. Plain own option data only; unknown keys and accessors rejected. Grid disposal and failed initial construction clean owned sources, not caller-supplied instances. 

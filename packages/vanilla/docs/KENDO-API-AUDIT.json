@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.201",
+  "version": "0.3.0-alpha.202",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 503,
-    "partial": 91,
+    "native": 504,
+    "partial": 90,
     "gap": 0,
     "not-applicable": 22
   },
@@ -290,13 +290,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/datasource",
       "component": "grid",
-      "status": "partial",
-      "native": "dataSource",
-      "why": "DataSource native hoặc mảng; không nhận Kendo DataSource/observable.",
+      "status": "native",
+      "native": "dataSource / DataSource.create",
+      "why": "Native configuration object, local array or existing instance. Inline source owned by Grid, explicit source pageSize wins, deferred initial HTTP read, strict own configuration validation, failed mount cleans only owned resources, external source survives replacement/destruction. No proprietary DataSource instance.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/approval-migration.test.mjs :: classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
-      "assertion": "Existing native instance supplies initial Pending filter; actual records and total agree with underlying snapshot.",
-      "limits": "Native DataSource, no Kendo observable object."
+      "evidence": "tests/grid-source.test.mjs :: Grid native inline DataSource configuration owns local and HTTP binding, rejects invalid options without side effects on desktop and touch",
+      "assertion": "Actual native inline local object honors sorting and pager defaults, detaches caller data, explicit source pageSize wins and deferred HTTP sends exactly one query; malformed source config/accessors rejected without execution or mount; failed post-source constructor disposes only owned source, existing shared source alive, dead source rejected.",
+      "limits": "Native DataSourceOptions/array/instance only, no proprietary observable or jQuery object. Callback/transport ownership remains application-owned."
     },
     {
       "name": "detailTemplate",

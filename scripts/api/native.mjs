@@ -105,7 +105,7 @@ retry¦Thử lại range đang cần sau lỗi.¦¦cache.retry();
 dispose¦Hủy window store và request; gọi khi consumer bị destroy.¦¦cache.dispose();
 `);
 add('GridOptions',`
-dataSource¦Bắt buộc: instance DataSource, config hoặc mảng local. Grid chỉ dispose nguồn tự tạo.¦Bắt buộc¦dataSource:orders
+dataSource¦Bắt buộc: native DataSource instance, plain own DataSourceOptions config hoặc mảng local. Grid owns only created sources; explicit source pageSize wins; deferred read and failed-construction cleanup.¦Bắt buộc¦dataSource:orders
 columns¦Bắt buộc: field names hoặc GridColumn; ít nhất một cột hiển thị.¦Bắt buộc¦columns:['id','name','amount']
 height¦Chiều cao vùng Grid 160–2400 px.¦480¦height:480
 rowHeight¦Chiều cao cố định mỗi row (28–80 px).¦38¦rowHeight:42

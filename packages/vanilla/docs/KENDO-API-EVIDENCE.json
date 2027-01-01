@@ -289,11 +289,11 @@
       "limits": "Native object, not Kendo object."
     },
     "grid.configuration.dataSource": {
-      "status": "partial",
-      "file": "tests/approval-migration.test.mjs",
-      "test": "classic approval migration first HTTP read is Pending, one filter, aggregate, pager and current-page CSV",
-      "assertion": "Existing native instance supplies initial Pending filter; actual records and total agree with underlying snapshot.",
-      "limits": "Native DataSource, no Kendo observable object."
+      "status": "native",
+      "file": "tests/grid-source.test.mjs",
+      "test": "Grid native inline DataSource configuration owns local and HTTP binding, rejects invalid options without side effects on desktop and touch",
+      "assertion": "Actual native inline local object honors sorting and pager defaults, detaches caller data, explicit source pageSize wins and deferred HTTP sends exactly one query; malformed source config/accessors rejected without execution or mount; failed post-source constructor disposes only owned source, existing shared source alive, dead source rejected.",
+      "limits": "Native DataSourceOptions/array/instance only, no proprietary observable or jQuery object. Callback/transport ownership remains application-owned."
     },
     "grid.configuration.filterable": {
       "status": "partial",

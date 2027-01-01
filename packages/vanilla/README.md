@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.201 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.202 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -19,7 +19,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.201.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.202.tgz
 ```
 
 ```ts
@@ -298,3 +298,7 @@ The source-wide MultiSelect header can now act on an authoritative unfiltered or
 ### Alpha.201 — Complete source-wide selection across local and virtual sources
 
 The explicit source scope now includes complete verified virtual range caches (up to 2,000 rows, no additional loading). A filter retains only a matching revision and exact member proof. Complete local lists up to 100,000 rows can select all eligible items in a single atomic action, with bounded chip presentation, typed IDs and preserved filter draft. Incomplete remote data displays an unavailable default, and the existing preventable event supports application-owned selection. The legacy loaded-scope default remains unchanged.
+
+### Alpha.202 — Native Grid inline DataSource ownership
+
+The documented native Grid binding accepts a plain `DataSourceOptions` configuration object, local record array or existing `DataSource` instance. Inline configuration is checked before source creation: unknown/inherited options and accessors are rejected without execution; arrays require dense own data items. The Grid owns a source it creates, never disposes a supplied instance, preserves explicit source pageSize, and cleans owned resources if construction fails. `autoBind:false` still defers the first HTTP read.
