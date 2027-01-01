@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.199",
+  "version": "0.3.0-alpha.200",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -5111,11 +5111,11 @@
       "component": "multiselect",
       "status": "partial",
       "native": "selectAll / selectAllLoaded / selectAllSource",
-      "why": "Sticky accessible checked/mixed header; opt-in complete local source-wide selection ignores text filter, preserves cascade and caps. Remote remains loaded-only or explicit application selection; no fetch-all.",
+      "why": "Sticky accessible checked/mixed header; opt-in complete local source-wide selection ignores text filter, preserves cascade and caps. Complete bounded remote ordinary page has authoritative count proof; filtered binding requires matching revision and item proof. Incomplete source default unavailable, explicit application callback available; remote ranges remain partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/choice-bulk-event.test.mjs :: MultiSelect complete local source scope selects filtered-out typed IDs atomically on desktop and touch",
-      "assertion": "Actual filtered popup selects all eligible typed IDs including filtered-out values, honors veto, and preserves loaded-only direct method.",
-      "limits": "Source-wide local complete only; remote explicit application selection, no implicit loading."
+      "evidence": "tests/choice-bulk-event.test.mjs :: MultiSelect source scope verifies complete bounded HTTP page and refuses changed or unknown remote scope on desktop and touch",
+      "assertion": "Actual eight-record HTTP complete page selects all seven eligible items despite filtering; revision mismatch refuses default; 100k incomplete response permits explicit event override with no extra read.",
+      "limits": "Complete local and bounded ordinary page; incomplete and remote range use explicit application behavior; no implicit loading."
     },
     {
       "name": "size",

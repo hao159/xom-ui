@@ -69,3 +69,22 @@ test('MultiSelect complete local source scope selects filtered-out typed IDs ato
  }
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+test('MultiSelect source scope verifies complete bounded HTTP page and refuses changed or unknown remote scope on desktop and touch',{timeout:120000},async()=>{
+ const {server,url}=await startServer();let browser;
+ try{browser=await chromium.launch({executablePath:await sp.executablePath(),args:[...sp.args,'--no-sandbox'],headless:true});
+ for(const mobile of [false,true]){
+  const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile});await p.goto(url+'/demo/choices.html');
+  await p.evaluate(async()=>{const x=await import('/dist/index.js'),host=document.createElement('div');document.querySelector('main').replaceChildren(host);host.id='complete-remote';host.style.maxWidth='400px';const c=window.c={events:[],reads:[],fault:'',custom:false};c.mount=fixture=>{c.w?.destroy();c.events=[];c.reads=[];c.w=x.createMultiSelect(host,{paged:{pageSize:20,read:async(q,signal)=>{c.reads.push({...q});const r=await fetch('/api/choices?'+new URLSearchParams({...q,fixture,fault:c.fault}),{signal});return r.json()}},checkboxes:true,selectAll:true,selectAllScope:'source',debounceMs:20,selectAllChange(e){c.events.push([e.scope,e.loadedCount,e.selectedCount,e.defaultAvailable]);if(c.custom){e.preventDefault();this.setValue([99999])}}})};c.mount('bulk')});
+  const h=p.locator('#complete-remote'),input=h.locator('input.xv-input'),header=h.locator('.xv-choice-bulk button'),act=l=>mobile?l.tap():l.click(),open=()=>act(h.getByRole('button',{name:'Mở danh sách'}));
+  await open();await header.waitFor();await p.waitForFunction(()=>c.w.getPageState().settled);assert.equal(await header.getAttribute('data-xv-bulk-default'),'true');
+  await input.fill('000002');await h.getByRole('option',{name:'Mặt hàng 000002',exact:true}).waitFor();await act(header);
+  assert.deepEqual(await p.evaluate(()=>c.w.value()),[1,'1',3,4,6,7,8]);assert.equal(await header.getAttribute('aria-checked'),'true');assert.equal(await p.evaluate(()=>c.reads.length),2);
+  await p.screenshot({path:'artifacts/alpha200-source-'+(mobile?'touch':'desktop')+'.png'});
+  await p.evaluate(()=>c.fault='revision');await input.fill('000003');await h.getByRole('option',{name:'Mặt hàng 000003',exact:true}).waitFor();assert.equal(await header.getAttribute('data-xv-bulk-default'),'false');await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[1,'1',3,4,6,7,8]);assert.deepEqual(await p.evaluate(()=>c.events.at(-1)),['source',0,0,false]);
+  await p.evaluate(()=>{c.fault='';c.mount('')});await open();await header.waitFor();await p.waitForFunction(()=>c.w.getPageState().settled);assert.equal(await header.getAttribute('data-xv-bulk-default'),'false');
+  await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[]);await p.evaluate(()=>c.custom=true);await act(header);assert.deepEqual(await p.evaluate(()=>c.w.value()),[99999]);assert.equal(await p.evaluate(()=>c.reads.length),1);
+  assert(await p.evaluate(()=>c.reads.every(r=>r.take===20&&r.offset===0)));await p.close()
+ }
+ }finally{await browser?.close();await new Promise(r=>server.close(r))}
+});

@@ -1712,9 +1712,9 @@
     "multiselect.configuration.selectAll": {
       "status": "partial",
       "file": "tests/choice-bulk-event.test.mjs",
-      "test": "MultiSelect complete local source scope selects filtered-out typed IDs atomically on desktop and touch",
-      "assertion": "Actual filtered popup selects all eligible typed IDs including filtered-out values, honors veto, and preserves loaded-only direct method.",
-      "limits": "Source-wide local complete only; remote explicit application selection, no implicit loading."
+      "test": "MultiSelect source scope verifies complete bounded HTTP page and refuses changed or unknown remote scope on desktop and touch",
+      "assertion": "Actual eight-record HTTP complete page selects all seven eligible items despite filtering; revision mismatch refuses default; 100k incomplete response permits explicit event override with no extra read.",
+      "limits": "Complete local and bounded ordinary page; incomplete and remote range use explicit application behavior; no implicit loading."
     },
     "grid.events.rowReorder": {
       "status": "native",
