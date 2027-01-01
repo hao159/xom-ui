@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.212",
+  "version": "0.3.0-alpha.213",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 516,
-    "partial": 78,
+    "native": 518,
+    "partial": 76,
     "gap": 0,
     "not-applicable": 22
   },
@@ -2693,11 +2693,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "dateInput",
-      "why": "Native single-input fixed segment mask, 12 numeric date patterns including yy pivot, 24h / 12h; not standalone DateInput or all locale formats. Gregorian Intl short/long aliases d/D, combined datetime aliases g/G/f/F and explicit clock suffixes, t/T locale hour convention, fixed numeric short-date mask on supported separators; no non-Gregorian calendar, timezone conversion or proprietary culture script.",
+      "why": "Native fixed numeric single-input segmented mask, yy pivot, 24h/12h and explicit separated ddd/dddd derived weekday prefix/suffix. Actual localized labels, strict full-text weekday match and date navigation. Standalone DateInput, variable-width named month and arbitrary locale masks remain partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/date-segments.test.mjs :: segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out",
       "assertion": "Actual month segment typed 02, ArrowRight selects month, Delete clears only selected segment, typing restores and Enter commits.",
-      "limits": "Fixed 6 date patterns, not standalone Kendo DateInput or localized free-form masks."
+      "limits": "Fixed numeric native masks and separated derived weekday prefix/suffix. No standalone DateInput, arbitrary named month or locale masks; companion date-messages test verifies derived weekday."
     },
     {
       "name": "dates",
@@ -2807,13 +2807,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/messages",
       "component": "datepicker",
-      "status": "partial",
-      "native": "messages",
-      "why": "Native calendar/time/error labels and detached dateInput day/month/year/hour/minute/second/dayperiod text in actual variable-length empty segments, accessible weekColumnHeader; Grid deep overrides, strict typed mask preserved. Weekday reserved until supported by native formats; umbrella remains partial.",
+      "status": "native",
+      "native": "messages.dateInput / weekColumnHeader",
+      "why": "All documented dateInput labels day/month/year/weekday/hour/minute/second/dayperiod, actual variable-length empty segments and derived localized weekday in supported fixed numeric masks; accessible week-column label, typed strict commit, keyboard day movement and Grid deep overrides plus exact HTTP.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-messages.test.mjs :: localized variable-length date segments edit real selection, preserve strict committed values, accessible week header and paste",
-      "assertion": "Chromium actual variable-length segment text, selection/keyboard, native clipboard paste, accessible week description and unchanged typed commits; nested purpose-specific Grid overrides and strict invalid/draft recovery in companion cases.",
-      "limits": "Supported numeric formats only. Weekday key reserved with no editable weekday token; DateInput standalone/formats remain partial. No physical screen-reader verification."
+      "evidence": "tests/date-messages.test.mjs :: complete native dateInput message placeholders including derived weekday segment, exact keyboard date and Grid HTTP desktop touch",
+      "assertion": "Actual desktop/touch empty variable-length weekday/day/month/year and DateTime hour/minute/second/dayperiod placeholders, real keyboard digits derive localized weekday, ArrowUp moves civil day, Delete clears day/derived label, mismatched full-text weekday invalid, incomplete numeric draft valid() rejects even if it normalizes to current day, exact yy no-op and 12h seconds commit, accessible weekColumnHeader, Grid nested override and one exact HTTP day filter only valid input. Companion original message tests cover all existing masks and live field behavior.",
+      "limits": "All documented message keys native; derived weekday in separated ddd/dddd with fixed numeric date masks, not independently typed arbitrary localized named date parts. Full dateInput/format/culture remain partial; emulated touch, no physical screen-reader certification."
     },
     {
       "name": "min",
@@ -3217,11 +3217,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "dateInput",
-      "why": "Native single-input fixed segment mask, 12 numeric date patterns including yy pivot, 24h / 12h; not standalone DateInput or all locale formats. Gregorian Intl short/long aliases d/D, combined datetime aliases g/G/f/F and explicit clock suffixes, t/T locale hour convention, fixed numeric short-date mask on supported separators; no non-Gregorian calendar, timezone conversion or proprietary culture script.",
+      "why": "Native fixed numeric single-input segmented mask, yy pivot, 24h/12h and explicit separated ddd/dddd derived weekday prefix/suffix. Actual localized labels, strict full-text weekday match and date navigation. Standalone DateInput, variable-width named month and arbitrary locale masks remain partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/date-segments.test.mjs :: mobile adaptive 12h segments, min/max clamp and daily time rejection",
       "assertion": "Actual 12h local mask in mobile adaptive dialog; hour segment edited to 04, period P commits 16:30; padded focus display valid.",
-      "limits": "Fixed supported time formats; no standalone DateInput or arbitrary locales."
+      "limits": "Fixed numeric native masks and separated derived weekday prefix/suffix. No standalone DateInput, arbitrary named month or locale masks; companion date-messages test verifies derived weekday."
     },
     {
       "name": "dates",
@@ -3355,13 +3355,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/messages",
       "component": "datetimepicker",
-      "status": "partial",
-      "native": "messages",
-      "why": "Native calendar/time/error labels and detached dateInput day/month/year/hour/minute/second/dayperiod text in actual variable-length empty segments, accessible weekColumnHeader; Grid deep overrides, strict typed mask preserved. Weekday reserved until supported by native formats; umbrella remains partial.",
+      "status": "native",
+      "native": "messages.dateInput / weekColumnHeader",
+      "why": "All documented dateInput labels day/month/year/weekday/hour/minute/second/dayperiod, actual variable-length empty segments and derived localized weekday in supported fixed numeric masks; accessible week-column label, typed strict commit, keyboard day movement and Grid deep overrides plus exact HTTP.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-messages.test.mjs :: mobile adaptive 12h date/time messages show actual segment placeholders and retain typed dates",
-      "assertion": "Actual mobile adaptive sheet: localized year/month/day/hour/minute/second/dayperiod labels and selection, 12h AM/PM typed commit, invalid incomplete draft does not change Date.",
-      "limits": "Current numeric formats only; weekday token not supported. No physical-device or screen-reader audit."
+      "evidence": "tests/date-messages.test.mjs :: complete native dateInput message placeholders including derived weekday segment, exact keyboard date and Grid HTTP desktop touch",
+      "assertion": "Actual desktop/touch empty variable-length weekday/day/month/year and DateTime hour/minute/second/dayperiod placeholders, real keyboard digits derive localized weekday, ArrowUp moves civil day, Delete clears day/derived label, mismatched full-text weekday invalid, incomplete numeric draft valid() rejects even if it normalizes to current day, exact yy no-op and 12h seconds commit, accessible weekColumnHeader, Grid nested override and one exact HTTP day filter only valid input. Companion original message tests cover all existing masks and live field behavior.",
+      "limits": "All documented message keys native; derived weekday in separated ddd/dddd with fixed numeric date masks, not independently typed arbitrary localized named date parts. Full dateInput/format/culture remain partial; emulated touch, no physical screen-reader certification."
     },
     {
       "name": "min",

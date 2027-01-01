@@ -391,7 +391,7 @@
       "file": "tests/date-segments.test.mjs",
       "test": "segmented date input actual keyboard, leap correction, clamp, disabled date and strict opt-out",
       "assertion": "Actual month segment typed 02, ArrowRight selects month, Delete clears only selected segment, typing restores and Enter commits.",
-      "limits": "Fixed 6 date patterns, not standalone Kendo DateInput or localized free-form masks."
+      "limits": "Fixed numeric native masks and separated derived weekday prefix/suffix. No standalone DateInput, arbitrary named month or locale masks; companion date-messages test verifies derived weekday."
     },
     "datepicker.configuration.autoCorrectParts": {
       "status": "native",
@@ -419,7 +419,7 @@
       "file": "tests/date-segments.test.mjs",
       "test": "mobile adaptive 12h segments, min/max clamp and daily time rejection",
       "assertion": "Actual 12h local mask in mobile adaptive dialog; hour segment edited to 04, period P commits 16:30; padded focus display valid.",
-      "limits": "Fixed supported time formats; no standalone DateInput or arbitrary locales."
+      "limits": "Fixed numeric native masks and separated derived weekday prefix/suffix. No standalone DateInput, arbitrary named month or locale masks; companion date-messages test verifies derived weekday."
     },
     "datetimepicker.configuration.autoCorrectParts": {
       "status": "native",
@@ -1878,18 +1878,18 @@
       "limits": "Explicit remoteAllLimit 1–10000; nonvirtual record-paged verified data only. Reject default or opt-in truncate report; 32 MiB output safety; no proxy/forceProxy or group/footer export. Config present default differs from legacy absent. No unbounded Kendo parity."
     },
     "datepicker.configuration.messages": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/date-messages.test.mjs",
-      "test": "localized variable-length date segments edit real selection, preserve strict committed values, accessible week header and paste",
-      "assertion": "Chromium actual variable-length segment text, selection/keyboard, native clipboard paste, accessible week description and unchanged typed commits; nested purpose-specific Grid overrides and strict invalid/draft recovery in companion cases.",
-      "limits": "Supported numeric formats only. Weekday key reserved with no editable weekday token; DateInput standalone/formats remain partial. No physical screen-reader verification."
+      "test": "complete native dateInput message placeholders including derived weekday segment, exact keyboard date and Grid HTTP desktop touch",
+      "assertion": "Actual desktop/touch empty variable-length weekday/day/month/year and DateTime hour/minute/second/dayperiod placeholders, real keyboard digits derive localized weekday, ArrowUp moves civil day, Delete clears day/derived label, mismatched full-text weekday invalid, incomplete numeric draft valid() rejects even if it normalizes to current day, exact yy no-op and 12h seconds commit, accessible weekColumnHeader, Grid nested override and one exact HTTP day filter only valid input. Companion original message tests cover all existing masks and live field behavior.",
+      "limits": "All documented message keys native; derived weekday in separated ddd/dddd with fixed numeric date masks, not independently typed arbitrary localized named date parts. Full dateInput/format/culture remain partial; emulated touch, no physical screen-reader certification."
     },
     "datetimepicker.configuration.messages": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/date-messages.test.mjs",
-      "test": "mobile adaptive 12h date/time messages show actual segment placeholders and retain typed dates",
-      "assertion": "Actual mobile adaptive sheet: localized year/month/day/hour/minute/second/dayperiod labels and selection, 12h AM/PM typed commit, invalid incomplete draft does not change Date.",
-      "limits": "Current numeric formats only; weekday token not supported. No physical-device or screen-reader audit."
+      "test": "complete native dateInput message placeholders including derived weekday segment, exact keyboard date and Grid HTTP desktop touch",
+      "assertion": "Actual desktop/touch empty variable-length weekday/day/month/year and DateTime hour/minute/second/dayperiod placeholders, real keyboard digits derive localized weekday, ArrowUp moves civil day, Delete clears day/derived label, mismatched full-text weekday invalid, incomplete numeric draft valid() rejects even if it normalizes to current day, exact yy no-op and 12h seconds commit, accessible weekColumnHeader, Grid nested override and one exact HTTP day filter only valid input. Companion original message tests cover all existing masks and live field behavior.",
+      "limits": "All documented message keys native; derived weekday in separated ddd/dddd with fixed numeric date masks, not independently typed arbitrary localized named date parts. Full dateInput/format/culture remain partial; emulated touch, no physical screen-reader certification."
     },
     "grid.methods.saveAsExcel": {
       "status": "native",

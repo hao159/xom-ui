@@ -398,3 +398,5 @@ Alpha.208–210: DropDownList and ComboBox `filter` native (512 native /82 parti
 Alpha.211: DatePicker/DateTimePicker footer native (514 native/80 partial/22 N/A), explicit safe static/callback templates, detached today scalar context, real selection/closing/stale guard, 44px touch and exact Grid HTTP; unchanged prior footer actions/literal strings.
 
 Alpha.212: DatePicker/DateTimePicker month native (516 native/78 partial/22 N/A), all three direct string/callback template slots with explicit safe modes, range semantics, currentDate/dates detached metadata, exact live/selected Day and Grid HTTP static presets.
+
+Alpha.213: DatePicker/DateTimePicker messages native (518 native/76 partial/22 N/A), all eight actual segment placeholders incl derived weekday, exact keyboard civil/12h/yy/no-op, accessible week header, strict invalid weekday and exact Grid HTTP; dateInput/format/culture still bounded and partial.

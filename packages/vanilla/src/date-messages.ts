@@ -1,7 +1,7 @@
 /** Literal labels for the shared native DatePicker/DateTimePicker mask segments. */
 export interface DateInputMessages{
  day?:string;dayperiod?:string;hour?:string;minute?:string;month?:string;second?:string;
- /** Reserved for formats with an editable weekday part; current numeric date formats have none. */
+ /** Placeholder for the derived weekday segment in fixed numeric + ddd/dddd masks. */
  weekday?:string;
  year?:string;
 }

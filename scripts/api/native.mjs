@@ -370,7 +370,9 @@ export function nativeCatalog(files,version='0.3.0-alpha.162'){
    const decl=declarations.get(name);if(!decl)throw Error('Missing native declaration '+name);
    if(category==='configuration'){
     const url=`native-alpha/${c.id}/types/${name}.html`;
-    members.push({url,name,title:name,key:name,source:name,category:'types',signature:decl.signature,description:typeDesc[name]||`Kiểu công khai ${name} của native alpha.`,status:'Native preview · v'+version,optional:false,component:c.id,componentName:c.name});
+    if(seen.has(url))throw Error('Duplicate native type route '+url);
+    const entry={url,name,title:name,key:name,source:name,category:'types',signature:decl.signature,description:typeDesc[name]||`Kiểu công khai ${name} của native alpha.`,status:'Native preview · v'+version,optional:false,component:c.id,componentName:c.name};
+    members.push(entry);seen.set(url,entry);
    }
    for(const m of decl.members){
     const cat=category==='methods'?(m.kind==='methods'?'methods':'properties'):category==='options'?(m.name.startsWith('on')||name==='GridOptions'&&['excelExport','pdfExport'].includes(m.name)||m.name==='change'&&['DropDownListOptions','ComboBoxOptions','ComboBoxFieldOptions'].includes(name)?'events':'options'):name.endsWith('WindowStore')?(m.kind==='methods'?'methods':'properties'):'configuration';
@@ -1320,7 +1322,7 @@ Object.assign(typeDesc,{
  CalendarCell:'Typed day context, cloned date, selected/disabled/special and inMonth.',
  CalendarWeek:'ISO week number and start of displayed row.',
  DateMessages:'Literal native calendar, error, time and week-column accessibility labels, plus detached dateInput segment messages. Weekday format token is not yet supported.',
- DateInputMessages:'Display-only empty segment labels; numeric mask, strict Date parser and committed value unchanged. Weekday key reserved for formats with an editable weekday part.',
+ DateInputMessages:'Display-only empty segment labels and derived local weekday in supported fixed numeric masks; strict Date parser and committed value unchanged.',
  CalendarTemplates:'Calendar callbacks return plain text or cloned DOM Node.'
 });
 add('DateOptions',`
@@ -2017,7 +2019,7 @@ hour¦Placeholder for the empty 12/24-hour segment.¦__¦hour:'Giờ'
 minute¦Placeholder for the empty minute segment.¦__¦minute:'Phút'
 second¦Placeholder for the empty second segment if seconds format enabled.¦__¦second:'Giây'
 dayperiod¦Placeholder for the empty AM/PM segment; actual committed AM/PM remains ASCII.¦__¦dayperiod:'Buổi'
-weekday¦Reserved label for editable weekday formats; numeric native formats have no such segment. No effect currently.¦undefined¦weekday:'Thứ'`);
+weekday¦Placeholder for derived weekday in separated ddd/dddd + fixed numeric segmented masks; localized name replaces label when date is complete.¦undefined¦weekday:'Thứ'`);
 add('GridColumn',`
 dateMessages¦Override individual Grid DateMessages keys and merge nested dateInput labels for this leaf's built-in date/datetime controls, unless a purpose-specific override wins.¦Grid dateMessages¦dateMessages:{dateInput:{month:'Tháng cột'}}
 dateEditor¦Native date/datetime configuration in all Grid edit modes. Retains exact original Date on unchanged edits; incompatible original value blocks save. Explicit inputMode wins over shared appearance.¦undefined¦dateEditor:{format:'yyyy-MM-dd',dateInput:true,autoAdjust:false}
@@ -2411,7 +2413,9 @@ iso¦Local civil YYYY-MM-DD.
 formatted¦Today label in active date format.
 available¦Today is selectable within native date bounds.`);
 
-for(const c of specs.filter(c=>['datepicker','datetimepicker','grid'].includes(c.id)))c.types.push('CalendarStaticTemplates','CalendarCell','CalendarWeek');
+for(const c of specs.filter(c=>['datepicker','datetimepicker','grid'].includes(c.id)))c.types.push('CalendarStaticTemplates');
+// The date widgets already register CalendarCell and CalendarWeek above.
+specs.find(c=>c.id==='grid').types.push('CalendarCell','CalendarWeek');
 add('CalendarStaticTemplates',`cellMode¦Native range or legacy adjacent-month slot routing.¦range for direct string/mode migration
 templateMode¦Explicit text or safe structural HTML for direct slots.¦text¦templateMode:'html'
 content¦In-range native cell static template.¦day number
