@@ -660,11 +660,11 @@
       "limits": "Native safe presentation projection, not arbitrary executable Kendo expressions, untrusted URLs, native control serialization or live listeners. Existing native row pin eligibility, logical/virtual restrictions and safe colspan scope retained."
     },
     "grid.configuration.adaptiveMode": {
-      "status": "partial",
-      "file": "tests/grid-adaptive.test.mjs",
-      "test": "Grid adaptive column menu nested filter, grouping, popup editing, pagination and resize on Chromium mobile",
-      "assertion": "Real mobile sheet retains header cells, nested filter condition, apply/reset, columns, sort/group, popup editor and nested status, page-size modal, actual HTTP sort and resize to anchored desktop menu.",
-      "limits": "Mobile Chromium emulation; native column menus, editor/pager, staged sort/group, typed filter and ColumnChooser sheets, context modal drill. Standalone toolbar selected editing tools incomplete."
+      "status": "native",
+      "file": "tests/grid-toolbar.test.mjs",
+      "test": "native selected record toolbar edit delete inline commit cancel and latest typed selection desktop touch HTTP",
+      "assertion": "Actual desktop/touch selected toolbar popup edit targets latest typed numeric/string identity, veto and delete confirmation, inline toolbar update/cancel retains real draft and staged batch, explicit actual HTTP save receipt only, page changes disable stale selection. Native incell editable field selection and destroy capability validated. Companion actual native mobile adaptive sort/group/filter and staged ColumnChooser, context modal drill, original column menu/picker/editor/pager/responsive tests retained.",
+      "limits": "Native auto adaptive UI, old false/default and forced phone extension; existing typed selection must be rendered and capability eligible. showInactiveTools covers explicit selected-record editing commands; prior native default batch recovery preserved. Chromium touch/viewport emulation, no physical device certification or proprietary UI implementation."
     },
     "grid.configuration.dataLayoutMode": {
       "status": "partial",
@@ -1812,7 +1812,7 @@
       "file": "tests/grid-toolbar.test.mjs",
       "test": "native staged ColumnChooser applies exact visibility once with localized reset and layout guard desktop touch HTTP",
       "assertion": "Actual desktop and touch native ColumnChooser stages grouped eligible leaves, reset discards changes, apply atomically changes visibility and emits native events after complete state, typed row UID and exact HTTP read count retained. Ineligible and last visible columns guarded, stale layout action refused. Companion native staged sort/group/filter & localized AI and legacy toolbar/callback/CSV/batch tests retained.",
-      "limits": "Native explicit command list including staged global sort/group; no proprietary templates, ToolBar overflow, all built-in Kendo tools or automatic optional Reports. Browser fixture not production."
+      "limits": "Native commands including staged query and visibility plus selected-record edit/delete and inline/incell update/cancel; explicit selected tool inactive visibility. No proprietary templates/ToolBar overflow, checkbox selectAll, native built-in Excel/PDF/paste command yet. Browser fixture not production."
     },
     "dropdownlist.configuration.messages": {
       "status": "native",

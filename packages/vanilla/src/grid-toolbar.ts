@@ -1,6 +1,6 @@
 import type {Grid} from './grid.js';
 
-const nativeNames=['create','save','cancel','search','refresh','clearFilters','csv','columns','sort','group','filter','columnChooser'] as const;
+const nativeNames=['create','save','cancel','search','refresh','clearFilters','csv','columns','sort','group','filter','columnChooser','edit','destroy','update','canceledit'] as const;
 export type GridToolbarCommand=typeof nativeNames[number];
 /** Built-ins are rendered and enabled by Grid; labels never alter their operation. */
 export interface GridToolbarCommandItem {type?:'button';name:GridToolbarCommand;text?:string;title?:string}
@@ -11,7 +11,7 @@ export type GridToolbarActionEvent<T extends object>=ToolbarActionEvent<Grid<T>>
 export type GridToolbarActionItem<T extends object>=ToolbarActionItem<Grid<T>>;
 export interface GridToolbarSeparator {type:'separator'|'spacer'}
 export type GridToolbarItem<T extends object>=GridToolbarCommand|GridToolbarCommandItem|GridToolbarActionItem<T>|GridToolbarSeparator;
-export interface GridToolbarOptions<T extends object> {items:readonly GridToolbarItem<T>[]}
+export interface GridToolbarOptions<T extends object> {items:readonly GridToolbarItem<T>[];/** Show inactive selected-record tools disabled instead of hidden. */showInactiveTools?:boolean}
 export type NormalizedToolbarItem<T extends object>={kind:'command';name:GridToolbarCommand;text?:string;title?:string}|{kind:'action';name:string;text:string;title?:string;disabled:boolean;action:GridToolbarActionItem<T>['action']}|{kind:'separator'|'spacer'};
 function record(value:unknown):value is Record<string,unknown>{
  return !!value&&typeof value==='object'&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)&&Object.values(Object.getOwnPropertyDescriptors(value)).every(d=>'value' in d);
@@ -22,7 +22,7 @@ export function normalizeToolbar<T extends object>(input:boolean|readonly GridTo
  if(input===undefined||typeof input==='boolean')return undefined;
  let values:readonly unknown[];
  if(Array.isArray(input))values=input;
- else{if(!record(input)||Object.keys(input).length!==1||!Object.hasOwn(input,'items')||!Array.isArray(input.items))throw Error('Invalid Grid toolbar options');values=input.items}
+ else{if(!record(input)||Object.keys(input).some(k=>!['items','showInactiveTools'].includes(k))||!Object.hasOwn(input,'items')||!Array.isArray(input.items)||input.showInactiveTools!==undefined&&typeof input.showInactiveTools!=='boolean')throw Error('Invalid Grid toolbar options');values=input.items}
  if(values.length>64)throw Error('Too many Grid toolbar items');
  const descriptors=Object.getOwnPropertyDescriptors(values);if(Object.keys(descriptors).some(k=>k!=='length'&&(!/^(0|[1-9][0-9]*)$/.test(k)||!('value' in descriptors[k]))))throw Error('Invalid Grid toolbar item array');
  const items:NormalizedToolbarItem<T>[]=[],names=new Set<string>();

@@ -2,11 +2,11 @@
 
 Dành cho PHP, Laravel Blade, ASP.NET MVC, HTML thuần và các trang không có frontend build.
 
-**Bản công khai 0.3.0-alpha.2 độc lập.** Bản source 0.3.0-alpha.238 mới đang kiểm thử; URL pin dưới đây vẫn là alpha.2, không tự cập nhật. Không cài jQuery, Kendo, React, npm hay bất kỳ dependency runtime nào cho core. Chỉ cần trình duyệt hiện đại hỗ trợ ES2022. Reports Excel/PDF là phần mở rộng tùy chọn (có dependency MIT được đóng gói sẵn), không tải cùng core.
+**Bản công khai 0.3.0-alpha.2 độc lập.** Bản source 0.3.0-alpha.239 mới đang kiểm thử; URL pin dưới đây vẫn là alpha.2, không tự cập nhật. Không cài jQuery, Kendo, React, npm hay bất kỳ dependency runtime nào cho core. Chỉ cần trình duyệt hiện đại hỗ trợ ES2022. Reports Excel/PDF là phần mở rộng tùy chọn (có dependency MIT được đóng gói sẵn), không tải cùng core.
 
 ## 1. Classic script — dễ nhất
 
-CDN core preview alpha.2 đã công khai trên jsDelivr, pin bằng commit bất biến, không ghi đè bản jQuery. [Xem manifest CDN](https://cdn.jsdelivr.net/gh/hao159/xom-ui@c4eb42c9f884276e4f5bd2c1402f11c60b797bda/manifest.json). Trang [bản chạy và đoạn code CDN kèm SRI](../cdn/vanilla/0.3.0-alpha.238/index.html) là bản Pages/PR preview. Dùng ngay các URL jsDelivr trong đoạn code dưới đây.
+CDN core preview alpha.2 đã công khai trên jsDelivr, pin bằng commit bất biến, không ghi đè bản jQuery. [Xem manifest CDN](https://cdn.jsdelivr.net/gh/hao159/xom-ui@c4eb42c9f884276e4f5bd2c1402f11c60b797bda/manifest.json). Trang [bản chạy và đoạn code CDN kèm SRI](../cdn/vanilla/0.3.0-alpha.239/index.html) là bản Pages/PR preview. Dùng ngay các URL jsDelivr trong đoạn code dưới đây.
 
 ```html
 <!doctype html>

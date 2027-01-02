@@ -2132,7 +2132,7 @@ specs.find(c=>c.id==='grid').types.push('GridToolbarOptions','GridToolbarItem','
 Object.assign(typeDesc,{
  GridToolbarOptions:'Explicit native command list; omitted or boolean keeps legacy behavior. Contextual batch and required recovery remain accessible.',
  GridToolbarItem:'Native built-in name, command descriptor, typed custom callback, separator or spacer. No arbitrary ToolBar/jQuery template.',
- GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters/columns/sort/group/filter/columnChooser. Commands reuse actual Grid operations and guards.',
+ GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters/columns/sort/group/filter/columnChooser/edit/destroy/update/canceledit. Commands reuse actual Grid operations and guards.',
  GridToolbarCommandItem:'Built-in command label configuration; does not override native capability or retry status.',
  GridToolbarActionItem:'Typed Grid specialization of the common ToolbarActionItem<TSender>, with actual Grid sender and source-scoped cancellation.',
  GridToolbarActionEvent:'Typed Grid specialization of ToolbarActionEvent<TSender>, actual sender, command name and AbortSignal.',
@@ -2141,7 +2141,8 @@ Object.assign(typeDesc,{
  ToolbarActionEvent:'Generic immutable action event shape with actual sender, name and AbortSignal.'
 });
 add('GridOptions',`toolbar¦Boolean legacy behavior or explicit native array/items object; built-ins use actual Grid methods, custom actions typed and source-scoped. Critical recovery stays available, no arbitrary Kendo template/overflow.¦true¦toolbar:{items:['search',{name:'create',text:'Tạo đơn'},{type:'spacer'},'csv']}`);
-add('GridToolbarOptions',`items¦Ordered native commands, typed custom actions and separators; duplicate names and unsupported item kinds rejected. Up to 64 items.¦Required¦items:['search',{name:'create',text:'Tạo đơn'},'refresh']`);
+add('GridToolbarOptions',`items¦Ordered native commands, typed custom actions and separators; duplicate names and unsupported item kinds rejected. Up to 64 items.¦Required¦items:['search',{name:'create',text:'Tạo đơn'},'refresh']
+showInactiveTools¦Explicitly display inactive selected-record tools disabled; false hides them; legacy controls unchanged.¦false¦showInactiveTools:true`);
 add('GridToolbarCommandItem',`
 type¦Optional native button marker.¦button¦type:'button'
 name¦One supported native command name, not proprietary ToolBar arbitrary item.¦Required¦name:'create'
