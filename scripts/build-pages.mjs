@@ -5,8 +5,14 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {build} from 'esbuild';
 import {buildApiReference} from './api/build.mjs';
+import {nativeCatalog} from './api/native.mjs';
+import {reportsComponent} from './api/reports.mjs';
+import {appendMethodOptionPages} from './api/method-options.mjs';
+import {buildNativePreview} from './api/native-preview.mjs';
+import {loadNativeBuild,declarationFiles} from './api/native-stage.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url)),out=join(root,'_site');
+const nativeBuild=await loadNativeBuild(root);
 const version=JSON.parse(await readFile(join(root,'package.json'),'utf8')).version;
 const repo='https://github.com/hao159/xom-ui', exec=promisify(execFile);
 const groups=[
@@ -15,6 +21,7 @@ const groups=[
  ['Giao diện',[['theme','Theme & custom tokens'],['theme-presets','8 theme presets'],['icons','52 icon SVG'],['empty-state','No data & empty states'],['core-integration','Core widgets & DataSource']]],
  ['Dự án',[['release-0.5.0','Phiên bản 0.5.0'],['release-0.4.1','Phiên bản 0.4.1'],['release-0.4.0','Phiên bản 0.4.0'],['release-0.3.0','Phiên bản 0.3.0'],['release-0.2.0','Phiên bản 0.2.0'],['security-notes','Lưu ý bảo mật'],['test-results','Kết quả kiểm thử'],['roadmap-vi','Roadmap & giới hạn']]]
 ];
+if(nativeBuild)groups.push(['Vanilla · '+nativeBuild.version,[['native-api','API native'],['native-cdn','Dùng trực tiếp CDN'],['native-kendo-audit','Ma trận API Kendo'],['native-remote','Hợp đồng server native'],['native-remote-batch','Remote atomic batch'],['native-cells','Chọn ô và clipboard'],['native-detail','Grid chi tiết và nhóm'],['native-layout','Ghim và sắp xếp Grid'],['native-distinct','Lọc checkbox giá trị'],['native-datasource','DataSource lifecycle'],['native-datasource-query','Một truy vấn nhiều điều kiện'],['native-server-operations','Server / client operations'],['native-http-crud','HTTP CRUD và biên nhận'],['native-schema','Schema và HTTP'],['native-choice-paging','Lựa chọn phân trang'],['native-choice-range','Lựa chọn cuộn ảo'],['native-choice-custom','Tùy chỉnh lựa chọn'],['native-choice-cascade','Lựa chọn phụ thuộc'],['native-choice-adapter','DataSource dùng chung'],['native-grid-state','Lưu trạng thái Grid'],['native-edit-events','Vòng đời chỉnh sửa'],['native-numeric-options','Ô nhập số nâng cao'],['native-popup-options','Popup và animation'],['native-adaptive','Bộ chọn thích ứng'],['native-choice-search','Tìm kiếm và gợi ý'],['native-choice-messages','Bộ ngôn ngữ lựa chọn'],['native-choice-refresh','Vẽ lại lựa chọn không tải'],['native-choice-adornments','Chip và adornment'],['native-choice-group','Nhóm lựa chọn'],['native-choice-binding','Binding lựa chọn'],['native-choice-separator','Gợi ý nhiều từ'],['native-approval-migration','Duyệt đề nghị (classic HTML)'],['native-kendo-evidence','Gate bằng chứng API'],['native-date-options','Lịch và ngày giờ'],['native-date-segments','Nhập ngày theo phần'],['native-date-modern','Classic và modern'],['native-grid-numeric','Ô số Grid'],['native-grid-source','Đổi nguồn Grid'],['native-grid-highlights','Highlight và tổng hợp vùng chọn'],['native-grid-context','Menu ngữ cảnh Grid'],['native-accent-filter','Lọc theo locale'],['native-grid-uid','Tra UID bản ghi'],['native-grid-loaders','Loading, nhãn và tiêu đề'],['native-grid-row-templates','Mẫu hàng và hàng ghim'],['native-grid-adaptive','Grid thích ứng mobile'],['native-grid-column-menu','Menu cột theo nhóm'],['native-grid-toolbar','Thanh lệnh Grid'],['native-grid-csv','Xuất CSV có giới hạn'],['native-grid-group-totals','Tổng theo nhóm'],['native-grid-stacked','Grid dạng thẻ'],['native-grid-ai','Grid AI · Query preview'],['native-group-paging','Phân trang nhóm'],['native-offline','Dữ liệu ngoại tuyến'],['native-grid-events','Điều khiển và liên kết Grid'],['native-feature-matrix','Ma trận native'],['native-reports','Reports XLSX/PDF'],['native-widgets','Widget nâng cao']]]);
 const demos=[
  ['index','Grid & biểu mẫu','Phân trang, CRUD, nhóm, bộ lọc và xuất báo cáo. Cả dữ liệu local và mô phỏng server.','table'],
  ['remote-virtual','Virtual 100.000 dòng','Cuộn và nhảy đến bản ghi bất kỳ; cache theo trang, không render cả dataset.','rows'],
@@ -53,7 +60,7 @@ import $ from 'jquery';
 import '@hao159/xom-ui/style.css';
 
 await install($, { culture: 'vi-VN' });
-$('#orders').xomGrid({ dataSource: orders });</code></pre><a href="docs/getting-started.html">Xem ví dụ hoàn chỉnh →</a></article><article class="panel"><span class="eyebrow">Developer docs</span><h3>Tài liệu kỹ thuật</h3><div class="docs-list"><a href="api/index.html"><strong>API Reference · từng cấu hình, method, event →</strong></a><a href="docs/server-record-grouping.html">Server paging, group, filter & aggregate →</a><a href="docs/grouped-server-virtual.html">Contract grouped virtual scrolling →</a><a href="docs/grid-resizing.html">Điều khiển, co dãn và auto-fit →</a><a href="docs/theme-presets.html">Preset & tùy chỉnh giao diện →</a><a href="docs/core-integration.html">Kendo Core API integration →</a><a href="docs/compatibility-matrix.html">Tính năng hỗ trợ / chưa hỗ trợ →</a></div></article></section>
+$('#orders').xomGrid({ dataSource: orders });</code></pre><a href="docs/getting-started.html">Xem ví dụ hoàn chỉnh →</a></article><article class="panel"><span class="eyebrow">Developer docs</span><h3>Tài liệu kỹ thuật</h3><div class="docs-list"><a href="api/index.html"><strong>API Reference · từng cấu hình, method, event →</strong></a>${nativeBuild?'<a href="api/native-alpha/index.html">Vanilla alpha · API tách riêng →</a><a href="native-preview/index.html">Vanilla 0.3 alpha · bản chơi thử trên trình duyệt →</a><a href="docs/native-cdn.html">Vanilla · nhúng CDN không cần npm →</a><a href="native-preview/parity.html">Vanilla · Grid nâng cao &amp; batch edit →</a><a href="docs/native-kendo-audit.html">Vanilla · đối chiếu 616 API Kendo →</a>':''}<a href="docs/server-record-grouping.html">Server paging, group, filter & aggregate →</a><a href="docs/grouped-server-virtual.html">Contract grouped virtual scrolling →</a><a href="docs/grid-resizing.html">Điều khiển, co dãn và auto-fit →</a><a href="docs/theme-presets.html">Preset & tùy chỉnh giao diện →</a><a href="docs/core-integration.html">Kendo Core API integration →</a><a href="docs/compatibility-matrix.html">Tính năng hỗ trợ / chưa hỗ trợ →</a></div></article></section>
 <div class="license-note"><strong>Minh bạch:</strong> Xóm UI sử dụng các widget Apache-2.0 chính thức từ Kendo UI Core. Grid được triển khai độc lập, không phải Telerik Grid thương mại, không có cơ chế bỏ qua bản quyền và chưa tuyên bố tương thích toàn bộ API.</div></main>
 ${footer('')}<script src="dist/jquery.min.js"></script><script src="dist/xom-ui.min.js"></script><script src="site.js"></script><script src="home.js"></script></body></html>`;
 
@@ -64,8 +71,8 @@ await cp(join(root,'dist'),join(out,'dist'),{recursive:true});
 await cp(join(root,'docs','assets'),join(out,'docs','assets'),{recursive:true});
 await writeFile(join(out,'.nojekyll'),'');await writeFile(join(out,'index.html'),home);
 const docFiles=await readdir(join(root,'docs'));
-const docSet=new Set(docFiles.filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)));
-function links(fragment){
+const docSet=new Set([...docFiles.filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)),...Object.keys(nativeBuild?.docs||{})]);
+function links(fragment,isNative=false){
  // GitHub README images use repository-relative paths; the Pages guide is under docs/.
  return fragment.replace(/src="docs\/assets\//g,'src="assets/').replace(/src="site\/logo\.svg"/g,'src="../logo.svg"').replace(/href="([^"]*)"/g,(m,h)=>{
   if(/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(h))return m;
@@ -73,18 +80,21 @@ function links(fragment){
   if(path.endsWith('.md')){
     let file=basename(path,'.md');
     if(file.toLowerCase()==='readme')file='getting-started';
+    if(nativeBuild){const nativeSlug=Object.keys(nativeBuild.docs).find(slug=>basename(nativeBuild.docs[slug].input,'.md')===file);if(nativeSlug)file=nativeSlug;}
     if(docSet.has(file)||file==='getting-started')return `href="${file}.html${suffix}"`;
   }
+  if(isNative&&/^\/?(?:\.\.\/)?(?:demo|dist)\//.test(path)){const local=path.replace(/^(?:\.\.\/|\/)/,'');return 'href="../native-preview/'+local.replace(/^demo\//,'')+suffix+'"';}
   if(/^\/?(?:\.\.\/)?(?:demo|dist)\//.test(path))return `href="../${path.replace(/^(?:\.\.\/|\/)/,'')}${suffix}"`;
   if(['NOTICE','LICENSE','../NOTICE','../LICENSE'].includes(path))return `href="../dist/${basename(path)}${suffix}"`;
   return m;
  });
 }
 for(const file of [...docSet,'getting-started']){
- const input=file==='getting-started'?'README.md':'docs/'+file+'.md';
+ const input=nativeBuild?.docs[file]?.input||(file==='getting-started'?'README.md':'docs/'+file+'.md');
+ const sourcePath=nativeBuild?.docs[file]?.source||input;
  const {stdout}=await exec('pandoc',['--from=gfm','--to=html5',input],{cwd:root,maxBuffer:5*1024*1024});
  const title=groups.flatMap(x=>x[1]).find(x=>x[0]===file)?.[1]||file;
- const html=`${head('../',title,'docs')}<main class="docs-layout">${nav(file)}<article class="docs-body"><a class="source-link" href="${repo}/blob/main/${input}">Xem markdown trên GitHub</a><span class="crumb">Docs / ${esc(title)}</span>${links(stdout)}</article></main>${footer('../')}<script src="../site.js"></script></body></html>`;
+ const html=`${head('../',title,'docs')}<main class="docs-layout">${nav(file)}<article class="docs-body"><a class="source-link" href="${repo}/blob/main/${sourcePath}">Xem markdown trên GitHub</a><span class="crumb">Docs / ${esc(title)}</span>${links(stdout,!!nativeBuild?.docs[file])}</article></main>${footer('../')}<script src="../site.js"></script></body></html>`;
  await writeFile(join(out,'docs',file+'.html'),html);
 }
 for(const file of docFiles.filter(f=>f.endsWith('.txt')))await cp(join(root,'docs',file),join(out,'docs',file));
@@ -103,5 +113,14 @@ for(const file of await readdir(join(root,'demo'))){
  if(file==='offline.html')t=t.replace('Để thử server-side data, dùng npm run demo.','Mở demo Virtual để thử fixture, hoặc chạy npm run demo để kiểm thử HTTP.');
  await writeFile(dest,t);
 }
-await buildApiReference(root,out);
+if(nativeBuild){
+ await buildNativePreview(nativeBuild,out);
+ const {stageCdn}=await import('../packages/vanilla/scripts/cdn.mjs');
+ await stageCdn(out,nativeBuild.root);
+ const native=nativeCatalog(await Promise.all(declarationFiles.filter(f=>f!=='reports').map(f=>readFile(join(nativeBuild.root,'dist',f+'.d.ts'),'utf8'))),nativeBuild.version);
+ native.components.push(reportsComponent(await readFile(join(nativeBuild.root,'dist','reports.d.ts'),'utf8'),native));
+ appendMethodOptionPages(native);
+ await buildApiReference(root,out,[native]);
+ await writeFile(join(out,'OPEN-PREVIEW.txt'),`Xóm UI — bản xem trước tài liệu + demo\nVanilla ${nativeBuild.version} · Legacy ${version}\n\nGiải nén toàn bộ artifact. Mở Terminal/PowerShell tại thư mục chứa index.html, chạy:\n  py -m http.server 8080 --bind 127.0.0.1   (Windows có Python Launcher)\n  python3 -m http.server 8080 --bind 127.0.0.1   (macOS/Linux)\n\nSau đó mở http://127.0.0.1:8080/api/ để tra API, hoặc http://127.0.0.1:8080/native-preview/ để thử Vanilla. Không mở file:// trực tiếp vì ESM/search index cần HTTP local. Không gửi dữ liệu thật, không truy cập backend. Native 100k fixture chỉ trong bộ nhớ tab; reload reset. Ctrl+C dừng server.\n`);
+}else await buildApiReference(root,out);
 console.log(`Pages built: ${demos.length} interactive demos and ${docSet.size+1} documentation pages.`);

@@ -65,8 +65,30 @@ test('strict dates in the real demo: manual entry, paste, invalid commit, cultur
    assert.deepEqual(await snapshot('custom'),{text:'2024-03-04',value:[2024,3,4,0,0],invalid:false,error:false,notice:false});
    // Existing calendar selection works and clears any prior error.
    await custom.fill('2024-03-32');await blur();
-   await p.evaluate(()=>jQuery('#custom').data('kendoDatePicker').open());
-   await p.locator('.k-calendar [data-value="2024/2/5"]:visible').first().click();
+   // The appended custom control is below the fold after blur() clicks h1.
+   // Core dismisses its calendar on ancestor scroll, even during animation.
+   // Move the actual anchor into view before opening, not the open popup.
+   await p.evaluate(()=>new Promise((resolve,reject)=>{
+     const node=jQuery('#custom').data('kendoDatePicker').wrapper[0];let previous='',stable=0,last=performance.now(),frame=0,finished=false;
+     const onScroll=()=>{last=performance.now();stable=0};
+     const done=error=>{if(finished)return;finished=true;window.removeEventListener('scroll',onScroll,true);cancelAnimationFrame(frame);clearTimeout(timeout);error?reject(error):resolve()};
+     window.addEventListener('scroll',onScroll,true);
+     const timeout=setTimeout(()=>done(Error('Custom date anchor did not settle')),5000);
+     node.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+     const poll=()=>{const r=node.getBoundingClientRect(),key=[scrollX,scrollY,r.x,r.y,r.width,r.height].map(v=>Math.round(v*2)).join('/');
+       if(key!==previous){previous=key;last=performance.now();stable=0}else stable++;
+       if(r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth+1&&stable>=4&&performance.now()-last>=100)done();else frame=requestAnimationFrame(poll)
+     };frame=requestAnimationFrame(poll)
+   }));
+   const popupId=await p.evaluate(()=>{const w=jQuery('#custom').data('kendoDatePicker');w.open();return w.dateView.popup.element[0].id});
+   assert(popupId,'Owned calendar popup must have an id');
+   await p.waitForFunction(()=>{const pop=jQuery('#custom').data('kendoDatePicker').dateView.popup,day=pop.element.find('[data-value="2024/2/5"]')[0];
+     if(!pop.visible()||!pop.wrapper.hasClass('k-animation-container-shown')||!day)return false;
+     const r=day.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+     return r.width>0&&r.height>0&&r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth&&!!hit&&day.contains(hit)
+   });
+   const day=p.locator('[id="'+popupId+'"] [data-value="2024/2/5"]');
+   assert.equal(await day.count(),1);await day.click();
    assert.deepEqual(await snapshot('custom'),{text:'2024-03-05',value:[2024,3,5,0,0],invalid:false,error:false,notice:false});
    await custom.fill('2024-03-32');await blur();
    await p.evaluate(()=>jQuery('#custom').data('kendoDatePicker').readonly(true));

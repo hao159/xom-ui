@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xóm UI · Ngày theo ngôn ngữ</title><link rel="stylesheet" href="../dist/xom-ui.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f9;font:14px/1.5 system-ui,sans-serif;color:#172b3e}main{max-width:1120px;margin:auto;padding:24px 20px}h1{margin:2px 0 4px;font-size:clamp(22px,4vw,31px);letter-spacing:-.04em}h2{margin:0 0 13px;font-size:17px}p{margin:0;color:#607489}.eyebrow{color:#127968;font-weight:700;font-size:12px;letter-spacing:.07em;text-transform:uppercase}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}.field,.panel{background:#fff;border:1px solid #dce7ed;border-radius:12px;padding:14px 16px;min-width:0}.field strong{display:block;margin-bottom:7px}.field p{font-size:12px;margin-top:7px;min-height:18px}.panel{margin-top:14px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.panel-head h2{margin:0}.status{font-size:12px;background:#e6f5ed;color:#27694a;padding:4px 9px;border-radius:5px}.raw{font-size:12px;color:#526a7b;display:block;overflow-wrap:anywhere}.xv-widget{max-width:100%}.toolbar{display:flex;gap:8px;margin-top:8px}.entry{font-size:12px;color:#477069}kbd,code{font:12px ui-monospace,monospace;background:#f0f5f8;padding:2px 4px;border-radius:4px}@media(max-width:620px){main{padding:16px 12px}.fields{grid-template-columns:1fr;gap:8px;margin:16px 0}.field,.panel{padding:11px 12px}.field p{min-height:0}}
+</style></head><body><main>
+<div class="eyebrow">DatePicker &amp; DateTimePicker</div><h1>Ngày theo ngôn ngữ</h1><p>Nhập ngày bằng chữ, chọn trên lịch, giữ đúng giá trị thời gian. <a href="?short=1">Xem năm hai chữ số.</a></p>
+<div class="fields">
+  <section class="field"><strong>Tiếng Việt <span class="status">vi-VN</span></strong><div id="vi"></div><p><code>dddd, d MMMM yyyy</code> · ngày trong tuần phải khớp</p></section>
+  <section class="field"><strong>Tiếng Anh <span class="status">en-US</span></strong><div id="en"></div><p><code>MMM d, yyyy</code> · giờ 12h, giây</p></section>
+  <section class="field"><strong>Tiếng Pháp <span class="status">fr-FR</span></strong><div id="fr"></div><p>Nhận <code>d MMMM yyyy</code> hoặc ngày số không mơ hồ</p></section>
+  <section class="field"><strong>Nhập số có mặt nạ</strong><div id="mask"></div><p>Dán cả ngày tiếng Anh để đổi về <code>yyyy-MM-dd</code></p></section>
+</div>
+<section class="panel"><div class="panel-head"><h2>Đơn hàng</h2><span class="status">Giá trị Date nguyên bản</span></div><div id="grid"></div><p style="margin-top:9px">Bộ lọc dùng ngày tháng tiếng Việt; sửa đơn bằng định dạng tiếng Anh, cùng một nguồn dữ liệu.</p></section>
+<section class="panel"><h2>Giá trị đã lưu</h2><div id="summary" class="raw" aria-live="polite"></div></section>
+</main><script type="module">
+import {DataSource,createDatePicker,createDateTimePicker,createGrid,formatDate} from '../dist/index.js';
+if(new URLSearchParams(location.search).has('short')){
+ const main=document.querySelector('main');
+ main.innerHTML='<div class="eyebrow">Năm 2 chữ số · DatePicker</div><h1>Nhập ngày ngắn, giữ đúng thế kỷ</h1><p>Đổi mốc năm theo từng ô nhập. Giá trị đã lưu không tự nhảy thế kỷ khi sửa ngày hoặc giờ.</p><div class="fields"><section class="field"><strong>Mốc mặc định 2029</strong><div id="default-short"></div><p id="default-short-meta"></p></section><section class="field"><strong>Mốc 2099 · mặt nạ số</strong><div id="mask-short"></div><p id="mask-short-meta"></p></section><section class="field"><strong>Giữ ngày lịch sử 29/02/2000</strong><div id="history-short"></div><p id="history-short-meta"></p></section><section class="field"><strong>Ngày giờ · giữ chính xác mili-giây</strong><div id="stamp-short"></div><p id="stamp-short-meta"></p></section></div><section class="panel"><div class="panel-head"><h2>Ngày đặt hàng</h2><span class="status">ID và Date thật</span></div><div id="short-grid"></div></section><p style="margin-top:12px"><a href="?">Xem ngày theo ngôn ngữ</a></p>';
+ const changes=[],update=(name,w)=>{const n=document.querySelector('#'+name+'-meta'),v=w.value();n.textContent='Đã lưu: '+(v?formatDate(v,'dd/MM/yyyy',name==='stamp-short','HH:mm:ss'):'Chưa chọn')};
+ const on=name=>function(v,e){changes.push({name,iso:v?.toISOString()??null,source:e.source});update(name,this)};
+ const common={format:'dd/MM/yy',parseFormats:['dd/MM/yyyy'],adaptiveMode:'auto',culture:'vi-VN'};
+ const defaultShort=createDatePicker('#default-short',{...common,label:'Ngày mốc 2029',onChange:on('default-short')});
+ const maskShort=createDatePicker('#mask-short',{...common,label:'Ngày nhập số mốc 2099',twoDigitYearMax:2099,dateInput:true,autoCorrectParts:false,autoAdjust:false,onChange:on('mask-short')});
+ const historyShort=createDatePicker('#history-short',{...common,label:'Ngày lịch sử',twoDigitYearMax:1999,value:new Date(2000,1,29),onChange:on('history-short')});
+ const stampShort=createDateTimePicker('#stamp-short',{...common,label:'Thời điểm chính xác',timeFormat:'HH:mm:ss',value:new Date(2050,4,20,10,30,45,789),onChange:on('stamp-short')});
+ for(const [name,w] of [['default-short',defaultShort],['mask-short',maskShort],['history-short',historyShort],['stamp-short',stampShort]])update(name,w);
+ const ds=new DataSource({data:[{id:1,name:'Trà sen',stamp:new Date(2028,1,29,10,30,45,789)},{id:2,name:'Cà phê',stamp:new Date(2028,2,1,16,5,6)}]});
+ const grid=createGrid('#short-grid',{dataSource:ds,columns:[{field:'name',title:'Tên đơn',width:120},{field:'stamp',title:'Thời điểm',type:'datetime',width:240,required:true,dateEditor:{format:'dd/MM/yy',parseFormats:['dd/MM/yyyy'],twoDigitYearMax:2099,timeFormat:'HH:mm:ss'},dateFilter:{format:'dd/MM/yy',twoDigitYearMax:2029,timeFormat:'HH:mm:ss'}}],height:300,filterable:{mode:'both'},editable:{mode:'popup'},adaptiveMode:'auto'});
+ window.shortDateDemo={defaultShort,maskShort,historyShort,stampShort,ds,grid,changes};
+}else{
+const date=new Date(2028,1,29),dt=new Date(2028,1,29,10,30,45,789),changes=[];
+const on=(name)=>(value,event)=>{changes.push({name,value:value?.toISOString()??null,source:event.source});summary.textContent=changes.at(-1)?JSON.stringify(changes.at(-1)):''};
+const vi=createDatePicker('#vi',{label:'Ngày tiếng Việt',adaptiveMode:'auto',culture:'vi-VN',format:'dddd, d MMMM yyyy',value:date,parseFormats:['d/M/yyyy'],onChange:on('vi')});
+const en=createDateTimePicker('#en',{label:'Ngày giờ tiếng Anh',adaptiveMode:'auto',culture:'en-US',format:'MMM d, yyyy',timeFormat:'h:mm:ss tt',value:dt,parseFormats:['yyyy-MM-dd'],onChange:on('en')});
+const fr=createDatePicker('#fr',{label:'Ngày tiếng Pháp',culture:'fr-FR',format:'d MMMM yyyy',value:date,parseFormats:['dd/MM/yyyy','MM/dd/yyyy'],onChange:on('fr')});
+const mask=createDatePicker('#mask',{label:'Ngày có mặt nạ',culture:'en-US',format:'yyyy-MM-dd',dateInput:true,autoCorrectParts:false,autoAdjust:false,parseFormats:['d MMMM yyyy'],value:date,onChange:on('mask')});
+const ds=new DataSource({data:[{id:1,name:'Trà sen',stamp:dt},{id:2,name:'Cà phê',stamp:new Date(2028,2,1,16,5,6)}]});
+const grid=createGrid('#grid',{dataSource:ds,columns:[{field:'id',title:'Mã',width:64,editable:false},{field:'name',title:'Tên đơn',width:140},{field:'stamp',title:'Ngày giờ',type:'datetime',width:300,required:true,format:v=>formatDate(v,'d MMM yyyy',true,'HH:mm:ss','vi-VN'),dateEditor:{culture:'en-US',format:'MMM d, yyyy',timeFormat:'h:mm:ss tt'},dateFilter:{culture:'vi-VN',format:'d MMMM yyyy',timeFormat:'HH:mm:ss'}}],height:300,filterable:{mode:'both'},editable:{mode:'popup'},adaptiveMode:'auto'});
+const summary=document.querySelector('#summary');summary.textContent='Chưa thay đổi dữ liệu.';window.dateLocalizedDemo={vi,en,fr,mask,ds,grid,changes};
+}
+</script></body></html>

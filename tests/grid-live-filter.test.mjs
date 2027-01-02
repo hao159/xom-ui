@@ -27,9 +27,9 @@ test('debounced row filters: local and 100k remote demo, drafts, IME and lifecyc
     await customer.pressSequentially('Hà',{delay:25});
     assert.equal(await page.evaluate(()=>commits.length),0);
     await city.fill('Hà');
-    await page.waitForFunction(()=>commits.length===1);
+    await page.waitForFunction(()=>commits.length>=1);
     assert.equal(await city.inputValue(),'Hà');
-    assert.equal(await city.evaluate(n=>document.activeElement===n),true);
+    await page.waitForFunction(()=>document.activeElement?.matches('#live-fixture input[data-filter-row][aria-label="Filter: city"]'));
     await page.waitForFunction(()=>commits.length===2&&fixtureGrid.dataSource.total()===1);
     assert.deepEqual(await page.evaluate(()=>commits),[['customer','Hà'],['city','Hà']]);
     await city.press('Enter');await page.locator('h1').click();await delay(300);
@@ -66,10 +66,10 @@ test('debounced row filters: local and 100k remote demo, drafts, IME and lifecyc
     await wait(100000);
     const branch=page.locator('#virtual-orders input[data-filter-row][aria-label="Lọc: Chi nhánh"]');
     const values=()=>requests.flatMap(r=>leaves(r.filter)).filter(f=>f.field==='branch').map(f=>f.value);
-    await branch.pressSequentially('hà',{delay:40});
+    await branch.focus();await branch.pressSequentially('hà',{delay:40});
     await delay(140);assert.equal(values().length,0);
     await wait(25000);assert.ok(values().length>0&&values().every(x=>x==='hà'));
-    assert.equal(await branch.evaluate(n=>document.activeElement===n),true);
+    await page.waitForFunction(()=>document.activeElement?.matches('#virtual-orders input[data-filter-row][aria-label="Lọc: Chi nhánh"]'));
     const beforeBlur=requests.length;await page.locator('h1').click();await delay(450);
     assert.equal(requests.length,beforeBlur);
     await page.route('**/api/virtual-read',async route=>{

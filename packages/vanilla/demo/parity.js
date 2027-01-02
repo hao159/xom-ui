@@ -1,0 +1,21 @@
+import {DataSource,createGrid,createDatePicker,createDateTimePicker,createDropDownList,createMultiSelect,createAutoComplete,createComboBox,createNumericTextBox,setTheme} from '/dist/index.js';
+const names=['An','Bình','Chi','Dũng','Hảo','Lan'],cities=['Hà Nội','Đà Nẵng','TP. HCM'],choices=[{value:'new',label:'Mới'},{value:'pending',label:'Đang xử lý'},{value:'done',label:'Hoàn tất'},{value:'blocked',label:'Đã khóa',disabled:true}];
+const rows=Array.from({length:60},(_,i)=>({id:i+1,customer:names[i%names.length]+' '+(i+1),city:cities[i%cities.length],status:choices[i%3].label,amount:15000*(i+1)}));
+const ds=new DataSource({data:rows,pageSize:10,batch:true,aggregate:[{field:'amount',aggregate:'sum'}]});
+let sequence=61;
+const grid=createGrid('#orders',{dataSource:ds,columns:[{field:'id',title:'Mã',width:85,editable:false,pinned:'left',type:'number'},{field:'customer',title:'Khách hàng',width:170},{field:'city',title:'Thành phố',width:155},{field:'status',title:'Trạng thái',width:155},{field:'amount',title:'Tổng tiền',width:145,type:'number'}],height:420,filterMode:'menu',pageable:{pageSizes:[5,10,20,50],buttonCount:5,input:true,info:true,refresh:true},sortable:{mode:'multiple',allowUnsort:true},search:{fields:['customer','city','status'],debounceMs:120},resizable:{columns:true,rows:true},selectable:'multiple',editable:{mode:'incell',create:()=>({id:sequence++,customer:'Đơn mới',city:'TP. HCM',status:'Mới',amount:0})}});
+const result=document.getElementById('result');
+function act(id,fn){document.getElementById(id).onclick=()=>{try{const message=fn();result.textContent=message??'Đã cập nhật'}catch(e){result.textContent=e.message}}}
+act('save-layout',()=>{grid.saveLayout('xom-demo-layout-v1');return 'Đã lưu bố cục vào trình duyệt'});
+act('load-layout',()=>grid.loadLayout('xom-demo-layout-v1')?'Đã tải bố cục':'Chưa có bố cục đã lưu');
+act('reset-layout',()=>grid.resetLayout());act('hide-city',()=>grid.hideColumn('city'));act('show-city',()=>grid.showColumn('city'));
+let dark=false;act('theme',()=>{dark=!dark;document.body.style.background=dark?'#111827':'#edf2f8';setTheme('#app',{preset:'shadcn',mode:dark?'dark':'light',density:'compact'})});
+const events=[];const date=createDatePicker('#date',{value:new Date(2026,11,28),min:new Date(2026,0,1),max:new Date(2027,11,31),onOpen:()=>events.push('date:open'),onClose:()=>events.push('date:close')});
+const datetime=createDateTimePicker('#datetime',{value:new Date(2026,11,28,9,30),timeInterval:15});
+const status=createDropDownList('#status',{items:choices,value:'new',onOpen:()=>events.push('choice:open'),onClose:()=>events.push('choice:close'),onSelect:item=>{events.push('choice:select:'+item.value);return item.value!=='pending'},onDataBound:items=>events.push('choice:bound:'+items.length),onChange:value=>events.push('choice:change:'+value)});
+const multi=createMultiSelect('#multi',{items:choices,value:['new','done'],maxSelected:3});
+const auto=createAutoComplete('#auto',{items:choices});const combo=createComboBox('#combo',{items:choices});
+const amount=createNumericTextBox('#amount',{value:150000,culture:'vi-VN'});
+const widgets=[date,datetime,status,multi,auto,combo,amount];
+act('readonly',()=>widgets.forEach(w=>w.setReadonly(true)));act('unlock',()=>widgets.forEach(w=>w.setReadonly(false)));
+window.parity={ds,grid,date,datetime,status,multi,auto,combo,amount,events};

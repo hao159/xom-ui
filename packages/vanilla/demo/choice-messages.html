@@ -1,0 +1,26 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xóm UI · Ngôn ngữ ô lựa chọn</title><link rel="stylesheet" href="../dist/xom-ui.css"><style>body{margin:0;background:var(--xv-alt);color:var(--xv-text);font:14px/1.5 system-ui}main{max-width:1050px;margin:auto;padding:clamp(12px,3vw,28px)}h1{font-size:clamp(22px,4vw,32px);margin:4px 0 6px;letter-spacing:-.04em}.eyebrow,p{color:var(--xv-muted)}.demo-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin:14px 0}.card{background:var(--xv-surface);border:1px solid var(--xv-border);border-radius:10px;padding:12px;min-width:0}.card>strong{display:block;margin-bottom:9px}.card small{display:block;color:var(--xv-muted);margin-top:7px}.controls{display:flex;gap:8px;flex-wrap:wrap}h2{font-size:18px;margin:20px 0 7px}</style></head>
+<body><main><small class="eyebrow">XÓM UI / CHOICES · ALPHA.128</small><h1>Cùng một bộ ngôn ngữ</h1><p>Dùng chung nhãn lựa chọn, thông báo trạng thái, nút xóa và tag trong DropDownList, ComboBox, MultiSelect, AutoComplete và bộ lọc / editor Grid.</p><div class="controls"><button id="theme" class="xv-btn">Sáng / tối</button></div><div class="demo-fields">
+<div class="card"><strong>DropDownList · nhập trực tiếp</strong><div id="inline"></div><small>Placeholder tìm kiếm chỉ đổi khi mở danh sách.</small></div>
+<div class="card"><strong>DropDownList · bộ lọc riêng</strong><div id="popup"></div><small>Giá trị đã chọn vẫn giữ nguyên khi tìm.</small></div>
+<div class="card"><strong>ComboBox</strong><div id="combo"></div><small>Có thể xóa hoặc nhập giá trị mới.</small></div>
+<div class="card"><strong>AutoComplete</strong><div id="auto"></div><small>Hiện trạng thái rỗng khi không có gợi ý.</small></div>
+<div class="card"><strong>MultiSelect · thẻ tóm tắt</strong><div id="multi"></div><small>Chạm số mục để mở rộng và bỏ từng lựa chọn.</small></div>
+<div class="card"><strong>HTTP fixture · 100.000 mục</strong><div id="remote"></div><small>Chỉ tải 20 mục/lần. Thử tìm 099999.</small></div>
+</div><h2>Grid dùng chính các lựa chọn này</h2><div id="grid"></div></main>
+<script type="module">
+import {createDropDownList,createComboBox,createAutoComplete,createMultiSelect,createGrid} from '../dist/index.js';
+const messages={filterInputPlaceholder:'Tìm trong danh sách',noData:'Không có kết quả phù hợp',clear:'Xóa giá trị',deleteTag:'Gỡ thẻ',downArrow:'Mở nhóm lựa chọn',selectAll:'Chọn mục',singleTag:'mục trong giỏ',open:'Mở danh mục',remove:'Gỡ cũ',loading:'Đang tải danh mục…',minLength:'Nhập thêm ký tự',retry:'Thử tải lại'};
+const items=[{value:1,label:'Trà'},{value:'1',label:'Cà phê'},{value:3,label:'Nước cam'}],changes=[],errors=[],widgets={};let fault='';
+const common=(name)=>({label:name,items,debounceMs:70,messages,onChange:(value,event)=>changes.push({name,value,source:event.source}),onError:e=>errors.push(e.message)});
+widgets.inline=createDropDownList('#inline',{...common('Chọn món'),placeholder:'Chọn sản phẩm',value:null});
+widgets.popup=createDropDownList('#popup',{...common('Món đang chọn'),filterPlacement:'popup',filterTitle:'Tìm món',value:1,placeholder:'Chọn món',adaptiveMode:'auto'});
+widgets.combo=createComboBox('#combo',{...common('ComboBox'),value:'Trà',clearButton:true});
+widgets.auto=createAutoComplete('#auto',{...common('AutoComplete'),value:'Trà',clearButton:true});
+widgets.multi=createMultiSelect('#multi',{...common('MultiSelect'),value:[1,'1'],clearButton:true,selectAll:true,checkboxes:true,tagMode:'single',adaptiveMode:'auto'});
+async function read(q,signal){const f=fault;fault='';const r=await fetch('/api/choices?'+new URLSearchParams({...q,...(f?{fault:f}:{})}),{signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+widgets.remote=createDropDownList('#remote',{label:'Danh mục từ máy chủ',messages,placeholder:'Chọn mục',filterPlacement:'popup',filterTitle:'Tìm mã sản phẩm',adaptiveMode:'auto',paged:{pageSize:20,read},minLength:2,enforceMinLength:false,debounceMs:100,onError:e=>errors.push(e.message)});
+const rows=[{id:1,status:'Mới',customer:'An'},{id:2,status:'Hoàn tất',customer:'Bình'},{id:3,status:'Mới',customer:'An'}];
+const grid=createGrid('#grid',{dataSource:rows,choiceMessages:messages,columns:[{field:'id',title:'Mã',type:'number',width:70},{field:'status',title:'Trạng thái',items:[{value:'Mới',label:'Mới'},{value:'Hoàn tất',label:'Hoàn tất'}],choiceMessages:{filterInputPlaceholder:'Tìm trạng thái',noData:'Không có trạng thái',open:'Mở trạng thái'}},{field:'customer',title:'Khách hàng',items:[{value:'An',label:'An'},{value:'Bình',label:'Bình'}]}],height:270,filterMode:'both',debounceMs:70,pageable:{pageSizes:[2,5,10]},editable:{mode:'popup'}});
+document.querySelector('#theme').onclick=()=>document.documentElement.dataset.xvMode=document.documentElement.dataset.xvMode==='dark'?'light':'dark';
+window.messageDemo={messages,items,widgets,grid,changes,errors,setFault(v){fault=v}};
+</script></body></html>

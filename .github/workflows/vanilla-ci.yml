@@ -1,0 +1,148 @@
+name: Verify Xóm UI Vanilla
+on:
+  # Feature branches are verified by their PR, not again by the same push.
+  push:
+    branches: [main]
+    paths:
+      - 'packages/vanilla/**'
+      - '.github/workflows/vanilla-ci.yml'
+  pull_request:
+    paths:
+      - 'packages/vanilla/**'
+      - '.github/workflows/vanilla-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # Only superseded runs of the same PR may cancel each other. Main
+  # pushes and manual runs have distinct IDs so they retain full checks.
+  group: vanilla-ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/vanilla
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: packages/vanilla/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:types
+      - run: npm run test:browser
+      - run: npm run test:widgets
+      - run: npm run test:reports
+      - run: npm run test:grouped-reports
+      - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: npm run test:grouped-pdf
+      - run: npm run test:grid-report-methods
+      - run: node scripts/kendo-audit.mjs --check
+      - run: npm run test:audit-evidence
+      - run: npm run test:parity
+      - run: npm run test:partial-cancel
+      - run: npm run test:record-handle
+      - run: npm run test:datasource-lookup
+      - run: npm run test:group-panel
+      - run: npm run test:group-totals
+      - run: npm run test:grid-sticky-groups
+      - run: npm run test:column-bands
+      - run: npm run test:group-resize
+      - run: npm run test:remote-batch
+      - run: npm run test:cells
+      - run: npm run test:fill
+      - run: npm run test:detail
+      - run: npm run test:layout
+      - run: npm run test:column-lock
+      - run: npm run test:sticky-columns
+      - run: npm run test:row-reorder
+      - run: npm run test:grid-row-transfer
+      - run: npm run test:distinct
+      - run: npm run test:datasource
+      - run: npm run test:datasource-query
+      - run: npm run test:datasource-push
+      - run: npm run test:push-batch
+      - run: npm run test:server-operations
+      - run: npm run test:callback-transport
+      - run: npm run test:http-crud
+      - run: npm run test:schema
+      - run: npm run test:odata
+      - run: npm run test:grid-loaders
+      - run: npm run test:grid-row-templates
+      - run: npm run test:grid-ai
+      - run: npm run test:grid-smart
+      - run: npm run test:grid-adaptive
+      - run: npm run test:grid-column-menu
+      - run: npm run test:grid-toolbar
+      - run: npm run test:grid-stacked
+      - run: npm run test:choice-paging
+      - run: npm run test:choice-messages
+      - run: npm run test:date-messages
+      - run: npm run test:choice-refresh
+      - run: npm run test:choice-range
+      - run: npm run test:choice-mapper
+      - run: npm run test:choice-large-limit
+      - run: npm run test:choice-cascade
+      - run: npm run test:shared-input
+      - run: npm run test:live-fields
+      - run: npm run test:choice-adapter
+      - run: npm run test:grid-state
+      - run: npm run test:grid-deferred-state
+      - run: npm run test:edit-events
+      - run: npm run test:grid-events
+      - run: npm run test:date-options
+      - run: npm run test:date-localized
+      - run: npm run test:date-precision
+      - run: npm run test:grid-date-input
+      - run: npm run test:numeric-options
+      - run: npm run test:numeric-format
+      - run: npm run test:numeric-live-options
+      - run: npm run test:numeric-factor
+      - run: npm run test:value-change
+      - run: npm run test:popup-options
+      - run: npm run test:popup-portal
+      - run: npm run test:adaptive
+      - run: npm run test:choice-search
+      - run: npm run test:choice-popup-filter
+      - run: npm run test:choice-databound
+      - run: npm run test:schema-inplace
+      - run: npm run test:grid-persistent-pins
+      - run: npm run test:choice-header
+      - run: npm run test:choice-footer
+      - run: npm run test:choice-change
+      - run: npm run test:choice-bulk-event
+      - run: npm run test:date-view
+      - run: npm run test:date-keydown
+      - run: npm run test:choice-adornments
+      - run: npm run test:input-adornments
+      - run: npm run test:choice-group
+      - run: npm run test:grid-source
+      - run: npm run test:grid-export-events
+      - run: npm run test:grid-csv-config
+      - run: npm run test:grid-highlights
+      - run: npm run test:grid-context
+      - run: npm run test:accent-filter
+      - run: npm run test:grid-uid
+      - run: npm run test:grid-numeric
+      - run: npm run test:date-modern
+      - run: npm run test:date-second-interval
+      - run: npm run test:date-segments
+      - run: npm run test:approval-migration
+      - run: npm run test:choice-separator
+      - run: npm run test:choice-text
+      - run: npm run test:choice-binding
+      - run: npm run test:cdn
+      - run: npm run test:package
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm pack --ignore-scripts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xom-ui-vanilla-preview
+          path: |
+            packages/vanilla/*.tgz
+            packages/vanilla/artifacts/*.png

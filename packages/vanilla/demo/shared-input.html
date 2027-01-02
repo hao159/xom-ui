@@ -1,0 +1,40 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cấu hình dùng chung · Xóm UI</title><link rel="stylesheet" href="../dist/xom-ui.css"><style>body{margin:0;background:#edf2f7;color:#24364b;font:14px/1.5 system-ui}main{max-width:1200px;margin:auto;padding:16px;box-sizing:border-box}.panel{padding:14px;background:white;border:1px solid #d9e0e8;border-radius:12px;margin-bottom:12px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}.fields label{display:block;font-weight:600;margin-bottom:4px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tools button{min-height:44px;padding:8px 12px;border:1px solid #bccad8;border-radius:8px;background:white;color:#24364b;cursor:pointer}h1,h2,p{margin:0 0 10px}#grid{min-width:0;max-width:100%}</style><body><main id="app">
+<h1>Một bộ cấu hình, nhiều component</h1><p>Chia sẻ size/rounded/fillMode giữa các input. Grid dùng cùng bộ cấu hình cho giá trị lọc và editor, giữ nguyên kiểu dữ liệu.</p>
+<section class="panel"><h2>Biểu mẫu native</h2><div class="fields">
+<div><label>Ngày</label><div id="date"></div></div><div><label>Ngày giờ</label><div id="datetime"></div></div><div><label>Tiền</label><div id="numeric"></div></div><div><label>Trạng thái</label><div id="choice"></div></div><div><label>Nhiều lựa chọn</label><div id="multi"></div></div><div><label>Gợi ý</label><div id="auto"></div></div><div><label>ComboBox</label><div id="combo"></div></div></div>
+<div class="tools"><button id="disable">Tắt input</button><button id="enable">Bật input</button><button id="readonly">Chỉ đọc</button><button id="write">Cho sửa</button><button id="compact">Đổi gọn / nền phẳng</button><button id="resetField">Mặc định theo theme</button></div></section>
+<section class="panel"><h2>Grid dùng chung bộ cấu hình</h2><div class="tools"><button id="edit">Sửa đơn 1</button><button id="popup">Popup</button><button id="inline">Inline</button><button id="incell">Incell</button><button id="date-presets" aria-pressed="false">Cấu hình ngày giờ riêng</button></div><p>Trạng thái ghi đè rounded=full; numericEditor.inputMode ghi đè keyboard hint. Grid không dùng chung giá trị hay onChange.</p><div id="grid"></div></section>
+</main><script type="module">
+import {DataSource,createGrid,createDatePicker,createDateTimePicker,createNumericTextBox,createDropDownList,createMultiSelect,createAutoComplete,createComboBox} from '../dist/index.js';
+const appearance={size:'large',rounded:'medium',fillMode:'outline',inputMode:'text'};
+const statuses=[{value:1,label:'Mới'},{value:2,label:'Xong'}];
+const date1=new Date(2026,0,1),date2=new Date(2026,0,2),log=[];
+const events=name=>(value,e)=>log.push({name,value,source:e.source,sender:e.sender.input.getAttribute('aria-label')});
+const handles={
+ date:createDatePicker('#date',{...appearance,label:'Ngày',value:date1,onChange:events('date')}),
+ datetime:createDateTimePicker('#datetime',{...appearance,label:'Ngày giờ',value:date1,onChange:events('datetime')}),
+ numeric:createNumericTextBox('#numeric',{...appearance,label:'Tiền',value:12.5,decimals:2,onChange:events('numeric')}),
+ choice:createDropDownList('#choice',{...appearance,label:'Trạng thái',items:statuses,value:1,onChange:events('choice')}),
+ multi:createMultiSelect('#multi',{...appearance,label:'Nhiều lựa chọn',items:statuses,value:[1],onChange:events('multi')}),
+ auto:createAutoComplete('#auto',{...appearance,label:'Gợi ý',items:statuses,onChange:events('auto')}),
+ combo:createComboBox('#combo',{...appearance,label:'ComboBox',items:statuses,onChange:events('combo')})
+};
+for(const [id,method,value] of [['disable','enable',false],['enable','enable',true],['readonly','setReadonly',true],['write','setReadonly',false]])document.querySelector('#'+id).onclick=()=>Object.values(handles).forEach(h=>h[method](value));
+document.querySelector('#compact').onclick=()=>Object.values(handles).forEach(h=>h.setFieldOptions({size:'small',rounded:'full',fillMode:'flat'}));
+document.querySelector('#resetField').onclick=()=>Object.values(handles).forEach(h=>h.setFieldOptions({size:null,rounded:null,fillMode:null,inputMode:null}));
+
+const row1={id:1,created:date1,scheduled:date1,amount:1234.56,status:1,active:true,note:'Ghi chú đầu'},row2={id:2,created:date2,scheduled:date2,amount:20,status:2,active:false,note:'Ghi chú sau'};
+const ds=new DataSource({data:[row1,row2],pageSize:10});
+const columnAppearance={rounded:'full'};
+const columns=[
+ {field:'id',title:'Mã',width:70,editable:false},{field:'created',title:'Ngày',width:170,type:'date'},
+ {field:'scheduled',title:'Ngày giờ',width:215,type:'datetime'},
+ {field:'amount',title:'Số tiền',width:170,type:'number',numericEditor:{decimals:2,inputMode:'decimal'}},
+ {field:'status',title:'Trạng thái',width:160,items:statuses,inputAppearance:columnAppearance},
+ {field:'active',title:'Hoạt động',width:140,type:'boolean'},{field:'note',title:'Ghi chú',width:190}
+];
+let grid,mode='popup',datePresets=false;function init(next){grid?.destroy();mode=next;grid=createGrid('#grid',{dataSource:ds,size:'small',inputAppearance:appearance,columns:datePresets?columns.map(c=>c.field==='created'?{...c,dateEditor:{format:'yyyy-MM-dd'},dateFilter:{format:'yyyy/MM/dd'}}:c.field==='scheduled'?{...c,dateEditor:{format:'yyyy-MM-dd',timeFormat:'HH:mm:ss',dateInput:true,autoCorrectParts:false,autoAdjust:false},dateFilter:{format:'yyyy/MM/dd',timeFormat:'HH:mm:ss',componentType:'modern',interval:{minute:5,second:5}}}:c):columns,filterMode:'both',adaptiveMode:'auto',editable:{mode},height:420});window.sharedDemo={appearance,columnAppearance,handles,log,ds,grid,mode}}
+for(const id of ['popup','inline','incell'])document.querySelector('#'+id).onclick=()=>init(id);
+document.querySelector('#date-presets').onclick=e=>{datePresets=!datePresets;e.currentTarget.setAttribute('aria-pressed',String(datePresets));init(mode)};
+document.querySelector('#edit').onclick=()=>mode==='incell'?grid.editCell(1,'amount'):grid.editRow(1);init(mode)
+</script></body></html>

@@ -1,0 +1,11 @@
+Xóm UI Vanilla
+Original independently implemented source for Xóm UI project.
+Copyright 2026 Xóm UI Contributors.
+No Telerik/Kendo commercial components or jQuery runtime distributed.
+
+The optional reporting module reuses Xóm UI's independently authored data-only
+XLSX/PDF implementation, with fflate (MIT), jsPDF (MIT), jsPDF-AutoTable (MIT)
+and actual bundled dependency notices in dist/REPORT_LICENSES.txt.
+The renamed subset of Noto Sans used for PDF retains the original font
+attribution and SIL OFL 1.1 license in docs/export-font-OFL.txt and dist.
+No commercial Telerik code, Kendo or jQuery runtime is included.

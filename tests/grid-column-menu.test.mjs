@@ -132,7 +132,7 @@ test('Compact menu, real scroll closures, keyboard, desktop flyout, mobile drill
     assert.equal(styles.inner,'none',preset+' '+mode);assert.notEqual(styles.outer,'none',preset+' '+mode);
     await inner.press('Alt+ArrowDown');await inner.press('ArrowDown');
     const focused=desktop.locator('.k-list .k-list-item.k-focus:visible').first();await focused.waitFor({state:'visible'});
-    await desktop.waitForFunction(()=>{const f=document.querySelector('.k-list .k-list-item.k-focus');return f&&getComputedStyle(f).boxShadow.includes('1px')});const shadow=await focused.evaluate(el=>getComputedStyle(el).boxShadow);assert.match(shadow,/inset/);assert.match(shadow,/1px/);
+    const shadow=await focused.evaluate(async el=>{await Promise.allSettled(el.getAnimations().map(a=>a.finished));return getComputedStyle(el).boxShadow});assert.match(shadow,/inset/);assert.match(shadow,/1px/);
     await inner.press('Escape');
     await desktop.evaluate(()=>{window.scrollTo(0,270);grid.content[0].scrollLeft=0});await desktop.waitForTimeout(40);
     await openHeader(desktop,'Khách hàng');await show(desktop,'filter');const g=await checkGeometry(desktop,true);assert(g.child.height<=desktop.viewportSize().height);

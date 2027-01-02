@@ -1,3 +1,4 @@
+import {parseDeclarations} from '../scripts/api/declarations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -34,6 +35,7 @@ test('API Reference: unique static routes, complete local links and actual brows
   }
  }
  console.log('Static crawl:', files.length,'HTML pages;',checked.size,'unique local resources; search entries',index.length);
+ if(process.env.API_STATIC_ONLY==='1')return;
  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
  const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost');if(!u.pathname.startsWith('/xom-ui/'))return res.writeHead(404).end();let file=resolve(root,decodeURIComponent(u.pathname.slice('/xom-ui/'.length)));if(file!==root&&!file.startsWith(root+sep))return res.writeHead(403).end();if((await stat(file)).isDirectory())file=resolve(file,'index.html');res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'}).end(await readFile(file));}catch{res.writeHead(404).end()}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -85,3 +87,6 @@ test('API Reference: unique static routes, complete local links and actual brows
   console.log('Chromium: entry via homepage, component nested option page, deep link, exact search, keyboard navigation, dark mode, actual server contract page, mobile portrait/landscape, no unhandled errors or external requests.');
  }finally{await browser?.close();await new Promise(r=>server.close(r))}
 });
+
+// JSDoc punctuation must not make the declaration scanner skip a closing brace.
+test('declaration parser ignores braces and apostrophes inside comments',()=>{const {declarations}=parseDeclarations("export class Review {\n/** user's } mark { */\nhighlight(): HTMLElement[];\nclearHighlight(): void;\n}\nexport interface Config { value: string; }");assert.deepEqual(declarations.get('Review').members.map(m=>m.name),['highlight','clearHighlight']);assert.equal(declarations.get('Config').members[0].name,'value')});

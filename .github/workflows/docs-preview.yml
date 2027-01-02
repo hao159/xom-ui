@@ -1,0 +1,50 @@
+name: Documentation preview
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/docs-preview.yml'
+      - '.github/workflows/pages.yml'
+      - 'scripts/**'
+      - 'site/**'
+      - 'docs/**'
+      - 'demo/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'packages/vanilla/**'
+      - 'package*.json'
+      - 'README.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: docs-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Markdown renderer
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+      - name: Build native preview source (no checked-in dist)
+        if: ${{ hashFiles('packages/vanilla/package.json') != '' }}
+        run: npm ci --prefix packages/vanilla && npm run build --prefix packages/vanilla
+      - run: npm run build:pages
+      - run: npm run test:pages
+      - run: npm run test:api-reference
+      - name: Validate native API and browser fixture (no deployment)
+        if: ${{ hashFiles('packages/vanilla/package.json') != '' }}
+        run: npm run test:native-reference
+      - name: Upload static docs and playable fixture preview (no deploy)
+        uses: actions/upload-artifact@v4
+        with:
+          name: xom-ui-docs-preview
+          path: _site
+          if-no-files-found: error
+          retention-days: 14

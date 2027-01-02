@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xóm UI • Loading và nhãn Grid</title><link rel="stylesheet" href="../dist/xom-ui.css">
+<style>body{margin:0;background:var(--xv-alt);color:var(--xv-text);font:14px/1.45 system-ui}main{max-width:1050px;margin:auto;padding:clamp(12px,3vw,32px)}.hero{margin-bottom:18px}.eyebrow{color:var(--xv-accent);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}h1{font-size:clamp(22px,4vw,32px);margin:5px 0 8px;letter-spacing:-.04em}p{color:var(--xv-muted);margin:4px 0 16px}.controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.controls button{padding:8px 10px;border:1px solid var(--xv-border);border-radius:8px;background:var(--xv-surface);color:var(--xv-text);cursor:pointer}.controls button[aria-pressed=true]{background:var(--xv-accent);color:var(--xv-on-accent)}.caption{margin:12px 0;font-size:12px;color:var(--xv-muted)}@media(max-width:500px){main{padding:12px}.controls button{padding:8px;font-size:12px}}</style></head>
+<body><main><div class="hero"><div class="eyebrow">Xóm UI / Grid • Alpha.70</div><h1>Trạng thái tải dữ liệu</h1><p>Chọn kiểu hiển thị, mô phỏng HTTP chậm, lỗi hoặc không có kết quả. Tiêu đề hỗ trợ định dạng chữ an toàn. Đổi chiều rộng Grid, hoặc dùng template No Records có nút phục hồi khi dữ liệu rỗng.</p></div>
+<div class="controls"><button id="skeleton" aria-pressed="true">Skeleton</button><button id="panel" aria-pressed="false">Loading panel</button><button id="virtual" aria-pressed="false">Cuộn ảo</button><button id="theme">Sáng / tối</button><button id="narrow" aria-pressed="false">Rộng 480px</button><button id="custom-empty" aria-pressed="false">No Records riêng</button><button id="size-small">Nhỏ</button><button id="size-medium">Vừa</button><button id="size-large">Lớn</button></div>
+<div class="controls"><button id="read">Tải lại dữ liệu</button><button id="empty">Không có kết quả</button><button id="error">Mô phỏng lỗi</button><button id="recover">Phục hồi</button><button id="local">Thử biên tập local</button></div><p class="caption" id="fixture">HTTP fixture chậm 800ms • 1.000 đơn hàng • không có backend thật.</p><div id="grid"></div></main>
+<script type="module">
+import {DataSource,createGrid,queryLocal} from '../dist/index.js';
+import {orders} from './fixture.mjs';
+let mode='normal',loader='skeleton',virtual=false,narrow=false,customEmpty=false,size,grid,ds;
+const rows=orders(1000);
+const remoteRead=async(q,signal)=>{const r=await fetch('/api/grid-loaders?mode='+mode+'&delay=800',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+const messages={noRecords:'Không tìm thấy đơn hàng',filterCellTitle:'Điều kiện tìm kiếm',toolbarLabel:'Công cụ đơn hàng',loading:'Đang lấy đơn hàng…',loadError:'Chưa kết nối được dữ liệu',retry:'Kết nối lại',commands:{create:'Tạo đơn',edit:'Sửa đơn',destroy:'Xóa đơn',save:'Gửi bản nháp',cancel:'Bỏ bản nháp',canceledit:'Hủy thao tác',update:'Cập nhật đơn',search:'Tìm khách hàng…'},details:{expand:'Xem',collapse:'Đóng'}};
+const columns=[{field:'id',title:'Mã',width:70},{field:'customer',title:'<strong>Khách</strong> <small>hàng</small>',width:165},{field:'amount',title:'<em>Giá trị</em>',type:'number',width:126},{field:'city',title:'Khu vực',width:140}];
+function mount(local=false){grid?.destroy();ds?.dispose();ds=new DataSource(local?{data:rows.slice(0,5),pageSize:5,batch:true}:{read:remoteRead,pageSize:8});grid=createGrid('#grid',{dataSource:ds,columns,size,width:narrow?480:'100%',noRecords:customEmpty?{template:ctx=>{const box=document.createElement('section');box.style.cssText='display:grid;justify-items:center;gap:8px;text-align:center';const title=document.createElement('strong');title.textContent='Không có đơn hàng phù hợp';const info=document.createElement('small');info.textContent=ctx.virtual?'Không có dòng cuộn ảo':'Trang '+ctx.page+' · Bạn có thể tải lại';const retry=document.createElement('button');retry.className='xv-btn xv-primary';retry.textContent='Tải lại đơn hàng';retry.onclick=()=>{mode='normal';void grid.refresh()};box.append(title,info,retry);return{content:box,dispose:()=>{retry.onclick=null}}}}:true,loaderType:loader,encodeTitles:false,messages,height:440,filterMode:'row',search:{fields:['customer']},pageable:true,groupable:false,virtual:!local&&virtual?{pageSize:20,overscan:4,maxPages:4}:false,editable:local,detailTemplate:local?row=>'Đơn '+row.id:undefined});document.querySelector('#skeleton').setAttribute('aria-pressed',String(loader==='skeleton'));document.querySelector('#panel').setAttribute('aria-pressed',String(loader==='loadingPanel'));document.querySelector('#virtual').setAttribute('aria-pressed',String(virtual&&!local));}
+document.querySelector('#skeleton').onclick=()=>{loader='skeleton';mount()};
+document.querySelector('#panel').onclick=()=>{loader='loadingPanel';mount()};
+document.querySelector('#virtual').onclick=()=>{virtual=!virtual;mount()};
+document.querySelector('#narrow').onclick=()=>{narrow=!narrow;document.querySelector('#narrow').setAttribute('aria-pressed',String(narrow));mount()};
+document.querySelector('#custom-empty').onclick=()=>{customEmpty=!customEmpty;document.querySelector('#custom-empty').setAttribute('aria-pressed',String(customEmpty));mount()};
+for(const next of ['small','medium','large'])document.querySelector('#size-'+next).onclick=()=>{size=next;mount()};
+document.querySelector('#theme').onclick=()=>document.documentElement.dataset.xvMode=document.documentElement.dataset.xvMode==='dark'?'light':'dark';
+document.querySelector('#read').onclick=()=>void grid.refresh();
+document.querySelector('#empty').onclick=()=>{mode='empty';mount()};
+document.querySelector('#error').onclick=()=>{mode='error';mount()};
+document.querySelector('#recover').onclick=()=>{mode='normal';void grid.refresh()};
+document.querySelector('#local').onclick=()=>mount(true);
+window.loaderDemo={get grid(){return grid},get ds(){return ds},get mode(){return mode},mount};
+mount();
+</script></body></html>

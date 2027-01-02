@@ -31,7 +31,8 @@
     "build:pages": "node scripts/build-pages.mjs",
     "test:pages": "node --test tests/integration-pages.mjs",
     "prepare": "npm run build",
-    "test:api-reference": "node --test tests/integration-api-reference.mjs"
+    "test:api-reference": "node --test tests/integration-api-reference.mjs",
+    "test:native-reference": "node --test tests/integration-native-reference.mjs"
   },
   "dependencies": {
     "@progress/kendo-theme-default": "14.12.0",

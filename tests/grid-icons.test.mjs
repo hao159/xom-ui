@@ -153,13 +153,35 @@ test('Actual Grid and six official Core controls: SVG, pointer, keyboard, theme,
       for(const selector of names){
         const x=await inspect(selector);assert.match(x.mask,/data:image\/svg\+xml/,selector);assert.equal(x.opacity,'0',selector);assert.equal(x.pointer,'none');assert(x.width>0,selector);
       }
-      await page.locator('.k-datepicker .k-input-button').click();await wait();
+      // Core intentionally dismisses an open popup on window/ancestor scroll.
+      // Scroll the anchor first, await actual stable layout and native activation,
+      // rather than clicking moving elements after a fixed 100ms sleep.
+      const settledAnchor=locator=>locator.evaluate(node=>new Promise((resolve,reject)=>{
+        let last=performance.now(),previous='',stable=0,frame=0,finished=false;
+        const cleanup=()=>{window.removeEventListener('scroll',onScroll,true);cancelAnimationFrame(frame);clearTimeout(timeout)};
+        const done=error=>{if(finished)return;finished=true;cleanup();error?reject(error):resolve()};
+        const onScroll=()=>{last=performance.now();stable=0};
+        window.addEventListener('scroll',onScroll,true);
+        const timeout=setTimeout(()=>done(Error('Anchor scroll did not settle: '+JSON.stringify({rect:node.getBoundingClientRect().toJSON(),scrollX,scrollY,stable,elapsed:performance.now()-last}))),5000);
+        node.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+        const poll=()=>{const r=node.getBoundingClientRect(),key=[scrollX,scrollY,r.x,r.y,r.width,r.height].map(v=>Math.round(v*2)).join('/');
+          if(key!==previous){last=performance.now();stable=0;previous=key}else stable++;
+          const visible=r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1;
+          if(visible&&stable>=4&&performance.now()-last>=100)done();else{if(!visible&&r.width>0&&r.height>0&&stable>=2){node.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});onScroll()}frame=requestAnimationFrame(poll)}};
+        frame=requestAnimationFrame(poll)
+      }));
+      const dateButton=page.locator('.k-datepicker .k-input-button');await settledAnchor(dateButton);await dateButton.click();
+      await page.waitForFunction(()=>{const pop=$('#icon-date').data('kendoDatePicker').dateView.popup;return pop.visible()&&pop.wrapper.hasClass('k-animation-container-shown')});
       assert.match((await inspect('.k-calendar .k-svg-i-chevron-left')).mask,/data:image\/svg\+xml/);
-      await page.locator('.k-calendar .k-svg-i-chevron-right').click();await wait();
+      const oldMonth=await page.evaluate(()=>$('#icon-date').data('kendoDatePicker').dateView.calendar.current().getTime());
+      await page.locator('.k-calendar .k-svg-i-chevron-right').click();
+      await page.waitForFunction(old=>$('#icon-date').data('kendoDatePicker').dateView.calendar.current().getTime()!==old,oldMonth);
       await page.evaluate(()=>$('#icon-date').data('kendoDatePicker').close());
-      await page.locator('.k-dropdownlist .k-input-button').click();await wait();
-      assert.match((await inspect('.k-list-container .k-svg-i-search')).mask,/data:image\/svg\+xml/);
-      await page.getByRole('option',{name:'Hà Nội',exact:true}).click();assert.equal(await page.evaluate(()=>$('#icon-branch').data('kendoDropDownList').value()),'Hà Nội');
+      await page.waitForFunction(()=>!$('#icon-date').data('kendoDatePicker').dateView.popup.visible());
+      const branch=page.locator('.k-dropdownlist .k-input-button');await settledAnchor(branch);await branch.click();
+      await page.waitForFunction(()=>{const w=$('#icon-branch').data('kendoDropDownList');return w.popup.visible()&&w.popup.wrapper.hasClass('k-animation-container-shown')&&document.activeElement===w.filterInput[0]});
+      assert.match((await inspect('.k-animation-container-shown .k-list-container .k-svg-i-search')).mask,/data:image\/svg\+xml/);
+      const choice=page.locator('.k-animation-container-shown .k-list-container').getByRole('option',{name:'Hà Nội',exact:true});await choice.waitFor({state:'visible'});await choice.click();assert.equal(await page.evaluate(()=>$('#icon-branch').data('kendoDropDownList').value()),'Hà Nội');
       await page.locator('.k-multiselect .k-svg-i-x-circle').first().click();assert.deepEqual(await page.evaluate(()=>$('#icon-multi').data('kendoMultiSelect').value()),['VIP']);
       await page.evaluate(()=>{const w=$('#icon-date').data('kendoDatePicker');w.setOptions({format:'dd-MM-yyyy'});});
       assert.match((await inspect('.k-datepicker .k-svg-i-calendar')).mask,/data:image\/svg\+xml/);
