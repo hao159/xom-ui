@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.246",
+  "version": "0.3.0-alpha.247",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -2680,11 +2680,11 @@
       "component": "datepicker",
       "status": "partial",
       "native": "culture",
-      "why": "Native Intl Gregorian calendar plus strict localized month/weekday names and short/long date/clock aliases, including actual named-month segmented input and live locale updates. Latin canonical digits and ASCII clock period; no non-Gregorian, timezone conversion or proprietary culture script.",
+      "why": "Native Intl Gregorian calendar plus strict localized month/weekday names and short/long date/clock aliases, including actual named-month segmented input and live locale updates. Latin canonical digits and ASCII clock period; no non-Gregorian, timezone conversion or proprietary culture script. A247 explicit supported Intl locale derives default date/clock format and actual first-day geometry, localized calendar numerals and language, atomic live change and explicit override. Legacy vi-VN retained; localized input digits/dayperiod and non-Gregorian calendars still partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/date-localized.test.mjs :: desktop and touch date widgets use named calendars, strict typed input, alternate formats, exact timestamps and numeric mask",
       "assertion": "Actual Vietnamese, English and French in desktop/touch UI; locale month/weekday calendar/input names, accents and weekday validation.",
-      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices."
+      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices. A247 explicit supported locale default format/first-day, localized calendar numbers and atomic setOptions, legacy vi-VN preserved; input locale digits/dayperiod and non-Gregorian remain partial."
     },
     {
       "name": "dateInput",
@@ -3204,11 +3204,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "culture",
-      "why": "Native Intl Gregorian calendar plus strict localized month/weekday names and short/long date/clock aliases, including actual named-month segmented input and live locale updates. Latin canonical digits and ASCII clock period; no non-Gregorian, timezone conversion or proprietary culture script.",
+      "why": "Native Intl Gregorian calendar plus strict localized month/weekday names and short/long date/clock aliases, including actual named-month segmented input and live locale updates. Latin canonical digits and ASCII clock period; no non-Gregorian, timezone conversion or proprietary culture script. A247 explicit supported Intl locale derives default date/clock format and actual first-day geometry, localized calendar numerals and language, atomic live change and explicit override. Legacy vi-VN retained; localized input digits/dayperiod and non-Gregorian calendars still partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/date-localized.test.mjs :: actual Grid row/menu dateFilter and popup dateEditor transmit one exact authorized Date, invalid zero reads or writes",
       "assertion": "Actual French DateTime filter and English DateTime popup editor independently configured in Grid, desktop/touch. Wrong weekday no request, valid Date wire exact ISO and previous .789 ms preserved.",
-      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices."
+      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices. A247 explicit supported locale default format/first-day, localized calendar numbers and atomic setOptions, legacy vi-VN preserved; input locale digits/dayperiod and non-Gregorian remain partial."
     },
     {
       "name": "dateInput",
