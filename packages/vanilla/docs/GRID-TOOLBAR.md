@@ -44,3 +44,7 @@ Declare toolbar:['sort','group']; each opens a desktop anchored dialog or mobile
 ## Alpha.236 — native global filter and localized query tools
 
 The filter command opens the same native typed condition and distinct controls for each eligible visible field, respecting filterable extra/operator settings. Clear owned filters retains the exact external DataSource base filter and invokes field vetoes before any query. All command labels and clearSorting/clearGrouping/clearFiltering accept literal localized messages. AI promptPlaceholder is a fallback; explicit success remains in the native dialog only after verified apply, while the old close-on-success behavior remains default. Escape, query/rebind and replaced popup invalidate drafts and stale actions. No standalone Kendo ColumnChooser or arbitrary filter widget callback.
+
+## Alpha.238 — staged native ColumnChooser
+
+Declare toolbar:['columnChooser'] separately from the existing immediate columns menu. Native desktop anchored or mobile adaptive sheet stages checked visibility in configured column sections, excludes menu:false, protects at least one visible leaf, Reset returns to visibility as opened, Apply commits all visibility changes once and emits post-commit events. Existing UID, width, order, pin state, selection and query retained; no data read. Escape or changed layout/source retires the draft. commands.columnchooser, clearButtons.columnChooserReset, applyButtons.columnChooserApply/applySorting/applyGrouping accept literal labels.
