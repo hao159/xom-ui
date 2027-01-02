@@ -583,3 +583,13 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 .xv-context-sheet .xv-context-action,.xv-context-sheet-head .xv-icon-btn{min-height:44px}
 
 .xv-context-sheet .xv-context-action{scroll-margin-top:60px}
+
+/* Actual unbound leading controls, never used as data fields. */
+.xv-table>thead>tr>th.xv-control-column,.xv-table>tbody>tr>td.xv-control-column,.xv-table>tfoot>tr>td.xv-control-column{text-align:center;padding:2px 4px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid var(--xv-border)}
+.xv-table>thead>tr>th.xv-control-column{font-size:12px;font-weight:650;background:var(--xv-alt)}
+.xv-control-column .xv-detail-toggle{width:28px;height:28px}
+.xv-grid[data-xv-layout=stacked]>.xv-grid-scroll>.xv-table>thead>tr>th.xv-control-column,.xv-grid[data-xv-layout=stacked]>.xv-grid-scroll>.xv-table>tbody>tr>td.xv-control-column{grid-column:1/-1;height:auto!important;max-height:none!important;text-align:start;border:0}
+.xv-grid[data-xv-layout=stacked] .xv-control-column .xv-detail-toggle{width:auto;min-width:44px;padding:4px 10px;font-size:inherit}
+@media(max-width:600px){.xv-control-column .xv-detail-toggle{width:44px;height:44px}.xv-grid[data-xv-layout=stacked] .xv-control-column .xv-detail-toggle{width:auto}}
+/* A card header can contain both a nested band breadcrumb and an inline filter. */
+.xv-grid[data-xv-layout=stacked]>.xv-grid-scroll>.xv-table>thead>tr>th.xv-th{height:auto;min-height:38px}

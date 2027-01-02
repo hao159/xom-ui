@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.240",
+  "version": "0.3.0-alpha.241",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -405,11 +405,11 @@
       "component": "grid",
       "status": "partial",
       "native": "messages",
-      "why": "Typed subset for commands incl. select, empty/loading/error/retry, toolbar/filter/detail and grouping ARIA, native detail-header description, clearFiltering toolbar/bulk menu, AI idle/error. Strict data-property-only snapshot. Dedicated detail header column, other clear/apply keys and AI success remain unsupported.",
+      "why": "Typed subset for commands incl. select, empty/loading/error/retry, toolbar/filter/detail and grouping ARIA, native detail-header description, clearFiltering toolbar/bulk menu, AI idle/error. Strict data-property-only snapshot. Explicit unbound leading detail column renders localized header and stacked button labels, plus clear/apply tools and AI success; checkbox selectAll and AI invalidSelection remain partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grid-loaders.test.mjs :: localized native Grid grouping detail header select clear filter and AI status messages through desktop touch HTTP",
       "assertion": "Actual grouping aria, detail-header description, context select action, clear filter exactly one read and provider idle/error literal status; five invalid/accessor options rejected before mount without invoking accessor.",
-      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success and Excel/PDF toolbar text plus existing statuses. Dedicated detail header column, checkbox selectAll label and AI invalidSelection not implemented."
+      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success and Excel/PDF toolbar text plus existing statuses. A241 native unbound detail control column with localized actual header and stacked buttons (see detail.test.mjs); checkbox selectAll label and AI invalidSelection remain unimplemented."
     },
     {
       "name": "mobile",
