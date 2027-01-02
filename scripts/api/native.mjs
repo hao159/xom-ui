@@ -1696,10 +1696,11 @@ specs.find(c=>c.id==='grid').types.push('GridLoaderType','GridMessages','GridSel
 typeDesc.GridLoaderType='Independent Grid loader: loadingPanel (default) or skeleton.';
 typeDesc.GridMessages='Supported Grid text/ARIA keys; strict own data properties, not arbitrary Kendo nested message dictionary.';
 typeDesc.GridSelectableMode='Native single/multiple aliases plus row, cell, multiple row and multiple cell migration strings.';
-typeDesc.GridSelectableOptions='Native selection mode, cell aggregate keys, checkboxSelection with real leading checkbox column and mouse cell drag policy; row drag remains unsupported.';
+typeDesc.GridSelectableOptions='Native selection mode, cell aggregate keys, checkboxSelection with real leading checkbox column, row/cell mouse and touch range policy and verified grouped or mounted virtual scope.';
 add('GridSelectableOptions',`mode¦Selection mode. Row by default.¦row¦mode:'multiple, cell'
 cellAggregates¦Native boolean or requested aggregate names. Do not declare at both levels.¦undefined¦cellAggregates:['count']
-dragToSelect¦Disable mouse cell range dragging, without disabling keyboard or touch scrolling. Explicit true only for multiple cells.¦true (multiple cells)¦dragToSelect:false
+dragToSelect¦Control mouse drag and touch hold-and-slide in documented multiple row/cell modes; early swipe scrolling remains available.¦true (documented multiple row/cell)¦dragToSelect:false
+ignoreOverlapped¦Exclude fully clipped or covered cells from actual multiple-cell gesture ranges, not programmatic ranges.¦false¦ignoreOverlapped:true
 checkboxSelection¦Explicit true requires a leading unbound selectable column; enables multiple row selection and optional aggregate metrics.¦undefined¦checkboxSelection:true`);
 add('GridOptions',`loaderType¦Pending read UI: circular loadingPanel or bounded skeleton rows; virtual windows preserve geometry and loaded records.¦loadingPanel¦loaderType:'skeleton'
 messages¦Typed Grid labels for supported commands, empty/loading/error/retry, toolbar, filter cells, detail and grouping accessibility, clear filter and AI idle/error.¦undefined¦messages:{noRecords:'No records',commands:{create:'New order'}}
