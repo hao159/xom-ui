@@ -1696,10 +1696,11 @@ specs.find(c=>c.id==='grid').types.push('GridLoaderType','GridMessages','GridSel
 typeDesc.GridLoaderType='Independent Grid loader: loadingPanel (default) or skeleton.';
 typeDesc.GridMessages='Supported Grid text/ARIA keys; strict own data properties, not arbitrary Kendo nested message dictionary.';
 typeDesc.GridSelectableMode='Native single/multiple aliases plus row, cell, multiple row and multiple cell migration strings.';
-typeDesc.GridSelectableOptions='Native selection mode, cell aggregate keys and mouse cell drag policy; no checkbox column or row drag.';
+typeDesc.GridSelectableOptions='Native selection mode, cell aggregate keys, checkboxSelection with real leading checkbox column and mouse cell drag policy; row drag remains unsupported.';
 add('GridSelectableOptions',`mode¦Selection mode. Row by default.¦row¦mode:'multiple, cell'
 cellAggregates¦Native boolean or requested aggregate names. Do not declare at both levels.¦undefined¦cellAggregates:['count']
-dragToSelect¦Disable mouse cell range dragging, without disabling keyboard or touch scrolling. Explicit true only for multiple cells.¦true (multiple cells)¦dragToSelect:false`);
+dragToSelect¦Disable mouse cell range dragging, without disabling keyboard or touch scrolling. Explicit true only for multiple cells.¦true (multiple cells)¦dragToSelect:false
+checkboxSelection¦Explicit true requires a leading unbound selectable column; enables multiple row selection and optional aggregate metrics.¦undefined¦checkboxSelection:true`);
 add('GridOptions',`loaderType¦Pending read UI: circular loadingPanel or bounded skeleton rows; virtual windows preserve geometry and loaded records.¦loadingPanel¦loaderType:'skeleton'
 messages¦Typed Grid labels for supported commands, empty/loading/error/retry, toolbar, filter cells, detail and grouping accessibility, clear filter and AI idle/error.¦undefined¦messages:{noRecords:'No records',commands:{create:'New order'}}
 encodeTitles¦True displays literal title text; false allows safe attribute-free inline formatting, invalid markup remains literal.¦true¦encodeTitles:false`);
@@ -1710,12 +1711,12 @@ loading¦Live status text for pending reads.¦Đang tải…¦loading:'Loading o
 loadError¦Error panel title and status.¦undefined¦loadError:'Unable to load'
 retry¦Error panel retry button label.¦Thử lại¦retry:'Retry'
 groupingHeaderLabel¦Accessible name for the owned grouping region.¦undefined¦groupingHeaderLabel:'Group orders'
-expandCollapseColumnHeader¦Accessible description on first native visible leaf when details exist; no dedicated column.¦undefined¦expandCollapseColumnHeader:'Expand or collapse details'
+expandCollapseColumnHeader¦Actual header text with opt-in leading detail column; legacy accessible first-leaf description otherwise.¦undefined¦expandCollapseColumnHeader:'Expand or collapse details'
 clearButtons¦Supported clearFiltering/clearSorting/clearGrouping and columnChooserReset in native tools and bulk menu fallback.¦undefined¦clearButtons:{clearFiltering:'Remove filters'}
 applyButtons¦Native applySorting/applyGrouping/columnChooserApply labels.¦undefined¦applyButtons:{columnChooserApply:'Apply fields'}
 ai¦Native AI idle outputPlaceholder, error, promptPlaceholder and explicit verified success status.¦undefined¦ai:{outputPlaceholder:'No output',error:'Failed'}
-commands¦Supported create/edit/destroy/save/cancel/canceledit/update/search/select/sort/group/filter/columnchooser/excel/pdf labels.¦undefined¦commands:{create:'New order',edit:'Edit order'}
-details¦Accessible detail expand/collapse labels before record ID.¦undefined¦details:{expand:'Open',collapse:'Close'}`);
+commands¦Supported create/edit/destroy/save/cancel/canceledit/update/search/select/sort/group/filter/columnchooser/excel/pdf/selectall and adaptive add labels.¦undefined¦commands:{create:'New order',edit:'Edit order'}
+details¦Accessible detail expand/collapse labels before record ID, actual visible button text in dedicated stacked column.¦undefined¦details:{expand:'Open',collapse:'Close'}`);
 
 // Alpha.47 managed row templates.
 specs.find(c=>c.id==='grid').types.push('GridRowTemplate','GridRowTemplateContent','GridRowTemplateContext','GridRowTemplateResult','GridHtmlRowTemplate','GridPinnedRowTemplate','GridPinnedRowTemplateContext');
@@ -1895,7 +1896,7 @@ id¦Typed stable row identity.`);
 add('GridOptions',`groupPanel¦Opt-in draggable header-to-group panel with group chips, order/direction controls, explicit mobile chooser, onGroup veto and consistent server descriptors.¦false¦groupPanel:true`);
 
 // Alpha.63 nested visual column headers (flat exports and leaf operations).
-add('GridOptions',`columns¦Leaf field definitions or recursive title/columns groups; native row/col spans, bounded depth, leaves preserve ordering and pinning, stacked breadcrumbs.¦required¦columns:[{title:'Customer',columns:['name','city']},'amount']`);
+add('GridOptions',`columns¦Leaf field definitions or recursive title/columns groups, plus unique leading unbound selectable/pinnable/detail controls; native row/col spans, bounded depth, leaves preserve ordering and pinning, stacked breadcrumbs.¦required¦columns:[{title:'Customer',columns:['name','city']},'amount']`);
 
 // Alpha.64 bounded group resize and visibility.
 add('Grid',`getColumnGroups¦Detached declared band hierarchy with instance-local IDs and current visible segments.¦¦grid.getColumnGroups()
@@ -2132,7 +2133,7 @@ specs.find(c=>c.id==='grid').types.push('GridToolbarOptions','GridToolbarItem','
 Object.assign(typeDesc,{
  GridToolbarOptions:'Explicit native command list; omitted or boolean keeps legacy behavior. Contextual batch and required recovery remain accessible.',
  GridToolbarItem:'Native built-in name, command descriptor, typed custom callback, separator or spacer. No arbitrary ToolBar/jQuery template.',
- GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters/columns/sort/group/filter/columnChooser/edit/destroy/update/canceledit/excel/pdf/paste/aiAssistant/smartBox. Commands reuse actual Grid operations and guards.',
+ GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters/columns/sort/group/filter/columnChooser/edit/destroy/update/canceledit/excel/pdf/paste/aiAssistant/smartBox/selectAll. Commands reuse actual Grid operations and guards.',
  GridToolbarCommandItem:'Built-in command label configuration; does not override native capability or retry status.',
  GridToolbarActionItem:'Typed Grid specialization of the common ToolbarActionItem<TSender>, with actual Grid sender and source-scoped cancellation.',
  GridToolbarActionEvent:'Typed Grid specialization of ToolbarActionEvent<TSender>, actual sender, command name and AbortSignal.',
@@ -2498,3 +2499,12 @@ selectionCount¦Exact selected IDs count.`);
 add('ChoiceTagPresentation',`single¦Explicit single summary template, used while collapsed.
 multiple¦Optional native expanded individual tag renderer.`);
 add('ChoiceValueTemplateContext',`data¦Actual detached raw item/primitive or label when known; undefined if unresolved.`);
+
+// Alpha.243: actual unbound leading control column migration.
+specs.find(c=>c.id==='grid').types.push('GridDetailColumn','GridCheckboxColumn','GridPinColumn','GridCheckboxSelectionIntent');
+Object.assign(typeDesc,{GridDetailColumn:'Unbound leading native detail column; requires detailTemplate and nonvirtual mode.',GridCheckboxColumn:'Unbound leading native checkbox column; enables multiple row selection with exact typed identity.',GridPinColumn:'Unbound leading native pin column; requires pinnable and scrollable flat nonvirtual Grid.',GridCheckboxSelectionIntent:'Real input, checked state, exact typed affected IDs and row/page/window scope for native selection events.'});
+for(const [type,key] of [['GridDetailColumn','detail'],['GridCheckboxColumn','selectable'],['GridPinColumn','pinnable']])add(type,`${key}¦True selects this unique leading unbound control. No fake data field.¦required¦${key}:true\nwidth¦Nominal width 40–240px, responsive touch minimum.¦56 or 72¦width:56\ntitle¦Literal header label.¦default¦title:'Controls'`);
+add('GridCheckboxSelectionIntent',`control¦Actual originating native checkbox input.
+scope¦row, page or bounded verified mounted virtual window.
+checked¦Requested checked state.
+ids¦Exact detached typed IDs affected by this operation.`);

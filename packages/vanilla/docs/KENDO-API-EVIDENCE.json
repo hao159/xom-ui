@@ -468,7 +468,7 @@
       "file": "tests/group-headers.test.mjs",
       "test": "aligned group header templates: local whole-query nested totals, hidden grouped field precedence, real cells, pinned/reordered columns, keyboard and untouched export",
       "assertion": "Independent 60-record fixture verifies nested whole counts/sums when page has only four records; actual visible leaf geometry, hidden grouped field precedence, pinned/reordered columns and keyboard collapse. Previous column bands/date preset tests remain in CI. Separate actual HTTP tests verify logical/virtual metadata and stale fencing.",
-      "limits": "Native detached bounded text/Node callbacks; no raw Kendo HTML/item tree. Aligned headers exclude virtual/stacked/stickyHeaders; columns umbrella remains partial."
+      "limits": "Native detached bounded text/Node callbacks; no raw Kendo HTML/item tree. Aligned headers exclude virtual/stacked/stickyHeaders; A241–243 actual leading unbound detail/selectable/pinnable columns retain group/filter/aggregate/editor alignment; arbitrary positions/nesting and other nested column options remain partial."
     },
     "grid.configuration.editable": {
       "status": "partial",
@@ -629,7 +629,7 @@
       "file": "tests/grid-loaders.test.mjs",
       "test": "localized native Grid grouping detail header select clear filter and AI status messages through desktop touch HTTP",
       "assertion": "Actual grouping aria, detail-header description, context select action, clear filter exactly one read and provider idle/error literal status; five invalid/accessor options rejected before mount without invoking accessor.",
-      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success and Excel/PDF toolbar text plus existing statuses. A241 native unbound detail control column with localized actual header and stacked buttons (see detail.test.mjs); A242 localized checkbox selectAll supported; adaptive Add title and AI invalidSelection remain unimplemented."
+      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success and Excel/PDF toolbar text plus existing statuses. A241 native unbound detail control column with localized actual header and stacked buttons (see detail.test.mjs); A242 localized checkbox selectAll supported; A243 adaptive Add title follows actual breakpoint; AI invalidSelection remains unimplemented because selected-data AI operations are not supported."
     },
     "grid.configuration.encodeTitles": {
       "status": "native",
@@ -1644,7 +1644,7 @@
       "file": "tests/grid-persistent-pins.test.mjs",
       "test": "explicit pin action menu and body context commands respect typed identity policy and current HTTP page desktop touch",
       "assertion": "Actual desktop/touch native explicit both-edge menu offers eligible top/bottom/unpin alternatives, escape/focus/ARIA, distinct typed IDs, lifecycle veto and reevaluated eligibility, stale detached menu action cannot pin new page. Explicit body context commands disabled on policy-denied records. Real HTTP page pin no read, paging clears and only one new request. Existing companion tests verify persistent local 61 rows, off-page sticky geometry, query/aggregate/export/state restoration/deletion, bounded 20, legacy single-edge and page-scope behavior.",
-      "limits": "Native optional menu in existing owned first data cell and context commands; original cycle remains default. Persistent complete local flat nonvirtual source; remote exact current page only. Dedicated unbound pin column, remote off-page, grouped/virtual and persistent cell-range/row reorder remain unsupported."
+      "limits": "Native optional menu in existing owned first data cell and context commands; original cycle remains default. Persistent complete local flat nonvirtual source; remote exact current page only. A243 dedicated unbound pin column with documented both-edge menu or single-edge toggle. Remote off-page, grouped/virtual and persistent cell-range/row reorder remain unsupported."
     },
     "datasource.methods.pushCreate": {
       "status": "native",
@@ -1812,7 +1812,7 @@
       "file": "tests/grid-toolbar.test.mjs",
       "test": "native declared report paste and AI toolbar tools keep optional provider and exact clipboard scopes desktop touch HTTP",
       "assertion": "Actual desktop/touch ordered report/paste/AI/SmartBox tools, no implicit Reports import; explicit registration enables, held exact HTTP all report disables both export commands, independent XLSX ZIP/XML 8 rows plus header and actual PDF page parsed, unregister aborts pending read without download. Actual clipboard keyboard insert/replace using chosen native adaptive menu, typed committed data and stale source guard; remote read-only disabled. Companion native staged column/query/filter, latest selected edit/delete/update/cancel and legacy callbacks/CSV/batch recovery retained.",
-      "limits": "Native declared tool catalogue and optional report registration; no proprietary templates or general ToolBar.items/overflow, checkbox selectAll not yet supported. Existing capability and bounded export/clipboard scopes apply; no implicit provider request. Browser fixture not production."
+      "limits": "Native declared tool catalogue and optional report registration; native checkbox selectAll scoped to rendered page/verified bounded window; no proprietary templates or general ToolBar.items/overflow. Existing capability and bounded export/clipboard scopes apply; no implicit provider request. Browser fixture not production."
     },
     "dropdownlist.configuration.messages": {
       "status": "native",
@@ -2232,7 +2232,7 @@
       "file": "tests/grid-events.test.mjs",
       "test": "documented selectable modes and nested native aggregate and cell drag options on desktop and touch HTTP",
       "assertion": "Actual HTTP page with boolean, multi-row, single-cell and multi-cell modes on desktop/touch; disabled mouse drag and keyboard range; six invalid configurations rejected before mount.",
-      "limits": "Checkbox columns and row drag unsupported; verified ordinary page only for cell range."
+      "limits": "A242/A243 true leading unbound checkbox column, typed preventable selectAll and verified local/page/logical-window records. Row drag, overlap and virtual/grouped cell ranges remain unsupported."
     },
     "dropdownlist.configuration.dataSource": {
       "status": "native",
