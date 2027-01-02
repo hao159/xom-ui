@@ -64,3 +64,16 @@ Use `pinnable:{menu:true,pinRowLocation:'both'}` for the accessible native top/b
 ## Native unbound detail column (Alpha.241)
 
 Declare `{detail:true,width:80}` before the bound column definitions and supply `detailTemplate`. The Grid inserts a real leading HTML column, not a fake field: the header, grouped header bands, filter row, body, aggregate footer, detail colspan, inline editor and empty/loading states retain alignment. `messages.expandCollapseColumnHeader` becomes actual header text, and `messages.details.expand/collapse` remain accessible labels and visible stacked card controls. The old embedded first-field control is unchanged unless opted in. Unbound columns are not included in record data, exports, canonical data leaf indices, cell aggregates, saved data-column layout or column chooser. The declaration must be top-level leading, unique, width 48–240px; no arbitrary nesting, no virtual detail rows. Pinned data columns retain their existing geometry; the unbound control scrolls with content. See [official Grid messages](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/messages) and [details](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/messages/details). Tested desktop/touch/HTTP with typed IDs, stale captured nodes, actual inline edit and responsive card layout; no additional source read on detail expansion/collapse.
+
+## Native checkbox selection (Alpha.242)
+
+```ts
+new Grid(host, {
+  dataSource, columns: [{selectable:true,width:56}, 'id', 'name'],
+  selectable: {checkboxSelection:true, cellAggregates:['count','sum']},
+  persistSelection:true, toolbar:['selectAll','refresh'],
+  messages:{commands:{selectall:'Chọn trang hiện tại'}}
+});
+```
+
+`{selectable:true}` is a leading unbound column, not a Boolean record field. It enables multiple-row selection; an explicit incompatible single/cell mode is rejected. The native header and optional toolbar use real checkbox inputs, with checked/unchecked/indeterminate state derived from the same owned record identity. Keyboard Space, pointer/touch, direct row selection and programmatic selection agree. Header/toolbar adds/removes only currently rendered eligible records in the current page (collapsed groups and extra off-page pins excluded), or the verified mounted virtual window (including bounded overscan). A prior-page selection remains when clearing the current page; `persistSelection:false` retains its existing query-change behavior. No hidden fetch-all, implicit writes or fake off-page IDs. `onChanging`/`onChange` retain native `target` typed ID and add `checkbox:{control,scope,checked,ids}` for the originating input and exact affected IDs; one preventable action, one committed event. Stale, loading, deferred, active editor, and unverified rows are guarded. The actual native aggregate/export data columns exclude controls. The umbrella `selectable` remains partial for drag/overlap and virtual/grouped cell range selection; `toolbar` remains partial for proprietary general templates/overflow. [Official columns selectable](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/grid/configuration/columns) and [selection](https://www.telerik.com/kendo-jquery-ui/documentation/controls/grid/selection).

@@ -629,7 +629,7 @@
       "file": "tests/grid-loaders.test.mjs",
       "test": "localized native Grid grouping detail header select clear filter and AI status messages through desktop touch HTTP",
       "assertion": "Actual grouping aria, detail-header description, context select action, clear filter exactly one read and provider idle/error literal status; five invalid/accessor options rejected before mount without invoking accessor.",
-      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success and Excel/PDF toolbar text plus existing statuses. A241 native unbound detail control column with localized actual header and stacked buttons (see detail.test.mjs); checkbox selectAll label and AI invalidSelection remain unimplemented."
+      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success and Excel/PDF toolbar text plus existing statuses. A241 native unbound detail control column with localized actual header and stacked buttons (see detail.test.mjs); A242 localized checkbox selectAll supported; adaptive Add title and AI invalidSelection remain unimplemented."
     },
     "grid.configuration.encodeTitles": {
       "status": "native",

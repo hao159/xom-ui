@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.241",
+  "version": "0.3.0-alpha.242",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -405,11 +405,11 @@
       "component": "grid",
       "status": "partial",
       "native": "messages",
-      "why": "Typed subset for commands incl. select, empty/loading/error/retry, toolbar/filter/detail and grouping ARIA, native detail-header description, clearFiltering toolbar/bulk menu, AI idle/error. Strict data-property-only snapshot. Explicit unbound leading detail column renders localized header and stacked button labels, plus clear/apply tools and AI success; checkbox selectAll and AI invalidSelection remain partial.",
+      "why": "Typed subset for commands incl. select, empty/loading/error/retry, toolbar/filter/detail and grouping ARIA, native detail-header description, clearFiltering toolbar/bulk menu, AI idle/error. Strict data-property-only snapshot. Explicit unbound leading detail column renders localized header and stacked button labels, plus clear/apply tools and AI success; Localized checkbox selectAll label now supported; adaptive Add title and AI invalidSelection remain partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grid-loaders.test.mjs :: localized native Grid grouping detail header select clear filter and AI status messages through desktop touch HTTP",
       "assertion": "Actual grouping aria, detail-header description, context select action, clear filter exactly one read and provider idle/error literal status; five invalid/accessor options rejected before mount without invoking accessor.",
-      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success and Excel/PDF toolbar text plus existing statuses. A241 native unbound detail control column with localized actual header and stacked buttons (see detail.test.mjs); checkbox selectAll label and AI invalidSelection remain unimplemented."
+      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success and Excel/PDF toolbar text plus existing statuses. A241 native unbound detail control column with localized actual header and stacked buttons (see detail.test.mjs); A242 localized checkbox selectAll supported; adaptive Add title and AI invalidSelection remain unimplemented."
     },
     {
       "name": "mobile",
@@ -583,7 +583,7 @@
       "component": "grid",
       "status": "partial",
       "native": "selectable / cellSelection",
-      "why": "Native boolean and documented row/cell mode strings, nested mode/cellAggregates and cell drag opt-out, strict pre-mount conflict checks. Legacy row/cell modes retained. Range scope is a verified flat page; checkbox column, row drag and virtual/grouped cell ranges unsupported.",
+      "why": "Native boolean and documented row/cell mode strings, nested mode/cellAggregates and cell drag opt-out, strict pre-mount conflict checks. Legacy row/cell modes retained. Range scope is a verified flat page; Native leading unbound checkbox column and selectAll current rendered page or verified bounded virtual window, typed cancellable events and aggregates; row drag, overlap and virtual/grouped cell ranges unsupported.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grid-events.test.mjs :: documented selectable modes and nested native aggregate and cell drag options on desktop and touch HTTP",
       "assertion": "Actual HTTP page with boolean, multi-row, single-cell and multi-cell modes on desktop/touch; disabled mouse drag and keyboard range; six invalid configurations rejected before mount.",
@@ -672,7 +672,7 @@
       "component": "grid",
       "status": "partial",
       "native": "toolbar / addToolbarAction",
-      "why": "Typed native toolbar array/items, actual create/save/cancel/search/refresh/CSV/clearFilters/columns/sort/group/filter/columnChooser/edit/destroy/update/canceledit/excel/pdf/paste/aiAssistant/smartBox commands, text-only labels, spacer/separator and sender/AbortSignal custom actions; safety recovery preserved. Native staged global sort/group tools with one guarded query and global per-field typed filter/owned clear and staged visibility chooser; selected-record edit/delete and inline/incell update/cancel. Optional registered XLSX/PDF and native explicit paste mode selector, ordered AI/SmartBox. No Kendo ToolBar templates/overflow or checkbox selectAll; no implicit Reports dependency.",
+      "why": "Typed native toolbar array/items, actual create/save/cancel/search/refresh/CSV/clearFilters/columns/sort/group/filter/columnChooser/edit/destroy/update/canceledit/excel/pdf/paste/aiAssistant/smartBox commands, text-only labels, spacer/separator and sender/AbortSignal custom actions; safety recovery preserved. Native staged global sort/group tools with one guarded query and global per-field typed filter/owned clear and staged visibility chooser; selected-record edit/delete and inline/incell update/cancel. Optional registered XLSX/PDF and native explicit paste mode selector, ordered AI/SmartBox. Native checkbox selectAll current rendered page/verified window, no implicit fetch; no Kendo ToolBar templates/overflow or implicit Reports dependency.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grid-toolbar.test.mjs :: native declared report paste and AI toolbar tools keep optional provider and exact clipboard scopes desktop touch HTTP",
       "assertion": "Actual desktop/touch ordered report/paste/AI/SmartBox tools, no implicit Reports import; explicit registration enables, held exact HTTP all report disables both export commands, independent XLSX ZIP/XML 8 rows plus header and actual PDF page parsed, unregister aborts pending read without download. Actual clipboard keyboard insert/replace using chosen native adaptive menu, typed committed data and stale source guard; remote read-only disabled. Companion native staged column/query/filter, latest selected edit/delete/update/cancel and legacy callbacks/CSV/batch recovery retained.",

@@ -593,3 +593,9 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 @media(max-width:600px){.xv-control-column .xv-detail-toggle{width:44px;height:44px}.xv-grid[data-xv-layout=stacked] .xv-control-column .xv-detail-toggle{width:auto}}
 /* A card header can contain both a nested band breadcrumb and an inline filter. */
 .xv-grid[data-xv-layout=stacked]>.xv-grid-scroll>.xv-table>thead>tr>th.xv-th{height:auto;min-height:38px}
+.xv-selection-check{display:inline-flex;min-width:28px;min-height:28px;align-items:center;justify-content:center;gap:6px;cursor:pointer;user-select:none;vertical-align:middle;font-size:13px;color:var(--xv-text)}
+.xv-selection-check>input{width:18px;height:18px;margin:0;accent-color:var(--xv-accent);cursor:inherit}
+.xv-selection-check:has(input:disabled){cursor:not-allowed;opacity:.55}
+.xv-selection-check:has(input:focus-visible){outline:2px solid var(--xv-accent);outline-offset:1px;border-radius:4px}
+.xv-toolbar .xv-selection-check{padding:3px 10px;border:1px solid var(--xv-border);border-radius:var(--xv-radius);background:var(--xv-surface)}
+@media(max-width:600px){.xv-selection-check{min-width:44px;min-height:44px}.xv-fixed-virtual .xv-control-column .xv-selection-check{min-height:28px}}
