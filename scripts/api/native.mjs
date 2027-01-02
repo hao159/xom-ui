@@ -566,7 +566,7 @@ getTheme¦Đọc theme theo host; trả preset/mode/resolvedMode/density và inl
 resetTheme¦Gỡ cấu hình theme/--xv-* khỏi host, hủy system listener; không xóa inline style khác.¦¦resetTheme('#app');
 `);
 add('DateOptions',`
-culture¦Intl Gregorian dùng cho lịch, tên tháng/thứ trong format và parseFormats; không đổi timezone. Numeric ASCII, đúng tên locale.¦vi-VN¦culture:'fr-FR'
+culture¦Supported Gregorian Intl BCP47 locale: defaults, week start, localized month/day names, numerals and AM/PM, strict parser and live patch; explicit vi-VN legacy preserved; no timezone conversion.¦vi-VN¦culture:'fr-FR'
 firstDayOfWeek¦Ngày bắt đầu tuần 0 (Chủ nhật) đến 6 (Thứ bảy).¦1 (Thứ hai)¦firstDayOfWeek:1
 disableDates¦Callback hoặc mảng Date để chặn chọn/commit ngày đó.¦Không có¦disableDates:date=>date.getDay()===0
 `);

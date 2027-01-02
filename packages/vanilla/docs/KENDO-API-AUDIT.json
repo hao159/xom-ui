@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.247",
+  "version": "0.3.0-alpha.248",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 548,
-    "partial": 46,
+    "native": 550,
+    "partial": 44,
     "gap": 0,
     "not-applicable": 22
   },
@@ -2678,13 +2678,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/culture",
       "component": "datepicker",
-      "status": "partial",
+      "status": "native",
       "native": "culture",
-      "why": "Native Intl Gregorian calendar plus strict localized month/weekday names and short/long date/clock aliases, including actual named-month segmented input and live locale updates. Latin canonical digits and ASCII clock period; no non-Gregorian, timezone conversion or proprietary culture script. A247 explicit supported Intl locale derives default date/clock format and actual first-day geometry, localized calendar numerals and language, atomic live change and explicit override. Legacy vi-VN retained; localized input digits/dayperiod and non-Gregorian calendars still partial.",
+      "why": "Native supported Intl BCP47 Gregorian culture drives actual locale defaults, firstDayOfWeek (including Unicode region/weekday and bounded fallback), month/weekday text, numeric glyphs and dayperiod in display, parser, segmented input and popup time/date labels; live atomic locale and exact Date, actual desktop/touch Grid HTTP. Strict same-repertoire Latin keypad or locale digits, vi-VN legacy retained. Explicit non-Gregorian extensions reject; native Intl instead of proprietary culture registries.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-localized.test.mjs :: desktop and touch date widgets use named calendars, strict typed input, alternate formats, exact timestamps and numeric mask",
-      "assertion": "Actual Vietnamese, English and French in desktop/touch UI; locale month/weekday calendar/input names, accents and weekday validation.",
-      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices. A247 explicit supported locale default format/first-day, localized calendar numbers and atomic setOptions, legacy vi-VN preserved; input locale digits/dayperiod and non-Gregorian remain partial."
+      "evidence": "tests/date-localized.test.mjs :: native locale numerals and dayperiod exact parser, segmented edits, popup and Grid HTTP on desktop touch",
+      "assertion": "Actual Arabic-Indic date/clock display and typed segmented input, localized period, exact epoch and strict mixed/invalid rejection; Latin-number extension migration and atomic locale reconfiguration, actual localized time picker and Grid HTTP filter/edit exact ISO. Actual first-day fallback/Unicode region/weekday override and unsupported calendar guard; companion A247 real locale defaults/weekday and independent Intl locale repertoire/aliases oracle.",
+      "limits": "Gregorian civil date model; explicit unsupported calendar extensions fail closed. Intl supported BCP47 locale instead of loading Kendo culture scripts or arbitrary custom registries; existing vi-VN date/time defaults preserved, ordinary Latin keypad accepted. Browser viewport emulation, not physical-device certification."
     },
     {
       "name": "dateInput",
@@ -3202,13 +3202,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/culture",
       "component": "datetimepicker",
-      "status": "partial",
+      "status": "native",
       "native": "culture",
-      "why": "Native Intl Gregorian calendar plus strict localized month/weekday names and short/long date/clock aliases, including actual named-month segmented input and live locale updates. Latin canonical digits and ASCII clock period; no non-Gregorian, timezone conversion or proprietary culture script. A247 explicit supported Intl locale derives default date/clock format and actual first-day geometry, localized calendar numerals and language, atomic live change and explicit override. Legacy vi-VN retained; localized input digits/dayperiod and non-Gregorian calendars still partial.",
+      "why": "Native supported Intl BCP47 Gregorian culture drives actual locale defaults, firstDayOfWeek (including Unicode region/weekday and bounded fallback), month/weekday text, numeric glyphs and dayperiod in display, parser, segmented input and popup time/date labels; live atomic locale and exact Date, actual desktop/touch Grid HTTP. Strict same-repertoire Latin keypad or locale digits, vi-VN legacy retained. Explicit non-Gregorian extensions reject; native Intl instead of proprietary culture registries.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-localized.test.mjs :: actual Grid row/menu dateFilter and popup dateEditor transmit one exact authorized Date, invalid zero reads or writes",
-      "assertion": "Actual French DateTime filter and English DateTime popup editor independently configured in Grid, desktop/touch. Wrong weekday no request, valid Date wire exact ISO and previous .789 ms preserved.",
-      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices. A247 explicit supported locale default format/first-day, localized calendar numbers and atomic setOptions, legacy vi-VN preserved; input locale digits/dayperiod and non-Gregorian remain partial."
+      "evidence": "tests/date-localized.test.mjs :: native locale numerals and dayperiod exact parser, segmented edits, popup and Grid HTTP on desktop touch",
+      "assertion": "Actual Arabic-Indic date/clock display and typed segmented input, localized period, exact epoch and strict mixed/invalid rejection; Latin-number extension migration and atomic locale reconfiguration, actual localized time picker and Grid HTTP filter/edit exact ISO. Actual first-day fallback/Unicode region/weekday override and unsupported calendar guard; companion A247 real locale defaults/weekday and independent Intl locale repertoire/aliases oracle.",
+      "limits": "Gregorian civil date model; explicit unsupported calendar extensions fail closed. Intl supported BCP47 locale instead of loading Kendo culture scripts or arbitrary custom registries; existing vi-VN date/time defaults preserved, ordinary Latin keypad accepted. Browser viewport emulation, not physical-device certification."
     },
     {
       "name": "dateInput",
