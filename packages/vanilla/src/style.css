@@ -601,3 +601,6 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 @media(max-width:600px){.xv-selection-check{min-width:44px;min-height:44px}.xv-fixed-virtual .xv-control-column .xv-selection-check{min-height:28px}}
 .xv-control-column .xv-row-pin-button{width:28px;height:28px;min-width:0;min-height:0;padding:0}
 @media(max-width:600px){.xv-control-column .xv-row-pin-button{width:44px;height:44px;min-width:44px;min-height:44px}}
+/* A real row range is previewed without mutating selection until pointer release. */
+.xv-grid[data-xv-selecting-rows=true]>.xv-grid-scroll>.xv-table{user-select:none}
+.xv-grid>.xv-grid-scroll>.xv-table>tbody>tr[data-xv-row-select-preview=true]{background:color-mix(in srgb,var(--xv-accent) 20%,var(--xv-surface));outline:1px solid var(--xv-accent);outline-offset:-1px}
