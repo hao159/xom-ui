@@ -68,8 +68,8 @@ export function expandTwoDigitYear(value:number,max:number,yearHint?:number):num
  const pivot=validateTwoDigitYearMax(max),year=Math.floor(pivot/100)*100+value;
  return year>pivot?year-100:year
 }
-export function formatCivilDate(value:Date,format:string,culture:string):string{
- const p=compile(format,culture),year=value.getFullYear(),month=value.getMonth(),day=value.getDate(),weekday=value.getDay();
+export function formatCivilDate(value:Date,format:string,culture:string,utc=false):string{
+ const p=compile(format,culture),year=utc?value.getUTCFullYear():value.getFullYear(),month=utc?value.getUTCMonth():value.getMonth(),day=utc?value.getUTCDate():value.getDate(),weekday=utc?value.getUTCDay():value.getDay();
  if(!Number.isInteger(year)||year<1||year>9999)return invalid();
  const n=(v:number,width=1)=>localeDateDigits(String(v).padStart(width,'0'),p.locale);
  return p.parts.map(part=>{
@@ -121,4 +121,70 @@ export function resolveStandardDatePattern(format:string,culture:string,fixed=fa
   if(p.type==='literal')return literal(p.value);return invalid()
  }).join('');
  compile(pattern,locale);presetCache.set(key,pattern);if(presetCache.size>MAX_PATTERNS)presetCache.delete(presetCache.keys().next().value!);return pattern
+}
+
+// Native full timestamp projection. Token order is independent of date/clock
+// grouping. Reuse the strict Gregorian and clock compilers rather than invent
+// a second calendar or accepting Date.parse coercions.
+import {clockParts,formatWallClock,parseWallClockDetailed,validateClockPattern} from './clock-pattern.js';
+import {dateDayPeriods} from './date-locale.js';
+type ClockToken=Extract<ReturnType<typeof clockParts>[number],{token:string}>['token'];
+type StampToken=DateToken|ClockToken|'zzz';
+type StampPart={token:StampToken}|{literal:string};
+export interface TimestampPattern {parts:readonly StampPart[];date:string|null;clock:string;utc:boolean;offset:boolean;locale:string}
+const stampCache=new Map<string,TimestampPattern>();
+const dateTokens=new Set<string>(Object.keys(tokenField));
+const stampQuote=(text:string)=>"'"+text.replaceAll('\\','\\\\').replaceAll("'","''")+"'";
+const divider='|',joinTokens=(tokens:readonly string[])=>tokens.join(stampQuote(divider));
+export function compileTimestampPattern(format:string,culture:string):TimestampPattern{
+ if(typeof format!=='string'||!format||format.length>120||!literalSafe(format))return invalid();
+ const locale=dateLocale(culture).locale,key=JSON.stringify([format,locale]),old=stampCache.get(key);if(old){stampCache.delete(key);stampCache.set(key,old);return old}
+ const utc=format==='u',source=utc?"yyyy-MM-dd HH:mm:ss'Z'":format,parts:StampPart[]=[],date:DateToken[]=[],clock:ClockToken[]=[];let i=0,offset=false;
+ const literal=(v:string)=>{if(!v)return invalid();const last=parts.at(-1);if(last&&'literal'in last)last.literal+=v;else parts.push({literal:v})};
+ while(i<source.length){
+  const c=source[i];if(c==='"'||c==="'"){let v='',closed=false;i++;while(i<source.length){const ch=source[i++];if(ch===c){if(source[i]===c){v+=c;i++;continue}closed=true;break}if(ch==='\\'){if(i>=source.length)return invalid();v+=source[i++]}else v+=ch}if(!closed)return invalid();literal(v);continue}
+  if(c==='\\'){if(++i>=source.length)return invalid();literal(source[i++]);continue}
+  const token=/^(yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d|fff|ff|f|HH|H|hh|h|mm|m|ss|s|tt|t|zzz)/.exec(source.slice(i))?.[0] as StampToken|undefined;
+  if(token){if(token==='zzz'){if(offset)return invalid();offset=true}else if(dateTokens.has(token))date.push(token as DateToken);else clock.push(token as ClockToken);parts.push({token});i+=token.length;continue}
+  if(!' /-.,:'.includes(c))return invalid();literal(c);i++
+ }
+ const dateFormat=date.length?joinTokens(date):null,clockFormat=joinTokens(clock);if(dateFormat)validateDatePattern(dateFormat,locale);validateClockPattern(clockFormat);
+ // Offset values are exact instants; require a complete explicit civil date so
+ // a missing field cannot silently interpret a local anchor in another zone.
+ if(offset&&(!date.some(t=>t==='yyyy'||t==='yy')||!date.some(t=>tokenField[t]==='month')||!date.some(t=>t==='d'||t==='dd')))return invalid();
+ const result=Object.freeze({parts:Object.freeze(parts.map(p=>Object.freeze(p))),date:dateFormat,clock:clockFormat,utc,offset,locale});
+ stampCache.set(key,result);if(stampCache.size>64)stampCache.delete(stampCache.keys().next().value!);return result
+}
+export function formatTimestamp(value:Date,p:TimestampPattern):string{
+ if(!(value instanceof Date)||!Number.isFinite(+value)||value.getFullYear()<1||value.getFullYear()>9999)return invalid();
+ const utc=p.utc,h=utc?value.getUTCHours():value.getHours(),m=utc?value.getUTCMinutes():value.getMinutes(),s=utc?value.getUTCSeconds():value.getSeconds(),ms=value.getMilliseconds();
+ const date=p.date?formatCivilDate(value,p.date,p.locale,utc).split(divider):[],clock=formatWallClock(h*3600+m*60+s,p.clock,p.locale,ms).split(divider);
+ const offset=-value.getTimezoneOffset();if(p.offset&&(!Number.isInteger(offset)||Math.abs(offset)>840||+(timestampFromCivil({year:value.getFullYear(),month:value.getMonth()+1,day:value.getDate()},h*3600+m*60+s,ms,offset)??NaN)!==+value))return invalid();
+ const z=(offset<0?'-':'+')+localeDateDigits(String(Math.floor(Math.abs(offset)/60)).padStart(2,'0')+':'+String(Math.abs(offset)%60).padStart(2,'0'),p.locale);
+ let di=0,ci=0;return p.parts.map(part=>'literal'in part?part.literal:part.token==='zzz'?z:dateTokens.has(part.token)?date[di++]:clock[ci++]).join('')
+}
+export function timestampFromCivil(fields:CivilDateParts,seconds:number,ms:number,offset?:number):Date|null{
+ const {year,month,day}=fields,h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60,s=seconds%60;
+ const date=new Date(0);if(offset===undefined){date.setFullYear(year,month-1,day);date.setHours(h,m,s,ms);if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day||date.getHours()!==h||date.getMinutes()!==m||date.getSeconds()!==s||date.getMilliseconds()!==ms)return null}
+ else {date.setUTCFullYear(year,month-1,day);date.setUTCHours(h,m,s,ms);if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return null;date.setTime(+date-offset*60000)}
+ return Number.isFinite(+date)&&date.getFullYear()>=1&&date.getFullYear()<=9999?date:null
+}
+export function parseTimestamp(raw:string,p:TimestampPattern,pivot:number,yearHint?:number,anchor?:CivilDateParts):Date|null{
+ if(typeof raw!=='string'||!raw||raw.length>256||!literalSafe(raw))return null;
+ const text=localeDateText(raw),names=p.date?dateMaskParts(p.date,p.locale).filter(x=>'token'in x):[],labels=new Map<string,readonly string[]>();
+ for(const part of names)if('token'in part&&part.names)labels.set(part.token,part.names);
+ const results=new Map<number,Date>(),fold=(v:string)=>localeDateText(v).toLocaleLowerCase(p.locale);let visits=0,overflow=false;
+ const next=(i:number,pos:number,d:readonly string[],c:readonly string[],offset:number|undefined,digitKind?:DateDigitKind)=>{
+  if(++visits>4096){overflow=true;return}if(results.size>1||overflow)return;
+  if(i===p.parts.length){if(pos!==text.length)return;const civil=p.date?parseCivilDate(d.join(divider),p.date,p.locale,pivot,yearHint,anchor):anchor,clock=parseWallClockDetailed(c.join(divider),p.clock,p.locale);if(!civil||!clock)return;const value=timestampFromCivil(civil,clock.seconds,clock.milliseconds,p.utc?0:offset);if(value)results.set(+value,value);return}
+  const part=p.parts[i];if('literal'in part){const v=localeDateText(part.literal);if(text.startsWith(v,pos))next(i+1,pos+v.length,d,c,offset,digitKind);return}
+  const token=part.token;if(token==='zzz'){
+   const sign=text[pos];if(sign!=='+'&&sign!=='-')return;const a=readDateDigits(text,pos+1,2,p.locale);if(!a||text[pos+1+a.length]!==':')return;const b=readDateDigits(text,pos+2+a.length,2,p.locale);if(!b||a.kind!==b.kind||digitKind&&digitKind!==a.kind)return;const h=Number(a.digits),m=Number(b.digits);if(h>14||m>59||h===14&&m!==0)return;next(i+1,pos+2+a.length+b.length,d,c,(sign==='-'?-1:1)*(h*60+m),a.kind);return
+  }
+  const isDate=dateTokens.has(token),send=(v:string,len:number,kind=digitKind)=>next(i+1,pos+len,isDate?[...d,v]:d,isDate?c:[...c,v],offset,kind),words=labels.get(token)??(token==='tt'||token==='t'?[...dateDayPeriods(p.locale,token==='t'),...(token==='t'?['A','P']:['AM','PM'])]:undefined);
+  if(words){for(const word of new Set(words)){const v=localeDateText(word);if(fold(text.slice(pos,pos+v.length))===fold(v))send(text.slice(pos,pos+v.length),v.length)}return}
+  const widths=token==='yyyy'?[4]:token.startsWith('f')?[token.length]:token.length===2?[2]:[1,2];
+  for(const width of widths){const v=readDateDigits(text,pos,width,p.locale);if(v&&(!digitKind||digitKind===v.kind))send(text.slice(pos,pos+v.length),v.length,v.kind)}
+ };
+ next(0,0,[],[],undefined);return !overflow&&results.size===1?results.values().next().value!:null
 }

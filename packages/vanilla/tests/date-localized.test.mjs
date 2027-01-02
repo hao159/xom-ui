@@ -379,3 +379,54 @@ test('native compact period and fractional masks, anchored dates and exact Grid 
  }const p=await b.newPage({timezoneId:'America/New_York'});await p.goto(url+'/demo/date-localized.html');await ready(p);const result=await p.evaluate(async()=>{const x=await import('/dist/index.js'),h=document.createElement('div');document.body.append(h);const w=x.createDateTimePicker(h,{format:'yyyy-MM-dd HH:mm:ss.fff',value:new Date('2028-11-05T06:30:00.123Z')});const raw=w.input.value;w.input.dispatchEvent(new Event('change',{bubbles:true}));const fold=w.value().toISOString();w.input.value='2028-03-12 02:30:00.123';w.input.dispatchEvent(new Event('change',{bubbles:true}));return [raw,fold,w.value().toISOString(),w.valid()]});assert.deepEqual(result,['2028-11-05 01:30:00.123','2028-11-05T06:30:00.123Z','2028-11-05T06:30:00.123Z',false]);await p.close();
  }finally{await b?.close();await new Promise(r=>server.close(r));await new Promise(r=>api.server.close(r))}
 });
+
+test('native explicit timestamp projections resolve UTC offsets and interleaved fields, never Date.parse guesses',()=>{
+ const parse=(raw,pattern,locale='en-US',anchor)=>parseDate(raw,pattern,true,'HH:mm',locale,2029,anchor);
+ const offset='yyyy-MM-dd HH:mm:ss.fff zzz',utc='u';
+ const a='2028-11-05 01:30:45.123 -04:00',b='2028-11-05 01:30:45.123 -05:00';
+ assert.equal(parse(a,offset)?.toISOString(),'2028-11-05T05:30:45.123Z');assert.equal(parse(b,offset)?.toISOString(),'2028-11-05T06:30:45.123Z');
+ assert.equal(parse('2028-03-12 02:30:00.000 -05:00',offset)?.toISOString(),'2028-03-12T07:30:00.000Z');
+ assert.equal(parse('2028-01-01 00:15:00.999 +05:45',offset)?.toISOString(),'2027-12-31T18:30:00.999Z');
+ assert.equal(parse('2028-01-01 00:00:00Z',utc)?.toISOString(),'2028-01-01T00:00:00.000Z');
+ assert.equal(formatDate(new Date('2028-01-01T00:00:00.999Z'),utc,true,'HH:mm','en-US'),'2028-01-01 00:00:00Z');
+ for(const raw of ['2028-02-30 01:30:45.123 +05:00','2028-11-05 24:30:45.123 +05:00','2028-11-05 01:30:60.123 +05:00','2028-11-05 01:30:45.12 +05:00','2028-11-05 01:30:45.123 +14:01','2028-11-05 01:30:45.123 +12:60','2028-11-05 01:30:45.123 +5:00','2028-11-05 01:30:45.123 +0500','2028-11-05 01:30:45.123 Z','2028-11-05 01:30:45.123 +05:00x'])assert.equal(parse(raw,offset),null,raw);
+ assert.equal(parse('2028-11-05 01:30:00','u'),null);
+ const inter="HH:mm:ss.fff 'on' d MMM yyyy",source=civil(2028,2,29,16,4,5,678);
+ assert.equal(formatDate(source,inter,true,'HH:mm','en-US'),'16:04:05.678 on 29 Feb 2028');assert.equal(+parse('16:04:05.678 on 29 Feb 2028',inter),+source);
+ assert.equal(+parse('20280229160405678','yyyyMMddHHmmssfff'),+source);
+ assert.equal(parse('11120281645','MdyyyyHm'),null);
+ assert.equal(parse('16:05','HH:mm'),null);assert.equal(+parse('16:05','HH:mm','en-US',source),+civil(2028,2,29,16,5));
+ assert.equal(+parse('4:05 PM','t','en-US',source),+civil(2028,2,29,16,5));
+ assert.equal(parse('2028-11-05 ٠١:٣٠ -05:00','yyyy-MM-dd HH:mm zzz','ar-EG'),null);
+});
+
+test('actual native UTC/offset/time-only/interleaved DateTimePicker and local popup with typed fold identity desktop touch',{timeout:120000},async()=>{
+ const{server,url}=await startServer();let b;try{b=await launch();await mkdir('artifacts',{recursive:true});
+ for(const mobile of [false,true]){
+  const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:850},isMobile:mobile,hasTouch:mobile,timezoneId:'America/New_York'}),errors=[],http=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)http.push(r.status()+':'+r.url())});await p.goto(url);
+  await p.evaluate(async()=>{const x=await import('/dist/index.js'),main=document.createElement('main');main.style.cssText='max-width:360px;padding:8px;display:grid;gap:12px';document.body.replaceChildren(main);const widgets={},changes=[];const make=(id,opts)=>{const root=document.createElement('div');root.id=id;main.append(root);widgets[id]=x.createDateTimePicker(root,{adaptiveMode:'none',culture:'en-US',onChange:v=>changes.push([id,v?.toISOString()]),...opts})};const value=new Date('2028-11-05T06:30:45.123Z');make('utc',{value,format:'u',timeFormat:'HH:mm'});make('offset',{value,format:'yyyy-MM-dd HH:mm:ss.fff zzz',min:new Date('2028-11-05T05:00:00Z'),max:new Date('2028-11-05T06:59:59.999Z')});make('bounded',{value,format:'yyyy-MM-dd HH:mm:ss.fff zzz',min:new Date('2028-11-05T06:00:00Z'),max:new Date('2028-11-05T06:59:59.999Z')});make('timeOnly',{format:'t',referenceDate:new Date(2028,1,29,12)});make('inter',{value:new Date('2028-02-29T21:04:05.678Z'),format:"HH:mm:ss.fff 'on' d MMM yyyy"});window.stamps={x,widgets,changes}});
+  const box=id=>p.locator('#'+id+' input.xv-input'),tap=l=>mobile?l.tap():l.click(),v=id=>p.evaluate(id=>[stamps.widgets[id].value()?.toISOString()??null,stamps.widgets[id].valid()],id),set=async(id,raw)=>{await tap(box(id));await box(id).fill(raw);await box(id).press('Enter')};
+  assert.equal(await box('utc').inputValue(),'2028-11-05 06:30:45Z');await tap(box('utc'));await box('utc').press('Enter');assert.deepEqual(await v('utc'),['2028-11-05T06:30:45.123Z',true]);
+  assert.equal(await box('offset').inputValue(),'2028-11-05 01:30:45.123 -05:00');await set('offset','2028-11-05 01:30:45.123 -04:00');assert.deepEqual(await v('offset'),['2028-11-05T05:30:45.123Z',true]);await set('offset','2028-11-05 01:30:45.123 -05:00');assert.deepEqual(await v('offset'),['2028-11-05T06:30:45.123Z',true]);
+  await set('bounded','2028-11-05 01:30:45.123 -04:00');assert.deepEqual(await v('bounded'),['2028-11-05T06:30:45.123Z',false]);assert.equal(await box('bounded').getAttribute('aria-invalid'),'true');
+  await set('timeOnly','4:05 PM');assert.deepEqual(await v('timeOnly'),['2028-02-29T21:05:00.000Z',true]);await set('timeOnly','4:06 PM');assert.deepEqual(await v('timeOnly'),['2028-02-29T21:06:00.000Z',true]);
+  await set('inter','16:05:06.789 on 29 Feb 2028');assert.deepEqual(await v('inter'),['2028-02-29T21:05:06.789Z',true]);
+  await p.evaluate(()=>stamps.widgets.inter.setOptions({format:'u'}));assert.equal(await box('inter').inputValue(),'2028-02-29 21:05:06Z');assert.deepEqual(await v('inter'),['2028-02-29T21:05:06.789Z',true]);
+  await tap(p.locator('#utc').getByRole('button',{name:'Chọn giờ',exact:true}));await p.locator('#utc [data-minute="90"]').first().waitFor();assert.equal(await p.locator('#utc [data-minute="90"]').first().textContent(),'01:30');await p.evaluate(()=>stamps.widgets.utc.close());
+  await tap(p.locator('#inter').getByRole('button',{name:'Chọn ngày giờ',exact:true}));await p.locator('#inter [data-date="2028-02-29"]').waitFor();await p.evaluate(()=>stamps.widgets.inter.close());
+  const log=await p.evaluate(()=>stamps.changes);assert.deepEqual(log.filter(([id])=>id==='offset').map(x=>x[1]),['2028-11-05T05:30:45.123Z','2028-11-05T06:30:45.123Z']);assert(!log.some(([id])=>id==='bounded'||id==='utc'));assert.deepEqual(errors,[]);assert.deepEqual(http,[]);
+  await p.screenshot({path:'artifacts/alpha250-timestamps-'+(mobile?'touch':'desktop')+'.png',fullPage:true});await p.close()
+ }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
+
+test('actual Grid UTC and offset filter/editor sends exact HTTP epoch without invalid reads or writes desktop touch',{timeout:120000},async()=>{
+ const{server,url}=await startServer(),api=await dateAuthority();let b;try{b=await launch();for(const mobile of [false,true]){
+ api.reset();const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile,timezoneId:'America/New_York'}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.evaluate(async endpoint=>{const x=await import('/dist/index.js'),h=document.createElement('main');document.body.replaceChildren(h);const post=async(path,body,signal)=>{const r=await fetch(endpoint+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};const ds=new x.DataSource({pageSize:8,read:async(q,signal)=>{const r=await post('/read',q,signal);return {...r,data:r.data.map(v=>({...v,stamp:new Date(v.stamp)}))}}});const grid=x.createGrid(h,{dataSource:ds,columns:[{field:'name',width:90},{field:'stamp',title:'Stamp',type:'datetime',width:260,dateFilter:{format:'u',culture:'en-US'},dateEditor:{format:'yyyy-MM-dd HH:mm:ss.fff zzz',culture:'en-US'}}],height:340,filterable:{mode:'row'},editable:{mode:'popup',save:(row,previous,signal,context)=>post('/write',{row,previous,context},signal)}});window.stampGrid={ds,grid}},api.url);
+ await p.waitForFunction(()=>stampGrid.ds.snapshot.settled&&stampGrid.grid.items().length===2&&stampGrid.grid.items().every((r,i)=>stampGrid.grid.dataItem(r)?.id===stampGrid.ds.snapshot.data[i]?.id));const row=p.getByRole('textbox',{name:'Lọc Stamp',exact:true}),tap=l=>mobile?l.tap():l.click();
+ await row.fill('2028-03-01 16:05:06');await row.press('Enter');assert.equal(await row.getAttribute('aria-invalid'),'true');assert.equal(api.reads.length,1);
+ await row.fill('2028-03-01 16:05:06Z');await row.press('Enter');await p.waitForFunction(()=>stampGrid.ds.snapshot.settled&&stampGrid.ds.total()===1&&stampGrid.grid.items().length===1&&stampGrid.grid.dataItem(stampGrid.grid.items()[0])?.id===2);assert.equal(api.reads.length,2);assert.equal(api.reads[1].filter.filters[0].value,'2028-03-01T16:05:06.000Z');
+ await tap(p.getByRole('button',{name:'Sửa bản ghi'}));const dialog=p.locator('dialog[open]');await dialog.waitFor();const editor=dialog.getByRole('textbox',{name:'Stamp',exact:true});assert.equal(await editor.inputValue(),'2028-03-01 11:05:06.000 -05:00');await editor.fill('2028-03-02 12:01:02.345 +14:01');await tap(dialog.getByRole('button',{name:'Lưu',exact:true}));assert.equal(await editor.getAttribute('aria-invalid'),'true');assert.equal(api.writes.length,0);assert.equal(api.reads.length,2);
+ await editor.fill('2028-03-02 12:01:02.345 +05:45');await tap(dialog.getByRole('button',{name:'Lưu',exact:true}));await p.waitForFunction(()=>!stampGrid.grid.getEditingState().active&&stampGrid.ds.snapshot.settled&&stampGrid.ds.total()===0&&stampGrid.grid.items().length===0);assert.equal(api.reads.length,3);assert.equal(api.writes.length,1);assert.equal(api.writes[0].row.stamp,'2028-03-02T06:16:02.345Z');assert.equal(api.writes[0].previous.stamp,'2028-03-01T16:05:06.000Z');assert.deepEqual(api.errors,[]);assert.deepEqual(errors,[]);await p.close()
+ }}finally{await b?.close();await new Promise(r=>server.close(r));await new Promise(r=>api.server.close(r))}
+});

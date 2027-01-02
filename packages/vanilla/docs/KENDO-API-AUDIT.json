@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.249",
+  "version": "0.3.0-alpha.250",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -3298,11 +3298,11 @@
       "component": "datetimepicker",
       "status": "partial",
       "native": "format",
-      "why": "Six legacy numeric and bounded Gregorian d/dd, M/MM/MMM/MMMM, yyyy/yy pivot, optional ddd/dddd, separated/quoted/escaped literals and Intl date presets, all supported in native segment masks. DateTime combined presets and custom hour/minute/optional-second clock grammar with independent popup format; exact typed Date, strict parsing, live reconfiguration. No arbitrary timezone/era/fractional patterns or non-Gregorian calendars. A249 native compact/period/explicit anchor, local sortable s and exact f/ff/fff fractional clock/segmented input, independent whole-second popup list, verified milliseconds HTTP and DST. UTC u, zzz offset, time-only primary and arbitrary date/time interleaving remain partial.",
+      "why": "Six legacy numeric and bounded Gregorian d/dd, M/MM/MMM/MMMM, yyyy/yy pivot, optional ddd/dddd, separated/quoted/escaped literals and Intl date presets, all supported in native segment masks. DateTime combined presets and custom hour/minute/optional-second clock grammar with independent popup format; exact typed Date, strict parsing, live reconfiguration. No arbitrary timezone/era/fractional patterns or non-Gregorian calendars. A249 native compact/period/explicit anchor, local sortable s and exact f/ff/fff fractional clock/segmented input, independent whole-second popup list, verified milliseconds HTTP and DST. UTC u, zzz offset, time-only primary and arbitrary date/time interleaving remain partial. A250 strict native UTC u, explicit ±HH:mm zzz, anchored time-only t/T and custom clock, interleaved/compact date-clock tokens, exact fold/gap distinction and local popup. Extended segmented editing remains partial.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-localized.test.mjs :: two-digit Gregorian year window: exhaustive independent oracle, named dates, leap rules and strict parsing",
-      "assertion": "700 independent two-digit year results across seven 100-year pivot windows plus named month/weekday/leap/invalid culture/date and exact time. Companion actual desktop/touch historical dateInput, century change and independent loopback Grid ISO filter/edit tests; original 1080 Gregorian/Intl oracle remains.",
-      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices. A249 exact f/ff/fff main clock fractions and local sortable s, compact and anchored partial date formats; actual segmented editing, later-fold retention and exact Grid HTTP milliseconds. UTC u, zzz offset, time-only primary format, arbitrary interleaving remain partial."
+      "evidence": "tests/date-localized.test.mjs :: actual native UTC/offset/time-only/interleaved DateTimePicker and local popup with typed fold identity desktop touch",
+      "assertion": "Actual desktop/touch New York DST fold with explicit distinct offsets and UTC, time-only anchored current/referenceDate, interleaved native grammar and local calendar/time popup; companion independent timestamp oracle and actual Grid HTTP exact ISO milliseconds, no invalid reads/writes. Prior localized pivot, Gregorian, dayperiod and fraction tests retained.",
+      "limits": "Native Gregorian civil/instant model; explicit UTC u, zzz exact bounded ±14:00 minute offsets and local popup, time-only anchor required, compact or interleaved tokens; strict ambiguity and historical sub-minute local-offset representations reject. Extended dateInput segmentation remains partial; no arbitrary calendars or executable grammar. Browser touch emulation, not physical devices."
     },
     {
       "name": "inputMode",
