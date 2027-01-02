@@ -417,9 +417,9 @@
     "datetimepicker.configuration.dateInput": {
       "status": "native",
       "file": "tests/date-localized.test.mjs",
-      "test": "named month segments retain canonical numeric state with localized labels, keyboard cycling, strict paste and exact DateTime desktop and touch",
-      "assertion": "Desktop and emulated touch actual integrated native segmented editor for named month and weekday, literal separators, variable date order and long alias; month selection, numeric editing, letter cycling, arrows, clear, invalid numeric substitute rejected, full strict date paste, time input retains exact epoch-ms. Companion actual Grid HTTP row/menu filter and popup edit verifies exact valid Date and zero invalid reads/writes for both segmented and plain modes; prior numeric, 12h, correction, DST and weekday cases retained.",
-      "limits": "Integrated native segmented dateInput, not standalone proprietary DateInput; all supported bounded Gregorian date formats, Latin numeric canonical state, existing time grammar. No non-Gregorian/timezone or unsupported format tokens; no physical device certification."
+      "test": "extended native DateTimePicker dateInput segments UTC, explicit offset and anchored variable-width clocks desktop touch",
+      "assertion": "Desktop and emulated touch actual integrated native segmented editor for named month and weekday, literal separators, variable date order and long alias; month selection, numeric editing, letter cycling, arrows, clear, invalid numeric substitute rejected, full strict date paste, time input retains exact epoch-ms. Companion actual Grid HTTP row/menu filter and popup edit verifies exact valid Date and zero invalid reads/writes for both segmented and plain modes; prior numeric, 12h, correction, DST and weekday cases retained. A251 actual UTC, explicit signed offset segments, variable-width localized interleaved time/date, anchor and live toggle plus real HTTP.",
+      "limits": "Integrated shared native DateInput keyboard/touch semantics, not standalone proprietary widget. Gregorian calendar, exact bounded native instant/offset, time-only explicit anchor; no physical device certification."
     },
     "datetimepicker.configuration.autoCorrectParts": {
       "status": "native",
@@ -1978,9 +1978,9 @@
     "datetimepicker.configuration.format": {
       "status": "partial",
       "file": "tests/date-localized.test.mjs",
-      "test": "actual native UTC/offset/time-only/interleaved DateTimePicker and local popup with typed fold identity desktop touch",
-      "assertion": "Actual desktop/touch New York DST fold with explicit distinct offsets and UTC, time-only anchored current/referenceDate, interleaved native grammar and local calendar/time popup; companion independent timestamp oracle and actual Grid HTTP exact ISO milliseconds, no invalid reads/writes. Prior localized pivot, Gregorian, dayperiod and fraction tests retained.",
-      "limits": "Native Gregorian civil/instant model; explicit UTC u, zzz exact bounded ±14:00 minute offsets and local popup, time-only anchor required, compact or interleaved tokens; strict ambiguity and historical sub-minute local-offset representations reject. Extended dateInput segmentation remains partial; no arbitrary calendars or executable grammar. Browser touch emulation, not physical devices."
+      "test": "extended native DateTimePicker dateInput segments UTC, explicit offset and anchored variable-width clocks desktop touch",
+      "assertion": "Actual desktop/touch UTC segment caret and exact later-fold preservation, offset sign/hour/minute editable foreign instant with local reformat, invalid offset rejection, localized variable-width interleaved fields, time-only anchor, derived weekday and live mask toggle. Companion independent timestamp oracle, actual DST direct input and exact HTTP Grid filters/edits in plain and segmented modes; no invalid reads/writes.",
+      "limits": "Gregorian native civil/instant model, bounded ±14:00 minute offset and local popup. Date-only primary/incomplete clock projections remain partial versus legacy date+clock option. Historical sub-minute local offset rejects rather than rounds. Touch emulation, not physical certification."
     },
     "datetimepicker.configuration.parseFormats": {
       "status": "native",
