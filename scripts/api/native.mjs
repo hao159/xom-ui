@@ -181,7 +181,7 @@ add('DateOptions',`
 value¦Initial Date/null, detached. DatePicker local civil date; DateTimePicker preserves exact epoch millisecond including hidden precision and DST fold through no-op input.¦null¦value:new Date(2028,1,15,10,30,45,789)
 min¦Giới hạn ngày/thời điểm dưới.¦Không ràng buộc dưới nếu không đặt¦min:new Date(2026,0,1)
 max¦Giới hạn ngày/thời điểm trên.¦Không ràng buộc trên nếu không đặt¦max:new Date(2026,11,31)
-format¦Mẫu ngày Gregorian strict, bắt buộc d/M và đúng một yyyy hoặc yy; tên MMM/MMMM và thứ ddd/dddd theo culture, literal giới hạn. DateTime nối timeFormat. Segment mask 12 mẫu số (yyyy/yy).¦dd/MM/yyyy¦format:'dddd, d MMMM yyyy'
+format¦Strict native Gregorian full/period date patterns, d/D, m/M, y/Y locale aliases, compact and quoted/escaped literals, all applicable date tokens. Omitted year/month needs committed value or referenceDate; ambiguous new text rejects. DateTime local s and f/ff/fff after seconds; timezone still partial.¦dd/MM/yyyy¦format:'dddd, d MMMM yyyy'
 placeholder¦Gợi ý nhập khi trống.¦Theo control¦placeholder:'dd/MM/yyyy'
 label¦Nhãn accessible cho input.¦¦label:'Ngày đặt'
 disabled¦Vô hiệu hóa control.¦false¦disabled:true
@@ -2391,8 +2391,10 @@ setVerifiedValue¦Mapped ComboBox or DropDownList only: explicit bounded first-p
 setFieldValue¦For mapped ComboBox only; silent exact known ID or one bounded explicit resolver call with typed ID, scope/abort fences. False if missing, malformed, cancelled or stale.¦¦await widget.setFieldValue(98765);`);
 
 // Alpha.151 per-instance two-digit Gregorian year window.
-add('DateOptions',`twoDigitYearMax¦Inclusive end of a 100-year Gregorian input window, integer 100–9999. Visible yy retains actual full existing year on user date edits; explicit yyyy/canonical Date changes century.¦2029¦twoDigitYearMax:2099`);
-add('GridDateInputOptions',`twoDigitYearMax¦Independent dateEditor/dateFilter year window; valid typed Date only, no silent century conversion for unchanged input.¦2029¦twoDigitYearMax:2099`);
+add('DateOptions',`referenceDate¦Detached Gregorian anchor for omitted year/month in partial date patterns; current committed Date takes precedence.¦undefined¦referenceDate:new Date(2028,0,1)
+twoDigitYearMax¦Inclusive end of a 100-year Gregorian input window, integer 100–9999. Visible yy retains actual full existing year on user date edits; explicit yyyy/canonical Date changes century.¦2029¦twoDigitYearMax:2099`);
+add('GridDateInputOptions',`referenceDate¦Detached Gregorian anchor for partial date input; exact current record still takes precedence.¦undefined¦referenceDate:new Date(2028,0,1)
+twoDigitYearMax¦Independent dateEditor/dateFilter year window; valid typed Date only, no silent century conversion for unchanged input.¦2029¦twoDigitYearMax:2099`);
 
 // Alpha.152 explicit own-path schema aliases, caller-owned transport mappers.
 add('DataField',`from¦Explicit top-level model field alias from a safe own enumerable wire path (max256 chars/8 levels); normalize before validation, reject canonical conflicts and preserve other fields. No automatic transport rewrite.¦undefined¦from:'profile.name'`);

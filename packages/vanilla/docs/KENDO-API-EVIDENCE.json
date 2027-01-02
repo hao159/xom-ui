@@ -1955,11 +1955,11 @@
       "limits": "Explicit templateMode:html or {html} migration; bounded allowlisted presentation, not executable proprietary expressions or commercial icon registry. Native DOM factory for trusted interactive controls; emulated mobile."
     },
     "datepicker.configuration.format": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/date-localized.test.mjs",
-      "test": "two-digit Gregorian year window: exhaustive independent oracle, named dates, leap rules and strict parsing",
-      "assertion": "700 independent two-digit year results across seven 100-year pivot windows plus named month/weekday/leap/invalid culture/date and exact time. Companion actual desktop/touch historical dateInput, century change and independent loopback Grid ISO filter/edit tests; original 1080 Gregorian/Intl oracle remains.",
-      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices."
+      "test": "native compact period and fractional masks, anchored dates and exact Grid millisecond HTTP desktop touch",
+      "assertion": "Actual compact fixed/variable input, ambiguous new value rejects but exact untouched Date retained; actual month/year/only year/day/month and derived weekday anchored masks with calendar selection and strict invalid date. Explicit referenceDate is cloned and live reset validated, exact date identity; companion independent civil oracle covers named adjacency, numeric literal and locale m/M/y/Y, two-digit and all previous patterns.",
+      "limits": "Native Gregorian date-only projection, strict complete identity or explicit anchor; no timezone/time-only or non-identifying weekday-only pattern, no proprietary expression. Emulated desktop/touch not physical devices."
     },
     "datepicker.configuration.parseFormats": {
       "status": "native",
@@ -1980,7 +1980,7 @@
       "file": "tests/date-localized.test.mjs",
       "test": "two-digit Gregorian year window: exhaustive independent oracle, named dates, leap rules and strict parsing",
       "assertion": "700 independent two-digit year results across seven 100-year pivot windows plus named month/weekday/leap/invalid culture/date and exact time. Companion actual desktop/touch historical dateInput, century change and independent loopback Grid ISO filter/edit tests; original 1080 Gregorian/Intl oracle remains.",
-      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices."
+      "limits": "Bounded native Gregorian date grammar, Latin numeric canonical state and browser Intl month/weekday names; all supported date patterns now segmented, custom local clock grammar and live native reconfiguration. Non-Gregorian calendars, unsupported token combinations, non-Latin numeric parsing, timezone/era/fractional-second precision and proprietary scripts remain outside scope; Chromium viewport not physical devices. A249 exact f/ff/fff main clock fractions and local sortable s, compact and anchored partial date formats; actual segmented editing, later-fold retention and exact Grid HTTP milliseconds. UTC u, zzz offset, time-only primary format, arbitrary interleaving remain partial."
     },
     "datetimepicker.configuration.parseFormats": {
       "status": "native",

@@ -1028,3 +1028,10 @@ const structural229:GridOptions<Order>['rowTemplate']='<tr><td>#: name #</td></t
 const pinned231:GridOptions<Order>['pinnedRowTemplate']=({row,dataItem,uid})=>{dataItem.name;uid?.toUpperCase();return row.replace('<tr','<tr style="background-color:#eee"')};void pinned231;
 
 const stackedCells232:GridOptions<Order>={dataSource:source,columns:['id','name','amount'],dataLayoutMode:'stacked',stackedLayoutSettings:{cols:[120,'1fr']},selectable:{mode:'multiple, cell',cellAggregates:['count','sum']},allowCopy:true};void stackedCells232;
+
+// A249 native period formats, explicit anchor and millisecond input.
+const anchoredPeriod:import('../dist/index.js').DateOptions={format:'dd ddd',referenceDate:new Date(2028,1,1),dateInput:true};
+const compactPeriod:import('../dist/index.js').DateOptions={format:'yyyyMMdd'};
+const exactClock:import('../dist/index.js').DateTimeOptions={format:'yyyy-MM-dd HH:mm:ss.fff',timeFormat:'HH:mm:ss',dateInput:true};
+const gridAnchor:import('../dist/index.js').GridDateInputOptions={format:'M',referenceDate:new Date(2028,1,1)};
+void [anchoredPeriod,compactPeriod,exactClock,gridAnchor];

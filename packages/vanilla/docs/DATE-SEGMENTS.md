@@ -62,3 +62,6 @@ With `dateInput:true`, all bounded Gregorian date patterns including named month
 
 
 Alpha.248: the canonical numeric mask remains unchanged internally. With a supported non-Latin culture, segment presentation maps its digits and period names to the actual locale, accepts real localized digit input and whole-date paste, keeps UTF-16 caret offsets for multi-code-unit digit glyphs, and validates an entire consistent digit repertoire. Sample: ar-EG with dd/MM/yyyy and hh:mm:ss tt; explicit ar-EG-u-nu-latn retains Latin numbers. Vietnamese legacy AM/PM stays ASCII. Calendar and time popup labels use the same locale.
+
+
+Alpha.249: compact full-date patterns, named month/year or year-only period masks and explicitly anchored month/day/day-only masks use actual canonical segment positions without guessing missing identity. Derived weekday text matches the anchored date and invalid weekday input is rejected. DateTimePicker fractions f/ff/fff are editable exact 1/2/3-digit segments after seconds; shorter display precision retains an unchanged committed Date's exact milliseconds. Main input fraction is independent of bounded whole-second popup.

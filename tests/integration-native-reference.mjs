@@ -13,7 +13,7 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
  assert.match(await readFile(resolve(root,'api/native-alpha/grid/options/rowTemplate.html'),'utf8'),/direct safe single TR/);
  assert.match(await readFile(resolve(root,'api/native-alpha/grid/options/altRowTemplate.html'),'utf8'),/actual colspan/);
  assert.match(await readFile(resolve(root,'api/native-alpha/grid/options/dataLayoutMode.html'),'utf8'),/actual native cell selection and aggregates/);
- const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.248');assert.equal(native.components,11);assert(native.members>500);
+ const native=catalog.find(x=>x.edition==='native-alpha');assert.equal(native.version,'0.3.0-alpha.249');assert.equal(native.components,11);assert(native.members>500);
  for(const f of ['types/NativeModelGroup.html','configuration/NativeModelGroup.items.html','configuration/DataSourceModelAccess.getByUid.html','configuration/DataSourceModelAccess.indexOf.html','configuration/DataSourceModelAccess.data.html','configuration/DataSourceModelAccess.view.html','configuration/DataSourceModelAccess.add.html','configuration/DataSourceModelAccess.insert.html','configuration/DataSourceModelAccess.remove.html','configuration/DataSourceModelAccess.retryCreate.html'])assert((await stat(resolve(root,'api/native-alpha/datasource',f))).isFile(),f);
  assert.match(await readFile(resolve(root,'api/native-alpha/datasource/configuration/DataSourceModelAccess.retryCreate.html'),'utf8'),/same immutable request/);
  for(const c of ['dropdownlist','multiselect','autocomplete','combobox']){for(const f of ['types/ChoiceVirtualConfiguration.html','configuration/ChoiceVirtualConfiguration.range.html'])assert((await stat(resolve(root,'api/native-alpha',c,f))).isFile(),c+'/'+f);assert.match(await readFile(resolve(root,'api/native-alpha',c,'configuration/ChoiceVirtualConfiguration.range.html'),'utf8'),/revisioned logical remote range/);}
@@ -77,6 +77,7 @@ test('Vanilla alpha: separately labeled API pages and static browser fixture pre
  assert((await stat(resolve(root,'native-preview/selection-limit.html'))).isFile());
  assert((await stat(resolve(root,'native-preview/date-localized.html'))).isFile());
  assert((await stat(resolve(root,'native-preview/dist/date-pattern.js'))).isFile());
+ assert((await stat(resolve(root,'native-preview/dist/date-locale.js'))).isFile());
  assert((await stat(resolve(root,'native-preview/dist/clock-pattern.js'))).isFile());
  assert.match(await readFile(resolve(root,'api/native-alpha/datetimepicker/options/timeFormat.html'),'utf8'),/independent popup timeFormat/);
  for(const f of ['methods/modelAccess.html','methods/projectionModel.html','types/DataModelAtOptions.html','configuration/DataModelAtOptions.unidentified.html','types/UnidentifiedRecordHandle.html','types/DataSourceModelAccess.html','types/NativeModelHandle.html','types/ProjectedRecordProof.html'])assert((await stat(resolve(root,'api/native-alpha/datasource',f))).isFile(),f);

@@ -14,7 +14,7 @@ test('real browser widget enhancements: dates, virtual choices, numeric field, t
   const x=await import('/dist/index.js'),root=document.createElement('div');root.id='test3';root.style.cssText='padding:22px;display:grid;gap:12px;max-width:360px';document.body.prepend(root);
   for(const id of ['advancedDate','advancedTime','virtualChoice','testNumeric','themeTest','badChoices']){const div=document.createElement('div');div.id=id;root.append(div)}
   const mutable=new Date(2026,11,10);
-  const date=x.createDatePicker('#advancedDate',{value:new Date(2026,11,27),min:mutable,max:new Date(2027,1,28),disableDates:d=>d.getDay()===0&&d.getDate()!==27,culture:'en-US',firstDayOfWeek:0});mutable.setFullYear(2028);
+  const date=x.createDatePicker('#advancedDate',{value:new Date(2026,11,27),min:mutable,max:new Date(2027,1,28),disableDates:d=>d.getDay()===0&&d.getDate()!==27,culture:'en-US',format:'dd/MM/yyyy',firstDayOfWeek:0});mutable.setFullYear(2028);
   const time=x.createDateTimePicker('#advancedTime',{min:new Date(2026,11,27,10,30,3),max:new Date(2026,11,28,15,30),value:new Date(2026,11,27,11,0),timeInterval:15});
   let hits=0;const choice=x.createDropDownList('#virtualChoice',{items:Array.from({length:100000},(_,i)=>({value:i,label:'Record '+String(i).padStart(6,'0')})),virtual:{itemHeight:40,maxHeight:240,overscan:4},onChange:()=>hits++});
   const numeric=x.createNumericTextBox('#testNumeric',{value:12345.5,decimals:2,min:0,max:50000,step:0.25,culture:'vi-VN'});

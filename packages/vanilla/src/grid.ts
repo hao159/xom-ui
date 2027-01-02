@@ -76,7 +76,7 @@ export type GridNumericFilterOptions=Omit<GridNumericEditorOptions,'round'|'rest
 export type GridChoiceInputOptions=ChoicePresentationOptions;
 
 /** Plain-data native DatePicker/DateTimePicker settings for Grid editors and filters. */
-export interface GridDateInputOptions extends Pick<DateTimeOptions,'componentType'|'dateInput'|'autoCorrectParts'|'autoAdjust'|'autoFill'|'min'|'max'|'format'|'twoDigitYearMax'|'culture'|'firstDayOfWeek'|'parseFormats'|'weekNumber'|'interval'|'timeInterval'|'timeFormat'|'startTime'|'endTime'|'inputMode'>{disableDates?:readonly Date[];messages?:DateMessages;month?:CalendarStaticTemplates;dates?:readonly Date[];footer?:boolean|string|DateFooterActions|DateFooterStaticTemplate}
+export interface GridDateInputOptions extends Pick<DateTimeOptions,'componentType'|'dateInput'|'autoCorrectParts'|'autoAdjust'|'autoFill'|'min'|'max'|'format'|'referenceDate'|'twoDigitYearMax'|'culture'|'firstDayOfWeek'|'parseFormats'|'weekNumber'|'interval'|'timeInterval'|'timeFormat'|'startTime'|'endTime'|'inputMode'>{disableDates?:readonly Date[];messages?:DateMessages;month?:CalendarStaticTemplates;dates?:readonly Date[];footer?:boolean|string|DateFooterActions|DateFooterStaticTemplate}
 export type ColumnType='string'|'number'|'boolean'|'date'|'datetime';
 export type GridFilterMode='none'|'row'|'menu'|'both';
 /** Ordered native condition operators and labels; existing single-condition default is retained. */
@@ -438,10 +438,10 @@ function flattenColumns<T extends object>(definitions:readonly GridColumnDefinit
  }
  visit(definitions,[]);return {leaves,bands};
 }
-const dateConfigKeys=new Set(['componentType','dateInput','autoCorrectParts','autoAdjust','autoFill','min','max','format','twoDigitYearMax','culture','firstDayOfWeek','parseFormats','weekNumber','disableDates','interval','timeInterval','timeFormat','startTime','endTime','inputMode','messages','footer','month','dates']);
+const dateConfigKeys=new Set(['componentType','dateInput','autoCorrectParts','autoAdjust','autoFill','min','max','format','referenceDate','twoDigitYearMax','culture','firstDayOfWeek','parseFormats','weekNumber','disableDates','interval','timeInterval','timeFormat','startTime','endTime','inputMode','messages','footer','month','dates']);
 const dateTimeKeys=new Set(['interval','timeInterval','timeFormat','startTime','endTime']);
 const dateConfigFlags=new Set(['dateInput','autoCorrectParts','autoAdjust','autoFill','weekNumber']);
-const dateConfigDates=new Set(['min','max','startTime','endTime']);
+const dateConfigDates=new Set(['min','max','startTime','endTime','referenceDate']);
 function dateOptionObject(raw:unknown,keys:ReadonlySet<string>):Record<string,unknown>{
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.getPrototypeOf(raw)!==Object.prototype&&Object.getPrototypeOf(raw)!==null)throw TypeError('Invalid Grid date input options');
  const result:Record<string,unknown>={};for(const k of Reflect.ownKeys(raw)){const d=Object.getOwnPropertyDescriptor(raw,k);if(typeof k!=='string'||!keys.has(k)||!d||!('value' in d))throw TypeError('Invalid Grid date input option');if(d.value!==undefined)Object.defineProperty(result,k,{value:d.value,enumerable:true,writable:true,configurable:true})}return result
