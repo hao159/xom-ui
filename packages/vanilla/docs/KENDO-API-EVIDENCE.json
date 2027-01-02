@@ -1976,11 +1976,11 @@
       "limits": "Gregorian civil date model; explicit unsupported calendar extensions fail closed. Intl supported BCP47 locale instead of loading Kendo culture scripts or arbitrary custom registries; existing vi-VN date/time defaults preserved, ordinary Latin keypad accepted. Browser viewport emulation, not physical-device certification."
     },
     "datetimepicker.configuration.format": {
-      "status": "partial",
+      "status": "native",
       "file": "tests/date-localized.test.mjs",
-      "test": "extended native DateTimePicker dateInput segments UTC, explicit offset and anchored variable-width clocks desktop touch",
-      "assertion": "Actual desktop/touch UTC segment caret and exact later-fold preservation, offset sign/hour/minute editable foreign instant with local reformat, invalid offset rejection, localized variable-width interleaved fields, time-only anchor, derived weekday and live mask toggle. Companion independent timestamp oracle, actual DST direct input and exact HTTP Grid filters/edits in plain and segmented modes; no invalid reads/writes.",
-      "limits": "Gregorian native civil/instant model, bounded ±14:00 minute offset and local popup. Date-only primary/incomplete clock projections remain partial versus legacy date+clock option. Historical sub-minute local offset rejects rather than rounds. Touch emulation, not physical certification."
+      "test": "actual exact primary DateTime projection in plain and segmented modes, hidden clock preservation and Grid HTTP desktop touch",
+      "assertion": "Actual desktop and emulated touch in both plain and segmented modes: independent date-only primary retaining hidden clock, anchored partial clock and fraction, exact derived weekday guard, unchanged legacy date+clock, atomic mode/format switch retaining input/epoch, actual local time popup, exact Grid HTTP filter and mutation with no invalid writes/reads. Companion independent standard alias/token oracle, real New York DST offsets, Kathmandu +05:45 and ISO T/Z, UTC, localized segments and typed offsets, strict ambiguity and exact epoch. Actual browser New York/Kiritimati boundary regression verifies UTC means an exact instant but cannot bypass the local civil year 1–9999 domain: initial mount and setters reject, parser returns null, adjacent valid instant round-trips unchanged.",
+      "limits": "Native supported Intl Gregorian and explicit formatMode:projection migration for exact primary independent of legacy date + timeFormat. Non-identifying date/time fields require a committed/reference anchor; no implicit system date guessing or DST ambiguity for explicit offsets. ±14:00 whole-minute zzz; native historical sub-minute offsets reject rather than rounding. Both visible Gregorian and resulting browser-local civil date require year 1–9999, not year 0 or 10000. Arbitrary non-Gregorian or proprietary executable formats outside applicable native token contract. Browser touch emulation, not physical-device certification."
     },
     "datetimepicker.configuration.parseFormats": {
       "status": "native",

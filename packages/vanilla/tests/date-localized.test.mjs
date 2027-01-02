@@ -446,3 +446,78 @@ test('extended native DateTimePicker dateInput segments UTC, explicit offset and
  assert.deepEqual(errors,[]);await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha251-segments-'+(mobile?'touch':'desktop')+'.png',fullPage:true});await p.close()
  }}finally{await b?.close();await new Promise(r=>server.close(r))}
 });
+
+test('exact primary DateTime projections cover documented aliases and partial clock anchors without legacy narrowing',()=>{
+ const anchor=civil(2028,2,29,16,4,5,678),fmt=(pattern,mode='projection')=>formatDate(anchor,pattern,true,'HH:mm','en-US',mode),parse=(raw,pattern,ref=anchor,mode='projection')=>parseDate(raw,pattern,true,'HH:mm','en-US',2029,ref,mode);
+ const cases=[['d','2/29/2028',anchor],['D','Tuesday, February 29, 2028',anchor],['m','February 29',anchor],['Y','February 2028',civil(2028,2,1,16,4,5,678)],['ddd','Tue',anchor],['dddd HH:mm','Tuesday 16:04',civil(2028,2,29,16,4)],['yyyy-MM-dd','2028-02-29',anchor],['HH','16',civil(2028,2,29,16,4)],['hh','04',civil(2028,2,29,16,4)],['mm','04',civil(2028,2,29,16,4)],['ss','05',civil(2028,2,29,16,4,5)],['tt','PM',civil(2028,2,29,16,4)],['fff','678',anchor],['g','2/29/2028 4:04 PM',civil(2028,2,29,16,4)],['G','2/29/2028 4:04:05 PM',civil(2028,2,29,16,4,5)],['F','Tuesday, February 29, 2028 4:04:05 PM',civil(2028,2,29,16,4,5)],['t','4:04 PM',civil(2028,2,29,16,4)],['T','4:04:05 PM',civil(2028,2,29,16,4,5)]];
+ for(const [pattern,raw,expected] of cases){assert.equal(fmt(pattern),raw,pattern);assert.equal(+parse(raw,pattern),+expected,pattern)}
+ assert.equal(fmt('yyyy-MM-dd','legacy'),'2028-02-29 16:04');assert.equal(+parse('2028-02-29 16:04','yyyy-MM-dd',undefined,'legacy'),+civil(2028,2,29,16,4));
+ assert.equal(+parseDate('2028-03-01','yyyy-MM-dd',true,'HH:mm','en-US',2029,undefined,'projection'),+civil(2028,3,1));
+ assert.equal(+parse('2028-03-01','yyyy-MM-dd'),+civil(2028,3,1,16,4,5,678));
+ assert.equal(+parse('23','HH'),+civil(2028,2,29,23,4));assert.equal(+parse('05','hh'),+civil(2028,2,29,17,4));assert.equal(+parse('AM','tt'),+civil(2028,2,29,4,4));assert.equal(parse('Wednesday 16:04','dddd HH:mm'),null);assert.equal(parseDate('Tuesday','dddd',true,'HH:mm','en-US',2029,undefined,'projection'),null);assert.equal(parseDate('2028-02-29T16:04:05.678Z','yyyy-MM-ddTHH:mm:ss.fffZ',true)?.toISOString(),'2028-02-29T16:04:05.678Z');assert.equal(formatDate(new Date('2028-02-29T16:04:05.678Z'),'yyyy-MM-ddTHH:mm:ss.fffZ',true),'2028-02-29T16:04:05.678Z');
+ for(const [raw,pattern] of [['12','HH'],['07','hh'],['05','mm'],['AM','tt'],['678','fff']])assert.equal(parseDate(raw,pattern,true,'HH:mm','en-US',2029,undefined,'projection'),null,pattern);
+ for(const [raw,pattern] of [['2028-02-30','yyyy-MM-dd'],['25','HH'],['00','hh'],['60','mm'],['60','ss'],['XX','tt'],['12','fff']])assert.equal(parse(raw,pattern),null,pattern);
+ assert.throws(()=>formatDate(anchor,'yyyy-MM-dd',false,'HH:mm','en-US','projection'));
+ assert.equal(parseDate('2028-02-29','yyyy-MM-dd',false,'HH:mm','en-US',2029,anchor,'projection'),null);
+});
+
+test('actual exact primary DateTime projection in plain and segmented modes, hidden clock preservation and Grid HTTP desktop touch',{timeout:120000},async()=>{
+ const{server,url}=await startServer(),api=await dateAuthority();let b;try{b=await launch();for(const [mobile,masked] of [[false,false],[true,false],[false,true],[true,true]]){
+ api.reset();const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile,timezoneId:'UTC'}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+ await p.evaluate(async({endpoint,masked})=>{const x=await import('/dist/index.js'),main=document.createElement('main');main.style.cssText='max-width:480px;padding:8px';document.body.replaceChildren(main);const widgets={},changes=[];const base={culture:'en-US',formatMode:'projection',dateInput:masked,...(masked?{autoCorrectParts:false,autoAdjust:false}:{}),adaptiveMode:'none'};const make=(id,opts)=>{const h=document.createElement('div');h.id=id;h.style.marginBottom='10px';main.append(h);return widgets[id]=x.createDateTimePicker(h,{...base,onChange:v=>changes.push([id,v?.toISOString()]),...opts})};const anchor=new Date('2028-02-29T16:04:05.678Z');make('date',{format:'yyyy-MM-dd',value:anchor,timeFormat:'HH:mm:ss'});make('partial',{format:'hh',value:anchor});make('minute',{format:'mm',referenceDate:anchor});make('fraction',{format:'fff',value:anchor});make('weekday',{format:'dddd',value:anchor});make('weekdayTime',{format:'dddd HH:mm',value:anchor});make('empty',{format:'mm'});make('legacy',{formatMode:'legacy',format:'yyyy-MM-dd',value:anchor});const post=async(path,body,signal)=>{const r=await fetch(endpoint+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};const ds=new x.DataSource({pageSize:8,read:async(q,signal)=>{const v=await post('/read',q,signal);return {...v,data:v.data.map(r=>({...r,stamp:new Date(r.stamp)}))}}});const h=document.createElement('section');main.append(h);const grid=x.createGrid(h,{dataSource:ds,columns:[{field:'name',width:90},{field:'stamp',title:'Stamp',type:'datetime',width:220,dateFilter:{formatMode:'projection',format:'yyyy-MM-dd',referenceDate:new Date('2028-03-01T16:05:06Z'),dateInput:masked,...(masked?{autoCorrectParts:false,autoAdjust:false}:{})},dateEditor:{formatMode:'projection',format:'HH',dateInput:masked,...(masked?{autoCorrectParts:false,autoAdjust:false}:{})}}],height:340,filterable:{mode:'row'},editable:{mode:'popup',save:(row,previous,signal,context)=>post('/write',{row,previous,context},signal)}});window.projection252={x,widgets,changes,grid,ds}}, {endpoint:api.url,masked});
+ const tap=l=>mobile?l.tap():l.click(),box=id=>p.locator('#'+id+' input.xv-input'),v=id=>p.evaluate(id=>[projection252.widgets[id].value()?.toISOString()??null,projection252.widgets[id].valid()],id),enter=async(id,raw)=>{await tap(box(id));await box(id).fill(raw);await box(id).press('Enter')};
+ assert.equal(await box('date').inputValue(),'2028-02-29');assert.equal(await box('legacy').inputValue(),'2028-02-29 16:04');await tap(box('date'));await box('date').press('Enter');assert.deepEqual(await v('date'),['2028-02-29T16:04:05.678Z',true]);assert.deepEqual(await p.evaluate(()=>projection252.changes),[]);
+ if(masked){await box('date').press('End');assert.equal(await box('date').evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),'29');await box('date').press('ArrowDown');await box('date').press('Enter')}else await enter('date','2028-02-28');assert.deepEqual(await v('date'),['2028-02-28T16:04:05.678Z',true]);
+ await enter('partial','05');assert.deepEqual(await v('partial'),['2028-02-29T17:04:00.000Z',true]);await enter('minute','09');assert.deepEqual(await v('minute'),['2028-02-29T16:09:00.000Z',true]);await enter('fraction','123');assert.deepEqual(await v('fraction'),['2028-02-29T16:04:05.123Z',true]);await enter('empty','09');assert.deepEqual(await v('empty'),[null,false]);assert.equal(await box('weekday').inputValue(),'Tuesday');await tap(box('weekday'));await box('weekday').press('Enter');assert.deepEqual(await v('weekday'),['2028-02-29T16:04:05.678Z',true]);await enter('weekdayTime','Wednesday 16:05');assert.deepEqual(await v('weekdayTime'),['2028-02-29T16:04:05.678Z',false]);await enter('weekdayTime','Tuesday 16:05');assert.deepEqual(await v('weekdayTime'),['2028-02-29T16:05:00.000Z',true]);if(masked){await box('weekday').focus();await box('weekday').press('Control+a');await box('weekday').press('Delete');await box('weekday').press('Enter');assert.deepEqual(await v('weekday'),[null,true])}
+ const transition=await p.evaluate(()=>{const w=projection252.widgets.date,input=w.input,host=document.createElement('div');let rejected=0;try{w.setOptions({formatMode:'invalid',label:'bad'})}catch{rejected++}try{projection252.x.createDatePicker(host,{formatMode:'projection'})}catch{rejected++}w.setOptions({formatMode:'legacy'});const legacy=w.input.value;w.setOptions({formatMode:'projection',format:'D'});return [rejected,host.children.length,w.input===input,w.value().toISOString(),legacy,w.input.value]});assert.deepEqual(transition,[2,0,true,'2028-02-28T16:04:05.678Z','2028-02-28 16:04:05','Monday, February 28, 2028']);
+ await tap(p.locator('#date').getByRole('button',{name:'Chọn giờ',exact:true}));await p.locator('#date [data-minute="960"]').first().waitFor();await p.evaluate(()=>projection252.widgets.date.close());
+ await p.waitForFunction(()=>projection252.ds.snapshot.settled&&projection252.grid.items().length===2&&projection252.grid.items().every((r,i)=>projection252.grid.dataItem(r)?.id===projection252.ds.snapshot.data[i]?.id));const filter=p.getByRole('textbox',{name:'Lọc Stamp',exact:true});await filter.fill('2028-02-30');await filter.press('Enter');assert.equal(await filter.getAttribute('aria-invalid'),'true');assert.equal(api.reads.length,1);await filter.fill('2028-03-01');await filter.press('Enter');await p.waitForFunction(()=>projection252.ds.snapshot.settled&&projection252.grid.items().length===1&&projection252.grid.dataItem(projection252.grid.items()[0])?.id===2);assert.equal(api.reads.length,2);assert.equal(api.reads[1].filter.filters[0].value,'2028-03-01T16:05:06.000Z');
+ await tap(p.getByRole('button',{name:'Sửa bản ghi'}));const dialog=p.locator('dialog[open]');await dialog.waitFor();const editor=dialog.getByRole('textbox',{name:'Stamp',exact:true});assert.equal(await editor.inputValue(),'16');await editor.fill('25');await tap(dialog.getByRole('button',{name:'Lưu',exact:true}));assert.equal(api.writes.length,0);assert.equal(api.reads.length,2);assert.equal(await editor.getAttribute('aria-invalid'),'true');await editor.fill('17');await tap(dialog.getByRole('button',{name:'Lưu',exact:true}));await p.waitForFunction(()=>!projection252.grid.getEditingState().active&&projection252.ds.snapshot.settled&&projection252.ds.total()===0&&projection252.grid.items().length===0);assert.equal(api.writes.length,1);assert.equal(api.writes[0].row.stamp,'2028-03-01T17:05:00.000Z');assert.equal(api.reads.length,3);assert.deepEqual(api.errors,[]);assert.deepEqual(errors,[]);
+ await mkdir('artifacts',{recursive:true});await p.screenshot({path:'artifacts/alpha252-projection-'+(mobile?'touch':'desktop')+'.png',fullPage:true});await p.close()
+ }}finally{await b?.close();await new Promise(r=>server.close(r));await new Promise(r=>api.server.close(r))}
+});
+
+test('native ISO UTC and positive non-hour offset are exact in a real non-UTC browser',async()=>{
+ const{server,url}=await startServer();let b;try{b=await launch();const p=await b.newPage({timezoneId:'Asia/Kathmandu'});await p.goto(url);
+ const actual=await p.evaluate(async()=>{const x=await import('/dist/index.js'),h=document.createElement('div');document.body.append(h);const epoch=new Date('2028-02-29T18:30:45.678Z'),utc=x.createDateTimePicker(h,{format:'yyyy-MM-ddTHH:mm:ss.fffZ',value:epoch,dateInput:true,adaptiveMode:'none'}),offset=x.createDateTimePicker(h,{format:'yyyy-MM-ddTHH:mm:ss.fffzzz',value:epoch,dateInput:true,adaptiveMode:'none'});const utcText=utc.input.value,offsetText=offset.input.value;utc.input.focus();utc.input.blur();offset.input.focus();offset.input.blur();const retained=[utc.value().toISOString(),offset.value().toISOString(),utc.valid(),offset.valid()];utc.value('2028-03-01T00:00:00.123Z');offset.value('2028-03-01T00:00:00.123+05:45');return {utcText,offsetText,retained,actual:[utc.value().toISOString(),offset.value().toISOString()],display:[utc.input.value,offset.input.value]}});
+ assert.deepEqual(actual,{utcText:'2028-02-29T18:30:45.678Z',offsetText:'2028-03-01T00:15:45.678+05:45',retained:['2028-02-29T18:30:45.678Z','2028-02-29T18:30:45.678Z',true,true],actual:['2028-03-01T00:00:00.123Z','2028-02-29T18:15:00.123Z'],display:['2028-03-01T00:00:00.123Z','2028-03-01T00:00:00.123+05:45']});await p.close()
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});
+
+test('absolute timestamp projection maintains native civil year domain across real browser timezones', {timeout:60000}, async()=>{
+ const {server,url}=await startServer();let b;
+ try{
+  b=await launch();
+  const cases=[
+   {tz:'America/New_York',outside:'0001-01-01T00:00:00.000Z',localOutside:0,nearby:'0001-01-02T12:00:00.123Z',localNearby:1},
+   {tz:'Pacific/Kiritimati',outside:'9999-12-31T23:59:59.999Z',localOutside:10000,nearby:'9999-12-30T12:00:00.123Z',localNearby:9999}
+  ];
+  for(const data of cases){
+   const p=await b.newPage({timezoneId:data.tz}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+   const actual=await p.evaluate(async({outside,nearby})=>{
+    const x=await import('/dist/index.js'),fmt='yyyy-MM-ddTHH:mm:ss.fffZ',date=new Date(outside),inside=new Date(nearby);
+    const reject=fn=>{try{fn();return false}catch(e){return e instanceof RangeError}};
+    const h=document.createElement('div'),empty=document.createElement('div');h.id='boundary';document.body.append(h,empty);
+    const options={format:fmt,culture:'en-US',adaptiveMode:'none'};
+    const w=x.createDateTimePicker(h,{...options,value:inside});
+    const mountRejected=reject(()=>x.createDateTimePicker(empty,{...options,value:date}));
+    const setRejected=reject(()=>w.setValue(date)),valueSetterRejected=reject(()=>w.value(outside));
+    return {localOutside:date.getFullYear(),localNearby:inside.getFullYear(),
+      formatRejected:reject(()=>x.formatDate(date,fmt,true,'HH:mm','en-US')),
+      parseRejected:x.parseDate(outside,fmt,true,'HH:mm','en-US')===null,
+      offsetRejected:x.parseDate(outside.replace('Z','+00:00'),'yyyy-MM-ddTHH:mm:ss.fffzzz',true,'HH:mm','en-US')===null,
+      nearbyOffset:x.parseDate(nearby.replace('Z','+00:00'),'yyyy-MM-ddTHH:mm:ss.fffzzz',true,'HH:mm','en-US')?.toISOString(),
+      nearbyFormat:x.formatDate(inside,fmt,true,'HH:mm','en-US'),
+      nearbyParse:x.parseDate(nearby,fmt,true,'HH:mm','en-US')?.toISOString(),
+      mountRejected,mountedChildren:empty.children.length,setRejected,valueSetterRejected,
+      current:w.value()?.toISOString(),display:w.input.value,valid:w.valid()};
+   },data);
+   assert.deepEqual(actual,{localOutside:data.localOutside,localNearby:data.localNearby,
+    formatRejected:true,parseRejected:true,offsetRejected:true,nearbyOffset:data.nearby,nearbyFormat:data.nearby,nearbyParse:data.nearby,
+    mountRejected:true,mountedChildren:0,setRejected:true,valueSetterRejected:true,
+    current:data.nearby,display:data.nearby,valid:true});
+   const input=p.locator('#boundary input');await input.fill(data.outside);await input.press('Enter');assert.equal(await input.getAttribute('aria-invalid'),'true');
+   assert.deepEqual(errors,[]);await p.close();
+  }
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+});

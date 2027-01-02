@@ -1,6 +1,6 @@
 # Xóm UI Vanilla
 
-**0.3.0-alpha.251 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
+**0.3.0-alpha.252 · Thử nghiệm độc lập** — Grid và bộ nhập liệu viết mới bằng TypeScript/DOM, không phụ thuộc jQuery hoặc Kendo ở runtime, dùng được trên ứng dụng JavaScript/TypeScript và trang HTML tĩnh.
 
 Không thay thế hoặc sửa gói `@hao159/xom-ui` v0.5.0 hiện có. Hai phiên bản có thể được dùng độc lập; tên lớp CSS và classic global khác nhau. Không tuyên bố tương thích toàn bộ API của Kendo hay thư viện jQuery cũ. Gói này chưa được phát hành lên npm.
 
@@ -23,7 +23,7 @@ Mở URL loopback do lệnh demo in ra. Demo có local CRUD, dữ liệu server 
 Cài tarball thử nghiệm do `npm pack` tạo ra (chưa publish registry):
 
 ```bash
-npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.251.tgz
+npm install ./hao159-xom-ui-vanilla-0.3.0-alpha.252.tgz
 ```
 
 ```ts
@@ -334,3 +334,12 @@ DateTimePicker accepts `format:"u"` (UTC, YYYY-MM-DD HH:mm:ssZ), `"yyyy-MM-dd HH
 ### Extended native segmented timestamps (alpha.251)
 
 Set `dateInput:true` with the extended timestamp formats. UTC segments edit UTC fields; zzz exposes separate sign, offset hour and minute segments and preserves the explicit offset until commit, then formats the same instant in the browser local offset. Localized variable-width segments retain canonical numeric state and visible selection geometry. Date-only and legacy date+clock behaviors are unchanged; time-only needs a committed or explicit reference date.
+
+### Exact primary DateTime format (alpha.252)
+
+Use `formatMode:"projection"` when migrating a Kendo DateTimePicker whose primary `format` is not a full date + clock, e.g. `{format:"yyyy-MM-dd",formatMode:"projection"}` (date-only projection), or `{format:"HH",formatMode:"projection",referenceDate:...}` (hour projection). The default legacy `format:"yyyy-MM-dd"` still appends `timeFormat`, so existing applications need no changes. Exact projection supports the documented Gregorian date/time tokens and standard aliases, anchored partial clock and derived weekday; date-only editing retains the committed or reference clock, or midnight if no reference exists. Partial clocks with omitted hour or AM/PM require an explicit committed/reference clock; omitted minute/second for a visible partial clock uses reference when required, otherwise zero as documented. ISO `yyyy-MM-ddTHH:mm:ss.fffZ` uses UTC; unquoted `Z` is an exact UTC marker, quoted `Z` is a literal. The local popup list remains separately configurable. Both direct and segmented input use the same validated grammar. The visible UTC/offset civil fields and resulting browser-local civil date must both stay within Gregorian years 1–9999; instants mapping to local year 0 or 10000 are rejected. See [date formatting](https://www.telerik.com/kendo-jquery-ui/documentation/globalization/intl/dateformatting) and [native localized date API](docs/DATE-LOCALIZED.md).
+
+
+### Native natural sort performance — Alpha.252
+
+The native comparator reuses one browser/Node default-locale numeric collation instance with the same variant-sensitive options previously used by `localeCompare` on every comparison. Null, numbers, booleans, canonical Date values and mixed-type ordering are otherwise unchanged. This avoids recreating ICU collation state on each comparison during grouped sorting; no locale or sorting-policy change. The unit oracle compares all typed pairs against the previous comparison expression and validates ordered grouped-page IDs and full subtotals independently.

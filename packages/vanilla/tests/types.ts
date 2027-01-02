@@ -1035,3 +1035,10 @@ const compactPeriod:import('../dist/index.js').DateOptions={format:'yyyyMMdd'};
 const exactClock:import('../dist/index.js').DateTimeOptions={format:'yyyy-MM-dd HH:mm:ss.fff',timeFormat:'HH:mm:ss',dateInput:true};
 const gridAnchor:import('../dist/index.js').GridDateInputOptions={format:'M',referenceDate:new Date(2028,1,1)};
 void [anchoredPeriod,compactPeriod,exactClock,gridAnchor];
+
+const exactProjectionMode:import('../dist/index.js').DateTimeFormatMode='projection';
+const exactProjection:import('../dist/index.js').DateTimeOptions={format:'yyyy-MM-ddTHH:mm:ss.fffZ',formatMode:exactProjectionMode,dateInput:true};
+const clockProjection:import('../dist/index.js').GridDateInputOptions={format:'mm',formatMode:'projection',referenceDate:new Date()};
+void exactProjection;void clockProjection;
+// @ts-expect-error unknown projection mode is not a supported option
+const badProjection:import('../dist/index.js').DateTimeOptions={formatMode:'implicit'};void badProjection;

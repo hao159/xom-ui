@@ -34,7 +34,7 @@ const label = formatDate(fr!,'dddd, d MMMM yyyy',false,'HH:mm','fr-FR');
 - Mẫu tối đa 80 UTF-16 code units, input parse tối đa 256, không control char, cache 64 pattern. `parseFormats` tối đa 32 standalone / 6 Grid. Format chính ưu tiên, fallback ra hai ngày khác nhau thì từ chối. `DateFormat` TypeScript nhận chuỗi literal có yyyy hoặc yy; kiểm tra grammar đầy đủ runtime. `parseDate` trả null khi sai; `formatDate` mẫu mới sai ném RangeError. Constructor kiểm tra trước DOM.
 - `dateInput:true` hỗ trợ toàn bộ grammar Gregorian được công bố, kể cả mẫu số cũ, yy, tháng/thứ có chữ và literal. Mẫu khác trong `parseFormats` có thể dán cả ngày rồi hiển thị mẫu chính; AutoCorrectParts/autoAdjust/autoFill không đổi. Mặc định `dateInput:false` là nhập strict không theo phần.
 - `value()` trả Date clone. Setter `value(string)` im lặng, lỗi không ghi đè giá trị trước. Khi người dùng commit bản nhập tay mà nghĩa giống ngày giờ hiển thị, giữ chính xác epoch-ms (kể cả DST fold), không phát change. Setter chuỗi programmatic đặt thời điểm parse theo độ chính xác của chuỗi; dùng setter Date nếu muốn bảo toàn ms tùy ý. Nhập ngày/giờ khác tạo Date tương ứng.
-- Chưa hỗ trợ mẫu thiếu năm/tháng/ngày, timezone/era/non-Gregorian, chữ số không Latin hay mọi custom token/standard format Kendo. Ma trận format và culture vẫn partial; parseFormats, dateInput và timeFormat native trong grammar đã công bố.
+- Ghi chú lịch sử: giới hạn format/culture của bản này được mở rộng ở Alpha.247–252. Xem phần formatMode và timestamp cuối trang; chỉ Gregorian, không thực thi expression.
 
 ## Grid — editor và filter dùng chung grammar
 
@@ -74,7 +74,7 @@ parseDate('01/01/30','dd/MM/yy',false,'HH:mm','vi-VN',2099); // 2030
 - Chỉnh sửa tương tác giữ năm đầy đủ của Date đã lưu nếu phần yy vẫn giữ nguyên, kể cả ngày lịch sử ngoài cửa sổ. Ví dụ đang có 29/02/2000 với mốc 1999: nhập lại y nguyên hoặc sửa thành 28/02/00 vẫn là năm 2000; nhập 28/02/1900 theo fallback tường minh mới đổi thành 1900. Muốn đặt một thế kỷ khác dùng năm bốn chữ số, chọn lịch hoặc `value(Date)`. Setter chuỗi programmatic và helper `parseDate` luôn dùng mốc đã chọn khi chỉ có yy. Giá trị no-op giữ epoch-ms và DST fold; nhập mới bị rà soát ngày Gregorian/DST.
 - Mask yy cần đủ hai chữ số trước commit strict. Mũi tên lên/xuống theo năm thực trong cửa sổ, chặn tại đầu/cuối, không nhảy ngược một thế kỷ; với năm đang lưu ngoài cửa sổ, không dùng spin để đổi thế kỷ, hãy chọn lịch/nhập năm đầy đủ.
 - Grid dateEditor/dateFilter độc lập nhận `twoDigitYearMax`, serialize Date ISO chính xác; nhập sai không gửi query/mutation. Không tự biến ngày into UTC, không thay đổi format/bounds cũ.
-- Chưa đầy đủ mọi chuẩn format Kendo (timezone, era/calendar khác, mẫu thiếu ngày/tháng, named segmented mask), nên trạng thái ma trận vẫn partial.
+- Ghi chú lịch sử: Alpha.247–252 bổ sung các mẫu Gregorian/locale/timestamp còn thiếu; xem phần cuối.
 
 Tham khảo hành vi công khai: [yy date formatting](https://www.telerik.com/kendo-jquery-ui/documentation/globalization/intl/dateformatting), [twoDigitYearMax culture behavior](https://www.telerik.com/kendo-jquery-ui/documentation/knowledge-base/datepicker-parse-dates-greater-than-2029), [parseFormats](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datepicker/configuration/parseformats).
 
@@ -158,3 +158,23 @@ With `dateInput:true`, all bounded Gregorian date patterns including named month
 ## Alpha.221 — Native custom timeFormat
 
 `DateTimePicker` now supports bounded `H/HH` or `h/hh`, `m/mm`, optional `s/ss`, and ASCII `t/tt` (A/P or AM/PM), with separated, quoted or escaped literals. Exactly one hour/minute, at most one second; a 12-hour clock requires a period and 24-hour clock forbids one. For example `format: "yyyy-MM-dd H.mm.ss", timeFormat: "tt h 'h' m"` displays the main date as 2028-02-29 16.05.06 and the list time as PM 4 h 5. Explicit combined input and list formats are independent, as in the public [timeFormat contract](https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/timeformat); if format is date-only, legacy coupling/default remains. The strict parser, segmented mask, classic popup list and modern seconds editor share one grammar, retaining exact hidden precision on unchanged display. No timezone/era/fractional-second tokens or proprietary culture scripts.
+
+## Alpha.250–252 — Exact primary DateTime projection
+
+```ts
+createDateTimePicker("#stamp", {
+  format: "yyyy-MM-ddTHH:mm:ss.fffZ", // UTC; bare Z is the marker
+  dateInput: true,
+  timeFormat: "HH:mm:ss" // independent local popup list
+});
+createDateTimePicker("#dayOnly", {
+  formatMode: "projection", format: "yyyy-MM-dd",
+  referenceDate: new Date(2028, 1, 29, 16, 4, 5, 678), dateInput: true
+});
+```
+
+- Direct and segmented input accept all applicable Gregorian documented tokens: d/dd/ddd/dddd, M/MM/MMM/MMMM, yy/yyyy, H/HH, h/hh, m/mm, s/ss, t/tt, f/ff/fff, zzz, and aliases d/D, m/M, y/Y, t/T, g/G/f/F, s/u. Local and absolute timestamp parsing is bounded, never Date.parse; ambiguity, rollover and nonexistent local times reject. Unquoted ISO T and UTC Z are supported; quoted or escaped characters remain literals.
+- `zzz` uses ±HH:mm up to ±14:00 and represents distinct DST fold instants; editing foreign offset preserves it in draft until commit, then displays the same epoch in browser local offset. Historical sub-minute local offsets are not representable by zzz and reject. UTC u/Z directly edits UTC fields. Popup selection remains local. Both visible civil fields and the resulting instant in the browser local calendar must be within Gregorian years 1 through 9999. An otherwise syntactically valid UTC/offset input crossing into local year 0 or 10000 is rejected rather than adding an unrepresentable calendar date; formatting, setters and the parser share this guard.
+- The explicit `formatMode:"projection"` opt-in makes format the exact independent primary string; legacy date-only format + timeFormat remains the default. A date-only edit retains the committed/reference time (exact seconds and milliseconds), or midnight if none. Periods omit lower date fields according to documented anchor rules. A partial clock with no visible hour or a 12-hour clock without period needs current/reference clock; other omitted required partial-clock fields use that anchor or zero. With visible hour and minute ordinary omitted seconds/fractions remain zero on new input. A date-less time-only projection needs actual current/reference date; an anchored derived weekday must match that civil day, and calendar selection can choose another date. Unchanged display preserves hidden precision and DST folds.
+- `formatDate(..., formatMode)` accepts the optional sixth mode argument; `parseDate(..., referenceDate, formatMode)` accepts the optional eighth. Grid dateFilter/dateEditor accept the same formatMode (datetime only). setOptions validates atomically; invalid/dirty mode changes leave original input, value and draft.
+- Standalone proprietary DateInput is a separate component, not claimed by the documented boolean integrated dateInput rows. Core remains original native TypeScript/DOM.

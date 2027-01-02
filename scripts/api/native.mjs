@@ -181,7 +181,7 @@ add('DateOptions',`
 value¦Initial Date/null, detached. DatePicker local civil date; DateTimePicker preserves exact epoch millisecond including hidden precision and DST fold through no-op input.¦null¦value:new Date(2028,1,15,10,30,45,789)
 min¦Giới hạn ngày/thời điểm dưới.¦Không ràng buộc dưới nếu không đặt¦min:new Date(2026,0,1)
 max¦Giới hạn ngày/thời điểm trên.¦Không ràng buộc trên nếu không đặt¦max:new Date(2026,11,31)
-format¦Strict native Gregorian full/period date patterns, d/D, m/M, y/Y locale aliases, compact and quoted/escaped literals, all applicable date tokens. Omitted year/month needs committed value or referenceDate; ambiguous new text rejects. DateTime local s and f/ff/fff after seconds; timezone still partial.¦dd/MM/yyyy¦format:'dddd, d MMMM yyyy'
+format¦Strict native Gregorian full/period date patterns, d/D, m/M, y/Y locale aliases, compact and quoted/escaped literals, all applicable date tokens. Omitted year/month needs committed value or referenceDate; ambiguous new text rejects. DateTime supports local s, UTC u/ISO T/Z, zzz, fractional f/ff/fff and explicit projection mode; exact Date and strict anchors.¦dd/MM/yyyy¦format:'dddd, d MMMM yyyy'
 placeholder¦Gợi ý nhập khi trống.¦Theo control¦placeholder:'dd/MM/yyyy'
 label¦Nhãn accessible cho input.¦¦label:'Ngày đặt'
 disabled¦Vô hiệu hóa control.¦false¦disabled:true
@@ -272,7 +272,7 @@ const names=['DataSource','Grid','DatePicker','DateTimePicker','DropDownList','M
 const specs=[
  {id:'datasource',name:'DataSource',family:'Dữ liệu',summary:'Query source typed, local/remote callbacks, snapshot, subscriptions, native range cache.',option:['DataSourceOptions'],classes:['DataSource'],types:['Query','ReadResult','DataSnapshot','FilterLeaf','FilterGroup','Sort','Aggregate','Group','GroupResult','Filter','FilterOperator','AggregateValues','Path','Primitive','RowId','WindowStore'],funcs:['createDataSource','snapshotDataSourceOptions','getField','compare','matches','summarize','makeGroups','queryLocal','validateIndependentQuery'],init:"const ds=createDataSource({data:orders,idField:'id',pageSize:25});\nawait ds.read();"},
  {id:'grid',name:'Grid',family:'Dữ liệu',summary:'Grid DOM TypeScript độc lập: filter row/menu, server paging, local/flat virtual, popup CRUD và CSV; không có row resize/XLSX/PDF.',option:['GridOptions'],classes:['Grid'],types:['GridColumn','GridEditOptions','ColumnType'],funcs:['createGrid','toCsv'],init:"const grid=createGrid('#orders',{dataSource:orders,columns:['id','name','amount'],filterMode:'row',debounceMs:300});"},
- ...names.slice(2,8).map(name=>{const date=name.includes('Date');return {id:name.toLowerCase(),name,family:'Biểu mẫu',summary:date?(name==='DatePicker'?'Calendar Gregorian local, nhập tay strict, grammar ngày theo ngôn ngữ.':'Calendar ngày giờ local, exact timestamp, nhập phút/giây, không phải timezone converter.'):(name==='MultiSelect'?'Chọn nhiều IDs, chips và lookup.':name==='DropDownList'?'Chọn một ID có tìm kiếm.':'Nhập text/gợi ý label, không phải selector ID.'),option:date?['DateOptions']:['ChoiceOptions',name==='DropDownList'?'DropDownListOptions':name==='MultiSelect'?'MultiSelectOptions':'TextChoiceOptions'],classes:date?(name==='DatePicker'?['DatePicker']:['DateTimePicker','DatePicker']):['ChoiceWidget'],types:date?['DateFormat','DateTimeOptions']:['Choice','ChoiceValue','ChoiceMode'],funcs:date?['create'+name,'formatDate','parseDate']:['create'+name],init:date?`const widget=create${name}('#picker',{format:'dd/MM/yyyy'});`:`const widget=create${name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],debounceMs:250});`}}),
+ ...names.slice(2,8).map(name=>{const date=name.includes('Date');return {id:name.toLowerCase(),name,family:'Biểu mẫu',summary:date?(name==='DatePicker'?'Calendar Gregorian local, nhập tay strict, grammar ngày theo ngôn ngữ.':'Calendar ngày giờ local, exact timestamp; UTC/offset and strict primary projections in input.'):(name==='MultiSelect'?'Chọn nhiều IDs, chips và lookup.':name==='DropDownList'?'Chọn một ID có tìm kiếm.':'Nhập text/gợi ý label, không phải selector ID.'),option:date?['DateOptions']:['ChoiceOptions',name==='DropDownList'?'DropDownListOptions':name==='MultiSelect'?'MultiSelectOptions':'TextChoiceOptions'],classes:date?(name==='DatePicker'?['DatePicker']:['DateTimePicker','DatePicker']):['ChoiceWidget'],types:date?['DateFormat','DateTimeOptions']:['Choice','ChoiceValue','ChoiceMode'],funcs:date?['create'+name,'formatDate','parseDate']:['create'+name],init:date?`const widget=create${name}('#picker',{format:'dd/MM/yyyy'});`:`const widget=create${name}('#picker',{items:[{value:1,label:'An'},{value:2,label:'Bình'}],debounceMs:250});`}}),
  {id:'theme',name:'Theme & tokens',family:'Giao diện',summary:'8 palette sáng/tối theo host, CSS token --xv-* và density. Chưa auto system mode / get/resetTheme.',option:['ThemeOptions'],classes:[],types:['Theme','Host'],funcs:['setTheme'],init:"setTheme('#app',{preset:'shadcn',mode:'light',density:'compact'});"}
 ];
 const typeDesc={
@@ -1554,7 +1554,7 @@ autoFill¦DatePicker only: fill wholly missing date portions from local today on
 
 // Alpha.31 native calendar variants and exact minute list.
 for(const c of specs.filter(c=>c.id==='datepicker'||c.id==='datetimepicker'))c.types.push('DateComponentType');
-specs.find(c=>c.id==='datetimepicker').types.push('DateInterval');
+specs.find(c=>c.id==='datetimepicker').types.push('DateInterval','DateTimeFormatMode');
 typeDesc.DateComponentType='classic (default) or original modern calendar and date/time panel.';
 typeDesc.DateInterval='Modern hour/minute/second cadence with bounded dependent lanes for actual second selection.';
 add('DateOptions',`componentType¦Classic calendar or original modern selected-date banner, transitions and time tabs.¦classic¦componentType:'modern'`);
@@ -2511,3 +2511,8 @@ add('GridCheckboxSelectionIntent',`control¦Actual originating native checkbox i
 scope¦row, page or bounded verified mounted virtual window.
 checked¦Requested checked state.
 ids¦Exact detached typed IDs affected by this operation.`);
+
+// Alpha.252 exact independent primary DateTime format.
+typeDesc.DateTimeFormatMode='legacy (date-only format plus timeFormat) or projection (exact independent primary format, including anchored partial clocks and date-only).';
+add('DateTimeOptions',`formatMode¦Opt-in exact primary projection preserving legacy default, strict anchor, exact UTC/offset, local popup independent.¦legacy¦formatMode:'projection'`);
+add('GridDateInputOptions',`formatMode¦DateTime-only strict exact primary projection; same typed native parser and segment editor for filter/editor.¦legacy¦formatMode:'projection'`);

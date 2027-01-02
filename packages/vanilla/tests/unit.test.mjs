@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {DataSource,WindowStore,getField,matches,queryLocal,makeGroups,summarize,parseDate,formatDate,toCsv} from '../dist/index.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {DataSource,WindowStore,getField,matches,queryLocal,queryServerPage,compare,makeGroups,summarize,parseDate,formatDate,toCsv} from '../dist/index.js';
 const rows=[{id:1,team:'a',amount:10,customer:'Ánh',d:new Date(2026,11,27)},{id:2,team:'b',amount:20,customer:'Mai',d:new Date(2026,11,26)},{id:3,team:'a',amount:30,customer:'ANH',d:new Date(2026,11,25)},{id:4,team:'b',amount:null,customer:'',d:null}];const sleep=(ms=5)=>new Promise(r=>setTimeout(r,ms));
 test('nested filters, exact types, case, own-property paths',()=>{assert(matches(rows[2],{field:'customer',operator:'contains',value:'anh'}));assert(!matches(rows[2],{field:'customer',operator:'contains',value:'anh',ignoreCase:false}));assert(!matches(rows[0],{field:'amount',operator:'eq',value:'10'}));assert(matches(rows[0],{logic:'or',filters:[{field:'amount',operator:'gt',value:100},{field:'team',operator:'eq',value:'a'}]}));assert(matches(rows[3],{field:'customer',operator:'isempty'}));assert.equal(getField({a:{b:2}},'a.b'),2);assert.equal(getField({},'constructor.prototype'),undefined);assert.equal(getField(Object.create({z:1}),'z'),undefined)});
 test('page, stable sort, full aggregate and group tree',()=>{const q={offset:1,take:1,sort:[{field:'amount',dir:'desc'}],filter:null,group:[{field:'team',dir:'asc',aggregates:[{field:'amount',aggregate:'sum'}]}],aggregate:[{field:'amount',aggregate:'sum'},{field:'amount',aggregate:'average'},{field:'amount',aggregate:'count'}]};const r=queryLocal(rows,q);assert.equal(r.data[0].id,1);assert.equal(r.total,4);assert.deepEqual({...r.aggregates.amount},{sum:60,average:20,count:3});assert.equal(r.groups[0].count,2);assert.equal(r.groups[0].aggregates.amount.sum,40);const nested=makeGroups(rows,[{field:'team',dir:'asc'},{field:'customer',dir:'desc'}]);assert(nested[0].hasSubgroups);assert.equal(nested[0].items.length,2)});
@@ -61,4 +61,24 @@ test('seeded 300-query paging and grouped aggregate differential check',()=>{
   const q={offset,take,group:[{field:'city',dir:'asc',aggregates:[{field:'value',aggregate:'sum'}]}],sort:[{field:'value',dir:descending?'desc':'asc'}],filter:{logic:'and',filters:[{field:'value',operator:'gte',value:lo},{logic:'or',filters:[{field:'city',operator:'eq',value:city},{field:'status',operator:'eq',value:'done'}]}]},aggregate:[{field:'value',aggregate:'sum'},{field:'id',aggregate:'count'}]};
   const actual=queryLocal(rows,q);assert.deepEqual(actual.data.map(r=>r.id),ordered.slice(offset,offset+take).map(r=>r.id));assert.equal(actual.total,matched.length);assert.equal(actual.aggregates.value.sum,matched.reduce((n,r)=>n+r.value,0));assert.equal(actual.aggregates.id.count,matched.length);assert.equal(actual.groups.reduce((n,g)=>n+g.count,0),matched.length);for(const g of actual.groups){assert.equal(g.aggregates.value.sum,matched.filter(r=>r.city===g.value).reduce((n,r)=>n+r.value,0))}
  }
+});
+
+
+test('cached default natural collation preserves legacy typed comparison and actual grouped page order',()=>{
+ const legacy=(a,b)=>{const x=a instanceof Date?a.getTime():a,y=b instanceof Date?b.getTime():b;
+  if(Object.is(x,y)||x==null&&y==null)return 0;if(x==null)return -1;if(y==null)return 1;
+  if(typeof x==='number'&&typeof y==='number'){if(Number.isNaN(x))return Number.isNaN(y)?0:1;if(Number.isNaN(y))return -1;return x<y?-1:x>y?1:0}
+  if(typeof x==='boolean'&&typeof y==='boolean')return Number(x)-Number(y);
+  return String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'variant'});
+ };
+ const values=[null,undefined,false,true,-3,-0,0,1,20,NaN,new Date('2028-01-01'),new Date('2030-01-01'),'','2','02','10','A','a','é','e','Đ','D','đ','d','Bình 1','Binh 2','Bình 10','A-2','A_2','E\u0301','É','🐱','Å','東京','Ánh'];
+ for(const a of values)for(const b of values)assert.equal(Math.sign(compare(a,b)),Math.sign(legacy(a,b)),JSON.stringify([a,b]));
+ const records=Array.from({length:1200},(_,i)=>({id:i+1,customer:['Bình 10','Bình 2','Ánh','anh','Mai'][i%5],city:['Đà Nẵng','Hà Nội','Hồ Chí Minh'][i%3],amount:(i*7)%101}));
+ const descriptor={offset:23,take:12,filter:null,group:[{field:'customer',dir:'asc',aggregates:[{field:'amount',aggregate:'sum'}]},{field:'city',dir:'desc'}],sort:[{field:'amount',dir:'desc'},{field:'customer',dir:'asc'}],aggregate:[{field:'amount',aggregate:'sum'}]};
+ const ordered=[...records].sort((a,b)=>legacy(a.customer,b.customer)||-legacy(a.city,b.city)||-legacy(a.amount,b.amount));
+ const result=queryServerPage(records,descriptor);
+ assert.deepEqual(result.data.map(r=>r.id),ordered.slice(descriptor.offset,descriptor.offset+descriptor.take).map(r=>r.id));
+ assert.equal(result.total,records.length);assert.equal(result.aggregates.amount.sum,records.reduce((n,r)=>n+r.amount,0));
+ for(const group of result.groups){const full=records.filter(r=>r.customer===group.value);assert.equal(group.count,full.length);assert.equal(group.aggregates.amount.sum,full.reduce((n,r)=>n+r.amount,0));for(const child of group.items)assert.equal(child.count,full.filter(r=>r.city===child.value).length)}
+ assert.deepEqual(records.map(r=>r.id),Array.from({length:1200},(_,i)=>i+1));
 });

@@ -1,10 +1,10 @@
 {
-  "version": "0.3.0-alpha.251",
+  "version": "0.3.0-alpha.252",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
-    "native": 551,
-    "partial": 43,
+    "native": 552,
+    "partial": 42,
     "gap": 0,
     "not-applicable": 22
   },
@@ -3296,13 +3296,13 @@
       "kind": "configuration",
       "source": "https://www.telerik.com/kendo-jquery-ui/documentation/api/ui/datetimepicker/configuration/format",
       "component": "datetimepicker",
-      "status": "partial",
-      "native": "format",
-      "why": "Six legacy numeric and bounded Gregorian d/dd, M/MM/MMM/MMMM, yyyy/yy pivot, optional ddd/dddd, separated/quoted/escaped literals and Intl date presets, all supported in native segment masks. DateTime combined presets and custom hour/minute/optional-second clock grammar with independent popup format; exact typed Date, strict parsing, live reconfiguration. No arbitrary timezone/era/fractional patterns or non-Gregorian calendars. A249 native compact/period/explicit anchor, local sortable s and exact f/ff/fff fractional clock/segmented input, independent whole-second popup list, verified milliseconds HTTP and DST. UTC u, zzz offset, time-only primary and arbitrary date/time interleaving remain partial. A250 strict native UTC u, explicit ±HH:mm zzz, anchored time-only t/T and custom clock, interleaved/compact date-clock tokens, exact fold/gap distinction and local popup. Extended segmented editing remains partial. A251 actual shared segment editor supports UTC, explicit sign/hour/minute offset, named/derived weekday and variable-width localized interleaving, anchored time-only, live toggle and HTTP. Date-only primary and incomplete clock projections need explicit migration to preserve the legacy date+clock option.",
+      "status": "native",
+      "native": "format / formatMode:projection",
+      "why": "All applicable documented native Gregorian date/time tokens and standard aliases including localized d/D, m/M, y/Y, t/T, g/G/f/F, s, UTC u, ISO T/Z, signed exact zzz, compact/interleaved tokens and f/ff/fff. Explicit projection mode preserves legacy date + timeFormat by allowing independent date-only and partial clock primary patterns. Missing non-identifying fields require committed/reference anchor; date-only retains hidden clock or midnight; derived weekday validates anchor. Direct and segmented input, atomic live changes, exact DST fold/UTC/offset and native local popup, typed Grid HTTP. Visible Gregorian fields and resulting browser-local civil date both require years 1–9999. Non-Gregorian, inherently ambiguous text without anchor, historical sub-minute offset representation and arbitrary executable grammars not applicable.",
       "evidenceLevel": "named-test",
-      "evidence": "tests/date-localized.test.mjs :: extended native DateTimePicker dateInput segments UTC, explicit offset and anchored variable-width clocks desktop touch",
-      "assertion": "Actual desktop/touch UTC segment caret and exact later-fold preservation, offset sign/hour/minute editable foreign instant with local reformat, invalid offset rejection, localized variable-width interleaved fields, time-only anchor, derived weekday and live mask toggle. Companion independent timestamp oracle, actual DST direct input and exact HTTP Grid filters/edits in plain and segmented modes; no invalid reads/writes.",
-      "limits": "Gregorian native civil/instant model, bounded ±14:00 minute offset and local popup. Date-only primary/incomplete clock projections remain partial versus legacy date+clock option. Historical sub-minute local offset rejects rather than rounds. Touch emulation, not physical certification."
+      "evidence": "tests/date-localized.test.mjs :: actual exact primary DateTime projection in plain and segmented modes, hidden clock preservation and Grid HTTP desktop touch",
+      "assertion": "Actual desktop and emulated touch in both plain and segmented modes: independent date-only primary retaining hidden clock, anchored partial clock and fraction, exact derived weekday guard, unchanged legacy date+clock, atomic mode/format switch retaining input/epoch, actual local time popup, exact Grid HTTP filter and mutation with no invalid writes/reads. Companion independent standard alias/token oracle, real New York DST offsets, Kathmandu +05:45 and ISO T/Z, UTC, localized segments and typed offsets, strict ambiguity and exact epoch. Actual browser New York/Kiritimati boundary regression verifies UTC means an exact instant but cannot bypass the local civil year 1–9999 domain: initial mount and setters reject, parser returns null, adjacent valid instant round-trips unchanged.",
+      "limits": "Native supported Intl Gregorian and explicit formatMode:projection migration for exact primary independent of legacy date + timeFormat. Non-identifying date/time fields require a committed/reference anchor; no implicit system date guessing or DST ambiguity for explicit offsets. ±14:00 whole-minute zzz; native historical sub-minute offsets reject rather than rounding. Both visible Gregorian and resulting browser-local civil date require year 1–9999, not year 0 or 10000. Arbitrary non-Gregorian or proprietary executable formats outside applicable native token contract. Browser touch emulation, not physical-device certification."
     },
     {
       "name": "inputMode",

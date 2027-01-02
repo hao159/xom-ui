@@ -470,11 +470,16 @@ function odataRead<T extends object>(type:DataSourceType,input:ReadTransport<T>)
 }
 
 const comparable=(x:unknown,ic=false):unknown=>x instanceof Date?x.getTime():ic&&typeof x==='string'?x.toLocaleLowerCase():x;
+// Reuse one collator for the realm's default locale and the exact legacy
+// numeric/variant comparison. Repeated localeCompare with an options object
+// constructs ICU state during each comparison in a large sort.
+let naturalCollator:Intl.Collator|undefined;
+function compareNatural(x:string,y:string):number{return (naturalCollator??=new Intl.Collator(undefined,{numeric:true,sensitivity:'variant'})).compare(x,y)}
 export function compare(a:unknown,b:unknown):number {
  const x=comparable(a),y=comparable(b); if(Object.is(x,y))return 0;if(x==null&&y==null)return 0;if(x==null)return -1;if(y==null)return 1;
  if(typeof x==='number'&&typeof y==='number'){if(Number.isNaN(x))return Number.isNaN(y)?0:1;if(Number.isNaN(y))return -1;return x<y?-1:x>y?1:0;}
  if(typeof x==='boolean'&&typeof y==='boolean')return Number(x)-Number(y);
- return String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'variant'});
+ return compareNatural(String(x),String(y));
 }
 const accentCollators=new Map<string,{base:Intl.Collator;caseSensitive:Intl.Collator}>();
 function accentLocale(locale:string):string{if(typeof locale!=='string'||!locale.trim()||locale.length>100)throw Error('Invalid accentFoldingFiltering locale');try{const canonical=Intl.getCanonicalLocales(locale);if(canonical.length!==1||!Intl.Collator.supportedLocalesOf(canonical).length)throw Error('Unsupported locale');return canonical[0]}catch{throw Error('Invalid or unsupported accentFoldingFiltering locale')}}
