@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0-alpha.244",
+  "version": "0.3.0-alpha.245",
   "retrieved": "2026-12-28",
   "scope": "Top-level API index identifiers only; nested configuration members require a separate audit.",
   "counts": {
@@ -583,11 +583,11 @@
       "component": "grid",
       "status": "partial",
       "native": "selectable / cellSelection",
-      "why": "Native boolean and documented row/cell mode strings, nested mode/cellAggregates and cell drag opt-out, strict pre-mount conflict checks. Legacy row/cell modes retained. Range scope is a verified flat page; Native leading unbound checkbox column and selectAll current rendered page or verified bounded virtual window, typed cancellable events and aggregates; Native documented multiple row pointer drag preview, atomic commit/veto, Shift range keyboard and tap toggle; checkbox-only mode honors explicit checkboxSelection. Cell overlap, touch hold and virtual/grouped cell ranges remain partial.",
+      "why": "Native boolean and documented row/cell mode strings, nested mode/cellAggregates and cell drag opt-out, strict pre-mount conflict checks. Legacy row/cell modes retained. Range scope is a verified flat page; Native leading unbound checkbox column and selectAll current rendered page or verified bounded virtual window, typed cancellable events and aggregates; Native documented multiple row pointer drag preview, atomic commit/veto, Shift range keyboard and tap toggle; checkbox-only mode honors explicit checkboxSelection. Native touch hold-and-slide preview/release with pre-hold scrolling and explicit context-menu priority, cell tap toggle and actual viewport overlap-aware drag. Virtual/grouped cell range remains partial.",
       "evidenceLevel": "named-test",
       "evidence": "tests/grid-events.test.mjs :: documented selectable modes and nested native aggregate and cell drag options on desktop and touch HTTP",
       "assertion": "Actual HTTP page with boolean, multi-row, single-cell and multi-cell modes on desktop/touch; disabled mouse drag and keyboard range; six invalid configurations rejected before mount.",
-      "limits": "A242/A243 true leading unbound checkbox column, typed preventable selectAll and verified local/page/logical-window records. A244 native actual multiple-row pointer drag with one commit/veto, Shift range and touch toggle; explicit checkbox-only. Cell overlap, touch hold and virtual/grouped cell ranges remain unsupported."
+      "limits": "A242/A243 true leading unbound checkbox column, typed preventable selectAll and verified local/page/logical-window records. A244 native actual multiple-row pointer drag with one commit/veto, Shift range and touch toggle; explicit checkbox-only. A245 actual touch hold-and-slide and tap toggle, scroll and context priority, viewport overlap-aware drag. Virtual/grouped cell ranges remain unsupported."
     },
     {
       "name": "size",

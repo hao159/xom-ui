@@ -604,3 +604,5 @@ dialog.xv-adaptive-content-only>.xv-global-column-menu>.xv-column-menu-heading{d
 /* A real row range is previewed without mutating selection until pointer release. */
 .xv-grid[data-xv-selecting-rows=true]>.xv-grid-scroll>.xv-table{user-select:none}
 .xv-grid>.xv-grid-scroll>.xv-table>tbody>tr[data-xv-row-select-preview=true]{background:color-mix(in srgb,var(--xv-accent) 20%,var(--xv-surface));outline:1px solid var(--xv-accent);outline-offset:-1px}
+.xv-grid[data-xv-selecting-cells=true]>.xv-grid-scroll>.xv-table{user-select:none}
+.xv-grid>.xv-grid-scroll>.xv-table>tbody>tr>td[data-xv-cell-select-preview=true]{background:color-mix(in srgb,var(--xv-accent) 20%,var(--xv-surface));outline:1px solid var(--xv-accent);outline-offset:-1px}

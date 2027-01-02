@@ -2232,7 +2232,7 @@
       "file": "tests/grid-events.test.mjs",
       "test": "documented selectable modes and nested native aggregate and cell drag options on desktop and touch HTTP",
       "assertion": "Actual HTTP page with boolean, multi-row, single-cell and multi-cell modes on desktop/touch; disabled mouse drag and keyboard range; six invalid configurations rejected before mount.",
-      "limits": "A242/A243 true leading unbound checkbox column, typed preventable selectAll and verified local/page/logical-window records. A244 native actual multiple-row pointer drag with one commit/veto, Shift range and touch toggle; explicit checkbox-only. Cell overlap, touch hold and virtual/grouped cell ranges remain unsupported."
+      "limits": "A242/A243 true leading unbound checkbox column, typed preventable selectAll and verified local/page/logical-window records. A244 native actual multiple-row pointer drag with one commit/veto, Shift range and touch toggle; explicit checkbox-only. A245 actual touch hold-and-slide and tap toggle, scroll and context priority, viewport overlap-aware drag. Virtual/grouped cell ranges remain unsupported."
     },
     "dropdownlist.configuration.dataSource": {
       "status": "native",
