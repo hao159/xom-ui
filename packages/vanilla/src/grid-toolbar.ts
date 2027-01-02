@@ -1,6 +1,6 @@
 import type {Grid} from './grid.js';
 
-const nativeNames=['create','save','cancel','search','refresh','clearFilters','csv','columns','sort','group','filter','columnChooser','edit','destroy','update','canceledit'] as const;
+const nativeNames=['create','save','cancel','search','refresh','clearFilters','csv','columns','sort','group','filter','columnChooser','edit','destroy','update','canceledit','excel','pdf','paste','aiAssistant','smartBox'] as const;
 export type GridToolbarCommand=typeof nativeNames[number];
 /** Built-ins are rendered and enabled by Grid; labels never alter their operation. */
 export interface GridToolbarCommandItem {type?:'button';name:GridToolbarCommand;text?:string;title?:string}

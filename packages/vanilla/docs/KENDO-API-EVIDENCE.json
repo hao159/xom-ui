@@ -629,7 +629,7 @@
       "file": "tests/grid-loaders.test.mjs",
       "test": "localized native Grid grouping detail header select clear filter and AI status messages through desktop touch HTTP",
       "assertion": "Actual grouping aria, detail-header description, context select action, clear filter exactly one read and provider idle/error literal status; five invalid/accessor options rejected before mount without invoking accessor.",
-      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success plus existing statuses. Dedicated detail header column, Excel/selectAll labels and AI invalidSelection not implemented."
+      "limits": "Native localized sort/group/filter/columnChooser, clearSorting/clearGrouping/clearFiltering/columnChooserReset and all three applyButtons, AI prompt/success and Excel/PDF toolbar text plus existing statuses. Dedicated detail header column, checkbox selectAll label and AI invalidSelection not implemented."
     },
     "grid.configuration.encodeTitles": {
       "status": "native",
@@ -1810,9 +1810,9 @@
     "grid.configuration.toolbar": {
       "status": "partial",
       "file": "tests/grid-toolbar.test.mjs",
-      "test": "native staged ColumnChooser applies exact visibility once with localized reset and layout guard desktop touch HTTP",
-      "assertion": "Actual desktop and touch native ColumnChooser stages grouped eligible leaves, reset discards changes, apply atomically changes visibility and emits native events after complete state, typed row UID and exact HTTP read count retained. Ineligible and last visible columns guarded, stale layout action refused. Companion native staged sort/group/filter & localized AI and legacy toolbar/callback/CSV/batch tests retained.",
-      "limits": "Native commands including staged query and visibility plus selected-record edit/delete and inline/incell update/cancel; explicit selected tool inactive visibility. No proprietary templates/ToolBar overflow, checkbox selectAll, native built-in Excel/PDF/paste command yet. Browser fixture not production."
+      "test": "native declared report paste and AI toolbar tools keep optional provider and exact clipboard scopes desktop touch HTTP",
+      "assertion": "Actual desktop/touch ordered report/paste/AI/SmartBox tools, no implicit Reports import; explicit registration enables, held exact HTTP all report disables both export commands, independent XLSX ZIP/XML 8 rows plus header and actual PDF page parsed, unregister aborts pending read without download. Actual clipboard keyboard insert/replace using chosen native adaptive menu, typed committed data and stale source guard; remote read-only disabled. Companion native staged column/query/filter, latest selected edit/delete/update/cancel and legacy callbacks/CSV/batch recovery retained.",
+      "limits": "Native declared tool catalogue and optional report registration; no proprietary templates or general ToolBar.items/overflow, checkbox selectAll not yet supported. Existing capability and bounded export/clipboard scopes apply; no implicit provider request. Browser fixture not production."
     },
     "dropdownlist.configuration.messages": {
       "status": "native",

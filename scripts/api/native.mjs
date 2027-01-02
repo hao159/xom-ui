@@ -1714,7 +1714,7 @@ expandCollapseColumnHeader¦Accessible description on first native visible leaf 
 clearButtons¦Supported clearFiltering/clearSorting/clearGrouping and columnChooserReset in native tools and bulk menu fallback.¦undefined¦clearButtons:{clearFiltering:'Remove filters'}
 applyButtons¦Native applySorting/applyGrouping/columnChooserApply labels.¦undefined¦applyButtons:{columnChooserApply:'Apply fields'}
 ai¦Native AI idle outputPlaceholder, error, promptPlaceholder and explicit verified success status.¦undefined¦ai:{outputPlaceholder:'No output',error:'Failed'}
-commands¦Supported create/edit/destroy/save/cancel/canceledit/update/search/select/sort/group/filter/columnchooser labels.¦undefined¦commands:{create:'New order',edit:'Edit order'}
+commands¦Supported create/edit/destroy/save/cancel/canceledit/update/search/select/sort/group/filter/columnchooser/excel/pdf labels.¦undefined¦commands:{create:'New order',edit:'Edit order'}
 details¦Accessible detail expand/collapse labels before record ID.¦undefined¦details:{expand:'Open',collapse:'Close'}`);
 
 // Alpha.47 managed row templates.
@@ -2132,7 +2132,7 @@ specs.find(c=>c.id==='grid').types.push('GridToolbarOptions','GridToolbarItem','
 Object.assign(typeDesc,{
  GridToolbarOptions:'Explicit native command list; omitted or boolean keeps legacy behavior. Contextual batch and required recovery remain accessible.',
  GridToolbarItem:'Native built-in name, command descriptor, typed custom callback, separator or spacer. No arbitrary ToolBar/jQuery template.',
- GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters/columns/sort/group/filter/columnChooser/edit/destroy/update/canceledit. Commands reuse actual Grid operations and guards.',
+ GridToolbarCommand:'Supported native create/save/cancel/search/refresh/CSV/clearFilters/columns/sort/group/filter/columnChooser/edit/destroy/update/canceledit/excel/pdf/paste/aiAssistant/smartBox. Commands reuse actual Grid operations and guards.',
  GridToolbarCommandItem:'Built-in command label configuration; does not override native capability or retry status.',
  GridToolbarActionItem:'Typed Grid specialization of the common ToolbarActionItem<TSender>, with actual Grid sender and source-scoped cancellation.',
  GridToolbarActionEvent:'Typed Grid specialization of ToolbarActionEvent<TSender>, actual sender, command name and AbortSignal.',
